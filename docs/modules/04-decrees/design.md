@@ -1,6 +1,6 @@
 # Module 4: Decrees — design
 
-Status: **draft, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1**, **A2**, … with the reason; the product owner may overturn any of them before the build.
+Status: **decided, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A4**; the product owner's decisions on them are review R4.
 
 ## 1. The decree as rows (DEC-01 to DEC-04)
 
@@ -44,14 +44,9 @@ A trigger refuses any change to the decree's columns and parts outside `draf`, e
 
 After the transaction commits, the PDF is sent to `POST /documents`. Sending inside the transaction would leave Tawqi holding a document whose number was rolled back when anything later failed. When the call fails, the failure is stored on the submission row and shown, and the administrator either sends it again (same external reference, so Tawqi returns the same document if the first call did arrive) or withdraws the submission, which cancels the number with the reason "pengiriman ke Tawqi gagal" (DEC-15).
 
-### A1. The acting policy without a policy table per document type
+### A1. The acting policy as a rule (review R4)
 
-ORG-12d's policy per document type was deferred to the modules issuing documents (Module 1 design D4). Decrees enforce it as rules, not as configurable rows, since the requirement states the policy once and nothing yet varies it:
-
-- A Plh signs no decree.
-- A Plt signs no decree that carries a change set (structure and appointments) and none marked as concerning the budget. `menyangkut_anggaran` is a required yes/no on every draft, chosen explicitly.
-
-When the person exercising the position may not sign, `ajukan` refuses with `pelaksana_tidak_berwenang` and names the definitive holder and their absence.
+ORG-12d's policy per document type was deferred to the modules issuing documents (Module 1 design D4). For decrees it is one rule, not configurable rows: a Plt signs every decree; a Plh signs none. When a Plh exercises the issuing position, `ajukan` refuses with `plh_tidak_menandatangani_keputusan` and names the definitive holder and their absence.
 
 ### The webhook and polling (DEC-14)
 
@@ -187,7 +182,7 @@ The tests run against a stand-in Tawqi inside the test application context: a co
 |---|---|---|
 | `/keputusan` | Anyone signed in | Decrees they may read, in force or all, search by subject, number, issuer, date |
 | `/keputusan/{id}` | Readers | Parts, decisions, relations, status, signed PDF, history of its subject |
-| `/keputusan/baru`, `/keputusan/{id}/ubah` | Administrator | Draft: issuer, subject, classification, budget flag, parts, clauses, attachments, change set, relations, controlled documents, readers |
+| `/keputusan/baru`, `/keputusan/{id}/ubah` | Administrator | Draft: issuer, subject, classification, parts, clauses, attachments, change set, relations, controlled documents, readers |
 | `/keputusan/{id}/pratinjau` | Administrator | The PDF as it would be rendered, marked as a draft |
 | `/keputusan/{id}/ajukan` | Administrator | Submit for approval or signing |
 | `/keputusan/{id}/pembaca` | Administrator | Widen the readers with a reason |
@@ -210,4 +205,3 @@ The tests run against a stand-in Tawqi inside the test application context: a co
 | `pengajuan_tawqi` | One submission round to Tawqi |
 | `kiriman_tawqi` | Webhook deliveries received, by delivery ID |
 | `asal` | `diterbitkan`, `eksternal`, `arsip` |
-| `menyangkut_anggaran` | The decree concerns the budget (acting policy) |

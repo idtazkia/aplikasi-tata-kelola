@@ -33,3 +33,15 @@ The analyst adds one rule the answer did not state, flagged for the reviewer: th
 **Changed.** Q6 decided. DEC-50 rewritten: readers chosen per decree when submitted, with no default; signer and named persons always included; the administrator reads every decree, since they draft and import them. DEC-53 added: the readers of a decree can be widened after it is set, and each widening is recorded; they are never narrowed, since a decree once read cannot be unread. The list of decrees and every search show only decrees the user may read, including their existence: a title can itself be personal data.
 
 **Lesson.** Access rules for documents are about defaults more than about lists. The analyst wrote an exception list ("except restricted") and missed that the exception would be forgotten; deciding per document, with no default, makes the decision visible every time it is made.
+
+## R4. Design choices A1 to A4
+
+The design draft marked four choices the requirements left open.
+
+> A1: Plt can sign all. A2: ok. A3: ok. A4: ok
+
+**Response.** A1 proposed keeping ORG-12d's policy as written in Module 1: a Plt does not sign decrees on structure, appointments, or budget, with a required budget flag on every draft. The reviewer drops the restriction for a Plt. A Plt fills a vacancy (ORG-12) and holds the position until the definitive holder is appointed; a vacancy in the Ketua's office that lasts months cannot also stop every appointment and structural decree for those months. A Plh, who stands in for a present holder during a short absence, still signs no decree, and decrees wait for the holder's return.
+
+**Changed.** DEC-12 restated; design A1 reduced to one rule (Plh refused, Plt allowed) and the budget flag removed. ORG-12d in Module 1 notes the revision for decrees. A2 (the signer's rejection returns the change set), A3 (decisions belong to the decree as a whole), and A4 (a change set carried by a decree waits for the signature, with the `keputusan_id` link and the `disetujui` status in Module 1) stand. The design is decided.
+
+**Lesson.** The analyst carried a policy over from an earlier module's requirement without checking it against the case it constrains. ORG-12d was written when no module issued documents; applied to decrees, the Plt restriction would block the work a Plt is appointed to do. A rule copied forward is a proposal again in its new context.
