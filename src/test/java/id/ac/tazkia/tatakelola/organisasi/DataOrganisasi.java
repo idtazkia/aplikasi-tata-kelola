@@ -26,8 +26,8 @@ class DataOrganisasi {
         UUID id = UUID.randomUUID();
         jdbc.update("""
             insert into perubahan (id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar,
-                                   keterangan_dasar, rute)
-            values (?, ?, ?, 'hari', 'sk', 'SK uji', 'persetujuan')""", id, judul, tanggal);
+                                   keterangan_dasar, rute, status, waktu_diberlakukan)
+            values (?, ?, ?, 'hari', 'sk', 'SK uji', 'persetujuan', 'diberlakukan', now())""", id, judul, tanggal);
         return id;
     }
 

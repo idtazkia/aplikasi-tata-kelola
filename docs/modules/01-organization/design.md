@@ -268,6 +268,19 @@ All "as of" questions (ORG-06, ORG-16 to ORG-19, ORG-20a) are range lookups `ber
 | D3 | Draft items stored as typed JSON records, or one table per item kind? | JSON: one table, foreign keys checked only when applied. Tables: about twelve tables, foreign keys checked while drafting | JSON; every item is re-checked by the database when applied, and the preview runs on every save |
 | D4 | The acting policy's document-type rules (ORG-12d) need document types, which arrive with the Register module. Keep only the Plh maximum in Module 1? | Avoids inventing document types in the wrong module | Yes; the rules are added with the Register module |
 
+### Found while implementing
+
+Running the scenarios against the services showed four gaps in the design. Each was closed in migration `V2026.12.10.5`; earlier migrations were already pushed and stay as they are.
+
+| # | Gap | Found by | Change |
+|---|---|---|---|
+| D5 | The term-limit warning (ORG-15) needs to know which positions have a limit and how many terms | TS-25 | `jabatan.periode_maks`; null where the statute sets none |
+| D6 | Proposing a Plh (ORG-12b) needs the statute's order of stand-ins, as data that can change | TS-26 | `urutan_plh`, a period table changed by the item `tetapkan_urutan_plh` |
+| D7 | A change set had no lifecycle, and its items had no table | TS-33, TS-34 | `perubahan.status` (draf, diberlakukan, ditarik; approval states come with the Access module) and `item_perubahan` |
+| D8 | A person's first titles need a change set as their basis (`orang_gelar.perubahan_buka`), but recording a person was not an item | Import of the dataset | Item `catat_orang`: a person is recorded in the change set where they first appear |
+
+Services: `LayananPerubahan` (draft, preview, enact), `PenerapanItem` (items into period rows), `KueriOrganisasi` (everything as of a date, warnings, facts without a decree), `LayananKoreksi` (corrections, removals), `ImporSejarah` (the import route). Preview and enactment run the same code; preview runs in its own transaction and always rolls back.
+
 ## Glossary of names
 
 | Name | Meaning |
@@ -277,6 +290,7 @@ All "as of" questions (ORG-06, ORG-16 to ORG-19, ORG-20a) are range lookups `ber
 | `jabatan`, `jabatan_nama`, `jabatan_unit`, `garis_lapor` | Position; its code and name; its unit; its reporting line, all over time |
 | `orang`, `orang_gelar` | Person; titles over time |
 | `pemegang_jabatan`, `ketidakhadiran` | Holding; absence of a holder |
+| `urutan_plh`, `periode_maks` | Order of Plh stand-ins for a position; consecutive terms allowed |
 | `perubahan`, `item_perubahan` | Change set; its items |
 | `rute_persetujuan`, `langkah_persetujuan` | Approval route; approval step |
 | `kebijakan_pelaksana` | Acting policy |

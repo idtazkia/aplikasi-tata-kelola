@@ -1,0 +1,166 @@
+package id.ac.tazkia.tatakelola.organisasi;
+
+import id.ac.tazkia.tatakelola.bersama.Uuid7;
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Change sets (ORG-21 to ORG-25): drafted, previewed, enacted. Approval steps arrive after the
+ * Access module; until then a draft is enacted directly.
+ *
+ * <p>A draft never touches the fact tables (ORG-22). Preview and enactment run the same code:
+ * apply the items, then ask the database to check every rule now ({@code set constraints all
+ * immediate}). Preview rolls back; enactment commits.
+ */
+@Service
+public class LayananPerubahan {
+
+    /** Structure on the day before and on the effective date, or the rule that refuses the change set. */
+    public record Pratinjau(List<KueriOrganisasi.UnitStruktur> sebelum, List<KueriOrganisasi.UnitStruktur> sesudah,
+                            PerubahanDitolak ditolak) {
+
+        public boolean diterima() {
+            return ditolak == null;
+        }
+
+        /** Units whose existence, name, code or parent differ between the two dates (ORG-23). */
+        public List<UUID> berbeda() {
+            Map<UUID, KueriOrganisasi.UnitStruktur> a = sebelum.stream()
+                .collect(Collectors.toMap(KueriOrganisasi.UnitStruktur::unitId, Function.identity()));
+            Map<UUID, KueriOrganisasi.UnitStruktur> b = sesudah.stream()
+                .collect(Collectors.toMap(KueriOrganisasi.UnitStruktur::unitId, Function.identity()));
+            return java.util.stream.Stream.concat(a.keySet().stream(), b.keySet().stream()).distinct()
+                .filter(id -> !Objects.equals(a.get(id), b.get(id)))
+                .toList();
+        }
+    }
+
+    private final JdbcClient db;
+    private final PenerapanItem penerapan;
+    private final KueriOrganisasi kueri;
+    private final TransactionTemplate transaksi;
+    /** Preview runs alone, so its rollback never touches a caller's transaction. */
+    private final TransactionTemplate transaksiTerpisah;
+    private final JsonMapper json;
+    private final Clock jam;
+
+    LayananPerubahan(JdbcClient db, PenerapanItem penerapan, KueriOrganisasi kueri,
+                     PlatformTransactionManager tm, JsonMapper json, Clock jam) {
+        this.db = db;
+        this.penerapan = penerapan;
+        this.kueri = kueri;
+        this.transaksi = new TransactionTemplate(tm);
+        this.transaksiTerpisah = new TransactionTemplate(tm);
+        this.transaksiTerpisah.setPropagationBehavior(TransactionTemplate.PROPAGATION_REQUIRES_NEW);
+        this.json = json;
+        this.jam = jam;
+    }
+
+    /** Creates a draft. {@code p.id()} null: a new id is assigned. */
+    public UUID buatDraf(Perubahan p) {
+        UUID id = p.id() == null ? Uuid7.baru() : p.id();
+        jalankan(() -> db.sql("""
+                insert into perubahan (id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar, keterangan_dasar, rute, status)
+                values (?, ?, ?, ?, ?, ?, ?, 'draf')""")
+            .params(id, p.judul(), p.tanggalBerlaku(), p.presisiTanggal(), p.jenisDasar(), p.keteranganDasar(), p.rute())
+            .update());
+        return id;
+    }
+
+    public void tambahItem(UUID perubahan, ItemPerubahan item) {
+        jalankan(() -> {
+            String status = status(perubahan);
+            if (!status.equals("draf")) {
+                throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
+            }
+            String isi = json.writerFor(ItemPerubahan.class).writeValueAsString(item);
+            db.sql("""
+                    insert into item_perubahan (id, perubahan_id, urutan, jenis, isi)
+                    values (?, ?, (select coalesce(max(urutan), 0) + 1 from item_perubahan where perubahan_id = ?), ?, ?::jsonb)""")
+                .params(Uuid7.baru(), perubahan, perubahan, json.readTree(isi).get("jenis").asString(), isi)
+                .update();
+        });
+    }
+
+    public List<ItemPerubahan> item(UUID perubahan) {
+        return db.sql("select isi::text from item_perubahan where perubahan_id = ? order by urutan")
+            .param(perubahan).query(String.class).list().stream()
+            .map(s -> json.readValue(s, ItemPerubahan.class))
+            .toList();
+    }
+
+    /** Applies the draft in a transaction that is always rolled back (ORG-23, ORG-24). */
+    public Pratinjau pratinjau(UUID perubahan) {
+        return transaksiTerpisah.execute(tx -> {
+            tx.setRollbackOnly();
+            Perubahan p = baca(perubahan);
+            List<KueriOrganisasi.UnitStruktur> sebelum = kueri.struktur(p.tanggalBerlaku().minusDays(1));
+            try {
+                penerapan.terapkan(p, item(perubahan));
+                db.sql("set constraints all immediate").update();
+            } catch (PerubahanDitolak e) {
+                return new Pratinjau(sebelum, List.of(), e);
+            } catch (DataAccessException e) {
+                return new Pratinjau(sebelum, List.of(), PerubahanDitolak.dari(e));
+            }
+            return new Pratinjau(sebelum, kueri.struktur(p.tanggalBerlaku()), null);
+        });
+    }
+
+    /** Applies every item, or none (ORG-25). Refused: {@link PerubahanDitolak} names the rule. */
+    public void berlakukan(UUID perubahan) {
+        jalankan(() -> {
+            Perubahan p = baca(perubahan);
+            String status = status(perubahan);
+            if (!status.equals("draf")) {
+                throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
+            }
+            penerapan.terapkan(p, item(perubahan));
+            db.sql("set constraints all immediate").update();
+            db.sql("update perubahan set status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
+                .params(OffsetDateTime.now(jam), perubahan).update();
+        });
+    }
+
+    /** Drafts, adds the items and enacts, in one transaction: all or nothing. */
+    public UUID berlakukanLangsung(Perubahan p, List<ItemPerubahan> item) {
+        return transaksi.execute(tx -> {
+            UUID id = buatDraf(p);
+            item.forEach(i -> tambahItem(id, i));
+            berlakukan(id);
+            return id;
+        });
+    }
+
+    public Perubahan baca(UUID id) {
+        return db.sql("""
+                select id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar, keterangan_dasar, rute
+                from perubahan where id = ?""")
+            .param(id).query(Perubahan.class).single();
+    }
+
+    private String status(UUID id) {
+        return db.sql("select status from perubahan where id = ?").param(id).query(String.class).single();
+    }
+
+    /** Runs in a transaction (joining the caller's, if any) and translates the database's refusals. */
+    private void jalankan(Runnable kerja) {
+        try {
+            transaksi.executeWithoutResult(tx -> kerja.run());
+        } catch (DataAccessException e) {
+            throw PerubahanDitolak.dari(e);
+        }
+    }
+}

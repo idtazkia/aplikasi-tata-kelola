@@ -7,11 +7,11 @@
 #
 # Format, read by the importer:
 # - jenis_unit: unit types and the types each may sit under (reference data, not history).
-# - orang: persons. Titles listed here are their first titles; later titles are change items.
 # - perubahan: change sets in date order. Each has an effective date (tanggal), the precision of
 #   that date (hari | bulan | tahun; for bulan and tahun, tanggal is the first day of the period),
 #   a basis (dasar: jenis sk | bukti_lain | tidak_terdokumentasi, with keterangan), a route, and items.
-#   Items refer to units, positions and persons by their ref in this file.
+#   Items refer to units, positions and persons by their ref in this file. A person is recorded
+#   (catat_orang) in the change set where they first appear; titles given there are their first.
 #   `sampai` is the last day a holding or absence lasts, inclusive.
 
 jenis_unit:
@@ -20,24 +20,6 @@ jenis_unit:
   - {kode: lembaga, nama: Lembaga, induk: [institusi]}
   - {kode: bagian, nama: Bagian, induk: [institusi]}
   - {kode: prodi, nama: Program Studi, induk: [institusi]}
-
-orang:
-  - {ref: yudi, jenis: eksternal, nama: Yudi Contoh}
-  - {ref: hadi, jenis: eksternal, nama: Hadi Contoh, gelar_depan: Dr., gelar_belakang: M.M.}
-  - {ref: eko, jenis: pegawai, nama: Eko Contoh, gelar_belakang: M.T., nip: T-0001}
-  - {ref: rina, jenis: pegawai, nama: Rina Contoh, gelar_belakang: M.Kom., nip: T-0002}
-  - {ref: budi, jenis: pegawai, nama: Budi Contoh, gelar_belakang: M.Kom., nip: T-0003}
-  - {ref: sari, jenis: pegawai, nama: Sari Contoh, gelar_belakang: M.Kom., nip: T-0004}
-  - {ref: dedi, jenis: pegawai, nama: Dedi Contoh, gelar_belakang: M.Kom., nip: T-0005}
-  - {ref: lina, jenis: pegawai, nama: Lina Contoh, gelar_belakang: S.Kom., nip: T-0006}
-  - {ref: tono, jenis: pegawai, nama: Tono Contoh, gelar_belakang: S.E., nip: T-0007}
-  - {ref: wati, jenis: pegawai, nama: Wati Contoh, gelar_belakang: S.Psi., nip: T-0008}
-  - {ref: joko, jenis: pegawai, nama: Joko Contoh, gelar_belakang: S.Kom., nip: T-0009}
-  - {ref: maya, jenis: pegawai, nama: Maya Contoh, gelar_belakang: S.I.P., nip: T-0010}
-  - {ref: agus, jenis: pegawai, nama: Agus Contoh, gelar_belakang: M.Kom., nip: T-0011}
-  - {ref: nina, jenis: pegawai, nama: Nina Contoh, gelar_belakang: S.Kom., nip: T-0012}
-  - {ref: fajar, jenis: pegawai, nama: Fajar Contoh, gelar_belakang: M.Kom., nip: T-0013}
-  - {ref: dewi, jenis: pegawai, nama: Dewi Contoh, gelar_belakang: M.Kom., nip: T-0014}
 
 perubahan:
   # E1. Founding under the predecessor names. Personnel of that era are known only from memory.
@@ -51,7 +33,7 @@ perubahan:
       - {jenis: dirikan_unit, ref: stmik, jenis_unit: institusi, kode: STMIK-BC, nama: STMIK Bahari Contoh, induk: ybc}
       - {jenis: dirikan_unit, ref: ti, jenis_unit: prodi, kode: TI, nama: Teknik Informatika, induk: stmik}
       - {jenis: dirikan_jabatan, ref: ketua_ybc, unit: ybc, kode: KETUA-YBC, nama: Ketua Yayasan Bahari Contoh}
-      - {jenis: dirikan_jabatan, ref: ketua, unit: stmik, kode: KETUA, nama: Ketua, atasan: ketua_ybc, kode_tawqi: ketua}
+      - {jenis: dirikan_jabatan, ref: ketua, unit: stmik, kode: KETUA, nama: Ketua, atasan: ketua_ybc, kode_tawqi: ketua, periode_maks: 2}
       - {jenis: dirikan_jabatan, ref: kps_ti, unit: ti, kode: KPS-TI, nama: Koordinator Program Studi Teknik Informatika, atasan: ketua, kode_tawqi: kaprodi.ti}
 
   - judul: Pejabat masa STMIK Bahari Contoh
@@ -60,6 +42,8 @@ perubahan:
     dasar: {jenis: tidak_terdokumentasi, keterangan: "Diketahui dari keterangan pengelola lama; SK pengangkatan tidak ditemukan"}
     rute: impor
     item:
+      - {jenis: catat_orang, ref: yudi, jenis_orang: eksternal, nama: Yudi Contoh, email: yudi@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: eko, jenis_orang: pegawai, nama: Eko Contoh, gelar_belakang: M.T., nip: T-0001, email: eko@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: angkat, jabatan: ketua_ybc, orang: yudi, status: definitif}
       - {jenis: angkat, jabatan: ketua, orang: eko, status: definitif}
 
@@ -87,6 +71,7 @@ perubahan:
     dasar: {jenis: bukti_lain, keterangan: "Akta yayasan, salinan pada yayasan"}
     rute: impor
     item:
+      - {jenis: catat_orang, ref: hadi, jenis_orang: eksternal, nama: Hadi Contoh, gelar_depan: Dr., gelar_belakang: M.M., email: hadi@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: angkat, jabatan: ketua_ytc, orang: hadi, status: definitif}
 
   # E3. First term of the Ketua under the new foundation.
@@ -96,6 +81,7 @@ perubahan:
     dasar: {jenis: sk, keterangan: "SK Yayasan tentang pengangkatan Ketua"}
     rute: impor
     item:
+      - {jenis: catat_orang, ref: rina, jenis_orang: pegawai, nama: Rina Contoh, gelar_belakang: M.Kom., nip: T-0002, email: rina@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: angkat, jabatan: ketua, orang: rina, status: definitif, sampai: 2025-03-31}
 
   - judul: Pembukaan Program Studi Sistem Informasi
@@ -108,14 +94,27 @@ perubahan:
       - {jenis: dirikan_jabatan, ref: kps_si, unit: si, kode: KPS-SI, nama: Koordinator Program Studi Sistem Informasi, atasan: ketua, kode_tawqi: kaprodi.si}
 
   # E4, E5 (first version), E7, E8, E13. The SOTK and its appointments, one batch in one month.
+  # The statute's Plh order for the Ketua (Pasal 10) and the acting policy are recorded here.
   - judul: Struktur Organisasi dan Tata Kerja STMIK Tazkia
     tanggal: 2024-02-01
     presisi: bulan
     dasar: {jenis: sk, keterangan: "SK Ketua tentang SOTK dan SK pengangkatan pejabatnya, Februari 2024"}
     rute: impor
     item:
+      - {jenis: catat_orang, ref: budi, jenis_orang: pegawai, nama: Budi Contoh, gelar_belakang: M.Kom., nip: T-0003, email: budi@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: sari, jenis_orang: pegawai, nama: Sari Contoh, gelar_belakang: M.Kom., nip: T-0004, email: sari@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: dedi, jenis_orang: pegawai, nama: Dedi Contoh, gelar_belakang: M.Kom., nip: T-0005, email: dedi@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: lina, jenis_orang: pegawai, nama: Lina Contoh, gelar_belakang: S.Kom., nip: T-0006, email: lina@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: tono, jenis_orang: pegawai, nama: Tono Contoh, gelar_belakang: S.E., nip: T-0007, email: tono@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: wati, jenis_orang: pegawai, nama: Wati Contoh, gelar_belakang: S.Psi., nip: T-0008, email: wati@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: joko, jenis_orang: pegawai, nama: Joko Contoh, gelar_belakang: S.Kom., nip: T-0009, email: joko@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: maya, jenis_orang: pegawai, nama: Maya Contoh, gelar_belakang: S.I.P., nip: T-0010, email: maya@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: agus, jenis_orang: pegawai, nama: Agus Contoh, gelar_belakang: M.Kom., nip: T-0011, email: agus@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: nina, jenis_orang: pegawai, nama: Nina Contoh, gelar_belakang: S.Kom., nip: T-0012, email: nina@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: dirikan_jabatan, ref: wk1, unit: stmik, kode: WK1, nama: "Wakil Ketua I (Akademik, Kerjasama dan Kemahasiswaan)", atasan: ketua, kode_tawqi: wk1}
       - {jenis: dirikan_jabatan, ref: wk2, unit: stmik, kode: WK2, nama: "Wakil Ketua II (Sarana Prasarana, Administrasi Umum dan Keuangan)", atasan: ketua, kode_tawqi: wk2}
+      - {jenis: tetapkan_urutan_plh, jabatan: ketua, pengganti: [wk1, wk2]}
+      - {jenis: ubah_kebijakan_pelaksana, batas_hari_plh: 30}
       - {jenis: ubah_garis_lapor, jabatan: kps_ti, atasan: wk1}
       - {jenis: ubah_garis_lapor, jabatan: kps_si, atasan: wk1}
       - {jenis: dirikan_unit, ref: humas, jenis_unit: bagian, kode: HUMAS, nama: Sekretariat Humas dan Protokoler, induk: stmik}
@@ -152,6 +151,8 @@ perubahan:
     dasar: {jenis: sk, keterangan: "SK Ketua tentang pembentukan LPM. SOTK bulan yang sama menyebutnya Bagian Penjaminan Mutu; dicatat sebagai lembaga sesuai SK pembentukannya"}
     rute: impor
     item:
+      - {jenis: catat_orang, ref: fajar, jenis_orang: pegawai, nama: Fajar Contoh, gelar_belakang: M.Kom., nip: T-0013, email: fajar@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: catat_orang, ref: dewi, jenis_orang: pegawai, nama: Dewi Contoh, gelar_belakang: M.Kom., nip: T-0014, email: dewi@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: dirikan_unit, ref: lpm, jenis_unit: lembaga, kode: LPM, nama: Lembaga Penjaminan Mutu, induk: stmik}
       - {jenis: dirikan_jabatan, ref: kepala_lpm, unit: lpm, kode: KEPALA-LPM, nama: Kepala Lembaga Penjaminan Mutu, atasan: ketua}
       - {jenis: dirikan_jabatan, ref: sekretaris_lpm, unit: lpm, kode: SEKRETARIS-LPM, nama: Sekretaris Lembaga Penjaminan Mutu, atasan: kepala_lpm}
@@ -241,7 +242,3 @@ perubahan:
     rute: impor
     item:
       - {jenis: ubah_gelar, orang: budi, gelar_depan: Dr., gelar_belakang: M.Kom.}
-
-# Acting policy in force (ORG-12f).
-kebijakan_pelaksana:
-  - {mulai: 2024-02-01, batas_hari_plh: 30}

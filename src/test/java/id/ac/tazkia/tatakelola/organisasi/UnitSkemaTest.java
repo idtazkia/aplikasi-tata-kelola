@@ -173,8 +173,8 @@ class UnitSkemaTest {
     void dasarPerubahanWajibDiisi() {
         ditolakOleh("perubahan_keterangan_dasar_isi", () -> jdbc.update("""
             insert into perubahan (id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar,
-                                   keterangan_dasar, rute)
-            values (?, 'Uji', '2027-01-01', 'hari', 'tidak_terdokumentasi', ' ', 'persetujuan')""",
+                                   keterangan_dasar, rute, status)
+            values (?, 'Uji', '2027-01-01', 'hari', 'tidak_terdokumentasi', ' ', 'persetujuan', 'draf')""",
             UUID.randomUUID()));
     }
 

@@ -1,0 +1,81 @@
+package id.ac.tazkia.tatakelola.organisasi;
+
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * One instruction in a change set (ORG-21). A draft stores its items as JSON; they reach the
+ * fact tables only when the change set is previewed or enacted ({@link PenerapanItem}).
+ *
+ * <p>Every item takes effect on its change set's effective date. Items that create a unit or a
+ * position carry the new identity ({@code id}), so later items in the same change set can refer
+ * to it. {@code sampai} is the last day a holding or absence lasts, inclusive; null for no end.
+ */
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "jenis")
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = ItemPerubahan.CatatOrang.class, name = "catat_orang"),
+    @JsonSubTypes.Type(value = ItemPerubahan.DirikanUnit.class, name = "dirikan_unit"),
+    @JsonSubTypes.Type(value = ItemPerubahan.GantiNamaUnit.class, name = "ganti_nama_unit"),
+    @JsonSubTypes.Type(value = ItemPerubahan.PindahUnit.class, name = "pindah_unit"),
+    @JsonSubTypes.Type(value = ItemPerubahan.BubarkanUnit.class, name = "bubarkan_unit"),
+    @JsonSubTypes.Type(value = ItemPerubahan.DirikanJabatan.class, name = "dirikan_jabatan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.GantiNamaJabatan.class, name = "ganti_nama_jabatan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.PindahJabatan.class, name = "pindah_jabatan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.UbahGarisLapor.class, name = "ubah_garis_lapor"),
+    @JsonSubTypes.Type(value = ItemPerubahan.HapusJabatan.class, name = "hapus_jabatan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.TetapkanUrutanPlh.class, name = "tetapkan_urutan_plh"),
+    @JsonSubTypes.Type(value = ItemPerubahan.Angkat.class, name = "angkat"),
+    @JsonSubTypes.Type(value = ItemPerubahan.Akhiri.class, name = "akhiri"),
+    @JsonSubTypes.Type(value = ItemPerubahan.CatatKetidakhadiran.class, name = "catat_ketidakhadiran"),
+    @JsonSubTypes.Type(value = ItemPerubahan.UbahGelar.class, name = "ubah_gelar"),
+    @JsonSubTypes.Type(value = ItemPerubahan.UbahKebijakanPelaksana.class, name = "ubah_kebijakan_pelaksana"),
+})
+public sealed interface ItemPerubahan {
+
+    /**
+     * Records a person (ORG-10 to ORG-10b) with their titles from the effective date. The person has
+     * no period of their own: what has history is their titles and their holdings.
+     * {@code jenisOrang}: pegawai or eksternal.
+     */
+    record CatatOrang(UUID id, String jenisOrang, String nama, String email, String ponsel, String nip, String nidn,
+                      String gelarDepan, String gelarBelakang) implements ItemPerubahan {}
+
+    record DirikanUnit(UUID id, String jenisUnit, String kode, String nama, UUID induk, List<UUID> pendahulu)
+        implements ItemPerubahan {}
+
+    record GantiNamaUnit(UUID unit, String kode, String nama) implements ItemPerubahan {}
+
+    record PindahUnit(UUID unit, UUID induk) implements ItemPerubahan {}
+
+    record BubarkanUnit(UUID unit) implements ItemPerubahan {}
+
+    /** {@code periodeMaks}: consecutive terms allowed by the statute; null where it sets none (ORG-15). */
+    record DirikanJabatan(UUID id, UUID unit, String kode, String nama, UUID atasan, String kodeTawqi, Integer periodeMaks)
+        implements ItemPerubahan {}
+
+    record GantiNamaJabatan(UUID jabatan, String kode, String nama) implements ItemPerubahan {}
+
+    record PindahJabatan(UUID jabatan, UUID unit) implements ItemPerubahan {}
+
+    record UbahGarisLapor(UUID jabatan, UUID atasan) implements ItemPerubahan {}
+
+    record HapusJabatan(UUID jabatan) implements ItemPerubahan {}
+
+    /** Positions that stand in as Plh for {@code jabatan}, in order (ORG-12b). */
+    record TetapkanUrutanPlh(UUID jabatan, List<UUID> pengganti) implements ItemPerubahan {}
+
+    /** {@code status}: definitif, plt, or plh. */
+    record Angkat(UUID jabatan, UUID orang, String status, LocalDate sampai) implements ItemPerubahan {}
+
+    /** Ends the definitive or Plt holding of {@code orang} on {@code jabatan}. */
+    record Akhiri(UUID jabatan, UUID orang) implements ItemPerubahan {}
+
+    record CatatKetidakhadiran(UUID jabatan, UUID orang, LocalDate sampai) implements ItemPerubahan {}
+
+    record UbahGelar(UUID orang, String gelarDepan, String gelarBelakang) implements ItemPerubahan {}
+
+    record UbahKebijakanPelaksana(int batasHariPlh) implements ItemPerubahan {}
+}

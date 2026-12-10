@@ -1,0 +1,235 @@
+package id.ac.tazkia.tatakelola.organisasi;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Questions about the organization on a date (ORG-06, ORG-16 to ORG-20a, ORG-12c, ORG-15).
+ * Every answer is a range lookup {@code berlaku @> tanggal} across the period tables.
+ */
+@Service
+@Transactional(readOnly = true)
+public class KueriOrganisasi {
+
+    public record Nama(String kode, String nama) {}
+
+    /** One unit in the structure on a date; {@code indukId} null for the root. */
+    public record UnitStruktur(UUID unitId, UUID indukId, String jenis, String kode, String nama) {}
+
+    public record Pemegang(UUID orangId, String status, String namaLengkap, String sebutanJabatan) {}
+
+    public record JabatanOrang(UUID jabatanId, String kode, String nama, String status) {}
+
+    public record Jabatan(UUID jabatanId, String kode, String nama, UUID unitId) {}
+
+    /** A fact in effect whose basis is not a decree (ORG-20a). */
+    public record FaktaTanpaSk(String fakta, String keterangan, String jenisDasar, String keteranganDasar,
+                               String rute, UUID perubahanId) {}
+
+    public record Peringatan(String jenis, UUID jabatanId, UUID orangId, String pesan) {}
+
+    /** One entry of a unit's history, with the change set that made it (ORG-06, ORG-26). */
+    public record RiwayatUnit(String apa, String nilai, LocalDate mulai, String presisi, String perubahan,
+                              String jenisDasar, String keteranganDasar) {}
+
+    /** Proposed Plh: the position standing in and its holder (ORG-12b). */
+    public record UsulanPlh(UUID jabatanId, UUID orangId) {}
+
+    private final JdbcClient db;
+
+    KueriOrganisasi(JdbcClient db) {
+        this.db = db;
+    }
+
+    public List<UnitStruktur> struktur(LocalDate tanggal) {
+        return db.sql("""
+                select u.id, ui.induk_id, j.kode as jenis, un.kode, un.nama
+                from unit u
+                join jenis_unit j on j.id = u.jenis_unit_id
+                join unit_nama un on un.unit_id = u.id and un.berlaku @> :t
+                left join unit_induk ui on ui.unit_id = u.id and ui.berlaku @> :t
+                where u.berlaku @> :t
+                order by un.kode""")
+            .param("t", tanggal)
+            .query((rs, n) -> new UnitStruktur(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
+                rs.getString(3), rs.getString(4), rs.getString(5)))
+            .list();
+    }
+
+    public Optional<Nama> namaUnitPada(UUID unit, LocalDate tanggal) {
+        return db.sql("select kode, nama from nama_unit_pada(?, ?)").params(unit, tanggal)
+            .query(Nama.class).optional();
+    }
+
+    public Optional<Nama> namaJabatanPada(UUID jabatan, LocalDate tanggal) {
+        return db.sql("select kode, nama from nama_jabatan_pada(?, ?)").params(jabatan, tanggal)
+            .query(Nama.class).optional();
+    }
+
+    /** Positions in effect on a date, with their unit then; the org chart adds {@link #atasanPada}. */
+    public List<Jabatan> jabatan(LocalDate tanggal) {
+        return db.sql("""
+                select j.id as jabatan_id, jn.kode, jn.nama, ju.unit_id
+                from jabatan j
+                join jabatan_nama jn on jn.jabatan_id = j.id and jn.berlaku @> :t
+                join jabatan_unit ju on ju.jabatan_id = j.id and ju.berlaku @> :t
+                where j.berlaku @> :t
+                order by jn.kode""")
+            .param("t", tanggal).query(Jabatan.class).list();
+    }
+
+    public Optional<UUID> unitJabatanPada(UUID jabatan, LocalDate tanggal) {
+        return db.sql("select unit_id from jabatan_unit where jabatan_id = ? and berlaku @> ?::date")
+            .params(jabatan, tanggal).query(UUID.class).optional();
+    }
+
+    public Optional<UUID> atasanPada(UUID jabatan, LocalDate tanggal) {
+        return db.sql("select atasan_id from garis_lapor where jabatan_id = ? and berlaku @> ?::date")
+            .params(jabatan, tanggal).query(UUID.class).optional();
+    }
+
+    /** Holders on a date as they are printed (ORG-16, ORG-12e, design D1). */
+    public List<Pemegang> pemegangPada(UUID jabatan, LocalDate tanggal) {
+        return db.sql("select orang_id, status, nama_lengkap, sebutan_jabatan from pemegang_jabatan_pada(?, ?)")
+            .params(jabatan, tanggal).query(Pemegang.class).list();
+    }
+
+    public List<JabatanOrang> jabatanOrangPada(UUID orang, LocalDate tanggal) {
+        return db.sql("""
+                select p.jabatan_id, jn.kode, jn.nama, p.status
+                from pemegang_jabatan p
+                join jabatan_nama jn on jn.jabatan_id = p.jabatan_id and jn.berlaku @> :t
+                where p.orang_id = :o and p.berlaku @> :t
+                order by jn.kode""")
+            .param("o", orang).param("t", tanggal).query(JabatanOrang.class).list();
+    }
+
+    /** Positions in effect without a definitive or Plt holder (ORG-18). */
+    public List<Jabatan> jabatanKosong(LocalDate tanggal) {
+        return jabatan(tanggal).stream()
+            .filter(j -> db.sql("""
+                    select count(*) from pemegang_jabatan
+                    where jabatan_id = ? and status <> 'plh' and berlaku @> ?::date""")
+                .params(j.jabatanId(), tanggal).query(Integer.class).single() == 0)
+            .toList();
+    }
+
+    /**
+     * Facts in effect on a date whose basis is other evidence or undocumented (ORG-20a): units,
+     * positions, holdings, each described with the names valid on that date.
+     */
+    public List<FaktaTanpaSk> faktaTanpaSk(LocalDate tanggal, boolean hanyaImpor) {
+        return db.sql("""
+                with fakta as (
+                    select 'unit' as fakta, un.nama as keterangan, un.perubahan_buka
+                    from unit_nama un where un.berlaku @> :t
+                    union all
+                    select 'jabatan', jn.nama, jn.perubahan_buka
+                    from jabatan_nama jn where jn.berlaku @> :t
+                    union all
+                    select 'pemegang', o.nama || ' sebagai ' || jn.nama || ' (' || p.status || ')', p.perubahan_buka
+                    from pemegang_jabatan p
+                    join orang o on o.id = p.orang_id
+                    join jabatan_nama jn on jn.jabatan_id = p.jabatan_id and jn.berlaku @> :t
+                    where p.berlaku @> :t
+                )
+                select f.fakta, f.keterangan, c.jenis_dasar, c.keterangan_dasar, c.rute, c.id as perubahan_id
+                from fakta f join perubahan c on c.id = f.perubahan_buka
+                where c.jenis_dasar <> 'sk' and (not :impor or c.rute = 'impor')
+                order by f.fakta, f.keterangan""")
+            .param("t", tanggal).param("impor", hanyaImpor)
+            .query(FaktaTanpaSk.class).list();
+    }
+
+    /**
+     * Policy warnings on a date (ORG-12c, ORG-15): a Plh holding longer than the acting policy in
+     * force when it began, and a definitive holding that makes more consecutive terms than the
+     * position allows. Warnings are reported, never refused (review R9).
+     */
+    public List<Peringatan> peringatan(LocalDate tanggal) {
+        List<Peringatan> plh = db.sql("""
+                select p.jabatan_id, p.orang_id,
+                       format('Plh %s hari, melebihi batas %s hari', upper(p.berlaku) - lower(p.berlaku), k.batas_hari_plh)
+                from pemegang_jabatan p
+                join kebijakan_pelaksana k on k.berlaku @> lower(p.berlaku)
+                where p.status = 'plh' and p.berlaku @> :t
+                  and upper(p.berlaku) - lower(p.berlaku) > k.batas_hari_plh""")
+            .param("t", tanggal)
+            .query((rs, n) -> new Peringatan("plh_melebihi_batas", rs.getObject(1, UUID.class),
+                rs.getObject(2, UUID.class), rs.getString(3)))
+            .list();
+        List<Peringatan> periode = db.sql("""
+                with recursive rantai(id, jabatan_id, orang_id, berlaku, ke) as (
+                    select p.id, p.jabatan_id, p.orang_id, p.berlaku, 1
+                    from pemegang_jabatan p
+                    where p.status = 'definitif'
+                      and not exists (select 1 from pemegang_jabatan s
+                                      where s.jabatan_id = p.jabatan_id and s.orang_id = p.orang_id
+                                        and s.status = 'definitif' and upper(s.berlaku) = lower(p.berlaku))
+                    union all
+                    select p.id, p.jabatan_id, p.orang_id, p.berlaku, r.ke + 1
+                    from rantai r join pemegang_jabatan p
+                      on p.jabatan_id = r.jabatan_id and p.orang_id = r.orang_id and p.status = 'definitif'
+                     and lower(p.berlaku) = upper(r.berlaku)
+                )
+                select r.jabatan_id, r.orang_id, format('periode berturut-turut ke-%s, batas %s', r.ke, j.periode_maks)
+                from rantai r join jabatan j on j.id = r.jabatan_id
+                where r.berlaku @> :t and j.periode_maks is not null and r.ke > j.periode_maks""")
+            .param("t", tanggal)
+            .query((rs, n) -> new Peringatan("periode_melebihi_batas", rs.getObject(1, UUID.class),
+                rs.getObject(2, UUID.class), rs.getString(3)))
+            .list();
+        return java.util.stream.Stream.concat(plh.stream(), periode.stream()).toList();
+    }
+
+    /**
+     * The Plh to propose for an absence from {@code mulai} to {@code sampai} (ORG-12b): the first
+     * position in the order in force whose holder is not absent during that time.
+     */
+    public Optional<UsulanPlh> usulanPlh(UUID jabatan, LocalDate mulai, LocalDate sampai) {
+        return db.sql("""
+                select u.pengganti_id, p.orang_id
+                from urutan_plh u
+                join pemegang_jabatan p on p.jabatan_id = u.pengganti_id and p.status <> 'plh'
+                     and p.berlaku @> daterange(:m, :s, '[]')
+                where u.jabatan_id = :j and u.berlaku @> :m
+                  and not exists (select 1 from ketidakhadiran k
+                                  where k.pemegang_jabatan_id = p.id and k.berlaku && daterange(:m, :s, '[]'))
+                order by u.urutan
+                limit 1""")
+            .param("j", jabatan).param("m", mulai).param("s", sampai)
+            .query((rs, n) -> new UsulanPlh(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
+            .optional();
+    }
+
+    /** Units this unit continues (ORG-06b). */
+    public List<UUID> pendahulu(UUID unit) {
+        return db.sql("select pendahulu_id from unit_pendahulu where unit_id = ?").param(unit).query(UUID.class).list();
+    }
+
+    /** Units that continue this unit (ORG-06b). */
+    public List<UUID> penerus(UUID unit) {
+        return db.sql("select unit_id from unit_pendahulu where pendahulu_id = ?").param(unit).query(UUID.class).list();
+    }
+
+    /** Names and parents of a unit over time, each with the change set and basis behind it. */
+    public List<RiwayatUnit> riwayatUnit(UUID unit) {
+        return db.sql("""
+                select 'nama' as apa, un.nama as nilai, lower(un.berlaku) as mulai, c.presisi_tanggal as presisi,
+                       c.judul as perubahan, c.jenis_dasar, c.keterangan_dasar
+                from unit_nama un join perubahan c on c.id = un.perubahan_buka where un.unit_id = :u
+                union all
+                select 'induk', n.nama, lower(ui.berlaku), c.presisi_tanggal, c.judul, c.jenis_dasar, c.keterangan_dasar
+                from unit_induk ui
+                join perubahan c on c.id = ui.perubahan_buka
+                join unit_nama n on n.unit_id = ui.induk_id and n.berlaku @> lower(ui.berlaku)
+                where ui.unit_id = :u
+                order by 3, 1""")
+            .param("u", unit).query(RiwayatUnit.class).list();
+    }
+}
