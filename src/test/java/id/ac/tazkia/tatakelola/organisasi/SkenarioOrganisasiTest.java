@@ -42,8 +42,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * The scenarios of docs/modules/01-organization/test-scenarios.md, against the services. Each
- * test is named after its scenario and starts from the imported fabricated history. The approval
- * scenarios (TS-45 to TS-51) wait for the Access module.
+ * test is named after its scenario and starts from the imported fabricated history. Change sets on
+ * the approval route go through their steps ({@link PersetujuanUji}); the approval scenarios
+ * (TS-45 to TS-51) are in SkenarioPersetujuanTest.
  */
 @SpringBootTest
 @Import(TestcontainersConfig.class)
@@ -61,6 +62,8 @@ class SkenarioOrganisasiTest {
     KueriOrganisasi kueri;
     @Autowired
     JenisUnitRepository jenisUnit;
+    @Autowired
+    LayananPersetujuan persetujuan;
 
     ImporSejarah.Hasil h;
 
@@ -84,7 +87,7 @@ class SkenarioOrganisasiTest {
     }
 
     UUID berlakukan(String judul, String tanggal, ItemPerubahan... item) {
-        return perubahan.berlakukanLangsung(cs(judul, tanggal), List.of(item));
+        return new PersetujuanUji(db, perubahan, persetujuan).berlakukan(cs(judul, tanggal), List.of(item));
     }
 
     static void ditolak(String aturan, ThrowingCallable aksi) {
@@ -104,6 +107,10 @@ class SkenarioOrganisasiTest {
         return kueri.struktur(t(tanggal)).stream().filter(u -> u.unitId().equals(id(ref))).findFirst().orElseThrow();
     }
 
+    UUID berjudul(String judul) {
+        return db.sql("select id from perubahan where judul = ?").param(judul).query(UUID.class).single();
+    }
+
     int jumlahPerubahan() {
         return db.sql("select count(*) from perubahan").query(Integer.class).single();
     }
@@ -113,10 +120,10 @@ class SkenarioOrganisasiTest {
 
         @Test
         void ts01SejarahDiimporPadaRuteImpor() {
-            assertThat(h.perubahan()).hasSize(16);
+            assertThat(h.perubahan()).hasSize(18);
             assertThat(db.sql("select distinct rute from perubahan").query(String.class).list()).containsExactly("impor");
             assertThat(db.sql("select distinct status from perubahan").query(String.class).list()).containsExactly("diberlakukan");
-            Perubahan sotk = perubahan.baca(h.perubahan().get(6));
+            Perubahan sotk = perubahan.baca(berjudul("Struktur Organisasi dan Tata Kerja STMIK Tazkia"));
             assertThat(sotk.judul()).startsWith("Struktur Organisasi");
             assertThat(sotk.presisiTanggal()).isEqualTo("bulan");
             assertThat(sotk.jenisDasar()).isEqualTo("sk");
@@ -382,8 +389,8 @@ class SkenarioOrganisasiTest {
 
         @Test
         void ts31TanggalDitampilkanSesuaiPresisi() {
-            Perubahan sekprodi = perubahan.baca(h.perubahan().get(10));
-            Perubahan sotk = perubahan.baca(h.perubahan().get(6));
+            Perubahan sekprodi = perubahan.baca(berjudul("Sekretaris Program Studi"));
+            Perubahan sotk = perubahan.baca(berjudul("Struktur Organisasi dan Tata Kerja STMIK Tazkia"));
             assertThat(TanggalBerpresisi.format(sekprodi.tanggalBerlaku(), sekprodi.presisiTanggal())).isEqualTo("2026");
             assertThat(TanggalBerpresisi.format(sotk.tanggalBerlaku(), sotk.presisiTanggal())).isEqualTo("Februari 2024");
         }
@@ -423,7 +430,8 @@ class SkenarioOrganisasiTest {
         @Test
         void ts34PemberlakuanMengubahMulaiTanggalBerlaku() {
             UUID cs = drafSdm();
-            perubahan.berlakukan(cs);
+            ditolak("perlu_persetujuan", () -> perubahan.berlakukan(cs));
+            new PersetujuanUji(db, perubahan, persetujuan).setujuiSemua(cs);
             assertThat(namaUnit("sdm", "2026-12-31")).isEqualTo("Bagian Sumber Daya Manusia");
             assertThat(namaUnit("sdm", "2027-01-01")).isEqualTo("Bagian Kepegawaian");
             ditolak("perubahan_bukan_draf", () -> perubahan.berlakukan(cs));

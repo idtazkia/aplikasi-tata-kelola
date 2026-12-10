@@ -18,10 +18,11 @@ public final class DataUji {
     private DataUji() {
     }
 
-    /** Empties every table. For tests whose writes commit (the services, the browser tests). */
+    /** Empties every table and puts the clock back. For tests whose writes commit (the services, the browser tests). */
     public static void kosongkan(JdbcClient db) {
+        JamUji.reset();
         db.sql("""
-            truncate jejak, blokir_masuk, peran_orang, koreksi, kebijakan_pelaksana, ketidakhadiran,
+            truncate pemberitahuan, langkah_persetujuan, rute_persetujuan, jejak, blokir_masuk, peran_orang, koreksi, kebijakan_pelaksana, ketidakhadiran,
                      pemegang_jabatan, urutan_plh, garis_lapor, jabatan_unit, jabatan_nama, jabatan, orang_gelar,
                      unit_pendahulu, unit_induk, unit_nama, unit, aturan_induk, jenis_unit, item_perubahan,
                      perubahan, akun, orang""").update();

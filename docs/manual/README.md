@@ -7,14 +7,17 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Masuk dan Akses Saya](01-masuk.md) | Masuk dengan akun Google institusi, pesan penolakan, halaman Akses Saya, keluar | Semua pegawai |
 | [Struktur Organisasi](02-struktur.md) | Struktur pada suatu tanggal, halaman unit dan orang, fakta tanpa SK | Semua pegawai |
 | [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, memblokir akses, jejak audit | Administrator sistem |
+| [Perubahan Struktur](04-perubahan.md) | Menyusun perubahan dari SK, mengajukan, mencatat putusan yayasan, rute persetujuan | Administrator data organisasi |
+| [Persetujuan Perubahan](05-persetujuan.md) | Tugas persetujuan, menyetujui, mengembalikan, menolak, pemberitahuan | Pejabat pada rute persetujuan |
 
-Bab untuk administrator data organisasi (menyusun perubahan dari SK, impor sejarah, koreksi salah input) ditulis setelah alur persetujuan perubahan selesai dibangun.
+Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 
 ## Peran
 
 | Peran | Wewenang |
 |---|---|
 | Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Melihat data pribadinya sendiri |
+| Pejabat pada rute persetujuan | Mengusulkan, mempertimbangkan, atau memutuskan perubahan sesuai jabatan yang dijalankan hari ini. Wewenang ini mengikuti pemegang jabatan, tanpa pemberian peran |
 | Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Melihat data pribadi semua pegawai |
 | Administrator sistem | Memberi dan mencabut peran, memblokir akses, membaca jejak audit |
 

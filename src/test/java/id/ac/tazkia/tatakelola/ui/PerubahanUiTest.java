@@ -8,7 +8,9 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.ItemPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.PersetujuanUji;
 import id.ac.tazkia.tatakelola.organisasi.Perubahan;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,6 +40,8 @@ class PerubahanUiTest extends SejarahUiTestBase {
 
     @Autowired
     LayananPerubahan perubahan;
+    @Autowired
+    LayananPersetujuan persetujuan;
 
     UUID draf(String judul, ItemPerubahan... item) {
         UUID id = perubahan.buatDraf(new Perubahan(null, judul, LocalDate.of(2027, 1, 1), "hari", "sk", "SK uji", "persetujuan"));
@@ -129,8 +133,8 @@ class PerubahanUiTest extends SejarahUiTestBase {
     @Test
     void ts43OrangSalahInputDihapus() {
         UUID salah = Uuid7.baru();
-        perubahan.berlakukanLangsung(new Perubahan(null, "Salah input", LocalDate.of(2027, 1, 1), "hari", "bukti_lain",
-                "Formulir pegawai", "persetujuan"),
+        new PersetujuanUji(db, perubahan, persetujuan).berlakukan(new Perubahan(null, "Salah input",
+                LocalDate.of(2027, 1, 1), "hari", "bukti_lain", "Formulir pegawai", "persetujuan"),
             List.of(new ItemPerubahan.CatatOrang(salah, "pegawai", "Salah Contoh", "salah@contoh.invalid",
                 "000-0000-0000", "T-0999", null, null, null)));
         page.navigate(url("/organisasi/orang/" + salah));

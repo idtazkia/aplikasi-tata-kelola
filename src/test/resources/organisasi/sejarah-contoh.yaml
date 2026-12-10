@@ -20,6 +20,7 @@ jenis_unit:
   - {kode: lembaga, nama: Lembaga, induk: [institusi]}
   - {kode: bagian, nama: Bagian, induk: [institusi]}
   - {kode: prodi, nama: Program Studi, induk: [institusi]}
+  - {kode: senat, nama: Senat, induk: [institusi]}
 
 perubahan:
   # E1. Founding under the predecessor names. Personnel of that era are known only from memory.
@@ -160,6 +161,35 @@ perubahan:
       - {jenis: angkat, jabatan: kepala_lpm, orang: fajar, status: definitif, sampai: 2029-02-14}
       - {jenis: angkat, jabatan: sekretaris_lpm, orang: dewi, status: definitif, sampai: 2029-02-14}
       - {jenis: angkat, jabatan: operator_pddikti, orang: joko, status: definitif, sampai: 2029-02-14}
+
+  # The Senate (statute Pasal 9, 17, 22), represented by the position that records its decisions.
+  - judul: Pembentukan Senat STMIK Tazkia
+    tanggal: 2024-03-01
+    presisi: hari
+    dasar: {jenis: sk, keterangan: "SK Ketua tentang pembentukan Senat"}
+    rute: impor
+    item:
+      - {jenis: catat_orang, ref: gita, jenis_orang: pegawai, nama: Gita Contoh, gelar_belakang: M.Kom., nip: T-0015, email: gita@contoh.invalid, ponsel: "000-0000-0000"}
+      - {jenis: dirikan_unit, ref: senat, jenis_unit: senat, kode: SENAT, nama: Senat STMIK Tazkia, induk: stmik}
+      - {jenis: dirikan_jabatan, ref: ketua_senat, unit: senat, kode: KETUA-SENAT, nama: Ketua Senat}
+      - {jenis: angkat, jabatan: ketua_senat, orang: gita, status: definitif, sampai: 2028-02-29}
+
+  # Approval routes of the statute (ORG-25b): the Ketua proposes, the Foundation decides (Pasal 7);
+  # appointments to the positions of Pasal 9, 17 and 22 also go to the Senate.
+  - judul: Rute persetujuan menurut Statuta
+    tanggal: 2024-03-01
+    presisi: hari
+    dasar: {jenis: sk, keterangan: "Statuta STMIK Tazkia Pasal 7, 9, 17, 22"}
+    rute: impor
+    item:
+      - {jenis: tetapkan_rute, jenis_item: [catat_orang, dirikan_unit, ganti_nama_unit, pindah_unit, bubarkan_unit, dirikan_jabatan, ganti_nama_jabatan, pindah_jabatan, ubah_garis_lapor, hapus_jabatan, tetapkan_urutan_plh, angkat, akhiri, catat_ketidakhadiran, ubah_gelar, ubah_kebijakan_pelaksana, tetapkan_rute], usul: ketua, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: ketua, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: wk1, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: wk2, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: kps_si, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: kps_ti, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: kabag_lab, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
+      - {jenis: tetapkan_rute, jenis_item: [angkat], jabatan_sasaran: kepala_lppm, usul: ketua, pertimbangan: ketua_senat, putusan: ketua_ytc}
 
   # E8. The one-year term ended; the holder stayed without a new decree.
   - judul: Kepala Perpustakaan melanjutkan tanpa SK baru

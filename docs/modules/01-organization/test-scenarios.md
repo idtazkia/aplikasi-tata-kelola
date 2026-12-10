@@ -1,6 +1,6 @@
 # Module 1: Organization — test scenarios
 
-Written after the requirements review and before the services are implemented. Each scenario states what a user or another module does and what the application must answer, in the domain's terms; it names no tables or classes, so it can be checked by someone who does not program. Each becomes an automated test: first against the services, later through the pages. The service tests are `SkenarioOrganisasiTest`, one test per scenario named after its ID (TS-39 is checked inside TS-38); the approval scenarios wait for the Access module. The pages are tested by `OrganisasiUiTest` for the scenarios a page adds something to: the tree, the Plh prefix, warnings, the draft, preview and enactment, refusals in words naming the conflicting holder, the ordered choice of Plh stand-ins, corrections, and the import page.
+Written after the requirements review and before the services are implemented. Each scenario states what a user or another module does and what the application must answer, in the domain's terms; it names no tables or classes, so it can be checked by someone who does not program. Each becomes an automated test: first against the services, later through the pages. The service tests are `SkenarioOrganisasiTest`, one test per scenario named after its ID (TS-39 is checked inside TS-38); the approval scenarios are in `SkenarioPersetujuanTest`, where change sets on the approval route are submitted and every step decided. A fixed test clock (10 December 2026 09:00, Asia/Jakarta, movable per test) decides who exercises a position "today". The pages are tested by `OrganisasiUiTest` for the scenarios a page adds something to: the tree, the Plh prefix, warnings, the draft, preview, submission, and approval through the steps (the Ketua's proposal, then the administrator recording the Foundation's decree on its behalf), refusals in words naming the conflicting holder, the ordered choice of Plh stand-ins, corrections, and the import page.
 
 ## Starting point
 
@@ -103,7 +103,7 @@ Unless a scenario says otherwise, the application starts empty except for the un
 | TS-43 | ORG-20 | History | A person entered by mistake, holding nothing, is removed; then Joko Contoh is removed | Removed; refused, directing the user to end the holdings instead |
 | TS-44 | ORG-28 | History | Unit type "bagian" is deleted; then an unused type | Refused (units of that type exist); deleted |
 
-## Approval (built after the Access module)
+## Approval
 
 | ID | Covers | Given | When | Then |
 |---|---|---|---|---|
@@ -139,7 +139,7 @@ Every requirement maps to at least one scenario, or to the schema tests where th
 | ORG-16 to ORG-19 | TS-06, TS-11, TS-17 to TS-21, TS-39 | |
 | ORG-20, ORG-20a | TS-30, TS-43 | |
 | ORG-21 to ORG-25 | TS-02, TS-33 to TS-38 | |
-| ORG-25a to ORG-25g | TS-45 to TS-51 | After the Access module |
+| ORG-25a to ORG-25g | TS-45 to TS-51 | ORG-25a revised: the final approval enacts (design, section 4) |
 | ORG-25h | TS-01, TS-30 | |
 | ORG-26 | TS-07 | |
 | ORG-27, ORG-28 | TS-41, TS-42, TS-44 | |

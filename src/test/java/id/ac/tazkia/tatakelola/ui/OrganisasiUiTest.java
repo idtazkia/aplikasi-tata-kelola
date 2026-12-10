@@ -113,9 +113,32 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         assertThat(unit("SDM")).containsText("Bagian Sumber Daya Manusia");
 
         page.goBack();
+        assertThat(page.getByLabel("Rute persetujuan")).containsText("Ketua Yayasan Tazkia Cendekia");
+        assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Berlakukan"))).hasCount(0);
         page.onceDialog(d -> d.accept());
-        klik("Berlakukan");
-        assertThat(page.getByRole(AriaRole.STATUS)).containsText("diberlakukan");
+        klik("Ajukan");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("diajukan untuk persetujuan");
+        assertThat(page.getByLabel("Keputusan")).hasCount(0);
+
+        // TS-47 to TS-51 in the browser: the Ketua proposes, the administrator records the Foundation's decree.
+        Page rina = halamanLain();
+        masuk(rina, "rina@contoh.invalid");
+        rina.navigate(url("/persetujuan"));
+        rina.getByLabel("Tugas persetujuan").getByText("Bagian SDM menjadi Bagian Kepegawaian").click();
+        rina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Setujui")).click();
+        assertThat(rina.getByRole(AriaRole.STATUS)).containsText("Langkah disetujui");
+        // The test clock stands at 10 December 2026 09:00 in Jakarta; times are shown in that zone.
+        assertThat(rina.getByLabel("Langkah persetujuan")).containsText("Rina Contoh, sebagai Ketua, 10 Desember 2026 09:00");
+
+        page.navigate(url("/pemberitahuan"));
+        assertThat(page.locator("ul.pemberitahuan")).containsText("Ketua Yayasan Tazkia Cendekia");
+        page.navigate(url("/persetujuan"));
+        page.getByLabel("Tugas persetujuan").getByText("Bagian SDM menjadi Bagian Kepegawaian").click();
+        assertThat(page.getByLabel("Rujukan dokumen putusan")).hasAttribute("required", "");
+        page.getByLabel("Rujukan dokumen putusan").fill("SK Yayasan uji");
+        klik("Setujui");
+        assertThat(page.locator("dl.data")).containsText("Diberlakukan");
+        assertThat(page.getByLabel("Langkah persetujuan")).containsText("SK Yayasan uji");
         page.navigate(url("/organisasi?tanggal=2027-01-01"));
         assertThat(unit("SDM")).containsText("Bagian Kepegawaian");
     }
@@ -195,8 +218,8 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/impor"));
         page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
         klik("Impor");
-        assertThat(page.getByRole(AriaRole.STATUS)).containsText("16 perubahan diimpor");
-        assertThat(page.locator("table tbody tr")).hasCount(16);
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("18 perubahan diimpor");
+        assertThat(page.locator("table tbody tr")).hasCount(18);
     }
 
     private void buatDraf(String judul, String tanggal) {

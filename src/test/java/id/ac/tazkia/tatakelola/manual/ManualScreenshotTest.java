@@ -7,7 +7,18 @@ import com.microsoft.playwright.options.AriaRole;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.organisasi.ImporSejarah;
+import id.ac.tazkia.tatakelola.organisasi.ItemPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
+import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.PersetujuanUji;
+import id.ac.tazkia.tatakelola.organisasi.Perubahan;
+import com.microsoft.playwright.options.SelectOption;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.UUID;
 import id.ac.tazkia.tatakelola.ui.PlaywrightTestBase;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,6 +49,10 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     ImporSejarah impor;
     @Autowired
     LayananAkses akses;
+    @Autowired
+    LayananPerubahan perubahan;
+    @Autowired
+    LayananPersetujuan persetujuan;
 
     ImporSejarah.Hasil h;
 
@@ -119,5 +134,73 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/akses/jejak"));
         manualScreenshot("admin-sistem/jejak");
+    }
+
+    @Test
+    void perubahan() {
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        masuk("wati@contoh.invalid");
+        page.navigate(url("/perubahan"));
+        manualScreenshot("perubahan/daftar");
+
+        page.navigate(url("/perubahan/baru"));
+        page.getByLabel("Judul").fill("Bagian SDM menjadi Bagian Kepegawaian");
+        page.getByLabel("Tanggal berlaku").fill("2027-01-01");
+        page.getByLabel("Ketepatan tanggal").selectOption("hari");
+        page.getByLabel("Dasar", new Page.GetByLabelOptions().setExact(true)).selectOption("sk");
+        page.getByLabel("Keterangan dasar").fill("SK Ketua tentang perubahan nama Bagian SDM");
+        page.getByLabel("Rute").selectOption("persetujuan");
+        manualScreenshot("perubahan/baru");
+        klik("Buat draf");
+
+        page.getByLabel("Tambah butir").selectOption(new SelectOption().setLabel("Ganti nama unit"));
+        klik("Lanjut");
+        page.getByLabel("Unit").selectOption(new SelectOption().setLabel("Bagian Sumber Daya Manusia [SDM]"));
+        page.getByLabel("Kode baru").fill("SDM");
+        page.getByLabel("Nama baru").fill("Bagian Kepegawaian");
+        klik("Tambahkan");
+        assertThat(page.getByLabel("Rute persetujuan")).isVisible();
+        manualScreenshot("perubahan/draf");
+
+        page.onceDialog(d -> d.accept());
+        klik("Ajukan");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("diajukan");
+        manualScreenshot("perubahan/diajukan");
+
+        UUID id = UUID.fromString(page.url().replaceAll(".*/perubahan/([0-9a-f-]+).*", "$1"));
+        setujuiSebagai("rina", id);
+        page.reload();
+        page.getByLabel("Rujukan dokumen putusan").fill("Surat Yayasan Tazkia Cendekia tentang persetujuan perubahan nama");
+        manualScreenshot("perubahan/atas-nama");
+    }
+
+    @Test
+    void persetujuan() {
+        UUID id = perubahan.buatDraf(new Perubahan(null, "Bagian SDM menjadi Bagian Kepegawaian", LocalDate.of(2027, 1, 1),
+            "hari", "sk", "SK Ketua tentang perubahan nama Bagian SDM", "persetujuan"));
+        perubahan.tambahItem(id, new ItemPerubahan.GantiNamaUnit(h.id("sdm"), "SDM", "Bagian Kepegawaian"));
+        persetujuan.ajukan(id);
+
+        masuk("rina@contoh.invalid");
+        page.navigate(url("/persetujuan"));
+        manualScreenshot("persetujuan/tugas");
+
+        page.getByLabel("Tugas persetujuan").getByText("Bagian SDM menjadi Bagian Kepegawaian").click();
+        assertThat(page.getByLabel("Keputusan")).isVisible();
+        manualScreenshot("persetujuan/keputusan");
+
+        page.navigate(url("/pemberitahuan"));
+        manualScreenshot("persetujuan/pemberitahuan");
+    }
+
+    /** The holder approves their step through the service, as they would in their own browser. */
+    private void setujuiSebagai(String ref, UUID id) {
+        PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
+        UUID akun = uji.akun(h.id(ref));
+        Pengguna p = new Pengguna(akun, h.id(ref), ref, ref + "@contoh.invalid", Set.of());
+        Pelaku.sebagai(akun, () -> {
+            persetujuan.putuskan(id, "setuju", null, null, p);
+            return null;
+        });
     }
 }

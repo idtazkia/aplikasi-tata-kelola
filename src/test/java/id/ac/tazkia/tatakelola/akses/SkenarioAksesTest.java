@@ -13,6 +13,8 @@ import id.ac.tazkia.tatakelola.organisasi.ImporSejarah;
 import id.ac.tazkia.tatakelola.organisasi.ItemPerubahan;
 import id.ac.tazkia.tatakelola.organisasi.LayananKoreksi;
 import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
+import id.ac.tazkia.tatakelola.organisasi.PersetujuanUji;
 import id.ac.tazkia.tatakelola.organisasi.Perubahan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.io.IOException;
@@ -68,6 +70,8 @@ class SkenarioAksesTest {
     Jejak jejak;
     @Autowired
     Clock jam;
+    @Autowired
+    LayananPersetujuan persetujuan;
 
     ImporSejarah.Hasil h;
     UUID pemasang;
@@ -220,7 +224,7 @@ class SkenarioAksesTest {
     @Test
     void ta24OrangYangPernahMasukTidakDihapusSebagaiSalahInput() {
         UUID rudi = Uuid7.baru();
-        perubahan.berlakukanLangsung(
+        new PersetujuanUji(db, perubahan, persetujuan).berlakukan(
             new Perubahan(null, "Pegawai baru", LocalDate.of(2026, 12, 1), "hari", "sk", "SK uji", "persetujuan"),
             List.of(new ItemPerubahan.CatatOrang(rudi, "pegawai", "Rudi Contoh", "rudi@contoh.invalid", "000-0000-0000",
                 "T-0100", null, null, null)));
