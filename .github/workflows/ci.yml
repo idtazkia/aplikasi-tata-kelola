@@ -18,7 +18,7 @@ jobs:
     name: Secret detection
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Gitleaks
@@ -33,8 +33,8 @@ jobs:
     needs: secret-scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: temurin
@@ -55,7 +55,7 @@ jobs:
           awk -F, 'NR>1 {m+=$8; c+=$9; bm+=$6; bc+=$7} END {printf "## Coverage\n\n| Counter | Covered |\n|---|---|\n| Lines | %.1f%% (%d of %d) |\n| Branches | %.1f%% |\n\nGate: 75%% of lines.\n", c*100/(m+c), c, m+c, bc*100/(bm+bc)}' "$csv" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test results
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         if: always()
         with:
           name: Test results
@@ -64,7 +64,7 @@ jobs:
           fail-on-error: false
 
       - name: Coverage report
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: jacoco-report
@@ -72,7 +72,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Playwright screenshots of failed tests
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-debug
