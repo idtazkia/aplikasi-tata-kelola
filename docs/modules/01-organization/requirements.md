@@ -48,16 +48,15 @@ Who may change what is decided in the Access module; until then every page is op
 
 The module keeps a stable historical record. For any past date it must answer three questions: what the structure was, who held each position, and what each unit and position was called, so that a document issued on that date is shown with the names it carried.
 
-Two kinds of edit are handled oppositely:
+The general rules are in ADR-0005: edits are changes or corrections, facts in effect have no free edit, changes are grouped with an effective date and a basis, corrections are deliberate, nothing in effect is deleted, and any record can be seen as of a date. This module's specifics:
 
-| Kind | Meaning | Example | Handling |
-|---|---|---|---|
-| Change | Reality changed on a date | A deputy's portfolio is renamed; a laboratory moves to another unit; a term ends | The current record is closed on that date and a new one opened. Earlier dates keep their answer |
-| Correction | The record was wrong from the start | A typo in a name; a wrong appointment date | Fixed in place, since the wrong value was never true. The audit trail (Access module) keeps the before-value |
-
-Nothing that was ever in effect is deleted. A unit is dissolved, a position abolished, a term ended: each is an end date on its period. Removal is allowed only for a record entered by mistake that nothing refers to.
-
-The model alone does not protect history. If a page offers a plain "Edit" form on a unit, someone renames it in place and the old name is gone, however well the tables record periods. The same failure in course data breaks graduated students' transcripts when a course name is edited directly. The user interface therefore never offers a free edit of a fact that is in effect: every edit starts by choosing whether it is a change or a correction. The institution's curriculum rules already draw this line (a typo in a course name is an erratum fixed in place; a substantive change creates a new version).
+| Specific | In this module |
+|---|---|
+| Attributes with history | Unit: name, code, parent. Position: name, code, unit, reporting line. Holder: period and status |
+| Change items | Establish, rename, move, dissolve a unit; establish, rename, move, abolish a position; merge and split units |
+| Erratum | A typo in a name or code; a wrong date entered |
+| Printed on documents | Names and codes of units and positions, holders' names and titles |
+| Who enacts | See Q8 |
 
 ## Requirements
 

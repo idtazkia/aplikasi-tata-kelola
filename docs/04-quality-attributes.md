@@ -4,7 +4,7 @@ Functional requirements say what the application does. Quality attributes say ho
 
 | Attribute | Scenario | Consequence for the design |
 |---|---|---|
-| History is never rewritten | A prodi is moved under a new faculty on 1 Jan 2028. A report on 2027 still shows it directly under the institution | Every fact carries a validity period; a change closes one period and opens another instead of updating in place |
+| History is never rewritten | A prodi is moved under a new faculty on 1 Jan 2028. A report on 2027 still shows it directly under the institution | Every fact carries a validity period; a change closes one period and opens another instead of updating in place; edits are classified as changes or corrections (ADR-0005) |
 | Integrity under concurrency | Two staff allocate a decree number at the same moment | Both get different numbers, with no gap and no duplicate. Enforced by the database, not by application code alone |
 | No conflicting facts | Someone enters a second head of a unit for an overlapping period | Refused when saved, with a message naming the conflict |
 | Change of structure without migration | The institution becomes a university and adds a faculty level | Adding a unit type and its allowed parents is data entry, not a schema change |
