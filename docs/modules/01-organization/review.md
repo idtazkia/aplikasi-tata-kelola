@@ -65,3 +65,15 @@ On assessors: they do not browse this application; they see the evidence staged 
 **Changed.** ORG-11a (basis of every fact, no default), ORG-11b (approximate dates), ORG-20a (facts without a decree as of a date). Q7 decided.
 
 **Lesson.** Missing records are a data-quality status to record, not something to hide or to fill in after the fact. The model gets one more attribute (basis), and the institution gets a list it can act on.
+
+## R7. Formal approval
+
+> Q8 : let's make it formal process. Add formal approval workflow
+
+**Response.** The draft proposed that the administrator enacts a change set by citing the signed decree, keeping officials out of the application. The reviewer chose a formal approval workflow inside the application instead. The statute already prescribes the route: the Foundation sets the structure and its personnel on the Ketua's proposal (Pasal 7), and the Senate gives consideration on appointments (Pasal 9, 17, 22). The route is stored as data per kind of change, so a rename skips the Senate while an appointment does not.
+
+Each step is performed by whoever holds the named position on that date, including a Pelaksana Harian standing in for an absent Ketua (Pasal 10). The approval mechanism thus reads the very data this module maintains: positions and holders over time.
+
+**Changed.** ORG-25a to ORG-25f (states, route as data, approver resolved from positions, step record, no editing after submission, notifications). ADR-0005 rule 3 now includes approval. Q8 decided; Q9 added (how the Foundation, an external body, acts in the route).
+
+**Lesson.** The analyst's proposal kept the application simple; the product owner chose control over simplicity. Both are legitimate; the requirement records which was chosen and why. A second effect: approval needs user identity, so part of this module is built only after the Access module, and the build order says so.

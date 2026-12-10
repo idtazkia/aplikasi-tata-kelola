@@ -6,7 +6,7 @@ Status: **draft for review by the product owner.** Written from the institution'
 
 | Source | Used for |
 |---|---|
-| Statuta STMIK Tazkia, Pasal 9, 10, 13, 17, 20, 22, 25 | Terms of office, acting arrangements, who appoints whom |
+| Statuta STMIK Tazkia, Pasal 7, 9, 10, 13, 17, 20, 22, 25 | Powers of the Foundation, terms of office, acting arrangements, who appoints whom |
 | Peraturan tentang SOTK STMIK Tazkia, Pasal 6, 7 | Units and reporting lines |
 | `docs/01-vision-and-scope.md`, `docs/04-quality-attributes.md` | History never rewritten, no conflicting facts, a faculty level added without migration |
 | Architecture notes of the institution (typed unit tree, decided 9 Dec 2026) | Unit types with allowed parents instead of fixed levels |
@@ -56,7 +56,7 @@ The general rules are in ADR-0005: edits are changes or corrections, facts in ef
 | Change items | Establish, rename, move, dissolve a unit; establish, rename, move, abolish a position; merge and split units |
 | Erratum | A typo in a name or code; a wrong date entered |
 | Printed on documents | Names and codes of units and positions, holders' names and titles |
-| Who enacts | See Q8 |
+| Approval route | Ketua proposes, Senate considers where the statute requires, Foundation decides (ORG-25b) |
 
 ## Requirements
 
@@ -118,6 +118,14 @@ Each requirement has an ID used in tests and commit messages.
   - *Acceptance:* a change set dissolves a section whose head's term ends a year later. Enactment is refused until the change set also ends that holding or moves the position.
 - **ORG-25** Enactment applies every item of the change set at once, or none. The effective date may be in the future: views before that date are unaffected.
   - *Acceptance:* a change set enacted on 15 Dec 2027 with effective date 1 Jan 2028 leaves the structure shown for 31 Dec 2027 unchanged and shows the new structure from 1 Jan 2028.
+- **ORG-25a** A change set is enacted only after formal approval. It moves through these states: draft, submitted, in approval, approved, enacted; or returned (back to draft with notes), rejected, withdrawn by its proposer. Enactment of an approved change set happens on its effective date.
+- **ORG-25b** The approval route is data, set per kind of change item, following the statute: the administrator drafts; the Ketua proposes (Statuta Pasal 7); the Senate gives consideration where the statute requires it (appointments of Ketua, Wakil Ketua, KPS, Kepala Laboratorium, LPPM heads: Pasal 9, 17, 22); the Foundation decides (Pasal 7: it sets the structure and its personnel on the Ketua's proposal). A change set containing several kinds of item follows the union of their routes. Changing a route is itself recorded with an effective date.
+  - *Acceptance:* a change set that only renames a section skips the Senate step; one that also appoints a KPS includes it.
+- **ORG-25c** Each step is performed by the holder of the position the route names, as of the date of the step, including a daily acting holder (*Pelaksana Harian*) while the holder is absent (Statuta Pasal 10). A body (Senate) acts through the position that records its decision (its chair or secretary), citing the minutes.
+  - *Acceptance:* while the Wakil Ketua I is recorded as Pelaksana Harian Ketua, the proposal step is offered to the Wakil Ketua I and recorded as "PH Ketua".
+- **ORG-25d** Every step records who acted, in which capacity, when, the decision (approve, return, reject), and a note; return and reject require a note. The proposer cannot perform an approval step on their own change set.
+- **ORG-25e** A submitted change set cannot be edited. Editing requires returning it to draft, after which approval starts again from the first step.
+- **ORG-25f** The persons due to act on a step are notified, and so is the proposer when the change set is returned, rejected, approved, or enacted.
 - **ORG-26** Every change to a unit or position links to the change set that made it, so its history shows why and on what basis it changed.
 - **ORG-27** Correction is a separate action, not the default edit. It requires a reason and first shows what refers to the value being corrected (for a name: the documents issued under it). It is recorded with the value before and after.
 - **ORG-28** Unit types are reference data and keep plain editing (Module 0); a type is not printed on documents. A type used by any unit cannot be deleted.
@@ -153,4 +161,5 @@ Each requirement has an ID used in tests and commit messages.
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
 | Q6 | Does SILINCAH need to read units and holders through an API in this module, or later? | Adds an API and its contract to the scope | Later, with the Register module, when SILINCAH starts requesting numbers |
 | Q7 | ~~How far back is history entered at go-live?~~ | | Decided in review (R6): from the founding. Facts without a decree are recorded with their actual basis (ORG-11a, ORG-11b) and listed (ORG-20a); no document is created afterwards with a past date; where a formal basis is needed now, a confirming decree is issued, dated on its issue date, confirming the appointment from its actual start |
-| Q8 | Who enacts a change set: the administrator citing the signed decree, or an official in the application? | Adds an approval step, or not | The administrator, citing the signed decree. Officials approve by signing the decree, not by clicking in this application; later the Decrees module enacts the change set when the decree is signed |
+| Q8 | ~~Who enacts a change set?~~ | | Decided in review (R7): enactment follows formal approval in the application (ORG-25a to ORG-25f). Approval steps need user identity, so they are built after the Access module |
+| Q9 | How does the Foundation act in the approval: an account for its official in this application, or the administrator recording the Foundation's decree as the decision step? | The Foundation is outside the institution (see Q5); an account means giving an external body access | The administrator records the Foundation's decree as the decision, citing it; an account for the Foundation can be added later without changing the route |

@@ -22,7 +22,7 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 | # | Module | Why here |
 |---|---|---|
 | 0 | Walking skeleton | Proves the stack end to end (database, migrations, integration tests, pages, browser tests) on one trivial table, before any domain decision |
-| 1 | Organization | Everything else refers to units, positions, and persons |
+| 1 | Organization | Everything else refers to units, positions, and persons. Approval of change sets is completed after Access |
 | 2 | Access | Login, roles, audit trail. Needs persons from Organization; see below |
 | 3 | Register | Deadline 1 Jan 2027; needs issuers from Organization |
 | 4 | Decrees | Needs Register, Organization, and Tawqi; position holders then follow from decrees |
@@ -32,7 +32,7 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 | 8 | Quality cycle | Needs Strategy, Activities, Obligations |
 | 9 | Accreditation | Needs nearly everything, including Access for the assessors' read-only role |
 
-**Why Access comes early.** Nothing depends on Access, so the dependency graph alone would allow it anywhere. Building it right after Organization means that:
+**Why Access comes early.** Approval of changes (ADR-0005) needs to know who the user is and which position they hold, so every module with approval steps depends on Access. Organization is the exception that comes first, because Access needs its persons and positions: Module 1 delivers change sets up to the approval step, and its approval steps are completed once Access exists. Building Access right after Organization also means that:
 
 - each later module decides its authorization rules (who may allocate a number, who may sign, who sees personal data) while its requirements are written, instead of all modules being retrofitted at once;
 - every table records who created and changed its rows from the start, instead of audit columns being added to existing tables later;
