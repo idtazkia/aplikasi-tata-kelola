@@ -114,3 +114,17 @@ The analyst added a distinction behind Q2: *integrity rules* keep the data coher
 **Changed.** ORG-09 (one seat per position), ORG-12 simplified, ORG-15 (warning, with acceptance case), multi-seat positions and bodies listed as out of scope. Q1 and Q2 decided. Whether the integrity/policy distinction becomes a rule for every module is not decided.
 
 **Lesson.** A question to a reviewer is a requirement artefact too: it needs the concrete case, the options, and the consequence of each, in the reviewer's terms. Second lesson: "I need to see it working before designing it" is a legitimate answer. Building the simple case first and deferring the hard one is cheaper than designing the hard one from imagination; the requirement records the deferral so it is not forgotten.
+
+## R10. Reporting line: a second relation
+
+> Q3 : please explain
+
+**Response.** The unit tree records what sits inside what; the reporting line records who answers to whom. In the SOTK they differ: the study programs, the finance section, and the quality section all sit directly under the institution, yet their heads report to the first deputy, the second deputy, and the Ketua respectively. The SOTK's org chart draws reporting lines, not the unit tree. And the first problem this document opens with (cooperation moving between the deputies' portfolios) is a change of reporting line.
+
+Three options were offered: record reporting lines now as a second relation with history; fold them into the unit tree by adding units such as a "Bidang Akademik" that the SOTK does not have; or defer until a function needs them. The second makes the tree disagree with the legal structure; the third loses the history of the portfolio change.
+
+> Ok, go with A
+
+**Changed.** ORG-08 (reporting line between positions, with history, changed through change sets, no cycles), ORG-08a (org chart drawn from it; no other function depends on it yet). Change items include changing a reporting line. Q3 decided.
+
+**Lesson.** Two relations that look alike (contained in, reports to) are often merged in a first model because the org chart seems to show one tree. Checking the model against a real case (SOTK Pasal 7) shows they diverge. Keeping both costs one more table; merging them would make one of the two questions unanswerable.

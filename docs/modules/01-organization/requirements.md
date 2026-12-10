@@ -53,7 +53,7 @@ The general rules are in ADR-0005: edits are changes or corrections, facts in ef
 | Specific | In this module |
 |---|---|
 | Attributes with history | Unit: name, code, parent. Position: name, code, unit, reporting line. Holder: period and status |
-| Change items | Establish, rename, move, dissolve a unit; establish, rename, move, abolish a position; merge and split units |
+| Change items | Establish, rename, move, dissolve a unit; establish, rename, move, abolish a position; change a position's reporting line; merge and split units |
 | Erratum | A typo in a name or code; a wrong date entered |
 | Printed on documents | Names and codes of units and positions, holders' names and titles |
 | Approval route | Ketua proposes, Senate considers where the statute requires, Foundation decides (ORG-25b) |
@@ -92,7 +92,10 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-07a** A position belongs to one unit at any date. The link has its own validity period, so a position can move to another unit and keep its identity and current holder.
   - *Acceptance:* a laboratory head position moves from the academic section to a new technical unit on 1 Aug 2027. The structure on 1 Jul 2027 shows it under the academic section; on 1 Sep 2027, under the technical unit; its holder is unchanged.
 - **ORG-07b** A position is abolished by ending its validity, never by deletion.
-- **ORG-08** A position states whom its holder reports to (another position), with a validity period. The reporting line can differ from the unit tree: a study program sits under the institution, but its head reports to Wakil Ketua I (SOTK Pasal 7). *(see Q3)*
+- **ORG-08** A position states which position its holder reports to, with a validity period. The reporting line is a second relation, separate from the unit tree: a study program sits under the institution, but its head reports to the Wakil Ketua I (SOTK Pasal 7). Reporting lines change through change sets like every other structural fact.
+  - *Acceptance:* cooperation moves from one deputy's portfolio to the other's on the SOTK's effective date. The org chart for a date before shows the cooperation unit's head reporting to the first deputy; for a date after, to the second.
+  - *Acceptance:* a reporting line that would make a position report to itself, directly or through others, is refused.
+- **ORG-08a** The org chart for a date is drawn from reporting lines, as in the SOTK's appendix; the unit tree is a separate view. No other function uses reporting lines yet; letter disposition, the direct superior for appraisal, and escalation may use them later.
 - **ORG-09** A position has one seat. Positions with several seats (the Senate's lecturer representatives) and memberships of bodies and teams (committees, task forces) are not modelled yet (Q1).
 
 ### Persons and holders
@@ -158,7 +161,7 @@ Each requirement has an ID used in tests and commit messages.
 |---|---|---|---|
 | Q1 | ~~Are multi-seat positions and memberships of bodies in this module?~~ | | Decided in review (R9): single-seat positions only for now. Multi-seat positions and bodies are designed after simulating the structure with single-seat positions |
 | Q2 | ~~Is the two-term limit refused, or reported?~~ | | Decided in review (R9): reported as a warning, not refused |
-| Q3 | Is the reporting line needed in this module, or can it wait until approval routing (Decrees) needs it? | It adds a second tree with its own history | Record it now; only display it until Decrees uses it |
+| Q3 | ~~Is the reporting line needed in this module?~~ | | Decided in review (R10): recorded now as a relation between positions with history, shown in the org chart only (ORG-08, ORG-08a) |
 | Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
 | Q6 | ~~Does SILINCAH need an API in this module?~~ | | Decided in review (R8): the API this application offers is deferred to the integration phase, which defines one structure for SILINCAH, Tawqi, and the other consumers. Calling other applications' published APIs is not deferred |
