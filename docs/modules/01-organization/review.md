@@ -205,3 +205,13 @@ So the question shrinks: allow a person who is not an employee, and forbid such 
 **Changed.** ORG-10a (non-employee persons), ORG-10b (only employees hold positions with a Tawqi code). Q12 decided.
 
 **Lesson.** The reviewer questioned whether the case behind Q12 mattered at all. Answering it meant listing what the field is actually used for; once the uses were listed, a required-field problem became a rule about who may hold which position, which is easier to enforce and to explain.
+
+## R16. A provisional policy for acting holders
+
+The analyst listed six questions on acting holders, each with a proposal, noting that the statute covers only the Ketua (Pasal 10) and that the government's rules for acting officials (UU 30/2014 Pasal 14) are a familiar model but do not bind a private institution: two kinds (Plt fills a vacancy, Plh covers an absence); the Ketua's Plh follows from the statute once the absence is recorded, other Plh are designated by the superior; a Plt by decree of whoever appoints the definitive holder; authority limited per document type; "Plh." or "Plt." before the title; a Plh at most about 30 days.
+
+> Your proposal makes sense. I currently don't have better option and I don't think Yayasan has a written rule on this either. Go with it for now, we can do change request later when necessary.
+
+**Changed.** ORG-12a to ORG-12f, with a note that the policy is provisional. Q13 decided. Tawqi's change request (R13, item 2) now only has to represent what this module decides: overlapping acting holdings and the prefixed title.
+
+**Lesson.** Software often meets a rule the institution never wrote down. The application cannot wait for it, and must not hide the choice in code either. The requirement says the policy is provisional and why, the values that may change are data with effective dates, and the path to change them is named. Two side effects: the reporting line decided in R10 found its first use (who designates a Plh), and the warning-not-refusal stance of R9 applied again (an overlong Plh).

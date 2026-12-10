@@ -1,6 +1,6 @@
 # Module 1: Organization — requirements
 
-Status: **draft for review by the product owner.** Written from the institution's documents; the questions at the end are unresolved and block parts of the design.
+Status: **reviewed by the product owner, 10 Dec 2026.** Written from the institution's documents, then revised in review; the challenges, responses, and decisions are in `review.md`. All questions at the end are decided.
 
 ## Sources
 
@@ -41,7 +41,7 @@ Who may change what is decided in the Access module; until then every page is op
 | Holder (*pemegang jabatan*) | A person holding a position for a period, with a status |
 | Definitive (*definitif*) | Appointed holder for a term |
 | Acting (*Pelaksana Tugas*, *Pejabat*) | Appointed while the position is vacant, until a definitive holder is appointed (Statuta Pasal 10: Pejabat Ketua) |
-| Daily acting (*Pelaksana Harian*, PH) | Stands in while the holder is temporarily unable to act; the holder stays in office (Statuta Pasal 10) |
+| Daily acting (*Pelaksana Harian*, Plh; the statute writes PH) | Stands in while the holder is temporarily unable to act; the holder stays in office (Statuta Pasal 10) |
 | Validity period | Dates from which and until which a fact holds; open-ended when the end is unknown |
 
 ## History: changes, corrections, and deletion
@@ -52,8 +52,8 @@ The general rules are in ADR-0005: edits are changes or corrections, facts in ef
 
 | Specific | In this module |
 |---|---|
-| Attributes with history | Unit: name, code, parent. Position: name, code, unit, reporting line. Holder: period and status |
-| Change items | Establish, rename, move, dissolve a unit; establish, rename, move, abolish a position; change a position's reporting line; merge and split units |
+| Attributes with history | Unit: name, code, parent. Position: name, code, unit, reporting line. Holder: period and status. Absences. Acting policy |
+| Change items | Establish, rename, move, dissolve a unit; establish, rename, move, abolish a position; change a position's reporting line; merge and split units; change the acting policy |
 | Erratum | A typo in a name or code; a wrong date entered |
 | Printed on documents | Names and codes of units and positions, holders' names and titles |
 | Approval route | Ketua proposes, Senate considers where the statute requires, Foundation decides (ORG-25b) |
@@ -97,7 +97,7 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-08** A position states which position its holder reports to, with a validity period. The reporting line is a second relation, separate from the unit tree: a study program sits under the institution, but its head reports to the Wakil Ketua I (SOTK Pasal 7). Reporting lines change through change sets like every other structural fact.
   - *Acceptance:* cooperation moves from one deputy's portfolio to the other's on the SOTK's effective date. The org chart for a date before shows the cooperation unit's head reporting to the first deputy; for a date after, to the second.
   - *Acceptance:* a reporting line that would make a position report to itself, directly or through others, is refused.
-- **ORG-08a** The org chart for a date is drawn from reporting lines, as in the SOTK's appendix; the unit tree is a separate view. No other function uses reporting lines yet; letter disposition, the direct superior for appraisal, and escalation may use them later.
+- **ORG-08a** The org chart for a date is drawn from reporting lines, as in the SOTK's appendix; the unit tree is a separate view. Reporting lines also decide who designates a Plh (ORG-12b); letter disposition, the direct superior for appraisal, and escalation may use them later.
 - **ORG-09** A position has one seat. Positions with several seats (the Senate's lecturer representatives) and memberships of bodies and teams (committees, task forces) are not modelled yet (Q1).
 
 ### Persons and holders
@@ -114,6 +114,20 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-12** A position has at most one definitive or acting holder at any date.
   - *Acceptance:* entering a second definitive Ketua for an overlapping period is refused, naming the existing holder and period.
   - *Acceptance:* a daily acting holder may overlap the definitive holder (that is its purpose), but not another daily acting holder of the same position.
+- **ORG-12a** Acting holders, by kind (provisional policy; see the note below):
+  - A *Pelaksana Tugas* (Plt; the statute's *Pejabat*) fills a vacancy. It does not overlap a definitive holder, and is designated by decree of whoever appoints the definitive holder of that position (for the Ketua and Wakil Ketua: the Foundation).
+  - A *Pelaksana Harian* (Plh) covers an absence of the holder and overlaps that holder. At most one Plh per position at a time.
+- **ORG-12b** An absence of a holder is recorded with its period and basis (for example, a travel assignment letter). A Plh holding lies within an absence of the holder it stands in for.
+  - For the Ketua the Plh follows from the statute (Pasal 10): on recording the Ketua's absence, the application proposes the Wakil Ketua I, or the Wakil Ketua II when the Wakil Ketua I is absent too.
+  - For other positions, the Plh is designated by letter of the position the holder reports to (ORG-08).
+  - *Acceptance:* recording an absence of the Ketua from 3 to 7 Mar 2027 proposes the Wakil Ketua I as Plh Ketua for that period; if the Wakil Ketua I is also absent on those dates, the Wakil Ketua II.
+- **ORG-12c** A Plh is meant for short absences. A Plh holding longer than the maximum set in the acting policy (30 days at present) is accepted with a warning that a Plt should be designated (policy rule, reported as in ORG-15).
+- **ORG-12d** The acting policy states, per document type, whether a Plh and a Plt may sign it. At present: a Plt signs everything except decisions on structure, appointments, and budget; a Plh signs routine documents only. This module keeps the policy; the modules that issue documents (Register, Decrees) enforce it, and Tawqi is told who may sign what (review R13).
+- **ORG-12e** On documents, an acting holder signs with their own name and the position's title as of the date prefixed by "Plh." or "Plt.", e.g. "Plh. Ketua STMIK Tazkia". ORG-19 returns the prefixed title for an acting holder.
+- **ORG-12f** The acting policy (the 30-day maximum, the document types per kind) is data, changed through a change set with an effective date (ADR-0005), not in code.
+
+*Note on the acting policy.* The statute covers only the Ketua (Pasal 10), and the Foundation has no written rule on acting holders. ORG-12a to ORG-12f record a provisional policy chosen in review (R16), modelled on the government's rules for acting officials (UU 30/2014 Pasal 14), which do not bind a private institution. It changes by change request when the institution adopts a written rule.
+
 - **ORG-13** A person may hold several positions at the same time (*rangkap jabatan*).
 - **ORG-14** A holder's period lies within the position's validity.
 - **ORG-15** Terms of office: Ketua, Wakil Ketua, KPS, Kepala Laboratorium, Kepala Bagian, and LPPM heads serve five-year terms, at most two consecutive (Statuta Pasal 9, 20, 22, 25). The application accepts a holding that breaks the limit and shows a warning on the holder, the position, and a list of warnings; it does not refuse it (Q2).
@@ -132,7 +146,7 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-25b** The approval route is data, set per kind of change item, following the statute: the administrator drafts; the Ketua proposes (Statuta Pasal 7); the Senate gives consideration where the statute requires it (appointments of Ketua, Wakil Ketua, KPS, Kepala Laboratorium, LPPM heads: Pasal 9, 17, 22); the Foundation decides (Pasal 7: it sets the structure and its personnel on the Ketua's proposal). A change set containing several kinds of item follows the union of their routes. Changing a route is itself recorded with an effective date.
   - *Acceptance:* a change set that only renames a section skips the Senate step; one that also appoints a KPS includes it.
 - **ORG-25c** Each step is performed by the holder of the position the route names, as of the date of the step, including a daily acting holder (*Pelaksana Harian*) while the holder is absent (Statuta Pasal 10). A body (Senate) acts through the position that records its decision (its chair or secretary), citing the minutes.
-  - *Acceptance:* while the Wakil Ketua I is recorded as Pelaksana Harian Ketua, the proposal step is offered to the Wakil Ketua I and recorded as "PH Ketua".
+  - *Acceptance:* while the Wakil Ketua I is recorded as Pelaksana Harian Ketua, the proposal step is offered to the Wakil Ketua I and recorded as "Plh. Ketua".
 - **ORG-25d** Every step records who acted, in which capacity, when, the decision (approve, return, reject), and a note; return and reject require a note. The proposer cannot perform an approval step on their own change set.
 - **ORG-25e** A submitted change set cannot be edited. Editing requires returning it to draft, after which approval starts again from the first step.
 - **ORG-25f** The persons due to act on a step are notified, and so is the proposer when the change set is returned, rejected, approved, or enacted.
@@ -163,7 +177,7 @@ Each requirement has an ID used in tests and commit messages.
 | Age limits for positions (Statuta Pasal 9) | Needs birth dates and academic rank from HR; not stored here |
 | API offered to other applications | Integration phase (`docs/05-build-order.md`), Q6 |
 
-## Open questions for the product owner
+## Questions for the product owner
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
@@ -179,3 +193,4 @@ Each requirement has an ID used in tests and commit messages.
 | Q10 | ~~*Raised by reading Tawqi's API for R8.* Tawqi keeps its own positions and holders: which is the source?~~ | | Decided in review (R12): each is the source of its own fact (organizational holding here; signing authority in Tawqi), both based on the same decree. Module 1 stores the Tawqi code (ORG-07c). Module 4 compares today's holders through Tawqi's application API and flags mismatches, an early dismissal not yet ended in Tawqi first. Target after go-live: this application is the only place signer assignments are made; it pushes them to Tawqi, and Tawqi's signer management is locked for this institution's installation. That needs a change request to Tawqi (see review R13) |
 | Q11 | ~~*Raised by the answer to Q10 (see review R13).* Should a person carry an NIP?~~ | | Decided in review (R14): yes, as part of a minimal employee record (ORG-10) |
 | Q12 | ~~*Raised by the answer to Q11 (see review R14).* Which fields are required for a person who is not an employee?~~ | | Decided in review (R15): two kinds of person; non-employees have no NIP and cannot hold a signing position (ORG-10a, ORG-10b) |
+| Q13 | ~~*Raised by the reviewer in R14.* Acting holders: kinds, designation, authority, title on documents, time limit~~ | | Decided in review (R16): provisional policy ORG-12a to ORG-12f |
