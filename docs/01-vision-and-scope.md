@@ -38,6 +38,7 @@ Institutional facts are stored once, as data, with the period during which each 
 - Document numbering register for every document type and issuer.
 - Decrees (SK) as data: their decisions establish units, positions, appointments, teams, adopted standards.
 - Activities and their evidence, linked to the plans or obligations they execute.
+- Study programs over their life: proposal and its dossier, submission to the ministry, operating permit, accreditation status, closure with teach-out.
 - Recurring obligations and reminders.
 - Strategic statements (vision, mission, goals, targets) as linked records; indicators with targets and realization.
 - Quality assurance cycle: monitoring, internal audit, corrective actions, management review.
@@ -55,6 +56,15 @@ Institutional facts are stored once, as data, with the period during which each 
 
 ## Constraints
 
-- One installation per institution. The institution is expected to become a university with faculties; the design must absorb an extra organizational level without a data migration.
+- One installation per institution. The institution is expected to become a university with faculties; the design must absorb an extra organizational level without a data migration. The conversion changes the institution's own form, so the same installation carries on (decision 10 Dec 2026).
+- Study programs are opened and closed routinely, for business reasons. A proposal is a recurring process, not a one-off project.
 - Login through the institution's Google Workspace, which is shared with another institution of the same foundation.
 - Personal data is protected under UU 27/2022 (PDP).
+
+## Changes to scope
+
+Scope changes made after the big picture was agreed, with the reason. The commit of each entry shows what else it changed.
+
+| Date | Change | Reason |
+|---|---|---|
+| 10 Dec 2026 | Study programs added as a module (`docs/03-modules.md`): proposal, ministry submission, permit, operation, closure | Three proposals for the conversion to a university were submitted through the ministry portal (SIAGA) with their dossiers kept in a project folder. Opening and closing study programs is now routine, so the dossiers need a permanent home as evidence: the ministry asks for revisions, accreditation asks for founding documents, the next proposal reuses the last. A planned transfer of programs from another university becomes one more origin of a program, not designed yet |

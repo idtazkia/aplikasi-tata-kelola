@@ -78,7 +78,7 @@ The institution's Google Workspace is shared with another institution of the sam
 | Item | Where |
 |---|---|
 | Approval routes and steps of change sets | Completed in Module 1 right after this module (ORG-25a to ORG-25f, scenarios TS-45 to TS-51) |
-| Assessors' and auditors' access | Module 9 exports, published on the accreditation site, openly or behind Cloudflare Access (email one-time PIN). No accounts in this application (R1) |
+| Assessors' and auditors' access | Accreditation module exports, published on the accreditation site, openly or behind Cloudflare Access (email one-time PIN). No accounts in this application (R1) |
 | The Foundation's personnel | No accounts (Module 1, R11) |
 | Second factor (TOTP) | Q6 |
 | Who may sign which document type | Register and Decrees (ORG-12d); Tawqi for the signing itself |

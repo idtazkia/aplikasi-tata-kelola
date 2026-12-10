@@ -17,6 +17,7 @@ flowchart LR
   hris["HRIS<br/>(human resources)"]
   sister["SISTER / PDDikti<br/>(national lecturer and<br/>student databases)"]
   lam["LAM / BAN-PT portals<br/>(accreditation)"]
+  siaga["SIAGA<br/>(ministry portal for<br/>study program permits)"]
   site["Accreditation site<br/>(static, per-document addresses;<br/>restricted part behind Cloudflare Access)"]
 
   officials -->|approve, sign| gov
@@ -32,6 +33,7 @@ flowchart LR
   gov -->|decrees about employees| hris
   sister -->|lecturer data, publications| gov
   gov -->|export packages| lam
+  gov -->|program proposals, revisions| siaga
   gov -->|published exports| site
 ```
 
@@ -42,6 +44,7 @@ flowchart LR
 | SILINCAH | both | Number requests and issued teaching letters in; units and position holders out | Integration phase (this application's API) |
 | HRIS | out | Decrees on employment and positions | When the institution joins HRIS |
 | SISTER / PDDikti | in | Lecturer data and outputs for indicators | Indicators and accreditation |
+| SIAGA | out | Study program proposals and their revisions; the outcome is entered from the permit decree | Study programs module. Submissions are recorded by hand first; the portal has no published API, and the form-filling scripts used for the conversion stay outside this application until reviewed |
 | LAM / BAN-PT | out | Report tables and evidence packs in the required format | Accreditation module |
 | Accreditation site | out | Evidence and traces exported for assessors, with a permanent address per document; assessors have no account in this application (Access review R1) | Accreditation module |
 

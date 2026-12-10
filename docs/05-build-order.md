@@ -27,10 +27,11 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 | 3 | Register | Deadline 1 Jan 2027; needs issuers from Organization |
 | 4 | Decrees | Needs Register, Organization, and Tawqi (as a client of its published API); position holders then follow from decrees |
 | 5 | Activities and evidence | Needs Organization and Register |
-| 6 | Obligations | Needs Activities |
-| 7 | Strategy and indicators | Needs Organization and Decrees |
-| 8 | Quality cycle | Needs Strategy, Activities, Obligations |
-| 9 | Accreditation | Needs nearly everything. Assessors read its exports on the accreditation site, not this application (Access review R1) |
+| 6 | Study programs | Needs Organization, Decrees, and Activities (dossier documents are evidence files). Added 10 Dec 2026 (`docs/01-vision-and-scope.md`, changes to scope); comes before Accreditation, which reads a program's permit and status |
+| 7 | Obligations | Needs Activities |
+| 8 | Strategy and indicators | Needs Organization and Decrees |
+| 9 | Quality cycle | Needs Strategy, Activities, Obligations |
+| 10 | Accreditation | Needs nearly everything. Assessors read its exports on the accreditation site, not this application (Access review R1) |
 
 **Why Access comes early.** Approval of changes (ADR-0005) needs to know who the user is and which position they hold, so every module with approval steps depends on Access. Organization is the exception that comes first, because Access needs its persons and positions: Module 1 delivers change sets up to the approval step, and its approval steps are completed once Access exists. Building Access right after Organization also means that:
 
@@ -57,8 +58,8 @@ Until the phase, modules serve their own pages only: the Register allocates numb
 
 | Release | Modules | Users affected |
 |---|---|---|
-| Governance core | 1–6 | Administrative staff, officials, unit heads |
-| Planning and quality cycle | 7–8 | Quality assurance unit, unit heads |
-| Accreditation | 9 | Quality assurance unit, heads of study programs |
+| Governance core | 1–7 | Administrative staff, officials, unit heads |
+| Planning and quality cycle | 8–9 | Quality assurance unit, unit heads |
+| Accreditation | 10 | Quality assurance unit, heads of study programs |
 
 The digital signing application (Tawqi) goes live before the first release, so every decree issued by this application is signed digitally from its first day.
