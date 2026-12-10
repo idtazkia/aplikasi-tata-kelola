@@ -10,6 +10,12 @@ spring:
             client-secret: uji
 
 tatakelola:
+  register:
+    format: "{URUT}/{JENIS}-{PENERBIT}/{KLAS}/STMIK-TZK/{TAHUN}"
+    tahun-awal: 2027
+    batas-cadangan-hari: 14
+  berkas:
+    direktori: ${java.io.tmpdir}/tatakelola-uji/berkas
   akses:
     domain: contoh.invalid
     # Not a person in the fabricated history (Access test scenarios, starting point).

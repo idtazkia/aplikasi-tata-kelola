@@ -20,7 +20,8 @@ spring:
   # registration named google; the scopes are stated because a provider given by issuer-uri (the
   # stand-in in development and tests) gets none by default. client-id and client-secret come from
   # each installation's environment, with no value here, so startup fails without them;
-  # tatakelola.akses.domain and tatakelola.akses.admin-awal likewise.
+  # tatakelola.akses.domain and tatakelola.akses.admin-awal likewise, and the Register's
+  # tatakelola.register.* and tatakelola.berkas.direktori.
   security:
     oauth2:
       client:

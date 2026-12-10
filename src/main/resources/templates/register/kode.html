@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kode Register</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Kode Register</h1>
+    <p class="keterangan">Kode yang sudah dipakai tidak dihapus dan tidak diberikan ke arti lain; kode yang tidak
+        dipakai lagi ditutup dengan tanggal akhir.</p>
+
+    <th:block th:each="d : ${daftarKode}">
+        <section th:with="baris=${d.value}" th:attr="aria-labelledby=|kode-${d.key}|">
+            <h2 th:id="|kode-${d.key}|" th:text="${@label.daftarKode(d.key)}"></h2>
+            <table>
+                <thead><tr><th>Kode</th><th>Nama</th><th>Berlaku</th></tr></thead>
+                <tbody>
+                <tr th:each="k : ${baris}">
+                    <td th:text="${k.kode()}"></td>
+                    <td th:text="${k.nama()}"></td>
+                    <td th:text="|${@tgl.hari(k.mulai())} – ${k.sampai() == null ? 'sekarang' : @tgl.hari(k.sampai())}|"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </th:block>
+
+    <section aria-label="Tambah kode">
+        <h2>Tambah kode</h2>
+        <form method="post" th:action="@{/register/kode/tambah}">
+            <label for="daftar">Daftar</label>
+            <select id="daftar" name="daftar">
+                <option value="jenis_naskah">Jenis naskah</option>
+                <option value="klasifikasi">Klasifikasi</option>
+                <option value="subjenis_surat">Subjenis surat</option>
+                <option value="jenis_dokumen">Jenis dokumen terkendali</option>
+            </select>
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" name="kode">
+            <label for="nama">Nama</label>
+            <input id="nama" type="text" name="nama">
+            <label class="centang"><input type="checkbox" name="semuaPenerbit" value="true"> Semua penerbit boleh menerbitkan (jenis naskah saja)</label>
+            <label for="mulai">Berlaku mulai</label>
+            <input id="mulai" type="date" name="mulai">
+            <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
+        </form>
+    </section>
+
+    <section aria-label="Tutup kode">
+        <h2>Tutup kode</h2>
+        <form method="post" th:action="@{/register/kode/tutup}">
+            <label for="tDaftar">Daftar</label>
+            <select id="tDaftar" name="daftar">
+                <option value="jenis_naskah">Jenis naskah</option>
+                <option value="klasifikasi">Klasifikasi</option>
+                <option value="subjenis_surat">Subjenis surat</option>
+                <option value="jenis_dokumen">Jenis dokumen terkendali</option>
+                <option value="penerbit">Penerbit</option>
+            </select>
+            <label for="tKode">Kode</label>
+            <input id="tKode" type="text" name="kode">
+            <label for="sampai">Berlaku sampai</label>
+            <input id="sampai" type="date" name="sampai">
+            <div class="aksi"><button type="submit" class="tombol bahaya">Tutup</button></div>
+        </form>
+    </section>
+
+    <section aria-label="Penerbit">
+        <h2>Penerbit</h2>
+        <table>
+            <thead><tr><th>Kode</th><th>Jabatan</th><th>Berlaku</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${penerbit}">
+                <td th:text="${p.kode()}"></td>
+                <td th:text="${p.jabatan()}"></td>
+                <td th:text="|${@tgl.hari(p.mulai())} – ${p.sampai() == null ? 'sekarang' : @tgl.hari(p.sampai())}|"></td>
+            </tr>
+            </tbody>
+        </table>
+        <form method="post" th:action="@{/register/penerbit}">
+            <label for="pKode">Kode penerbit</label>
+            <input id="pKode" type="text" name="kode">
+            <label for="pJabatan">Kode jabatan</label>
+            <input id="pJabatan" type="text" name="jabatan">
+            <label for="pMulai">Berlaku mulai</label>
+            <input id="pMulai" type="date" name="mulai">
+            <div class="aksi"><button type="submit" class="tombol">Tambah penerbit</button></div>
+        </form>
+        <form method="post" th:action="@{/register/izin}">
+            <label for="iJenis">Jenis naskah</label>
+            <select id="iJenis" name="jenis">
+                <option th:each="k : ${daftarJenis}" th:value="${k.kode()}" th:text="${k.kode()}"></option>
+            </select>
+            <label for="iPenerbit">Penerbit yang diizinkan</label>
+            <select id="iPenerbit" name="penerbit">
+                <option th:each="k : ${daftarPenerbit}" th:value="${k.kode()}" th:text="${k.kode()}"></option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Izinkan</button></div>
+        </form>
+    </section>
+
+    <section aria-label="Pengelola register">
+        <h2>Pengelola register</h2>
+        <table>
+            <thead><tr><th>Jenis</th><th>Penerbit</th><th>Pengelola</th><th>Berlaku</th><th>Keterangan</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pengelola}">
+                <td th:text="${p.jenis()}"></td>
+                <td th:text="${p.penerbit() ?: 'semua'}"></td>
+                <td th:text="${@label.pengelola(p.pengelola())}"></td>
+                <td th:text="|${@tgl.hari(p.mulai())} – ${p.sampai() == null ? 'sekarang' : @tgl.hari(p.sampai())}|"></td>
+                <td th:text="${p.keterangan()}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <form method="post" th:action="@{/register/pengelola}">
+            <label for="gJenis">Jenis naskah</label>
+            <select id="gJenis" name="jenis">
+                <option th:each="k : ${daftarJenis}" th:value="${k.kode()}" th:text="${k.kode()}"></option>
+            </select>
+            <label for="gPenerbit">Penerbit</label>
+            <select id="gPenerbit" name="penerbit">
+                <option value="">Semua penerbit</option>
+                <option th:each="k : ${daftarPenerbit}" th:value="${k.kode()}" th:text="${k.kode()}"></option>
+            </select>
+            <label for="gPengelola">Pengelola</label>
+            <select id="gPengelola" name="pengelola">
+                <option value="aplikasi">Aplikasi Tata Kelola</option>
+                <option value="silincah">SILINCAH</option>
+            </select>
+            <label for="gMulai">Berlaku mulai</label>
+            <input id="gMulai" type="date" name="mulai">
+            <label for="gKeterangan">Keterangan</label>
+            <input id="gKeterangan" type="text" name="keterangan">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tetapkan</button></div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

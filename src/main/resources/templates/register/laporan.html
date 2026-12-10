@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Pemeriksaan Register</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Pemeriksaan Register</h1>
+    <p class="keterangan">Celah nomor tanpa pembatalan dan tanggal yang mundur, per register. Register yang dikelola
+        aplikasi ini tidak dapat memuat keduanya; pemeriksaan ini untuk register yang dicatat dari SILINCAH atau diimpor.</p>
+    <p th:if="${laporan.isEmpty()}">Belum ada register.</p>
+    <table th:unless="${laporan.isEmpty()}" aria-label="Pemeriksaan register">
+        <thead><tr><th>Register</th><th>Jumlah nomor</th><th>Celah</th><th>Tanggal mundur</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${laporan}">
+            <td th:text="${l.register()}"></td>
+            <td th:text="${l.jumlah()}"></td>
+            <td th:text="${l.celah().isEmpty()} ? 'Tidak ada' : ${#strings.listJoin(l.celah(), ', ')}"></td>
+            <td th:text="${l.tanggalMundur().isEmpty()} ? 'Tidak ada' : ${#strings.listJoin(l.tanggalMundur(), '; ')}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -47,6 +47,42 @@ public class Label {
         Peran.ADMIN_ORGANISASI, "Administrator data organisasi",
         Peran.ADMIN_SISTEM, "Administrator sistem");
 
+    static final Map<String, String> STATUS_NOMOR = Map.of(
+        "dicadangkan", "Dicadangkan",
+        "ditetapkan", "Ditetapkan",
+        "batal", "Batal");
+
+    static final Map<String, String> ASAL_NOMOR = Map.of(
+        "dialokasikan", "Dialokasikan di aplikasi ini",
+        "dicatat", "Diterbitkan SILINCAH, dicatat di sini",
+        "impor", "Diimpor dari catatan di luar aplikasi");
+
+    static final Map<String, String> DAFTAR_KODE = Map.of(
+        "jenis_naskah", "Jenis naskah",
+        "klasifikasi", "Klasifikasi",
+        "subjenis_surat", "Subjenis surat",
+        "jenis_dokumen", "Jenis dokumen terkendali");
+
+    static final Map<String, String> PENGELOLA = Map.of(
+        "aplikasi", "Aplikasi Tata Kelola",
+        "silincah", "SILINCAH");
+
+    public String statusNomor(String kode) {
+        return dari(STATUS_NOMOR, kode, "status nomor");
+    }
+
+    public String asalNomor(String kode) {
+        return dari(ASAL_NOMOR, kode, "asal nomor");
+    }
+
+    public String daftarKode(String kode) {
+        return dari(DAFTAR_KODE, kode, "daftar kode");
+    }
+
+    public String pengelola(String kode) {
+        return dari(PENGELOLA, kode, "pengelola register");
+    }
+
     public String dasar(String kode) {
         return dari(DASAR, kode, "dasar");
     }

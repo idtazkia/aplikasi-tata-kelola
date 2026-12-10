@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Naskah Masuk</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Naskah Masuk ${tahun}|">Naskah Masuk</h1>
+    <p class="keterangan">Naskah dari pihak luar tetap memakai nomor penerbitnya. Nomor agenda hanya dipakai di aplikasi ini.</p>
+    <section aria-label="Catat naskah masuk">
+        <h2>Catat naskah masuk</h2>
+        <form method="post" th:action="@{/register/masuk}">
+            <label for="pengirim">Pengirim</label>
+            <input id="pengirim" type="text" name="pengirim">
+            <label for="nomorAsli">Nomor naskah dari pengirim</label>
+            <input id="nomorAsli" type="text" name="nomorAsli">
+            <label for="tanggalNaskah">Tanggal naskah</label>
+            <input id="tanggalNaskah" type="date" name="tanggalNaskah">
+            <label for="diterima">Tanggal diterima</label>
+            <input id="diterima" type="date" name="diterima" th:value="${hariIni}">
+            <label for="perihal">Perihal</label>
+            <input id="perihal" type="text" name="perihal">
+            <label for="rujukanDokumen">Rujukan dokumen</label>
+            <input id="rujukanDokumen" type="text" name="rujukanDokumen">
+            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
+        </form>
+    </section>
+    <p th:if="${daftar.isEmpty()}">Belum ada naskah masuk tahun ini.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar naskah masuk">
+        <thead><tr><th>Agenda</th><th>Diterima</th><th>Pengirim</th><th>Nomor asli</th><th>Perihal</th></tr></thead>
+        <tbody>
+        <tr th:each="m : ${daftar}">
+            <td th:text="${m.agenda()}"></td>
+            <td th:text="${@tgl.hari(m.diterima())}"></td>
+            <td th:text="${m.pengirim()}"></td>
+            <td th:text="${m.nomorAsli()}"></td>
+            <td th:text="${m.perihal()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

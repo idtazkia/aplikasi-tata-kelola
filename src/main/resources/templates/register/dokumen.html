@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Dokumen Terkendali</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Dokumen Terkendali</h1>
+    <p class="keterangan">SOP, formulir, standar, pedoman, kebijakan, manual, dan instruksi kerja memiliki kode tetap.
+        Setiap revisi diberlakukan dengan keputusan bernomor.</p>
+    <p th:if="${daftar.isEmpty()}">Belum ada dokumen terkendali.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar dokumen terkendali">
+        <thead><tr><th>Kode</th><th>Judul</th><th>Revisi</th><th>Diberlakukan dengan</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="d : ${daftar}">
+            <td th:text="${d.kode()}"></td>
+            <td th:text="${d.judul()}"></td>
+            <td th:text="${'rev %02d'.formatted(d.rev())}"></td>
+            <td th:text="${d.nomorTerakhir()}"></td>
+            <td>
+                <form method="post" th:action="@{/register/dokumen/{id}/revisi(id=${d.id()})}" class="sebaris">
+                    <label th:for="|k-${d.id()}|">Keputusan revisi</label>
+                    <input th:id="|k-${d.id()}|" type="text" name="keputusan">
+                    <button type="submit" class="tombol sekunder">Revisi</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <section aria-label="Dokumen baru">
+        <h2>Dokumen baru</h2>
+        <form method="post" th:action="@{/register/dokumen}">
+            <label for="jenis">Jenis dokumen</label>
+            <select id="jenis" name="jenis">
+                <option th:each="k : ${daftarJenisDokumen}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+            </select>
+            <label for="klas">Klasifikasi</label>
+            <select id="klas" name="klas">
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+            </select>
+            <label for="judul">Judul</label>
+            <input id="judul" type="text" name="judul">
+            <label for="keputusan">Nomor keputusan yang memberlakukan</label>
+            <input id="keputusan" type="text" name="keputusan">
+            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

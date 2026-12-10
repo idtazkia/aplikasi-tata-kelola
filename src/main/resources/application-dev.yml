@@ -21,6 +21,12 @@ spring:
             issuer-uri: http://localhost:8181/default
 
 tatakelola:
+  register:
+    format: "{URUT}/{JENIS}-{PENERBIT}/{KLAS}/STMIK-TZK/{TAHUN}"
+    tahun-awal: 2027
+    batas-cadangan-hari: 14
+  berkas:
+    direktori: ./data/berkas
   akses:
     domain: contoh.invalid
     admin-awal: admin@contoh.invalid

@@ -41,6 +41,20 @@
             <li><a th:href="@{/pemberitahuan}" th:attr="aria-current=${halaman == 'pemberitahuan'} ? 'page'">Pemberitahuan<span
                     class="lencana" th:if="${jumlahPemberitahuan > 0}" th:text="${jumlahPemberitahuan}"></span></a></li>
         </ul>
+        <p class="kelompok">Register</p>
+        <ul>
+            <li><a th:href="@{/register}" th:attr="aria-current=${halaman == 'register'} ? 'page'">Cari nomor<span
+                    class="lencana" th:if="${jumlahCadangan > 0}" th:text="${jumlahCadangan}"></span></a></li>
+            <li><a th:href="@{/register/dokumen}" th:attr="aria-current=${halaman == 'dokumen'} ? 'page'">Dokumen terkendali</a></li>
+            <th:block th:if="${admOrg}">
+                <li><a th:href="@{/register/alokasi}" th:attr="aria-current=${halaman == 'alokasi'} ? 'page'">Alokasikan nomor</a></li>
+                <li><a th:href="@{/register/catat}" th:attr="aria-current=${halaman == 'catat'} ? 'page'">Catat nomor SILINCAH</a></li>
+                <li><a th:href="@{/register/masuk}" th:attr="aria-current=${halaman == 'masuk'} ? 'page'">Naskah masuk</a></li>
+                <li><a th:href="@{/register/laporan}" th:attr="aria-current=${halaman == 'laporan'} ? 'page'">Pemeriksaan</a></li>
+                <li><a th:href="@{/register/kode}" th:attr="aria-current=${halaman == 'kode'} ? 'page'">Kode register</a></li>
+                <li><a th:href="@{/register/impor}" th:attr="aria-current=${halaman == 'impor-register'} ? 'page'">Impor register</a></li>
+            </th:block>
+        </ul>
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>

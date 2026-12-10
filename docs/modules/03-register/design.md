@@ -6,7 +6,7 @@ Status: **decided, 10 Dec 2026.** Derived from `requirements.md` and its review 
 
 ### Code lists (REG-03)
 
-Document types, classifications, and letter subtypes are rows of `kode_naskah` (`kelompok` in `jenis`, `klas`, `subjenis`; `kode`; `nama`; `berlaku` as a date range). A code is unique within its group for all time, not per period, so a retired code cannot be given to something else. Retiring closes the range; the row stays.
+Document types, classifications, letter subtypes, and controlled-document types each have their own table (`jenis_naskah`, `klasifikasi`, `subjenis_surat`, `jenis_dokumen`), with `kode` as primary key, `nama`, and `berlaku` as a date range. Separate tables let `nomor` and `dokumen_terkendali` reference each list with a plain foreign key. The code is the primary key, not unique per period, so a retired code cannot be given to something else. Retiring closes the range; the row stays.
 
 Which issuers may use which type is `izin_penerbit (jenis, penerbit)`, plus the flag `semua_penerbit` on a type for S, BA, ND, and MEMO ("all issuers", PENOMORAN-NASKAH §3.1), so a new issuer needs no rows for those.
 
@@ -133,7 +133,7 @@ All required; the application refuses to start without them.
 
 | Name | Meaning |
 |---|---|
-| `kode_naskah` | Code lists: document type, classification, letter subtype |
+| `jenis_naskah`, `klasifikasi`, `subjenis_surat`, `jenis_dokumen` | Code lists: document type, classification, letter subtype, controlled-document type |
 | `penerbit` | Issuer code mapped to a position |
 | `izin_penerbit` | Which issuer may use which type |
 | `pengelola_register` | Which system manages a register |

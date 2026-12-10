@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${n.teks()}">Nomor</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${n.teks()}">Nomor</h1>
+    <dl class="data">
+        <dt>Status</dt><dd><span class="status" th:classappend="${n.status()}" th:text="${@label.statusNomor(n.status())}"></span></dd>
+        <dt>Tanggal</dt><dd th:text="${@tgl.hari(n.tanggal())}"></dd>
+        <dt>Perihal</dt><dd th:text="${n.perihal()}"></dd>
+        <th:block th:if="${n.subjenis()}"><dt>Subjenis</dt><dd th:text="${n.subjenis()}"></dd></th:block>
+        <dt>Penandatangan</dt>
+        <dd th:text="${n.penandatangan() != null} ? |${n.penandatangan()}, ${n.penandatanganSebagai()}| : 'Tidak diketahui'"></dd>
+        <dt>Asal</dt><dd th:text="${@label.asalNomor(n.asal())}"></dd>
+        <th:block th:if="${n.rujukanDokumen()}"><dt>Dokumen</dt><dd th:text="${n.rujukanDokumen()}"></dd></th:block>
+        <th:block th:if="${merujuk}"><dt>Merujuk</dt>
+            <dd><a th:href="@{/register/nomor/{id}(id=${merujuk.id()})}" th:text="${merujuk.teks()}"></a></dd></th:block>
+        <th:block th:unless="${dirujukOleh.isEmpty()}"><dt>Dirujuk oleh</dt>
+            <dd><span th:each="d, s : ${dirujukOleh}"><a th:href="@{/register/nomor/{id}(id=${d.id()})}" th:text="${d.teks()}"></a><span th:unless="${s.last}">, </span></span></dd></th:block>
+        <th:block th:if="${n.alasanSisipan()}"><dt>Alasan sisipan</dt><dd th:text="${n.alasanSisipan()}"></dd></th:block>
+        <th:block th:if="${n.alasanBatal()}"><dt>Alasan batal</dt><dd th:text="${n.alasanBatal()}"></dd></th:block>
+        <th:block th:if="${n.berkasSha256()}"><dt>Berkas</dt>
+            <dd><a th:href="@{/register/nomor/{id}/berkas(id=${n.id()})}" th:text="${n.berkasNama()}"></a>,
+                <span th:text="${@tgl.waktu(n.berkasPada())}"></span></dd></th:block>
+    </dl>
+
+    <section th:unless="${koreksi.isEmpty()}" aria-label="Koreksi">
+        <h2>Koreksi</h2>
+        <table>
+            <thead><tr><th>Waktu</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th><th>Oleh</th></tr></thead>
+            <tbody>
+            <tr th:each="k : ${koreksi}">
+                <td th:text="${@tgl.waktu(k.waktu())}"></td>
+                <td th:text="${k.nilaiLama()}"></td>
+                <td th:text="${k.nilaiBaru()}"></td>
+                <td th:text="${k.alasan()}"></td>
+                <td th:text="${k.oleh()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <th:block th:if="${admin and n.status() == 'dicadangkan'}">
+        <section aria-label="Lampirkan berkas">
+            <h2>Lampirkan berkas bertanda tangan</h2>
+            <form method="post" th:action="@{/register/nomor/{id}/berkas(id=${n.id()})}" enctype="multipart/form-data">
+                <label for="berkas">Berkas PDF</label>
+                <input id="berkas" type="file" name="berkas" accept="application/pdf" required>
+                <div class="aksi"><button type="submit" class="tombol">Simpan dan tetapkan</button></div>
+            </form>
+        </section>
+        <section aria-label="Batalkan nomor">
+            <h2>Batalkan nomor</h2>
+            <form method="post" th:action="@{/register/nomor/{id}/batal(id=${n.id()})}">
+                <label for="alasan">Alasan pembatalan</label>
+                <input id="alasan" type="text" name="alasan">
+                <div class="aksi"><button type="submit" class="tombol bahaya">Batalkan</button></div>
+            </form>
+        </section>
+    </th:block>
+    <section th:if="${admin and n.status() != 'batal' and n.klas() != null}" aria-label="Koreksi klasifikasi">
+        <h2>Koreksi klasifikasi</h2>
+        <p class="keterangan">Hanya segmen klasifikasi yang berubah; nomor urut dan tanggal tetap.</p>
+        <form method="post" th:action="@{/register/nomor/{id}/koreksi(id=${n.id()})}">
+            <label for="klasBaru">Klasifikasi</label>
+            <select id="klasBaru" name="klas">
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"
+                        th:selected="${k.kode() == n.klas()}"></option>
+            </select>
+            <label for="alasanKoreksi">Alasan koreksi</label>
+            <input id="alasanKoreksi" type="text" name="alasan">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Koreksi</button></div>
+        </form>
+    </section>
+    <section th:if="${admin and n.sisipan() == null and n.asal() != 'dicatat'}" aria-label="Nomor sisipan">
+        <h2>Nomor sisipan sesudah nomor ini</h2>
+        <p class="keterangan">Untuk naskah yang harus bertanggal di antara nomor ini dan nomor sesudahnya.</p>
+        <form method="post" th:action="@{/register/nomor/{id}/sisipan(id=${n.id()})}">
+            <label for="sTanggal">Tanggal penandatanganan</label>
+            <input id="sTanggal" type="date" name="tanggal">
+            <label for="sKlas">Klasifikasi</label>
+            <select id="sKlas" name="klas">
+                <option value="">—</option>
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+            </select>
+            <label for="sSubjenis">Subjenis (khusus surat dinas)</label>
+            <select id="sSubjenis" name="subjenis">
+                <option value="">—</option>
+                <option th:each="k : ${daftarSubjenis}" th:value="${k.kode()}" th:text="${k.nama()}"></option>
+            </select>
+            <label for="sPerihal">Perihal</label>
+            <input id="sPerihal" type="text" name="perihal">
+            <label for="sRujukan">Rujukan dokumen</label>
+            <input id="sRujukan" type="text" name="rujukanDokumen">
+            <label for="sAlasan">Alasan sisipan</label>
+            <input id="sAlasan" type="text" name="alasan">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Alokasikan sisipan</button></div>
+        </form>
+    </section>
+    <p><a th:href="@{/register}">Kembali ke register</a></p>
+</div>
+</body>
+</html>

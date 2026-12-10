@@ -41,7 +41,16 @@ class AksesController {
         Map.entry("ajukan", "Mengajukan perubahan"),
         Map.entry("setujui", "Menyetujui"),
         Map.entry("kembalikan", "Mengembalikan"),
-        Map.entry("tolak", "Menolak"));
+        Map.entry("tolak", "Menolak"),
+        Map.entry("alokasi_nomor", "Mengalokasikan nomor"),
+        Map.entry("catat_nomor", "Mencatat nomor SILINCAH"),
+        Map.entry("lampirkan_berkas", "Melampirkan berkas"),
+        Map.entry("batalkan_nomor", "Membatalkan nomor"),
+        Map.entry("impor_register", "Mengimpor register"),
+        Map.entry("ubah_kode_register", "Mengubah kode register"),
+        Map.entry("catat_naskah_masuk", "Mencatat naskah masuk"),
+        Map.entry("dokumen_terkendali_baru", "Mencatat dokumen terkendali"),
+        Map.entry("revisi_dokumen", "Merevisi dokumen terkendali"));
 
     static final Map<String, String> NAMA_KAPASITAS = Map.of(
         "admin_organisasi", "Administrator data organisasi",

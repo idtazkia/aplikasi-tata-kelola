@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Alokasikan Nomor</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Alokasikan Nomor</h1>
+    <p class="keterangan">Nomor diberikan pada hari naskah ditetapkan dan ditandatangani. Nomor yang sudah
+        dialokasikan tidak dapat dipakai ulang; bila naskah tidak jadi ditandatangani, nomornya dibatalkan.</p>
+    <form method="post" th:action="@{/register/alokasi}" th:object="${form}">
+        <label for="jenis">Jenis naskah</label>
+        <select id="jenis" th:field="*{jenis}">
+            <option value="">— pilih —</option>
+            <option th:each="k : ${daftarJenis}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+        </select>
+        <label for="penerbit">Penerbit</label>
+        <select id="penerbit" th:field="*{penerbit}">
+            <option value="">— pilih —</option>
+            <option th:each="k : ${daftarPenerbit}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+        </select>
+        <label for="klas">Klasifikasi</label>
+        <select id="klas" th:field="*{klas}">
+            <option value="">— pilih —</option>
+            <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+        </select>
+        <label for="subjenis">Subjenis (khusus surat dinas)</label>
+        <select id="subjenis" th:field="*{subjenis}">
+            <option value="">—</option>
+            <option th:each="k : ${daftarSubjenis}" th:value="${k.kode()}" th:text="${k.nama()}"></option>
+        </select>
+        <label for="tanggal">Tanggal penandatanganan</label>
+        <input id="tanggal" type="date" th:field="*{tanggal}">
+        <label for="perihal">Perihal</label>
+        <input id="perihal" type="text" th:field="*{perihal}">
+        <label for="rujukanDokumen">Rujukan dokumen (folder atau tautan)</label>
+        <input id="rujukanDokumen" type="text" th:field="*{rujukanDokumen}">
+        <label for="merujuk">Merujuk nomor (untuk ralat)</label>
+        <input id="merujuk" type="text" th:field="*{merujuk}">
+
+        <section th:if="${pratinjau}" class="pratinjau-nomor" aria-label="Pratinjau nomor">
+            <p>Nomor yang akan diberikan: <strong th:text="${pratinjau.teks()}"></strong></p>
+            <p th:text="|Penandatangan: ${pratinjau.penandatangan()}, ${pratinjau.sebagai()}|"></p>
+        </section>
+
+        <div class="aksi">
+            <button type="submit" class="tombol sekunder" name="aksi" value="pratinjau">Pratinjau</button>
+            <button type="submit" class="tombol" name="aksi" value="alokasi">Alokasikan</button>
+            <a th:href="@{/register}">Batal</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

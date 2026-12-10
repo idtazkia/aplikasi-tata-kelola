@@ -55,6 +55,11 @@ class KonfigurasiKeamanan {
                     "/actuator/health").permitAll()
                 // An approver sees a change set and decides its step without the organization data role;
                 // the controller and LayananPersetujuan check that they are involved (design, section 4).
+                // Register: every employee searches and reads numbers and controlled documents (REG-40);
+                // everything else under /register is the organization data administrator's (review R3).
+                .requestMatchers(HttpMethod.GET, "/register", "/register/nomor/*", "/register/nomor/*/berkas",
+                    "/register/dokumen").authenticated()
+                .requestMatchers("/register/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers(HttpMethod.GET, "/perubahan/baru").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers(HttpMethod.GET, "/perubahan/*").authenticated()
                 .requestMatchers(HttpMethod.POST, "/perubahan/*/langkah").authenticated()

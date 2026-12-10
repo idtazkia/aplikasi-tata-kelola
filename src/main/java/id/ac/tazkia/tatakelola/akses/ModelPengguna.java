@@ -2,7 +2,9 @@ package id.ac.tazkia.tatakelola.akses;
 
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
+import id.ac.tazkia.tatakelola.register.KueriRegister;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -18,10 +20,19 @@ class ModelPengguna {
 
     private final LayananPersetujuan persetujuan;
     private final Pemberitahuan pemberitahuan;
+    private final KueriRegister register;
 
-    ModelPengguna(LayananPersetujuan persetujuan, Pemberitahuan pemberitahuan) {
+    ModelPengguna(LayananPersetujuan persetujuan, Pemberitahuan pemberitahuan, KueriRegister register) {
         this.persetujuan = persetujuan;
         this.pemberitahuan = pemberitahuan;
+        this.register = register;
+    }
+
+    /** Reserved numbers past their limit without a file (REG-22), for the administrator only. */
+    @ModelAttribute("jumlahCadangan")
+    Integer jumlahCadangan(HttpServletRequest req) {
+        Pengguna p = (Pengguna) req.getAttribute(Pengguna.ATRIBUT);
+        return p == null || !p.boleh(Peran.ADMIN_ORGANISASI) ? 0 : register.jumlahCadanganTerlambat();
     }
 
     /** Counts shown beside the approval entries of the menu; null before sign-in. */
@@ -53,7 +64,15 @@ class ModelPengguna {
         Map.entry("/akses/jejak", "jejak"),
         Map.entry("/akses", "akses"),
         Map.entry("/persetujuan", "tugas"),
-        Map.entry("/pemberitahuan", "pemberitahuan"));
+        Map.entry("/pemberitahuan", "pemberitahuan"),
+        Map.entry("/register/dokumen", "dokumen"),
+        Map.entry("/register/alokasi", "alokasi"),
+        Map.entry("/register/catat", "catat"),
+        Map.entry("/register/masuk", "masuk"),
+        Map.entry("/register/laporan", "laporan"),
+        Map.entry("/register/kode", "kode"),
+        Map.entry("/register/impor", "impor-register"),
+        Map.entry("/register", "register"));
 
     @ModelAttribute("halaman")
     String halaman(HttpServletRequest req) {
