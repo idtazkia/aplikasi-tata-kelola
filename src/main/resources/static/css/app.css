@@ -1,0 +1,38 @@
+:root {
+    --biru: #1E3C8E;
+    --abu: #f4f5f7;
+    --garis: #d9dce3;
+    --merah: #b42318;
+    --hijau: #1f7a3d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #1d1d1f;
+    line-height: 1.5;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--biru);
+}
+
+header a { color: #fff; text-decoration: none; }
+header .merek { font-weight: 600; }
+header nav { display: flex; gap: 1rem; }
+
+main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
+
+footer {
+    max-width: 60rem;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    color: #6b6f7a;
+    font-size: 0.85rem;
+}
