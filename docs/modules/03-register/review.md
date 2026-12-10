@@ -29,3 +29,17 @@ The transition needs one rule. SILINCAH numbers memos in production today, and t
 **Changed.** REG-05 states the end state and the transition; Q4 is decided; design A1 lists the transitional rows. In the document repository, PENOMORAN-NASKAH §2.2 and the architecture notes record the change of the 8 Dec decision.
 
 **Lesson.** A question about ownership was answered with a different interface. Asking "who keeps the counter" put the boundary at the number; the reviewer moved it to the finished document, because what changes over time (letterhead, format, signer) sits on the document, not on the counter. When an answer widens a question, record both parts and their status separately: the ownership is decided, the interface is a leaning with a named moment to settle it.
+
+## R3. No clerks per department; sequences stay per issuer
+
+Q2 proposed a register clerk role granted per issuer code, so each office allocates its own numbers.
+
+> decentralized register makes sense for manual human based allocation. It enables each dept to issue things quickly without waiting for rectorate just to get the number. But with an application that is specialized for maintaining corporate records, decentralization will only lead to fragmentation, duplication, and distribution of unnecessary tasks
+
+**Response.** The proposal carried the manual practice into the application. A clerk per office exists because a paper register sits in one office and others would queue for it; an application serves concurrent requests at once, so the reason is gone and only the cost stays: a role to grant and revoke per office, people to train, numbering spread over desks that also keep their own lists. In the application, a number is a step of issuing a document, not a task of its own. Once the Decrees module issues decrees and other applications send documents through the integration phase's API, the number is allocated by the application when the document is set, with no one allocating it. Until then, the one manual path is the administrator of organization data, in one place.
+
+The same argument was put to the per-issuer sequences of PENOMORAN-NASKAH §2.1, which were justified the same way ("without waiting for each other"). The product owner kept them (decision through the question form, 10 Dec 2026). They still carry information after the concurrency reason is gone: the issuer segment and its own count show who signed and how many the issuer issued this year, and the adopted rule stays as it is three weeks before it takes effect.
+
+**Changed.** Q2 is decided: no register clerk role, no scoped roles; allocation, cancellation, recording, and attaching files are done by the administrator of organization data, and later by the application itself. Actors, REG-22, and design sections 3, 6, 7, and pages follow. Q3 (no confirmation per number) is moot as phrased and is marked so.
+
+**Lesson.** A requirement copied from a manual process can carry a workaround for a limit the new system does not have. Ask what the practice protects against before modelling it. Here the same question had two answers: the clerk role protected only against queueing, so it went; the per-issuer sequence also carried information, so it stayed.

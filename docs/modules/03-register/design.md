@@ -1,6 +1,6 @@
 # Module 3: Register — design
 
-Status: **draft, 10 Dec 2026.** Derived from `requirements.md` and its review (R1, R2). Q2, Q3, Q5, Q6 follow their proposed answers; each answer is confined to one place named below, so a different decision changes that place only.
+Status: **draft, 10 Dec 2026.** Derived from `requirements.md` and its review (R1 to R3). Q5 and Q6 follow their proposed answers; each answer is confined to one place named below, so a different decision changes that place only.
 
 ## 1. Codes and issuers
 
@@ -45,7 +45,7 @@ No counter column: cancelled numbers stay as rows (REG-20), so `max + 1` never r
 
 ### A2. No allocation for a future date
 
-A number is allocated when the document is set, and the date is the signing date. Allocating for a later date would block every document dated between today and that date in the same register (REG-13). The clerk allocates on the day of signing; a document signed tomorrow gets its number tomorrow.
+A number is allocated when the document is set, and the date is the signing date. Allocating for a later date would block every document dated between today and that date in the same register (REG-13). The number is allocated on the day of signing; a document signed tomorrow gets its number tomorrow.
 
 ### Inserted numbers (REG-14)
 
@@ -75,7 +75,7 @@ Changes `klas` and recomposes `teks`, with a row in `koreksi` (who, when, why, b
 
 ## 3. Numbers issued elsewhere (REG-05)
 
-In a register SILINCAH still manages during the transition (A1), the clerk records a number that SILINCAH issued: its segments and date, subject, and the document reference. The same uniqueness holds; the order and date rules are not checked at entry, since the managing system decides them, and REG-41's report shows anomalies instead. When SILINCAH calls this application through the integration phase's API, its `silincah` rows close and these registers are allocated here like the others.
+In a register SILINCAH still manages during the transition (A1), the administrator records a number that SILINCAH issued: its segments and date, subject, and the document reference. The same uniqueness holds; the order and date rules are not checked at entry, since the managing system decides them, and REG-41's report shows anomalies instead. When SILINCAH calls this application through the integration phase's API, its `silincah` rows close and these registers are allocated here like the others.
 
 ## 4. The signed file (REG-20)
 
@@ -91,13 +91,15 @@ The read-back archive cannot be forced into registers: it has numbers in five fo
 
 December 2026 decrees continue the old format. They form a real register `SK-KET` 2026 with format `{URUT}/SK-KET/STMIK-TZK/{BULAN}/{TAHUN}` (`{BULAN}` in Roman numerals), imported with the numbers already issued, so the application could continue it if needed. The hand-numbered documents of early 2027 (REG-51, R1) are imported as numbers with `asal = impor` into the ordinary registers; the next allocation continues after them. The import refuses a gap or a duplicate in what it imports, since these are registers the institution now manages.
 
-## 6. Who may do what (Q2, Q3)
+## 6. Who may do what (R3)
 
-A new role `juru_register` with a scope: `peran_orang` gains `lingkup` (an issuer code), required for this role and forbidden for the others. A clerk allocates, cancels, records, and attaches files only in registers of the issuers in their scopes; the administrator of organization data does so in every register, and maintains the code lists, issuers, and managers. Roles are granted by the system administrator as before (ACC-12), with the scope chosen on the same form. Every employee may search and read numbers (REG-40). No approval step per number (Q3): the expected signer is recorded and the signed file is the evidence.
+No new role. The administrator of organization data allocates, cancels, records numbers issued by SILINCAH, attaches signed files, corrects classifications, and maintains the code lists, issuers, and managers. Every employee may search and read numbers (REG-40). There is no approval step per number: the expected signer is recorded, and the signed file is the evidence.
+
+The allocation service takes the document's data, not a person's request: the same method serves the administrator's page now, the Decrees module when a decree is set, and the integration phase's API when another application sends a document. Allocation is therefore never a separate task once documents are issued through the application.
 
 ## 7. Checks and warnings (REG-22, REG-41)
 
-- Reserved for more than 14 days without a file: listed on the Register's start page for the clerks of that issuer and the administrator, and counted in the menu like approval tasks. The 14 days are configuration (`tatakelola.register.batas-cadangan-hari`), required.
+- Reserved for more than 14 days without a file: listed on the Register's start page for the administrator, and counted in the menu like approval tasks. The 14 days are configuration (`tatakelola.register.batas-cadangan-hari`), required.
 - Per register: gaps without a cancelled number, duplicates, dates out of order outside inserted numbers, codes outside the lists. In registers managed here these cannot arise and the report proves it; it is meant for recorded and imported registers.
 
 ## 8. Incoming documents and controlled codes (REG-30, REG-31, Q6)
@@ -119,10 +121,10 @@ All required; the application refuses to start without them.
 
 | Path | Who | Content |
 |---|---|---|
-| `/register` | Every employee | Search (REG-40); the reserved numbers awaiting files of one's own scopes |
-| `/register/alokasi` | Clerk, administrator | Choose type, issuer (limited to one's scopes), classification, date, subject; preview of the number and the expected signer; allocate |
-| `/register/nomor/{id}` | Every employee to read; clerk to act | Detail; attach signed file; cancel with reason; correct classification; inserted number after this one |
-| `/register/catat` | Clerk, administrator | Record a number issued by another manager |
+| `/register` | Every employee | Search (REG-40); for the administrator, the reserved numbers awaiting files |
+| `/register/alokasi` | Administrator | Choose type, issuer, classification, date, subject; preview of the number and the expected signer; allocate |
+| `/register/nomor/{id}` | Every employee to read; administrator to act | Detail; attach signed file; cancel with reason; correct classification; inserted number after this one |
+| `/register/catat` | Administrator | Record a number issued by another manager |
 | `/register/laporan` | Administrator | REG-41 per register |
 | `/register/kode`, `/register/penerbit`, `/register/pengelola` | Administrator | Code lists, issuers, managers, with history |
 | `/register/impor` | Administrator | Code lists, archive, old-format and hand-numbered registers |
@@ -138,5 +140,4 @@ All required; the application refuses to start without them.
 | `register` | One sequence: type, issuer, year |
 | `nomor` | A number in a register |
 | `nomor_arsip` | Read-back numbers of 2024–2026 |
-| `juru_register` | Register clerk, a role scoped to issuers |
 | `naskah_masuk`, `dokumen_terkendali` | Incoming agenda, controlled document codes |

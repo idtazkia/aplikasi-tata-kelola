@@ -1,6 +1,6 @@
 # Module 3: Register — requirements
 
-Status: **draft, 10 Dec 2026, in review.** Q1 and Q4 are decided (`review.md`, R1, R2); Q2, Q3, Q5, Q6 carry proposed answers, which the design follows until the product owner decides otherwise.
+Status: **draft, 10 Dec 2026, in review.** Q1, Q2, Q4 are decided (`review.md`, R1 to R3); Q5 and Q6 carry proposed answers, which the design follows until the product owner decides otherwise.
 
 ## Sources
 
@@ -24,12 +24,11 @@ Status: **draft, 10 Dec 2026, in review.** Q1 and Q4 are decided (`review.md`, R
 
 | Actor | Does |
 |---|---|
-| Register clerk (a staff member of the issuer's office, Q2) | Allocates a number when a document is set; cancels a number that will not be signed; records the signed scan |
+| Administrator of organization data (R3) | Until documents are issued through the application: allocates a number when a document is set, cancels a number that will not be signed, records the signed file, records numbers SILINCAH issued during the transition |
 | Issuer (the position or organ that signs) | Named in the number; does not operate the register |
-| Administrator of organization data | Maintains the code lists: document types, issuer codes, classifications |
 | Any employee | Looks up a number: which document, which issuer, which date, which status |
 | Other applications (SILINCAH, later HRIS and others) | Request numbers and report numbers they issued, through the API of the integration phase |
-| Decrees module (4) | Allocates a decree's number at enactment; owns what a decree amends or revokes |
+| Decrees module (4) | Allocates a decree's number when the decree is set, with no one allocating by hand; owns what a decree amends or revokes |
 
 ## Glossary
 
@@ -67,7 +66,7 @@ Status: **draft, 10 Dec 2026, in review.** Q1 and Q4 are decided (`review.md`, R
 
 - **REG-20** A number is `dicadangkan` (allocated, not yet signed), `ditetapkan` (signed, the signed file is stored), or `batal` (allocated but never signed, with a reason). A cancelled number stays in the register and is never reused, so every gap is explained.
 - **REG-21** A set document is never edited. A typing error that does not change substance is corrected by an erratum letter of type `S` referring to the original number.
-- **REG-22** A number reserved for more than 14 days without a signed file is listed as a warning to the register clerk and the issuer.
+- **REG-22** A number reserved for more than 14 days without a signed file is listed as a warning to the administrator of organization data.
 - **REG-23** Every allocation, cancellation, correction, and recording of a signed file is in the audit trail with its actor and capacity (ACC-21).
 
 ### Incoming documents and controlled documents
@@ -100,8 +99,8 @@ Status: **draft, 10 Dec 2026, in review.** Q1 and Q4 are decided (`review.md`, R
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
 | Q1 | ~~Which register runs on 1 January 2027?~~ | | Decided in review (R1): this application, deployed with this module; the few documents set before that are numbered by hand in sequence and imported (REG-51). No separate allocation tool |
-| Q2 | Who allocates numbers: one central clerk (secretariat), or a clerk in each issuer's office? | Decides the role and whether allocation is limited per issuer | One role, register clerk, granted per issuer code (e.g. Bagian SDM's clerk allocates only in `*-SDM`); the administrator of organization data may allocate in every register |
-| Q3 | Does an allocation need the issuer's confirmation in the application, or is the clerk's allocation enough? | An approval step per number adds a wait to every letter | The clerk's allocation is enough; the expected signer is recorded (REG-04) and the signed file proves the signature. Decrees keep their own approval in the Decrees module |
+| Q2 | ~~Who allocates numbers: one central clerk, or a clerk in each issuer's office?~~ | | Decided in review (R3): no clerks; the application allocates when a document is issued through it; until then the administrator of organization data. Sequences stay per issuer |
+| Q3 | ~~Does an allocation need the issuer's confirmation?~~ | | Moot after R3: allocation is part of issuing a document, whose approval belongs to the document (Decrees module); the manual path records the expected signer, and the signed file is the evidence |
 | Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027 |
 | Q5 | For document types other than decrees (letters, circulars, minutes), is "amends/revokes" needed? | Decides whether the Register keeps document relations or only Decrees does | Only a free reference to another number (an erratum refers to its original); full amend/revoke relations belong to decrees in the Decrees module |
 | Q6 | Are the incoming-document agenda (REG-30) and controlled document codes (REG-31) in this module, or later? | Both are numbering, but neither blocks 1 January | In this module, as two further sequences with the same mechanics; they are small once allocation exists |
