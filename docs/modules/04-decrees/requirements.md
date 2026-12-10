@@ -1,6 +1,6 @@
 # Module 4: Decrees — requirements
 
-Status: **draft, 11 Dec 2026**, for review by the product owner. Open questions are at the end.
+Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md`: a generic template here with the institution's letterhead in the installation repository (R1), Q2–Q5 as proposed (R2), and read access set per decree (R3).
 
 ## Sources
 
@@ -26,8 +26,9 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Open questions 
 |---|---|
 | Administrator of organization data | Drafts a decree, attaches its decisions, submits it for signing, records an external decree, imports the archive |
 | Signer (the official exercising the issuing position, ORG-12b) | Signs or rejects in Tawqi; never signs in this application |
+| Readers of a decree | Read the decrees given to them (DEC-50) |
 | Officials on the approval route (Module 1) | Approve the change set a decree carries, before it is signed |
-| Any employee | Reads decrees in force and their history, and the decrees naming them |
+| Any employee | Reads the decrees naming them |
 | Tawqi | Signs, reports the outcome by webhook, serves the signed PDF and today's signers |
 
 ## Glossary
@@ -51,13 +52,14 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Open questions 
 
 ### Setting and signing
 
-- **DEC-10** Submitting a draft for signing sets the decree: the number is allocated from the issuer's `SK` register (Module 3), the date set is that day, the signer is whoever exercises the issuing position that day, and the PDF is rendered with the institution's letterhead and submitted to Tawqi (pattern A, `SINGLE`, by the position's Tawqi code, ORG-07c). The PDF carries the number, so the number is allocated before signing (Q2).
+- **DEC-10** Submitting a draft for signing sets the decree: the number is allocated from the issuer's `SK` register (Module 3), the date set is that day, the signer is whoever exercises the issuing position that day, and the PDF is rendered with the institution's letterhead and submitted to Tawqi (pattern A, `SINGLE`, by the position's Tawqi code, ORG-07c). The PDF carries the number, so the number is allocated before signing.
 - **DEC-11** The application refuses to submit when Tawqi would refuse, and says why: no Tawqi code on the issuing position, nobody exercising it, or `GET /positions/{code}` reports no holder in term (`409`) or a holder not yet activated.
 - **DEC-12** The acting policy (ORG-12d) is enforced: a Plh signs no decree; a Plt does not sign decrees on structure, appointments, or budget. A decree that the person exercising the position may not sign waits until the holder returns, and the application says so. Tawqi binds a request to the definitive holder or Plt of the position code; it has no acting holder yet (Module 1 review R13, item 2).
 - **DEC-13** While Tawqi has not signed, the decree is shown as waiting for signature and its unsigned PDF is never offered as the decree.
-- **DEC-14** The outcome arrives by Tawqi's webhook, verified by its HMAC signature and taken once per delivery ID; a decree waiting longer than expected is checked by polling `GET /documents/{id}`. `SIGNED`: the signed PDF is stored, the register entry becomes `ditetapkan` with that file (REG-20), and the decree's decisions take effect (DEC-30). `REJECTED` by the signer: the reason is shown and the decree returns to draft (Q2 for its number). `REJECTED` because the holder's term ended: the decree is resubmitted to the next holder of the position.
+- **DEC-14** The outcome arrives by Tawqi's webhook, verified by its HMAC signature and taken once per delivery ID; a decree waiting longer than expected is checked by polling `GET /documents/{id}`. `SIGNED`: the signed PDF is stored, the register entry becomes `ditetapkan` with that file (REG-20), and the decree's decisions take effect (DEC-30). `REJECTED` by the signer: the reason is shown, the number is cancelled with that reason (REG-20), and the decree returns to draft; it takes a new number when submitted again (R2). `REJECTED` because the holder's term ended: the decree is resubmitted to the next holder of the position.
 - **DEC-15** Tawqi is unavailable: nothing is issued, the failure is shown to the administrator and logged; no retry in the background and no unsigned issue (Tawqi developer guide, Errors).
 - **DEC-16** A decree signed in error is revoked in Tawqi with a reason (`POST /documents/{id}/revoke`) only together with the decree that revokes it (DEC-20); the verify page then shows it as revoked.
+- **DEC-17** The PDF is rendered with Typst from the decree template in this repository. The template's letterhead is generic (an invented institution); an installation supplies its own letterhead from its installation repository (ADR-0002), and the application refuses to start when the configured letterhead is missing (R1).
 
 ### Amendment, revocation, validity
 
@@ -69,18 +71,19 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Open questions 
 ### Decisions as data
 
 - **DEC-30** A decision clause may carry decisions the application acts on: appoint a person to a position with status and term; end a holding; the structural change items of Module 1 (ORG-21); adopt a revision of a controlled document (REG-31). A decree with such clauses carries one change set (Module 1) whose basis is the decree itself, not text, with the decree's effective date. The change set is enacted when Tawqi reports `SIGNED`.
-- **DEC-31** The change set's approval route (Module 1, ADR-0005) runs before the decree is submitted for signing: a decree cannot be signed while its changes are not approved (Q3).
+- **DEC-31** The change set's approval route (Module 1, ADR-0005) runs before the decree is submitted for signing: a decree cannot be signed while its changes are not approved. When the route's last step belongs to the decree's issuing position, the signature in Tawqi completes that step; the official does not decide twice (R2).
 - **DEC-32** Revoking or amending a decree does not undo its decisions silently. A revoking decree that should end an appointment carries an explicit "end holding" decision; the application lists the holdings and units whose basis is a decree no longer in force, for the administrator to act on.
 - **DEC-33** Each person's assignments are listed from the decrees naming them: appointments, terms, ends, with the decree of each (architecture §3.3.2).
 
 ### External decrees and the archive
 
-- **DEC-40** A decree received from the Foundation, the ministry, or an accreditation body is recorded with its own number (agenda entry, REG-30), file, date, effective date, and its decisions as data, which take effect through Module 1's record-only route (ORG-25g) (Q4).
-- **DEC-41** The 2024–2026 decrees are imported as hand-signed scans, marked as such, with their number linked to the register archive (REG-50) and their text and relations as far as the document repository has them. Holdings and change sets imported in Module 1 that cite one of them as text are linked to the imported decree after the administrator confirms each match (Q5).
+- **DEC-40** A decree received from the Foundation, the ministry, or an accreditation body is recorded with its own number (agenda entry, REG-30), file, date, effective date, and its decisions as data, which take effect through Module 1's record-only route (ORG-25g) (R2).
+- **DEC-41** The 2024–2026 decrees are imported as hand-signed scans, marked as such, with their number linked to the register archive (REG-50) and their text and relations as far as the document repository has them. Holdings and change sets imported in Module 1 that cite one of them as text are linked to the imported decree after the administrator confirms each match. Full text is imported where a JSON source exists (R2).
 
 ### Reading and reconciling
 
-- **DEC-50** Every employee can read decrees in force and their history, except decrees marked restricted (Q6).
+- **DEC-50** A decree is issued with whatever the decision needs, personal data included. Who reads it is chosen for each decree when it is submitted, with no default: all employees, holders of named positions, members of named units, or named persons. The signer and the persons the decree names always read it; the administrator of organization data reads every decree (R3).
+- **DEC-53** The readers of a decree can be widened after it is set, never narrowed; each widening is recorded with its actor and reason. Lists and searches show only decrees the user may read, their existence included (R3).
 - **DEC-51** For each position with a Tawqi code, the application compares today's holder here with `GET /positions` in Tawqi and lists every mismatch, an early end not yet recorded in Tawqi first (Module 1 review R12). Pushing holders to Tawqi waits for the change request of review R13.
 - **DEC-52** Every draft, submission, signing outcome, revocation, and import is in the audit trail with its actor and capacity (ACC-21); webhook calls are recorded with their delivery ID.
 
@@ -98,9 +101,9 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Open questions 
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | Who renders the decree PDF, and from which template? | The architecture keeps Typst as the rendering engine (§7). The template and letterhead live in the document repository today; this repository is public, and the letterhead's address and logo are institution data | The application renders with Typst, from its own decree template in this repository; letterhead logo, name, and address are installation data loaded at deployment, not committed |
-| Q2 | When the signer rejects a decree, what happens to its number? | The number is printed on the PDF before signing (DEC-10). Keeping it would put a different text under the same number; cancelling it leaves a gap, explained by the cancellation (REG-20) | Cancel the number with the signer's reason; the corrected draft takes a new number when it is submitted again |
-| Q3 | For a decree carrying a change set, is the change set approved before signing, and does the signature count as the final approval step? | Module 1 routes a change set through approval steps ending with the decider (Ketua, or the Foundation recorded by the administrator). The decider of most routes is the decree's signer; two separate actions for one decision is double work | The route runs before submission, except its last step when that step's position is the decree's issuing position: the signature in Tawqi completes that step |
-| Q4 | Are external decrees (Foundation, ministry, accreditation bodies) recorded here as decrees with decisions, or only as incoming documents? | The Foundation appoints the Ketua; the ministry grants program permits (Module 6); LAM and BAN-PT set accreditation status (Module 10). Without them as records, those facts cite text again | Recorded here as decrees with decisions (DEC-40); the agenda number stays in the Register |
-| Q5 | How far is the archive imported: scans and numbers only, or text and relations too? | 33 decrees and 3 Foundation decrees, most with JSON sources; relations (amends, revokes) are only in their text | Scans, numbers, subject, dates, and relations; full text where a JSON source exists; links to Module 1 facts confirmed one by one |
-| Q6 | Are some decrees restricted, and to whom? | Decrees naming employees carry personal data (NIDN, sometimes NIK); disciplinary or ethics decrees concern one person. UU PDP 27/2022 asks for a basis to disclose | All decrees readable by every employee except a decree marked restricted when set, readable by the administrator, the signer, and the persons it names. Identifiers such as NIK are never printed in decrees issued here |
+| Q1 | ~~Who renders the decree PDF, and from which template?~~ | | Decided in review (R1): Typst, from a generic template with a generic letterhead in this repository; the institution's letterhead lives in the installation repository (DEC-17) |
+| Q2 | ~~When the signer rejects a decree, what happens to its number?~~ | | Decided in review (R2): cancelled with the signer's reason; a new number on resubmission (DEC-14) |
+| Q3 | ~~Is a decree's change set approved before signing, and does the signature count as the final step?~~ | | Decided in review (R2): yes to both (DEC-31) |
+| Q4 | ~~Are external decrees recorded here as decrees with decisions?~~ | | Decided in review (R2): yes (DEC-40) |
+| Q5 | ~~How far is the archive imported?~~ | | Decided in review (R2): scans, numbers, subjects, dates, relations, full text where a JSON source exists; links to Module 1 facts confirmed one by one (DEC-41) |
+| Q6 | ~~Are some decrees restricted, and to whom?~~ | | Decided in review (R3): every decree is issued with the personal data it needs; readers are chosen per decree with no default (DEC-50, DEC-53) |
