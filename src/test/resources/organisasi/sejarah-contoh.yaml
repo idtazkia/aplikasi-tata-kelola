@@ -1,0 +1,247 @@
+# Fabricated history of the institution's organization, for tests and examples.
+#
+# Units and positions follow the institution's real structure (statute, SOTK). Persons are invented,
+# their contact details cannot belong to anyone (*.invalid, an impossible phone number), and
+# personnel events are placed on other positions and dates than the real ones. The kinds of event
+# and their order come from the real records: docs/modules/01-organization/event-catalogue.md (E1-E15).
+#
+# Format, read by the importer:
+# - jenis_unit: unit types and the types each may sit under (reference data, not history).
+# - orang: persons. Titles listed here are their first titles; later titles are change items.
+# - perubahan: change sets in date order. Each has an effective date (tanggal), the precision of
+#   that date (hari | bulan | tahun; for bulan and tahun, tanggal is the first day of the period),
+#   a basis (dasar: jenis sk | bukti_lain | tidak_terdokumentasi, with keterangan), a route, and items.
+#   Items refer to units, positions and persons by their ref in this file.
+#   `sampai` is the last day a holding or absence lasts, inclusive.
+
+jenis_unit:
+  - {kode: yayasan, nama: Yayasan, induk: []}
+  - {kode: institusi, nama: Institusi, induk: [yayasan]}
+  - {kode: lembaga, nama: Lembaga, induk: [institusi]}
+  - {kode: bagian, nama: Bagian, induk: [institusi]}
+  - {kode: prodi, nama: Program Studi, induk: [institusi]}
+
+orang:
+  - {ref: yudi, jenis: eksternal, nama: Yudi Contoh}
+  - {ref: hadi, jenis: eksternal, nama: Hadi Contoh, gelar_depan: Dr., gelar_belakang: M.M.}
+  - {ref: eko, jenis: pegawai, nama: Eko Contoh, gelar_belakang: M.T., nip: T-0001}
+  - {ref: rina, jenis: pegawai, nama: Rina Contoh, gelar_belakang: M.Kom., nip: T-0002}
+  - {ref: budi, jenis: pegawai, nama: Budi Contoh, gelar_belakang: M.Kom., nip: T-0003}
+  - {ref: sari, jenis: pegawai, nama: Sari Contoh, gelar_belakang: M.Kom., nip: T-0004}
+  - {ref: dedi, jenis: pegawai, nama: Dedi Contoh, gelar_belakang: M.Kom., nip: T-0005}
+  - {ref: lina, jenis: pegawai, nama: Lina Contoh, gelar_belakang: S.Kom., nip: T-0006}
+  - {ref: tono, jenis: pegawai, nama: Tono Contoh, gelar_belakang: S.E., nip: T-0007}
+  - {ref: wati, jenis: pegawai, nama: Wati Contoh, gelar_belakang: S.Psi., nip: T-0008}
+  - {ref: joko, jenis: pegawai, nama: Joko Contoh, gelar_belakang: S.Kom., nip: T-0009}
+  - {ref: maya, jenis: pegawai, nama: Maya Contoh, gelar_belakang: S.I.P., nip: T-0010}
+  - {ref: agus, jenis: pegawai, nama: Agus Contoh, gelar_belakang: M.Kom., nip: T-0011}
+  - {ref: nina, jenis: pegawai, nama: Nina Contoh, gelar_belakang: S.Kom., nip: T-0012}
+  - {ref: fajar, jenis: pegawai, nama: Fajar Contoh, gelar_belakang: M.Kom., nip: T-0013}
+  - {ref: dewi, jenis: pegawai, nama: Dewi Contoh, gelar_belakang: M.Kom., nip: T-0014}
+
+perubahan:
+  # E1. Founding under the predecessor names. Personnel of that era are known only from memory.
+  - judul: Pendirian STMIK Bahari Contoh
+    tanggal: 2003-06-10
+    presisi: hari
+    dasar: {jenis: sk, keterangan: "Izin pendirian dari Kementerian, salinan di arsip legalitas"}
+    rute: impor
+    item:
+      - {jenis: dirikan_unit, ref: ybc, jenis_unit: yayasan, kode: YBC, nama: Yayasan Bahari Contoh}
+      - {jenis: dirikan_unit, ref: stmik, jenis_unit: institusi, kode: STMIK-BC, nama: STMIK Bahari Contoh, induk: ybc}
+      - {jenis: dirikan_unit, ref: ti, jenis_unit: prodi, kode: TI, nama: Teknik Informatika, induk: stmik}
+      - {jenis: dirikan_jabatan, ref: ketua_ybc, unit: ybc, kode: KETUA-YBC, nama: Ketua Yayasan Bahari Contoh}
+      - {jenis: dirikan_jabatan, ref: ketua, unit: stmik, kode: KETUA, nama: Ketua, atasan: ketua_ybc, kode_tawqi: ketua}
+      - {jenis: dirikan_jabatan, ref: kps_ti, unit: ti, kode: KPS-TI, nama: Koordinator Program Studi Teknik Informatika, atasan: ketua, kode_tawqi: kaprodi.ti}
+
+  - judul: Pejabat masa STMIK Bahari Contoh
+    tanggal: 2004-01-01
+    presisi: tahun
+    dasar: {jenis: tidak_terdokumentasi, keterangan: "Diketahui dari keterangan pengelola lama; SK pengangkatan tidak ditemukan"}
+    rute: impor
+    item:
+      - {jenis: angkat, jabatan: ketua_ybc, orang: yudi, status: definitif}
+      - {jenis: angkat, jabatan: ketua, orang: eko, status: definitif}
+
+  # E2. Change of foundation and rename, on one date. One root at a time: the old foundation's
+  # record ends where the new one begins. The institution keeps its identity.
+  - judul: Alih kelola ke Yayasan Tazkia Cendekia dan perubahan nama menjadi STMIK Tazkia
+    tanggal: 2023-03-01
+    presisi: bulan
+    dasar: {jenis: sk, keterangan: "Keputusan Kementerian tentang alih kelola dan perubahan nama"}
+    rute: impor
+    item:
+      - {jenis: akhiri, jabatan: ketua_ybc, orang: yudi}
+      - {jenis: hapus_jabatan, jabatan: ketua_ybc}
+      - {jenis: akhiri, jabatan: ketua, orang: eko}
+      - {jenis: dirikan_unit, ref: ytc, jenis_unit: yayasan, kode: YTC, nama: Yayasan Tazkia Cendekia}
+      - {jenis: pindah_unit, unit: stmik, induk: ytc}
+      - {jenis: bubarkan_unit, unit: ybc}
+      - {jenis: ganti_nama_unit, unit: stmik, kode: STMIK-TZK, nama: STMIK Tazkia}
+      - {jenis: dirikan_jabatan, ref: ketua_ytc, unit: ytc, kode: KETUA-YTC, nama: Ketua Yayasan Tazkia Cendekia}
+      - {jenis: ubah_garis_lapor, jabatan: ketua, atasan: ketua_ytc}
+
+  - judul: Ketua Yayasan Tazkia Cendekia
+    tanggal: 2023-03-01
+    presisi: bulan
+    dasar: {jenis: bukti_lain, keterangan: "Akta yayasan, salinan pada yayasan"}
+    rute: impor
+    item:
+      - {jenis: angkat, jabatan: ketua_ytc, orang: hadi, status: definitif}
+
+  # E3. First term of the Ketua under the new foundation.
+  - judul: Pengangkatan Ketua STMIK Tazkia
+    tanggal: 2023-04-01
+    presisi: bulan
+    dasar: {jenis: sk, keterangan: "SK Yayasan tentang pengangkatan Ketua"}
+    rute: impor
+    item:
+      - {jenis: angkat, jabatan: ketua, orang: rina, status: definitif, sampai: 2025-03-31}
+
+  - judul: Pembukaan Program Studi Sistem Informasi
+    tanggal: 2023-08-01
+    presisi: bulan
+    dasar: {jenis: sk, keterangan: "Izin operasional program studi"}
+    rute: impor
+    item:
+      - {jenis: dirikan_unit, ref: si, jenis_unit: prodi, kode: SI, nama: Sistem Informasi, induk: stmik}
+      - {jenis: dirikan_jabatan, ref: kps_si, unit: si, kode: KPS-SI, nama: Koordinator Program Studi Sistem Informasi, atasan: ketua, kode_tawqi: kaprodi.si}
+
+  # E4, E5 (first version), E7, E8, E13. The SOTK and its appointments, one batch in one month.
+  - judul: Struktur Organisasi dan Tata Kerja STMIK Tazkia
+    tanggal: 2024-02-01
+    presisi: bulan
+    dasar: {jenis: sk, keterangan: "SK Ketua tentang SOTK dan SK pengangkatan pejabatnya, Februari 2024"}
+    rute: impor
+    item:
+      - {jenis: dirikan_jabatan, ref: wk1, unit: stmik, kode: WK1, nama: "Wakil Ketua I (Akademik, Kerjasama dan Kemahasiswaan)", atasan: ketua, kode_tawqi: wk1}
+      - {jenis: dirikan_jabatan, ref: wk2, unit: stmik, kode: WK2, nama: "Wakil Ketua II (Sarana Prasarana, Administrasi Umum dan Keuangan)", atasan: ketua, kode_tawqi: wk2}
+      - {jenis: ubah_garis_lapor, jabatan: kps_ti, atasan: wk1}
+      - {jenis: ubah_garis_lapor, jabatan: kps_si, atasan: wk1}
+      - {jenis: dirikan_unit, ref: humas, jenis_unit: bagian, kode: HUMAS, nama: Sekretariat Humas dan Protokoler, induk: stmik}
+      - {jenis: dirikan_unit, ref: aak, jenis_unit: bagian, kode: AAK, nama: Bagian Administrasi Akademik dan Kemahasiswaan, induk: stmik}
+      - {jenis: dirikan_unit, ref: perpus, jenis_unit: bagian, kode: PERPUS, nama: Perpustakaan, induk: stmik}
+      - {jenis: dirikan_unit, ref: lab, jenis_unit: bagian, kode: LAB, nama: Laboratorium Komputer, induk: stmik}
+      - {jenis: dirikan_unit, ref: auk, jenis_unit: bagian, kode: AUK, nama: Bagian Administrasi Umum dan Keuangan, induk: stmik}
+      - {jenis: dirikan_unit, ref: sdm, jenis_unit: bagian, kode: SDM, nama: Bagian Sumber Daya Manusia, induk: stmik}
+      - {jenis: dirikan_unit, ref: apk, jenis_unit: bagian, kode: APK, nama: "Bagian Admisi, Pemasaran dan Kerjasama", induk: stmik}
+      - {jenis: dirikan_unit, ref: lppm, jenis_unit: bagian, kode: LPPM, nama: Bagian Penelitian dan Pengabdian kepada Masyarakat dan LSP, induk: stmik}
+      - {jenis: dirikan_jabatan, ref: kabag_aak, unit: aak, kode: KABAG-AAK, nama: Kepala Bagian Administrasi Akademik dan Kemahasiswaan, atasan: wk1}
+      - {jenis: dirikan_jabatan, ref: kabag_perpus, unit: perpus, kode: KABAG-PERPUS, nama: Kepala Perpustakaan, atasan: wk1}
+      - {jenis: dirikan_jabatan, ref: kabag_lab, unit: lab, kode: KABAG-LAB, nama: Kepala Laboratorium Komputer, atasan: wk1}
+      - {jenis: dirikan_jabatan, ref: kabag_auk, unit: auk, kode: KABAG-AUK, nama: Kepala Bagian Administrasi Umum dan Keuangan, atasan: wk2}
+      - {jenis: dirikan_jabatan, ref: kabag_sdm, unit: sdm, kode: KABAG-SDM, nama: Kepala Bagian Sumber Daya Manusia, atasan: wk2}
+      - {jenis: dirikan_jabatan, ref: kabag_apk, unit: apk, kode: KABAG-APK, nama: "Kepala Bagian Admisi, Pemasaran dan Kerjasama", atasan: wk1}
+      - {jenis: dirikan_jabatan, ref: kepala_lppm, unit: lppm, kode: KEPALA-LPPM, nama: Kepala Bagian Penelitian dan Pengabdian kepada Masyarakat dan LSP, atasan: ketua}
+      - {jenis: angkat, jabatan: wk1, orang: budi, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: wk2, orang: sari, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kps_ti, orang: dedi, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kps_si, orang: sari, status: plt}
+      - {jenis: angkat, jabatan: kabag_aak, orang: lina, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kabag_perpus, orang: maya, status: definitif, sampai: 2025-01-31}
+      - {jenis: angkat, jabatan: kabag_lab, orang: joko, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kabag_auk, orang: tono, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kabag_sdm, orang: wati, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kabag_apk, orang: nina, status: definitif, sampai: 2029-01-31}
+      - {jenis: angkat, jabatan: kepala_lppm, orang: agus, status: definitif, sampai: 2029-01-31}
+
+  # E6, E13. The quality unit, established by its own decree as a lembaga; the SOTK lists it as a bagian.
+  - judul: Pembentukan Lembaga Penjaminan Mutu
+    tanggal: 2024-02-15
+    presisi: hari
+    dasar: {jenis: sk, keterangan: "SK Ketua tentang pembentukan LPM. SOTK bulan yang sama menyebutnya Bagian Penjaminan Mutu; dicatat sebagai lembaga sesuai SK pembentukannya"}
+    rute: impor
+    item:
+      - {jenis: dirikan_unit, ref: lpm, jenis_unit: lembaga, kode: LPM, nama: Lembaga Penjaminan Mutu, induk: stmik}
+      - {jenis: dirikan_jabatan, ref: kepala_lpm, unit: lpm, kode: KEPALA-LPM, nama: Kepala Lembaga Penjaminan Mutu, atasan: ketua}
+      - {jenis: dirikan_jabatan, ref: sekretaris_lpm, unit: lpm, kode: SEKRETARIS-LPM, nama: Sekretaris Lembaga Penjaminan Mutu, atasan: kepala_lpm}
+      - {jenis: dirikan_jabatan, ref: operator_pddikti, unit: lpm, kode: OPERATOR-PDDIKTI, nama: Operator PDDikti, atasan: kepala_lpm}
+      - {jenis: angkat, jabatan: kepala_lpm, orang: fajar, status: definitif, sampai: 2029-02-14}
+      - {jenis: angkat, jabatan: sekretaris_lpm, orang: dewi, status: definitif, sampai: 2029-02-14}
+      - {jenis: angkat, jabatan: operator_pddikti, orang: joko, status: definitif, sampai: 2029-02-14}
+
+  # E8. The one-year term ended; the holder stayed without a new decree.
+  - judul: Kepala Perpustakaan melanjutkan tanpa SK baru
+    tanggal: 2025-02-01
+    presisi: bulan
+    dasar: {jenis: tidak_terdokumentasi, keterangan: "Masa jabatan pada SK berakhir Januari 2025; yang bersangkutan tetap menjabat menurut daftar pejabat"}
+    rute: impor
+    item:
+      - {jenis: angkat, jabatan: kabag_perpus, orang: maya, status: definitif}
+
+  # E3. Second consecutive term of the Ketua.
+  - judul: Pengangkatan kembali Ketua STMIK Tazkia
+    tanggal: 2025-04-01
+    presisi: bulan
+    dasar: {jenis: bukti_lain, keterangan: "SK Yayasan tanpa nomor yang terbaca; salinan pindaian"}
+    rute: impor
+    item:
+      - {jenis: angkat, jabatan: ketua, orang: rina, status: definitif, sampai: 2030-03-31}
+
+  # E11. Positions created without a numbered decree.
+  - judul: Sekretaris Program Studi
+    tanggal: 2026-01-01
+    presisi: tahun
+    dasar: {jenis: bukti_lain, keterangan: "SK tanpa nomor; tanggal tidak tercantum"}
+    rute: impor
+    item:
+      - {jenis: dirikan_jabatan, ref: sekprodi_si, unit: si, kode: SEKPRODI-SI, nama: Sekretaris Program Studi Sistem Informasi, atasan: kps_si}
+      - {jenis: dirikan_jabatan, ref: sekprodi_ti, unit: ti, kode: SEKPRODI-TI, nama: Sekretaris Program Studi Teknik Informatika, atasan: kps_ti}
+      - {jenis: angkat, jabatan: sekprodi_si, orang: lina, status: definitif}
+      - {jenis: angkat, jabatan: sekprodi_ti, orang: agus, status: definitif}
+
+  # E10 lives in the scenarios (a correction), not in the history.
+  # E9. A section head resigns; another section head takes over both.
+  - judul: Kepala Perpustakaan mengundurkan diri; dirangkap Kepala Laboratorium
+    tanggal: 2026-03-01
+    presisi: bulan
+    dasar: {jenis: bukti_lain, keterangan: "Surat pengunduran diri dan daftar pejabat; SK penunjukan belum diterbitkan"}
+    rute: impor
+    item:
+      - {jenis: akhiri, jabatan: kabag_perpus, orang: maya}
+      - {jenis: angkat, jabatan: kabag_perpus, orang: joko, status: definitif}
+
+  # E14. The Ketua absent; the first deputy acts as Plh (statute Pasal 10).
+  - judul: Ketua bertugas ke luar kota; Plh Ketua
+    tanggal: 2026-05-11
+    presisi: hari
+    dasar: {jenis: bukti_lain, keterangan: "Surat tugas Ketua"}
+    rute: impor
+    item:
+      - {jenis: catat_ketidakhadiran, jabatan: ketua, orang: rina, sampai: 2026-05-15}
+      - {jenis: angkat, jabatan: ketua, orang: budi, status: plh, sampai: 2026-05-15}
+
+  # E5, sequenced. A SOTK revision moves cooperation to the second deputy: two renames and a
+  # change of reporting line on one date.
+  - judul: Perubahan SOTK, kerjasama pindah ke Wakil Ketua II
+    tanggal: 2026-06-01
+    presisi: hari
+    dasar: {jenis: sk, keterangan: "SK Ketua tentang perubahan SOTK"}
+    rute: impor
+    item:
+      - {jenis: ganti_nama_jabatan, jabatan: wk1, kode: WK1, nama: Wakil Ketua Bidang Akademik dan Kemahasiswaan}
+      - {jenis: ganti_nama_jabatan, jabatan: wk2, kode: WK2, nama: Wakil Ketua Bidang Sumberdaya dan Kerjasama}
+      - {jenis: ubah_garis_lapor, jabatan: kabag_apk, atasan: wk2}
+
+  # E14. A long absence: the Plh exceeds the acting policy's maximum (a warning, not a refusal).
+  - judul: Ketua cuti panjang; Plh Ketua
+    tanggal: 2026-07-01
+    presisi: hari
+    dasar: {jenis: bukti_lain, keterangan: "Surat izin cuti Ketua"}
+    rute: impor
+    item:
+      - {jenis: catat_ketidakhadiran, jabatan: ketua, orang: rina, sampai: 2026-08-14}
+      - {jenis: angkat, jabatan: ketua, orang: budi, status: plh, sampai: 2026-08-14}
+
+  # Titles over time (design D1): a doctorate.
+  - judul: Gelar doktor Wakil Ketua I
+    tanggal: 2026-09-01
+    presisi: hari
+    dasar: {jenis: bukti_lain, keterangan: "Ijazah doktor"}
+    rute: impor
+    item:
+      - {jenis: ubah_gelar, orang: budi, gelar_depan: Dr., gelar_belakang: M.Kom.}
+
+# Acting policy in force (ORG-12f).
+kebijakan_pelaksana:
+  - {mulai: 2024-02-01, batas_hari_plh: 30}
