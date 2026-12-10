@@ -1,6 +1,6 @@
 # Module 3: Register — requirements
 
-Status: **draft, 10 Dec 2026, awaiting the product owner's review.** The questions at the end carry proposed answers.
+Status: **draft, 10 Dec 2026, in review.** Q1 is decided (`review.md`, R1); Q2 to Q6 carry proposed answers, which the design follows until the product owner decides otherwise.
 
 ## Sources
 
@@ -83,7 +83,7 @@ Status: **draft, 10 Dec 2026, awaiting the product owner's review.** The questio
 ### Transition and import
 
 - **REG-50** The numbers of 2024–2026 are imported as recorded history in their original text, which is never changed. Duplicates are imported as conflicts, each with its subject, so a reference to such a number can be told apart. Unreadable numbers are imported as unreadable with their cause, not guessed.
-- **REG-51** Until this module is in production, the register is kept by hand in the repository's structure (`registri/nomor/<TAHUN>/<JENIS>-<PENERBIT>.json`, PENOMORAN-NASKAH §7), and the application imports it, so the hand-kept sequence continues without a gap or a duplicate (Q1).
+- **REG-51** A document set before this module is in production is numbered in sequence by hand and written down at once with the fields of REG-12; the application imports that list, so the sequence continues without a gap or a duplicate (R1).
 - **REG-52** December 2026 decrees use the old format `NNN/SK-KET/STMIK-TZK/<Roman month>/2026`, numbered from a register of the old format filled from the archive (PENOMORAN-NASKAH §9.1). The application imports it like REG-50.
 
 ## Out of scope for this module
@@ -99,7 +99,7 @@ Status: **draft, 10 Dec 2026, awaiting the product owner's review.** The questio
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | Which register runs on 1 January 2027? This application has no production deployment planned before then, and the hand-kept register in the document repository (`registri/nomor/`, `format.json`, `naskah.py`) does not exist yet (repository TODO 10). | Without one of them, the first numbers of 2027 are written down after signing again, the practice the new rules end | Build the hand-kept register in the repository now (JSON files per register plus a small allocation script, before 1 Jan); this module imports it (REG-51) and takes over at the governance core release. The module is built in full meanwhile |
+| Q1 | ~~Which register runs on 1 January 2027?~~ | | Decided in review (R1): this application, deployed with this module; the few documents set before that are numbered by hand in sequence and imported (REG-51). No separate allocation tool |
 | Q2 | Who allocates numbers: one central clerk (secretariat), or a clerk in each issuer's office? | Decides the role and whether allocation is limited per issuer | One role, register clerk, granted per issuer code (e.g. Bagian SDM's clerk allocates only in `*-SDM`); the administrator of organization data may allocate in every register |
 | Q3 | Does an allocation need the issuer's confirmation in the application, or is the clerk's allocation enough? | An approval step per number adds a wait to every letter | The clerk's allocation is enough; the expected signer is recorded (REG-04) and the signed file proves the signature. Decrees keep their own approval in the Decrees module |
 | Q4 | Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters: this application or SILINCAH? | Two managers on one register is how duplicate numbers come back | `SK-KET` here, with SILINCAH requesting the number through the API once it exists (until then the clerk allocates it here at SILINCAH's request); `ST` and student `S` to SILINCAH as registers it manages, recorded here (REG-05) |
