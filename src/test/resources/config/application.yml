@@ -1,0 +1,16 @@
+# Settings for every test context. Loaded from config/ so that the application's own
+# application.yml still applies; a test class may override a value with @SpringBootTest(properties).
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: uji
+            client-secret: uji
+
+tatakelola:
+  akses:
+    domain: contoh.invalid
+    # Not a person in the fabricated history (Access test scenarios, starting point).
+    admin-awal: admin@contoh.invalid

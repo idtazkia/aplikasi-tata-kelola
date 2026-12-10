@@ -26,6 +26,8 @@ header {
 header a { color: #fff; text-decoration: none; }
 header .merek { font-weight: 600; }
 header nav { display: flex; gap: 1rem; }
+header .pengguna { margin-left: auto; display: flex; gap: 0.75rem; align-items: center; }
+header .pengguna .tautan { color: #fff; }
 
 main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
 

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Masuk</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Masuk</h1>
+    <p>Masuk dengan akun Google institusi.</p>
+    <p><a class="tombol" th:href="@{/oauth2/authorization/google}">Masuk dengan Google</a></p>
+</div>
+</body>
+</html>

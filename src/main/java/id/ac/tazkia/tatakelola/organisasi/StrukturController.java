@@ -1,5 +1,8 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -41,7 +45,11 @@ class StrukturController {
     private final PenjelasPenolakan penjelas;
     private final Clock jam;
 
-    StrukturController(KueriOrganisasi kueri, LayananKoreksi koreksi, PenjelasPenolakan penjelas, Clock jam) {
+    private final Jejak jejak;
+
+    StrukturController(KueriOrganisasi kueri, LayananKoreksi koreksi, PenjelasPenolakan penjelas, Clock jam,
+                       Jejak jejak) {
+        this.jejak = jejak;
         this.kueri = kueri;
         this.koreksi = koreksi;
         this.penjelas = penjelas;
@@ -119,10 +127,22 @@ class StrukturController {
         return "redirect:/organisasi/unit/" + id + "?tanggal=" + tanggal;
     }
 
+    /**
+     * A person's record. Mobile phone, NIP and NIDN are shown to the person and to the
+     * administrator of organization data only (ACC-14); the administrator's view of someone
+     * else's record is recorded in the audit trail (ACC-24).
+     */
     @GetMapping("/orang/{id}")
-    String orang(@PathVariable UUID id, Model model) {
-        model.addAttribute("orang", kueri.orang(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada")));
+    String orang(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        KueriOrganisasi.Orang orang = kueri.orang(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada"));
+        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        boolean diriSendiri = pengguna.adalah(id);
+        if (admin && !diriSendiri) {
+            jejak.catat("lihat_data_pribadi", Peran.ADMIN_ORGANISASI, "orang", id, "Melihat data pribadi " + orang.nama());
+        }
+        model.addAttribute("orang", orang);
+        model.addAttribute("dataPribadi", admin || diriSendiri);
         model.addAttribute("riwayat", kueri.riwayatOrang(id));
         return "organisasi/orang";
     }

@@ -27,7 +27,7 @@
     <p th:unless="${pendahulu.isEmpty()}">Meneruskan: <span th:text="${#strings.listJoin(pendahulu, ', ')}"></span></p>
     <p th:unless="${penerus.isEmpty()}">Diteruskan oleh: <span th:text="${#strings.listJoin(penerus, ', ')}"></span></p>
 
-    <section th:if="${nama != null}">
+    <section th:if="${nama != null and pengguna.boleh('admin_organisasi')}">
         <h2>Koreksi nama</h2>
         <p class="keterangan">Untuk nama yang salah sejak awal. Nama berubah menurut waktu dicatat melalui
             <a th:href="@{/perubahan/baru}">perubahan organisasi</a>, bukan koreksi.</p>

@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -68,9 +70,12 @@ public class ImporSejarah {
     private final LayananPerubahan layanan;
     private final YAMLMapper yaml = YAMLMapper.builder().build();
 
-    ImporSejarah(JdbcClient db, LayananPerubahan layanan) {
+    private final Jejak jejak;
+
+    ImporSejarah(JdbcClient db, LayananPerubahan layanan, Jejak jejak) {
         this.db = db;
         this.layanan = layanan;
+        this.jejak = jejak;
     }
 
     public Hasil impor(InputStream berkas) {
@@ -98,6 +103,8 @@ public class ImporSejarah {
                 throw new ImporBerhenti(urutan, p.judul(), e);
             }
         }
+        jejak.catat("impor", Peran.ADMIN_ORGANISASI, null, null,
+            "Mengimpor sejarah organisasi: " + diberlakukan.size() + " perubahan");
         return new Hasil(Map.copyOf(ref), List.copyOf(diberlakukan));
     }
 

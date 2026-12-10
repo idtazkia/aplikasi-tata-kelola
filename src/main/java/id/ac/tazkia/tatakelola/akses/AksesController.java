@@ -1,0 +1,117 @@
+package id.ac.tazkia.tatakelola.akses;
+
+import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
+import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/** The system administrator's pages: roles and blocks per employee, and the audit trail. */
+@Controller
+@RequestMapping("/akses")
+class AksesController {
+
+    static final Map<String, String> NAMA_AKSI = Map.ofEntries(
+        Map.entry("masuk", "Masuk"),
+        Map.entry("masuk_ditolak", "Masuk ditolak"),
+        Map.entry("keluar", "Keluar"),
+        Map.entry("sesi_diakhiri", "Sesi diakhiri"),
+        Map.entry("beri_peran", "Memberi peran"),
+        Map.entry("cabut_peran", "Mencabut peran"),
+        Map.entry("blokir", "Memblokir"),
+        Map.entry("buka_blokir", "Membuka blokir"),
+        Map.entry("berlakukan", "Memberlakukan perubahan"),
+        Map.entry("tarik", "Menarik draf"),
+        Map.entry("impor", "Mengimpor sejarah"),
+        Map.entry("koreksi", "Mengoreksi"),
+        Map.entry("hapus_orang", "Menghapus orang"),
+        Map.entry("hapus_jenis_unit", "Menghapus jenis unit"),
+        Map.entry("lihat_data_pribadi", "Melihat data pribadi"));
+
+    static final Map<String, String> NAMA_KAPASITAS = Map.of(
+        "admin_organisasi", "Administrator data organisasi",
+        "admin_sistem", "Administrator sistem",
+        "konfigurasi", "Konfigurasi instalasi");
+
+    private final KueriAkses kueri;
+    private final LayananAkses layanan;
+    private final PenjelasPenolakan penjelas;
+    private final Clock jam;
+
+    AksesController(KueriAkses kueri, LayananAkses layanan, PenjelasPenolakan penjelas, Clock jam) {
+        this.kueri = kueri;
+        this.layanan = layanan;
+        this.penjelas = penjelas;
+        this.jam = jam;
+    }
+
+    @GetMapping
+    String daftar(Model model) {
+        model.addAttribute("daftar", kueri.pegawai());
+        return "akses/daftar";
+    }
+
+    @GetMapping("/orang/{id}")
+    String orang(@PathVariable UUID id, Model model) {
+        model.addAttribute("orang", kueri.orang(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada")));
+        model.addAttribute("hibah", kueri.hibah(id));
+        model.addAttribute("blokir", kueri.blokir(id));
+        model.addAttribute("namaPeran", LayananAkses.NAMA_PERAN);
+        return "akses/orang";
+    }
+
+    @PostMapping("/orang/{id}/peran")
+    String beriPeran(@PathVariable UUID id, @RequestParam String peran, @RequestParam String alasan,
+                     RedirectAttributes redirect) {
+        return lakukan(id, redirect, "Peran diberikan.", () -> layanan.beriPeran(id, peran, alasan));
+    }
+
+    @PostMapping("/orang/{id}/peran/{hibah}/cabut")
+    String cabutPeran(@PathVariable UUID id, @PathVariable UUID hibah, @RequestParam String alasan,
+                      RedirectAttributes redirect) {
+        return lakukan(id, redirect, "Peran dicabut.", () -> layanan.cabutPeran(hibah, alasan));
+    }
+
+    @PostMapping("/orang/{id}/blokir")
+    String blokir(@PathVariable UUID id, @RequestParam String alasan, RedirectAttributes redirect) {
+        return lakukan(id, redirect, "Akses masuk diblokir.", () -> layanan.blokir(id, alasan));
+    }
+
+    @PostMapping("/orang/{id}/blokir/{blokir}/buka")
+    String bukaBlokir(@PathVariable UUID id, @PathVariable UUID blokir, @RequestParam String alasan,
+                      RedirectAttributes redirect) {
+        return lakukan(id, redirect, "Blokir dibuka.", () -> layanan.bukaBlokir(blokir, alasan));
+    }
+
+    @GetMapping("/jejak")
+    String jejak(@RequestParam(required = false) String aksi, Model model) {
+        String dipilih = aksi == null || aksi.isBlank() ? null : aksi;
+        model.addAttribute("aksi", dipilih);
+        model.addAttribute("namaAksi", NAMA_AKSI);
+        model.addAttribute("namaKapasitas", NAMA_KAPASITAS);
+        model.addAttribute("daftar", kueri.jejak(dipilih, 200));
+        return "akses/jejak";
+    }
+
+    private String lakukan(UUID orang, RedirectAttributes redirect, String berhasil, Runnable kerja) {
+        try {
+            kerja.run();
+            redirect.addFlashAttribute("pesan", berhasil);
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
+        }
+        return "redirect:/akses/orang/" + orang;
+    }
+}

@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -55,9 +57,11 @@ public class LayananPerubahan {
     private final TransactionTemplate transaksiTerpisah;
     private final JsonMapper json;
     private final Clock jam;
+    private final Jejak jejak;
 
     LayananPerubahan(JdbcClient db, PenerapanItem penerapan, KueriOrganisasi kueri,
-                     PlatformTransactionManager tm, JsonMapper json, Clock jam) {
+                     PlatformTransactionManager tm, JsonMapper json, Clock jam, Jejak jejak) {
+        this.jejak = jejak;
         this.db = db;
         this.penerapan = penerapan;
         this.kueri = kueri;
@@ -167,6 +171,7 @@ public class LayananPerubahan {
         jalankan(() -> {
             wajibDraf(perubahan);
             db.sql("update perubahan set status = 'ditarik' where id = ?").param(perubahan).update();
+            jejak.catat("tarik", Peran.ADMIN_ORGANISASI, "perubahan", perubahan, "Menarik draf " + baca(perubahan).judul());
         });
     }
 
@@ -194,6 +199,8 @@ public class LayananPerubahan {
             db.sql("set constraints all immediate").update();
             db.sql("update perubahan set status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
                 .params(OffsetDateTime.now(jam), perubahan).update();
+            jejak.catat("berlakukan", Peran.ADMIN_ORGANISASI, "perubahan", perubahan,
+                "Memberlakukan " + p.judul() + " (rute " + p.rute() + ")");
         });
     }
 

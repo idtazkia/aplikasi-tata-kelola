@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="|Akses ${orang.nama()}|">Akses</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Akses ${orang.nama()}|">Akses</h1>
+    <p th:text="${orang.email()}"></p>
+
+    <h2>Peran</h2>
+    <form method="post" th:action="@{/akses/orang/{id}/peran(id=${orang.id()})}">
+        <label for="peran">Peran</label>
+        <select id="peran" name="peran" required>
+            <option value="admin_organisasi">Administrator data organisasi</option>
+            <option value="admin_sistem">Administrator sistem</option>
+        </select>
+        <label for="alasan-peran">Alasan</label>
+        <input id="alasan-peran" name="alasan" type="text">
+        <div class="aksi"><button type="submit" class="tombol">Beri peran</button></div>
+    </form>
+    <p th:if="${hibah.isEmpty()}">Belum pernah memegang peran.</p>
+    <table th:unless="${hibah.isEmpty()}" aria-label="Riwayat peran">
+        <thead><tr><th>Peran</th><th>Diberikan</th><th>Dicabut</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="h : ${hibah}">
+            <td th:text="${namaPeran.get(h.peran())}"></td>
+            <td th:text="|${#temporals.format(h.diberikanPada(), 'd MMM yyyy HH:mm')} oleh ${h.diberikanOleh()}: ${h.alasanBeri()}|"></td>
+            <td th:text="${h.dicabutPada() == null} ? '' : |${#temporals.format(h.dicabutPada(), 'd MMM yyyy HH:mm')} oleh ${h.dicabutOleh()}: ${h.alasanCabut()}|"></td>
+            <td>
+                <form th:if="${h.dicabutPada() == null}" class="sebaris" method="post"
+                      th:action="@{/akses/orang/{id}/peran/{h}/cabut(id=${orang.id()},h=${h.id()})}">
+                    <label th:for="|alasan-cabut-${h.id()}|">Alasan pencabutan</label>
+                    <input th:id="|alasan-cabut-${h.id()}|" name="alasan" type="text">
+                    <button type="submit" class="tombol">Cabut</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Blokir masuk</h2>
+    <p class="keterangan">Untuk pegawai yang sudah keluar atau yang aksesnya dihentikan sementara.</p>
+    <form th:if="${blokir.isEmpty() or blokir.get(0).sampai() != null}" method="post"
+          th:action="@{/akses/orang/{id}/blokir(id=${orang.id()})}">
+        <label for="alasan-blokir">Alasan pemblokiran</label>
+        <input id="alasan-blokir" name="alasan" type="text">
+        <div class="aksi"><button type="submit" class="tombol">Blokir</button></div>
+    </form>
+    <p th:if="${blokir.isEmpty()}">Belum pernah diblokir.</p>
+    <table th:unless="${blokir.isEmpty()}" aria-label="Riwayat blokir">
+        <thead><tr><th>Diblokir</th><th>Dibuka</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${blokir}">
+            <td th:text="|${#temporals.format(b.dari(), 'd MMM yyyy HH:mm')} oleh ${b.oleh()}: ${b.alasan()}|"></td>
+            <td th:text="${b.sampai() == null} ? '' : |${#temporals.format(b.sampai(), 'd MMM yyyy HH:mm')} oleh ${b.dibukaOleh()}: ${b.alasanBuka()}|"></td>
+            <td>
+                <form th:if="${b.sampai() == null}" class="sebaris" method="post"
+                      th:action="@{/akses/orang/{id}/blokir/{b}/buka(id=${orang.id()},b=${b.id()})}">
+                    <label for="alasan-buka">Alasan membuka blokir</label>
+                    <input id="alasan-buka" name="alasan" type="text">
+                    <button type="submit" class="tombol">Buka blokir</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

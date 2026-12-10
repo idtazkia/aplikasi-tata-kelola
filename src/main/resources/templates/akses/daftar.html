@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Akses</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Akses</h1>
+    <p class="keterangan">Hanya pegawai yang tercatat di data organisasi yang dapat masuk. Peran dan blokir berlaku pada klik berikutnya.</p>
+    <p th:if="${daftar.isEmpty()}">Belum ada pegawai.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead><tr><th>Nama</th><th>Surel</th><th>Peran</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${daftar}">
+            <td><a th:href="@{/akses/orang/{id}(id=${o.id()})}" th:text="${o.nama()}">Nama</a></td>
+            <td th:text="${o.email()}"></td>
+            <td th:text="${o.peran()}"></td>
+            <td th:text="${o.diblokir()} ? 'diblokir' : ''"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

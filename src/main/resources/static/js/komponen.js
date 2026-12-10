@@ -61,3 +61,13 @@ document.addEventListener('htmx:afterSettle', (event) => {
         Alpine.initTree(event.detail.target)
     }
 })
+
+// Anti-forgery token on every HTMX request (ACC-31). Forms already carry it as a hidden field;
+// this covers requests that do not come from a form.
+document.addEventListener('htmx:configRequest', (event) => {
+    const token = document.querySelector('meta[name="csrf-token"]');
+    const header = document.querySelector('meta[name="csrf-header"]');
+    if (token && header) {
+        event.detail.headers[header.content] = token.content;
+    }
+});

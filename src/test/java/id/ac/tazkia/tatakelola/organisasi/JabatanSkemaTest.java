@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.organisasi;
 import static id.ac.tazkia.tatakelola.organisasi.DataOrganisasi.ditolakOleh;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import java.time.LocalDate;
 import java.util.List;
@@ -34,6 +35,7 @@ class JabatanSkemaTest {
 
     @BeforeEach
     void strukturDasar() {
+        DataUji.pasangPelaku(jdbc);
         data = new DataOrganisasi(jdbc);
         UUID jenisYayasan = data.jenis("yayasan");
         UUID jenisInstitusi = data.jenis("institusi", jenisYayasan);

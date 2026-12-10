@@ -48,7 +48,9 @@ sequenceDiagram
 
 *Found while designing.* ACC-02 admits only employees recorded in Organization, but a new installation has none until the administrator imports the history, which needs a signed-in administrator.
 
-**Decision.** `tatakelola.akses.admin-awal` names the first administrator's email (ACC-15). While no employee is recorded, a sign-in with that email (verified, allowed domain) is admitted to an *installation account* without a person, with both roles. Once employees exist the installation account is refused, unless the same email is now an employee, in which case the account is linked to that person at sign-in. Whenever the configured person signs in and no one holds the system administrator role, the role is granted to them, recorded as granted by the installation's configuration. Every later grant goes through the pages.
+**Decision.** `tatakelola.akses.admin-awal` names the first administrator's email (ACC-15). While no employee holds the system administrator role, a sign-in with that email (verified, allowed domain) that is not an employee's is admitted to an *installation account* without a person, with both roles. Once an employee holds the role, the installation account is refused. If the configured email is an employee's, the installation account is linked to that person at sign-in. Whenever the configured person signs in and no one holds the system administrator role, the role is granted to them, recorded as granted by the installation's configuration. Every later grant goes through the pages.
+
+*Revised while implementing (A4).* The first version ended the installation account as soon as any employee was recorded. The browser test of a failed import (Module 1, TS-02) showed the consequence: the import records employees, so the administrator who ran it was signed out on the next click, before seeing which change set stopped the import. What ends the bootstrap is the institution having its own system administrator, not having employees.
 
 ## 2. Authority
 
@@ -56,8 +58,9 @@ Rights are recomputed on every request (ACC-10). A filter placed before Spring's
 
 - the person, refused if the person was removed, is no longer an employee, or is blocked (ACC-05): the session is invalidated and the browser sent to `/masuk?ditolak=<code>`;
 - the session's age, ended after 12 hours (ACC-06; the 30-minute idle limit is the servlet session timeout);
-- the roles held now;
-- the positions with authority today (below).
+- the roles held now.
+
+Positions are not loaded per request: no action of this module or of Module 1 so far depends on them. They are read where a decision needs them (below).
 
 The filter replaces the request's authentication with one carrying the roles as authorities, so URL rules use `hasAuthority`. The replacement is not saved to the session, so a role revoked at 10:00 is gone at 10:00. Cost: one query per request for roles and positions, acceptable at the institution's size.
 
@@ -101,7 +104,7 @@ flowchart LR
 
 ### What was done (ACC-21 to ACC-24)
 
-`jejak` is the append-only log: time, account (null for a refused sign-in), email given (refused sign-ins only), capacity, action, the object's table and id, and details as JSON. A trigger refuses update and delete (`jejak_tidak_diubah`); TRUNCATE is not covered, since the tests empty the tables with it, and production removes it by granting the application's database user no TRUNCATE.
+`jejak` is the append-only log: time, account (null for a refused sign-in), email given (refused sign-ins only), capacity, action, the object's table and id, and a description written at the time of the action, with the names of that moment. A trigger refuses update and delete (`jejak_tidak_diubah`); TRUNCATE is not covered, since the tests empty the tables with it, and production removes it by granting the application's database user no TRUNCATE.
 
 | Action | Recorded by |
 |---|---|
@@ -166,7 +169,7 @@ erDiagram
     varchar aksi
     varchar objek
     uuid objek_id
-    jsonb rincian
+    text uraian
   }
 ```
 
@@ -180,6 +183,7 @@ erDiagram
 | One active block per person, with a reason | Partial unique index `blokir_aktif_tunggal`; check `blokir_alasan_isi` |
 | Every row knows who wrote it | Trigger `catat_pelaku` on every table, refusing with `pelaku_tidak_diketahui` |
 | The trail is never edited | Trigger refusing update and delete on `jejak` with `jejak_tidak_diubah` |
+| Every entry names who acted: an account, the email of a refused sign-in, or the configuration | Check `jejak_pelaku` |
 | A person who signed in is not removed as a mistake | Foreign key `akun_orang_id_fkey`, explained by `PenjelasPenolakan` |
 | Grants and blocks only for employees | Service `LayananAkses`; the kind of person is Organization's column, checked when granting |
 
@@ -212,7 +216,7 @@ Every form, including those HTMX submits, carries the CSRF token (ACC-31); HTMX 
 | `instalasi` | The installation account, before persons exist (A1) |
 | `peran_orang`, `peran` | Role grant; role |
 | `blokir_masuk` | Block on signing in (A2) |
-| `jejak` | Audit trail entry |
+| `jejak`, `uraian` | Audit trail entry; its description |
 | `pelaku` | The acting account of a request |
 | `kapasitas` | Capacity an action was done in |
 | `dibuat_oleh`, `diubah_oleh` | Created by, last changed by |

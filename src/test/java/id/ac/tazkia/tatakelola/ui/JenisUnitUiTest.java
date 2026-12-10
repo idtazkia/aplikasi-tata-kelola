@@ -5,23 +5,37 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.organisasi.JenisUnit;
 import id.ac.tazkia.tatakelola.organisasi.JenisUnitRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
 
 /** The unit type pages as a user sees them. */
 class JenisUnitUiTest extends PlaywrightTestBase {
 
     @Autowired
     JenisUnitRepository repo;
+    @Autowired
+    JdbcClient db;
 
+    /**
+     * The server runs in its own thread, so tests cannot roll back its transactions. Each test
+     * starts from empty tables instead, as a new installation, signed in as its first administrator.
+     */
     @BeforeEach
     void kosongkan() {
-        // The server runs in its own thread, so tests cannot roll back its transactions.
-        // Each test starts from an empty table instead.
-        repo.deleteAll();
+        DataUji.kosongkan(db);
+        DataUji.pasangPelaku(db);
+        masukSebagaiPemasang();
+    }
+
+    @AfterEach
+    void bersihkan() {
+        DataUji.kosongkan(db);
     }
 
     private Locator baris(String kode) {

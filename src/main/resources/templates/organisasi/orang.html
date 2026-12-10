@@ -9,10 +9,14 @@
     <h1 th:text="${orang.nama()}">Nama</h1>
     <dl class="data">
         <dt>Jenis</dt><dd th:text="${orang.jenis()}"></dd>
-        <dt>NIP</dt><dd th:text="${orang.nip()} ?: '—'"></dd>
-        <dt>NIDN</dt><dd th:text="${orang.nidn()} ?: '—'"></dd>
+        <th:block th:if="${dataPribadi}">
+            <dt>NIP</dt><dd th:text="${orang.nip()} ?: '—'"></dd>
+            <dt>NIDN</dt><dd th:text="${orang.nidn()} ?: '—'"></dd>
+        </th:block>
         <dt>Surel</dt><dd th:text="${orang.email()}"></dd>
-        <dt>Ponsel</dt><dd th:text="${orang.ponsel()}"></dd>
+        <th:block th:if="${dataPribadi}">
+            <dt>Ponsel</dt><dd th:text="${orang.ponsel()}"></dd>
+        </th:block>
     </dl>
 
     <h2>Riwayat jabatan</h2>
@@ -30,6 +34,7 @@
         </tbody>
     </table>
 
+    <th:block th:if="${pengguna.boleh('admin_organisasi')}">
     <h2>Koreksi data</h2>
     <p class="keterangan">Untuk data yang salah sejak awal. Gelar yang berubah dicatat melalui perubahan organisasi.</p>
     <form method="post" th:action="@{/organisasi/orang/{id}/koreksi(id=${orang.id()})}">
@@ -52,6 +57,7 @@
           x-data="konfirmasi" x-on:submit="tanya" th:data-pesan="|Hapus ${orang.nama()}? Hanya untuk data yang salah input.|">
         <div class="aksi"><button type="submit" class="tautan">Hapus orang ini</button></div>
     </form>
+    </th:block>
 </div>
 </body>
 </html>

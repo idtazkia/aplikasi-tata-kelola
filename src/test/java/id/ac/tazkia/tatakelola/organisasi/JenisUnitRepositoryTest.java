@@ -3,13 +3,16 @@ package id.ac.tazkia.tatakelola.organisasi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Persistence of unit types against a real PostgreSQL; each test rolls back. */
@@ -20,6 +23,13 @@ class JenisUnitRepositoryTest {
 
     @Autowired
     JenisUnitRepository repo;
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @BeforeEach
+    void pelaku() {
+        DataUji.pasangPelaku(jdbc);
+    }
 
     @Test
     void idDibuatSaatDisimpanSebagaiUuidVersi7() {

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tidak berwenang</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Tidak berwenang</h1>
+    <p>Halaman atau tindakan ini memerlukan peran yang tidak dipegang akun ini.</p>
+    <p><a th:href="@{/saya}">Lihat akses saya</a></p>
+</div>
+</body>
+</html>

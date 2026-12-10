@@ -16,6 +16,17 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Sign-in through Google (Access module). Google's endpoints are Spring's built-in defaults for a
+  # registration named google; the scopes are stated because a provider given by issuer-uri (the
+  # stand-in in development and tests) gets none by default. client-id and client-secret come from
+  # each installation's environment, with no value here, so startup fails without them;
+  # tatakelola.akses.domain and tatakelola.akses.admin-awal likewise.
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            scope: openid, email, profile
 
 management:
   endpoints:
@@ -29,3 +40,10 @@ server:
       # Session id only in a cookie, never appended to URLs (;jsessionid=...), where it would
       # leak into logs, browser history, and shared links.
       tracking-modes: cookie
+      # Session limits (ACC-06, Q4): 30 minutes idle here; 12 hours after sign-in in FilterPengguna.
+      # Lax, not Strict: Strict would drop the cookie on the redirect back from Google.
+      timeout: 30m
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax

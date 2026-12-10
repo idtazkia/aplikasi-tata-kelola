@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jejak Audit</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Jejak Audit</h1>
+    <form class="sebaris" method="get" th:action="@{/akses/jejak}">
+        <label for="aksi">Tindakan</label>
+        <select id="aksi" name="aksi">
+            <option value="">semua</option>
+            <option th:each="a : ${namaAksi}" th:value="${a.key}" th:text="${a.value}" th:selected="${a.key == aksi}"></option>
+        </select>
+        <button type="submit" class="tombol">Tampilkan</button>
+    </form>
+    <p class="keterangan">200 entri terbaru. Jejak tidak dapat diubah atau dihapus.</p>
+    <p th:if="${daftar.isEmpty()}">Belum ada entri.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Jejak audit">
+        <thead><tr><th>Waktu</th><th>Pelaku</th><th>Sebagai</th><th>Tindakan</th><th>Uraian</th></tr></thead>
+        <tbody>
+        <tr th:each="j : ${daftar}">
+            <td th:text="${#temporals.format(j.waktu(), 'd MMM yyyy HH:mm:ss')}"></td>
+            <td th:text="${j.pelaku()}"></td>
+            <td th:text="${j.kapasitas() == null} ? '' : ${namaKapasitas.get(j.kapasitas())}"></td>
+            <td th:text="${namaAksi.get(j.aksi())}"></td>
+            <td th:text="${j.uraian()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

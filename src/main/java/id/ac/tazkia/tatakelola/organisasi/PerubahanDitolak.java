@@ -43,7 +43,7 @@ public class PerubahanDitolak extends RuntimeException {
     }
 
     /** Translates a refusal by the database; anything else is not a refusal and is rethrown. */
-    static PerubahanDitolak dari(DataAccessException e) {
+    public static PerubahanDitolak dari(DataAccessException e) {
         for (Throwable t = e; t != null; t = t.getCause()) {
             if (t instanceof PSQLException p && p.getServerErrorMessage() != null
                     && p.getServerErrorMessage().getConstraint() != null) {

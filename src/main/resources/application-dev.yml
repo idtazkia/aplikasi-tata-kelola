@@ -7,3 +7,20 @@ spring:
     url: jdbc:postgresql://localhost:5433/tatakelola
     username: tatakelola
     password: tatakelola
+
+  # Stand-in for Google from compose.yml (service oidc).
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: pengembangan
+            client-secret: pengembangan
+        provider:
+          google:
+            issuer-uri: http://localhost:8181/default
+
+tatakelola:
+  akses:
+    domain: contoh.invalid
+    admin-awal: admin@contoh.invalid

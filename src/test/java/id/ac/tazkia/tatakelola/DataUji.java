@@ -1,0 +1,51 @@
+package id.ac.tazkia.tatakelola;
+
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.bersama.Uuid7;
+import java.util.UUID;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/**
+ * Shared test set-up. Every write needs an acting account (Access design, section 3), so tests act
+ * as the installation account, the first administrator before any employee exists; its Google
+ * subject is {@link #SUBJEK_PEMASANG}, so a browser test can also sign in as it.
+ */
+public final class DataUji {
+
+    public static final String SUBJEK_PEMASANG = "uji-pemasang";
+
+    private DataUji() {
+    }
+
+    /** Empties every table. For tests whose writes commit (the services, the browser tests). */
+    public static void kosongkan(JdbcClient db) {
+        db.sql("""
+            truncate jejak, blokir_masuk, peran_orang, koreksi, kebijakan_pelaksana, ketidakhadiran,
+                     pemegang_jabatan, urutan_plh, garis_lapor, jabatan_unit, jabatan_nama, jabatan, orang_gelar,
+                     unit_pendahulu, unit_induk, unit_nama, unit, aturan_induk, jenis_unit, item_perubahan,
+                     perubahan, akun, orang""").update();
+    }
+
+    /**
+     * Makes the installation account the actor of this thread, creating it if needed. Also sets it
+     * on the connection already bound to a test transaction, which was taken from the pool before
+     * the actor was known.
+     */
+    public static UUID pasangPelaku(JdbcClient db) {
+        UUID akun = db.sql("select id from akun where subjek = ?").param(SUBJEK_PEMASANG).query(UUID.class).optional()
+            .orElseGet(() -> {
+                UUID baru = Uuid7.baru();
+                db.sql("insert into akun (id, subjek, orang_id, instalasi, dibuat_pada) values (?, ?, null, true, now())")
+                    .params(baru, SUBJEK_PEMASANG).update();
+                return baru;
+            });
+        Pelaku.tetapkan(akun);
+        db.sql("select set_config('tatakelola.akun', ?, false)").param(akun.toString()).query(String.class).single();
+        return akun;
+    }
+
+    public static UUID pasangPelaku(JdbcTemplate jdbc) {
+        return pasangPelaku(JdbcClient.create(jdbc));
+    }
+}

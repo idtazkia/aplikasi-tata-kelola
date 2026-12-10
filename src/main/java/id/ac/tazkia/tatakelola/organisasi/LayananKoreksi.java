@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -34,11 +36,13 @@ public class LayananKoreksi {
     private final JdbcClient db;
     private final TransactionTemplate transaksi;
     private final Clock jam;
+    private final Jejak jejak;
 
-    LayananKoreksi(JdbcClient db, PlatformTransactionManager tm, Clock jam) {
+    LayananKoreksi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
+        this.jejak = jejak;
     }
 
     /** Replaces one value of one row and records the correction. */
@@ -57,22 +61,28 @@ public class LayananKoreksi {
                 .params(Uuid7.baru(), tabel, baris, kolom, lama, nilaiBaru, alasan, OffsetDateTime.now(jam)).update();
             db.sql("update " + tabel + " set " + kolom + " = ? where id = ?").params(nilaiBaru, baris).update();
             db.sql("set constraints all immediate").update();
+            jejak.catat("koreksi", Peran.ADMIN_ORGANISASI, tabel, baris,
+                "Mengoreksi %s.%s dari \"%s\" menjadi \"%s\". Alasan: %s".formatted(tabel, kolom, lama, nilaiBaru, alasan));
         });
     }
 
     /** A person who never held a position (ORG-20). Anyone else is ended, not removed. */
     public void hapusOrang(UUID orang) {
         jalankan(() -> {
+            String nama = db.sql("select nama from orang where id = ?").param(orang).query(String.class).single();
             db.sql("delete from orang_gelar where orang_id = ?").param(orang).update();
             db.sql("delete from orang where id = ?").param(orang).update();
+            jejak.catat("hapus_orang", Peran.ADMIN_ORGANISASI, "orang", orang, "Menghapus " + nama + " sebagai salah input");
         });
     }
 
     /** A unit type no unit uses (ORG-28). */
     public void hapusJenisUnit(UUID jenis) {
         jalankan(() -> {
+            String nama = db.sql("select nama from jenis_unit where id = ?").param(jenis).query(String.class).single();
             db.sql("delete from aturan_induk where jenis_unit_id = ? or jenis_induk_id = ?").params(jenis, jenis).update();
             db.sql("delete from jenis_unit where id = ?").param(jenis).update();
+            jejak.catat("hapus_jenis_unit", Peran.ADMIN_ORGANISASI, "jenis_unit", jenis, "Menghapus jenis unit " + nama);
         });
     }
 

@@ -5,6 +5,9 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.Route;
+import com.microsoft.playwright.options.AriaRole;
+import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -72,6 +75,10 @@ public abstract class PlaywrightTestBase {
     @BeforeEach
     void bukaHalaman() {
         context = browser.newContext();
+        // The stand-in provider's login page loads a web font from the internet; answering it
+        // locally keeps sign-in fast and the tests independent of the network.
+        context.route("**://fonts.googleapis.com/**",
+            r -> r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("text/css").setBody("")));
         page = context.newPage();
         page.setDefaultTimeout(10_000);
         page.onPageError(galatHalaman::add);
@@ -93,5 +100,30 @@ public abstract class PlaywrightTestBase {
 
     protected String url(String path) {
         return "http://localhost:" + port + path;
+    }
+
+    /** Signs in with a verified office account of the allowed domain; the email is also the Google subject. */
+    protected void masuk(String email) {
+        masuk(email, email, true, "contoh.invalid");
+    }
+
+    /** Signs in as the first administrator, with the installation account's subject ({@link DataUji}). */
+    protected void masukSebagaiPemasang() {
+        masuk(DataUji.SUBJEK_PEMASANG, "admin@contoh.invalid", true, "contoh.invalid");
+    }
+
+    /**
+     * From the sign-in page through the stand-in provider's form (Access design, section 1), with
+     * the claims a test chooses; {@code hd} null leaves the claim out, as for a personal Google
+     * account. Ends on whatever page the application sends the browser to.
+     */
+    protected void masuk(String subjek, String email, boolean terverifikasi, String hd) {
+        page.navigate(url("/masuk"));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Masuk dengan Google")).click();
+        page.locator("input[name=username]").fill(subjek);
+        page.locator("textarea[name=claims]").fill("{\"email\":\"" + email + "\",\"email_verified\":" + terverifikasi
+            + (hd == null ? "" : ",\"hd\":\"" + hd + "\"") + "}");
+        page.locator("input[type=submit]").click();
+        page.waitForURL(u -> u.startsWith(url("/")) && !u.contains("/login/oauth2/"));
     }
 }

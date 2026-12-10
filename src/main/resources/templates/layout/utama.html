@@ -6,6 +6,9 @@
     <!-- HTMX under the CSP (ADR-0006): no eval, no script tags in swapped content, no injected styles. -->
     <meta name="htmx-config"
           content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
+    <!-- Anti-forgery token (ACC-31): forms carry it as a hidden field; js/komponen.js adds it to HTMX requests. -->
+    <meta name="csrf-token" th:if="${_csrf}" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:if="${_csrf}" th:content="${_csrf.headerName}">
     <title layout:title-pattern="$CONTENT_TITLE — Tata Kelola">Tata Kelola</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <script defer th:src="@{/vendor/htmx-2.0.10.min.js}"></script>
@@ -15,14 +18,20 @@
 <body>
 <header>
     <a class="merek" th:href="@{/}">Tata Kelola</a>
-    <nav>
+    <nav th:if="${pengguna}" aria-label="Menu utama">
         <a th:href="@{/organisasi}">Struktur</a>
-        <a th:href="@{/perubahan}">Perubahan</a>
+        <a th:href="@{/perubahan}" th:if="${pengguna.boleh('admin_organisasi')}">Perubahan</a>
         <a th:href="@{/organisasi/orang}">Orang</a>
         <a th:href="@{/organisasi/fakta-tanpa-sk}">Fakta tanpa SK</a>
-        <a th:href="@{/jenis-unit}">Jenis Unit</a>
-        <a th:href="@{/impor}">Impor</a>
+        <a th:href="@{/jenis-unit}" th:if="${pengguna.boleh('admin_organisasi')}">Jenis Unit</a>
+        <a th:href="@{/impor}" th:if="${pengguna.boleh('admin_organisasi')}">Impor</a>
+        <a th:href="@{/akses}" th:if="${pengguna.boleh('admin_sistem')}">Akses</a>
+        <a th:href="@{/akses/jejak}" th:if="${pengguna.boleh('admin_sistem')}">Jejak Audit</a>
     </nav>
+    <form class="pengguna" th:if="${pengguna}" method="post" th:action="@{/keluar}">
+        <a th:href="@{/saya}" th:text="${pengguna.nama()}">Nama</a>
+        <button type="submit" class="tautan">Keluar</button>
+    </form>
 </header>
 <main>
     <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>

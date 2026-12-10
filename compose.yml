@@ -1,4 +1,6 @@
-# Local development database. Port 5433 so it can run next to other projects using 5432.
+# Local development: the database (port 5433, so it can run next to other projects using 5432) and
+# a stand-in for Google's sign-in (port 8181). Its login form takes any subject and the ID token's
+# claims as JSON, e.g. {"email":"admin@contoh.invalid","email_verified":true,"hd":"contoh.invalid"}.
 services:
   postgres:
     image: postgres:17
@@ -10,6 +12,13 @@ services:
       POSTGRES_PASSWORD: tatakelola
     volumes:
       - pgdata:/var/lib/postgresql/data
+
+  oidc:
+    image: ghcr.io/navikt/mock-oauth2-server:2.1.10
+    ports:
+      - "8181:8080"
+    environment:
+      JSON_CONFIG: '{"interactiveLogin":true}'
 
 volumes:
   pgdata:

@@ -40,7 +40,7 @@ Signing in goes through a stand-in for Google that lets the test choose the emai
 | ID | Scenario | Expected |
 |---|---|---|
 | TA-08 | Nothing has been imported. The first administrator signs in | Admitted as the installation administrator, with both roles; the import page opens. Eko's email is refused: he is not recorded yet |
-| TA-09 | After the import, the first administrator's email is still not an employee | Refused: only employees may sign in |
+| TA-09 | After the import, the installation administrator grants Sari the system administrator role, then clicks again | The installation administrator's session ends; signing in again with the first administrator's email is refused: only employees may sign in |
 | TA-10 | The first administrator's email is Sari's; no one holds the system administrator role | Sari signs in and holds the system administrator role, recorded as granted by the installation's configuration |
 
 ## What a user may do

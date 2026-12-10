@@ -12,6 +12,7 @@ import com.microsoft.playwright.options.SelectOption;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -21,6 +22,12 @@ import org.junit.jupiter.api.Test;
  * themselves.
  */
 class OrganisasiUiTest extends SejarahUiTestBase {
+
+    @BeforeEach
+    void admin() {
+        masukSebagaiAdmin();
+    }
+
 
     Locator unit(String kode) {
         return page.locator(".unit[data-kode='" + kode + "']");
@@ -184,7 +191,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         klik("Impor");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("belum memiliki perubahan");
 
-        kosongkan();
+        mulaiKosong();
         page.navigate(url("/impor"));
         page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
         klik("Impor");

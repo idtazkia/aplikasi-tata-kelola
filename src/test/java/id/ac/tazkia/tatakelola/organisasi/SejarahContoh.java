@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.DataUji;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -19,11 +20,10 @@ final class SejarahContoh {
     private SejarahContoh() {
     }
 
+    /** Empties every table and acts as the installation account, which every write needs. */
     static void kosongkan(JdbcClient db) {
-        db.sql("""
-            truncate koreksi, kebijakan_pelaksana, ketidakhadiran, pemegang_jabatan, urutan_plh, garis_lapor,
-                     jabatan_unit, jabatan_nama, jabatan, orang_gelar, orang, unit_pendahulu, unit_induk,
-                     unit_nama, unit, aturan_induk, jenis_unit, item_perubahan, perubahan""").update();
+        DataUji.kosongkan(db);
+        DataUji.pasangPelaku(db);
     }
 
     static ImporSejarah.Hasil impor(ImporSejarah impor) {

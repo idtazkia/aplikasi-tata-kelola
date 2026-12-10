@@ -58,7 +58,22 @@ public class PenjelasPenolakan {
         Map.entry("jenis_unit_kode_unik", "Kode jenis unit sudah ada."),
         Map.entry("impor_hanya_ke_data_kosong", "Impor sejarah hanya untuk aplikasi yang belum memiliki perubahan organisasi."),
         Map.entry("pemegang_jabatan_orang_id_fkey", "Orang ini memiliki riwayat jabatan dan tidak dapat dihapus. Akhiri masa jabatannya."),
-        Map.entry("unit_jenis_unit_id_fkey", "Jenis unit ini dipakai unit dan tidak dapat dihapus."));
+        Map.entry("unit_jenis_unit_id_fkey", "Jenis unit ini dipakai unit dan tidak dapat dihapus."),
+        // Access module (design, section 4).
+        Map.entry("akun_orang_id_fkey", "Orang ini pernah masuk ke aplikasi, jadi datanya bukan salah input dan tidak dapat dihapus."),
+        Map.entry("pelaku_tidak_diketahui", "Penulisan ditolak karena pelakunya tidak diketahui."),
+        Map.entry("jejak_tidak_diubah", "Jejak audit tidak dapat diubah atau dihapus."),
+        Map.entry("peran_aktif_tunggal", "Orang ini sudah memegang peran tersebut."),
+        Map.entry("peran_alasan_isi", "Alasan pemberian peran wajib diisi."),
+        Map.entry("peran_dicabut_lengkap", "Alasan pencabutan peran wajib diisi."),
+        Map.entry("peran_sah", "Peran tidak dikenal."),
+        Map.entry("peran_bukan_pegawai", "Peran hanya dapat diberikan kepada pegawai."),
+        Map.entry("peran_sudah_dicabut", "Peran ini sudah dicabut."),
+        Map.entry("blokir_aktif_tunggal", "Orang ini sudah diblokir."),
+        Map.entry("blokir_alasan_isi", "Alasan pemblokiran wajib diisi."),
+        Map.entry("blokir_dibuka_lengkap", "Alasan membuka blokir wajib diisi."),
+        Map.entry("blokir_bukan_pegawai", "Hanya pegawai yang dapat diblokir."),
+        Map.entry("blokir_sudah_dibuka", "Blokir ini sudah dibuka."));
 
     private final KueriOrganisasi kueri;
 

@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -26,6 +27,12 @@ import org.springframework.beans.factory.annotation.Autowired;
  * name, and the import page's refusals.
  */
 class PerubahanUiTest extends SejarahUiTestBase {
+
+    @BeforeEach
+    void admin() {
+        masukSebagaiAdmin();
+    }
+
 
     static final Pattern UUID_TEKS = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
 
@@ -157,7 +164,7 @@ class PerubahanUiTest extends SejarahUiTestBase {
 
     @Test
     void ts02ImporBerhentiPadaPerubahanYangDitolak() throws IOException {
-        kosongkan();
+        mulaiKosong();
         String berkas;
         try (InputStream in = getClass().getResourceAsStream(BERKAS)) {
             berkas = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -172,7 +179,7 @@ class PerubahanUiTest extends SejarahUiTestBase {
 
     @Test
     void berkasImporTidakSesuaiFormat() {
-        kosongkan();
+        mulaiKosong();
         page.navigate(url("/impor"));
         page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("salah.yaml", "application/yaml",
             "jenis_unit: []\n".getBytes(StandardCharsets.UTF_8)));
