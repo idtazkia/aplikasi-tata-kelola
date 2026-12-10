@@ -212,15 +212,21 @@ erDiagram
     text alasan
     timestamptz waktu }
   rute_persetujuan { varchar jenis_item
+    uuid jabatan_sasaran FK "null: every position"
+    uuid usul FK
+    uuid pertimbangan FK "null: no Senate step"
+    uuid putusan FK
+    daterange berlaku }
+  langkah_persetujuan { uuid perubahan_id FK
+    int putaran
     int urutan
     varchar peran "usul | pertimbangan | putusan"
     uuid jabatan_id FK
-    daterange berlaku }
-  langkah_persetujuan { uuid perubahan_id FK
-    int urutan
+    varchar keputusan "setuju | kembalikan | tolak"
     uuid pemegang_jabatan_id FK "capacity"
-    varchar keputusan
+    boolean atas_nama
     text catatan
+    text rujukan
     timestamptz waktu }
 ```
 
@@ -234,7 +240,7 @@ Every period table carries `perubahan_buka` and `perubahan_tutup` (shown once, o
 - **`kode_tawqi` on the position, not over time.** Tawqi never reuses or changes a position code, so the column is plain, unique when present.
 - **Persons are not versioned, except titles.** Name, email, phone, NIP change rarely and are corrected rather than changed; titles do change (a new doctorate) and are printed on documents (D1).
 - **The acting policy** has its own period table. Its document-type rules (ORG-12d) wait for the Register and Decrees modules, where document types exist; until then the policy holds the Plh maximum only (D4).
-- **Approval tables** (`rute_persetujuan`, `langkah_persetujuan`) are designed now and built after the Access module (build order). Module 1 enacts change sets without approval steps on the developer's machine.
+- **Approval tables** (`rute_persetujuan`, `langkah_persetujuan`) were designed with the schema and built after the Access module (section 4).
 - **Corrections** are a generic log: table, row, column, old and new value, reason. A correction is an `update` plus a `koreksi` row in one transaction (ORG-27).
 
 ### Where each invariant lives
@@ -258,6 +264,45 @@ Every period table carries `perubahan_buka` and `perubahan_tutup` (shown once, o
 ### Queries for a date
 
 All "as of" questions (ORG-06, ORG-16 to ORG-19, ORG-20a) are range lookups `berlaku @> :tanggal` joined across the period tables; the tree is a recursive query over `unit_induk` restricted to the date. They are written once as SQL functions (for example `nama_unit_pada(unit_id, tanggal)` for ORG-19), so other modules ask the database rather than repeating the joins.
+
+## 4. Approval steps (built after Access)
+
+ORG-25a to ORG-25g, with ACC-16 from Access. Migration `V2026.12.10.7`.
+
+### Routes as data
+
+A route row says, for a kind of change item, which position proposes (*usul*), which position gives the Senate's consideration (*pertimbangan*, optional), and which position decides (*putusan*). A row may name a target position (`jabatan_sasaran`): it then applies only to items about that position, which is how appointing a KPS gets the Senate step while appointing a section head does not (ORG-25b). For an item, the row for its position wins over the row without one. An item kind with no row on the submission date refuses the submission (`rute_tidak_ada`); there is no fallback route.
+
+Routes change through a change set like any other fact, with the item `tetapkan_rute`, so every route has an effective date and a basis, and a route change follows the route set for `tetapkan_rute` itself. The import route carries the routes of the statute for history.
+
+The route of a change set is the union of its items' routes: every distinct proposing position, then every distinct considering position, then every distinct deciding position, one step each.
+
+### Steps are fixed at submission
+
+Submitting writes the steps as `langkah_persetujuan` rows of round (*putaran*) n. A route changed afterwards does not alter an approval in progress. Returning a change set closes the round and puts it back to draft; submitting again opens round n + 1 from the first step (ORG-25e). Earlier rounds stay as history.
+
+States: `draf` → `diajukan` (submitted, first step pending) → `dalam_persetujuan` (at least one step approved) → `diberlakukan`; or `ditolak`, or `ditarik` (withdrawn by the proposer, from draft or during approval). A submitted change set is not a draft, so every edit is refused with `perubahan_bukan_draf`.
+
+### Who acts, in which capacity
+
+- The step is offered to whoever exercises its position on the day of the step (`jabatan_berwenang`, ACC-14): the holder, or the Plh while the holder is recorded absent (ORG-25c). The step records the holding through which they acted, so it reads "Plh. Ketua" (TS-47).
+- A position held by someone who cannot sign in (the chair of the Foundation, an external person) is recorded by an organization data administrator on the holder's behalf, citing the document that carries the decision (Q9). The step records `atas_nama`.
+- A Senate step cites the minutes (`rujukan`) whoever records it (ORG-25c).
+- *Proposer* in ORG-25d and ORG-25f is the person who submitted the change set. They cannot act on any step of it (`pengaju_tidak_memutuskan`). Recording the Foundation's decree on its behalf is not acting: the Foundation decided, so the administrator who submitted may record it.
+- Return and reject require a note (`catatan_wajib`), checked by the database.
+- ACC-16: each step names one position, and a person exercises a position through one holding on a day, so the capacity of a step is never ambiguous. The choice of capacity is needed where one action can be done under several positions (signing, in the Decrees module).
+
+### Enactment at the final approval (revises ORG-25a)
+
+ORG-25a says an approved change set is enacted on its effective date. Implementing it showed two costs: enactment would run in a scheduled job, at night, with nobody to see a refusal (a change set enacted in the meantime may conflict with it), and every write needs an actor (Access design, section 3), which a scheduled job does not have. The final approval therefore enacts the change set in the same transaction. A future effective date still leaves every view before that date unchanged (ORG-25), so nothing is visible early. If the rules refuse the change set at that moment, the approval is refused with the rule, and the decider returns the change set with a note.
+
+### Notifications
+
+ORG-25f is met inside the application: a `pemberitahuan` row per person, listed on their notifications page and counted in the menu. The persons due to act on a step are those who exercise its position that day; for a step recorded on behalf of an external holder, the organization data administrators. Email goes through the group's notification service once the integration phase builds that client.
+
+### Record-only route (ORG-25g)
+
+A change set on the record-only route may contain only items about the Foundation: its unit, its positions, their holders and absences, and persons recorded for them. Anything else refuses enactment with `catat_saja_bukan_yayasan`. The Foundation is the unit of the root type (a type with no allowed parent).
 
 ## Design questions
 
@@ -293,6 +338,9 @@ Services: `LayananPerubahan` (draft, preview, enact), `PenerapanItem` (items int
 | `urutan_plh`, `periode_maks` | Order of Plh stand-ins for a position; consecutive terms allowed |
 | `perubahan`, `item_perubahan` | Change set; its items |
 | `rute_persetujuan`, `langkah_persetujuan` | Approval route; approval step |
+| `usul`, `pertimbangan`, `putusan` | Proposal, consideration (Senate), decision (Foundation): the three roles of a route |
+| `putaran`, `atas_nama`, `rujukan` | Approval round; recorded on behalf of a holder who cannot sign in; document cited for the decision |
+| `pemberitahuan` | Notification |
 | `kebijakan_pelaksana` | Acting policy |
 | `koreksi` | Correction log |
 | `berlaku` | Validity period (`daterange`, half-open) |
