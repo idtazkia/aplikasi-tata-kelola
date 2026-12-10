@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Perubahan Struktur</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Perubahan Struktur &amp; Jabatan</h1>
+    <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+    <p class="pesan-galat" th:if="${galat}" th:text="${galat}" role="alert"></p>
+    <p><a class="tombol" th:href="@{/perubahan/baru}">Buat draf perubahan</a></p>
+
+    <p th:if="${daftar.isEmpty()}">Belum ada catatan perubahan.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead>
+        <tr><th>Tanggal Berlaku</th><th>Judul</th><th>Dasar</th><th>Rute</th><th>Status</th><th>Item</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${daftar}">
+            <td th:text="${p.tanggalBerlaku}">2026-12-10</td>
+            <td><a th:href="@{/perubahan/{id}(id=${p.id})}" th:text="${p.judul}">Pendirian</a></td>
+            <td th:text="${p.jenisDasar + ': ' + p.keteranganDasar}">sk: SK 1</td>
+            <td th:text="${p.rute}">impor</td>
+            <td th:text="${p.status}">draf</td>
+            <td th:text="${p.jumlahItem}">0</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

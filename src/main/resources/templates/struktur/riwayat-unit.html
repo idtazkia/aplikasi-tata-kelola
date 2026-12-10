@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Riwayat Unit</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Riwayat Unit</h1>
+    <p th:if="${riwayat.isEmpty()}" class="redup">Belum ada riwayat untuk unit ini.</p>
+    <table th:unless="${riwayat.isEmpty()}">
+        <thead><tr><th>Aspek</th><th>Nilai</th><th>Mulai</th><th>Selesai</th><th>Perubahan &amp; Dasar</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${riwayat}">
+            <td th:text="${r.aspek}">Nama</td>
+            <td th:text="${r.nilai}">SI</td>
+            <td th:text="${r.mulai}">2020-01-01</td>
+            <td th:text="${r.selesai ?: 'Sekarang'}">Sekarang</td>
+            <td>
+                <a th:href="@{/perubahan/{id}(id=${r.perubahanId})}" th:text="${r.judulPerubahan}">Pendirian</a>
+                <span class="redup" th:text="${'(' + r.jenisDasar + ': ' + r.keteranganDasar + ')'}"></span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="aksi-bar"><a th:href="@{/struktur}">Kembali ke struktur</a></p>
+</main>
+</body>
+</html>

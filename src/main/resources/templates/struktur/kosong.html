@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jabatan Kosong</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Jabatan Kosong</h1>
+    <nav class="subnav">
+        <a th:href="@{/struktur(tanggal=${tanggal})}">Pohon Unit</a>
+        <a th:href="@{/struktur/bagan(tanggal=${tanggal})}">Bagan Garis Lapor</a>
+        <a th:href="@{/struktur/kosong(tanggal=${tanggal})}">Jabatan Kosong</a>
+        <a th:href="@{/struktur/tanpa-sk(tanggal=${tanggal})}">Fakta Tanpa SK</a>
+        <a th:href="@{/struktur/peringatan(tanggal=${tanggal})}">Peringatan Kebijakan</a>
+    </nav>
+
+    <form method="get" th:action="@{/struktur/kosong}">
+        <label for="tanggal">Per tanggal</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <div class="aksi"><button type="submit" class="tombol">Tampilkan</button></div>
+    </form>
+
+    <p th:if="${daftar.isEmpty()}" class="redup">Semua jabatan terisi pada tanggal ini.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead><tr><th>Kode</th><th>Jabatan</th><th>Unit</th></tr></thead>
+        <tbody>
+        <tr th:each="j : ${daftar}">
+            <td><code th:text="${j.kode}">kaprodi</code></td>
+            <td th:text="${j.nama}">Ketua Prodi</td>
+            <td th:text="${j.unitNama}">Prodi SI</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
