@@ -80,6 +80,12 @@ public class UraianItem {
             case ItemPerubahan.UbahGelar i -> "Gelar %s menjadi: %s / %s".formatted(n.dari(i.orang()),
                 i.gelarDepan() == null ? "-" : i.gelarDepan(), i.gelarBelakang() == null ? "-" : i.gelarBelakang());
             case ItemPerubahan.UbahKebijakanPelaksana i -> "Batas hari Plh menjadi " + i.batasHariPlh();
+            case ItemPerubahan.TetapkanRute i -> "Rute persetujuan %s%s: diusulkan %s%s, diputuskan %s".formatted(
+                i.jenisItem().stream().map(j -> FormulirItem.SEMUA.get(j) == null ? j : FormulirItem.SEMUA.get(j).judul())
+                    .collect(Collectors.joining(", ")),
+                i.jabatanSasaran() == null ? "" : " tentang " + n.dari(i.jabatanSasaran()),
+                n.dari(i.usul()), i.pertimbangan() == null ? "" : ", pertimbangan Senat oleh " + n.dari(i.pertimbangan()),
+                n.dari(i.putusan()));
         };
     }
 

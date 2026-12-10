@@ -37,12 +37,17 @@ class AksesController {
         Map.entry("koreksi", "Mengoreksi"),
         Map.entry("hapus_orang", "Menghapus orang"),
         Map.entry("hapus_jenis_unit", "Menghapus jenis unit"),
-        Map.entry("lihat_data_pribadi", "Melihat data pribadi"));
+        Map.entry("lihat_data_pribadi", "Melihat data pribadi"),
+        Map.entry("ajukan", "Mengajukan perubahan"),
+        Map.entry("setujui", "Menyetujui"),
+        Map.entry("kembalikan", "Mengembalikan"),
+        Map.entry("tolak", "Menolak"));
 
     static final Map<String, String> NAMA_KAPASITAS = Map.of(
         "admin_organisasi", "Administrator data organisasi",
         "admin_sistem", "Administrator sistem",
-        "konfigurasi", "Konfigurasi instalasi");
+        "konfigurasi", "Konfigurasi instalasi",
+        "jabatan", "Pemegang jabatan");
 
     private final KueriAkses kueri;
     private final LayananAkses layanan;

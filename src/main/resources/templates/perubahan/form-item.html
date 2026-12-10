@@ -24,6 +24,16 @@
                 <th:block th:case="'DAFTAR_JABATAN'">
                     <th:block th:insert="~{perubahan/urutan :: urutan(${m}, ${pilihan.jabatan()}, ${isian[m.nama()]})}"></th:block>
                 </th:block>
+                <th:block th:case="'DAFTAR_JENIS_ITEM'">
+                    <fieldset class="pilihan-ganda">
+                        <legend th:text="${m.label()}">Jenis butir</legend>
+                        <label th:each="j : ${jenisItem}" class="centang">
+                            <input type="checkbox" th:name="${m.nama()}" th:value="${j.kode()}"
+                                   th:checked="${isian[m.nama()] != null and isian[m.nama()].contains(j.kode())}">
+                            <span th:text="${j.judul()}">Jenis</span>
+                        </label>
+                    </fieldset>
+                </th:block>
                 <th:block th:case="*">
                     <label th:for="${m.nama()}" th:text="${m.label()} + (${m.wajib()} ? '' : ' (boleh kosong)')">Label</label>
                     <th:block th:switch="${m.tipe().name()}">

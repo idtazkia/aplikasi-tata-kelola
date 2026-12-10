@@ -11,6 +11,7 @@ import java.time.Clock;
 import java.time.Instant;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -52,6 +53,11 @@ class KonfigurasiKeamanan {
         http.authorizeHttpRequests(a -> a
                 .requestMatchers("/masuk", "/error", "/css/**", "/js/**", "/vendor/**", "/favicon.ico",
                     "/actuator/health").permitAll()
+                // An approver sees a change set and decides its step without the organization data role;
+                // the controller and LayananPersetujuan check that they are involved (design, section 4).
+                .requestMatchers(HttpMethod.GET, "/perubahan/baru").hasAuthority(Peran.ADMIN_ORGANISASI)
+                .requestMatchers(HttpMethod.GET, "/perubahan/*").authenticated()
+                .requestMatchers(HttpMethod.POST, "/perubahan/*/langkah").authenticated()
                 .requestMatchers("/perubahan/**", "/impor/**", "/jenis-unit/**", "/organisasi/unit/*/koreksi-nama",
                     "/organisasi/orang/*/koreksi", "/organisasi/orang/*/hapus").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers("/akses/**").hasAuthority(Peran.ADMIN_SISTEM)

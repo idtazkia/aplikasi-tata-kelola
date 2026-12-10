@@ -19,14 +19,14 @@
     <ol class="butir" th:unless="${uraian.isEmpty()}">
         <li th:each="u, s : ${uraian}">
             <span th:text="${u}">Butir</span>
-            <form th:if="${status == 'draf'}" method="post"
+            <form th:if="${status == 'draf' and admin}" method="post"
                   th:action="@{/perubahan/{id}/item/{n}/hapus(id=${id}, n=${s.count})}">
                 <button type="submit" class="tautan">hapus</button>
             </form>
         </li>
     </ol>
 
-    <th:block th:if="${status == 'draf'}">
+    <th:block th:if="${status == 'draf' and admin}">
         <form class="sebaris" method="get" th:action="@{/perubahan/{id}/item/baru(id=${id})}">
             <label for="jenis">Tambah butir</label>
             <select id="jenis" name="jenis" required>
@@ -48,7 +48,20 @@
                     <tr th:each="x : ${selisih}"><td th:text="${x.sebelum()}"></td><td th:text="${x.sesudah()}"></td></tr>
                     </tbody>
                 </table>
-                <form method="post" th:action="@{/perubahan/{id}/berlakukan(id=${id})}" th:unless="${uraian.isEmpty()}"
+                <th:block th:if="${p.rute() == 'persetujuan' and !uraian.isEmpty()}">
+                    <h3>Rute persetujuan</h3>
+                    <ol th:if="${rute}" class="rute" aria-label="Rute persetujuan">
+                        <li th:each="l : ${rute}" th:text="|${@label.peranLangkah(l.peran())}: ${l.jabatan()}|"></li>
+                    </ol>
+                    <p th:if="${ruteDitolak}" class="penolakan" th:text="${ruteDitolak}"></p>
+                    <form th:if="${rute}" method="post" th:action="@{/perubahan/{id}/ajukan(id=${id})}"
+                          x-data="konfirmasi" x-on:submit="tanya"
+                          data-pesan="Sesudah diajukan, butir tidak dapat diubah kecuali perubahan dikembalikan. Lanjutkan?">
+                        <div class="aksi"><button type="submit" class="tombol">Ajukan</button></div>
+                    </form>
+                </th:block>
+                <form method="post" th:action="@{/perubahan/{id}/berlakukan(id=${id})}"
+                      th:unless="${uraian.isEmpty() or p.rute() == 'persetujuan'}"
                       x-data="konfirmasi" x-on:submit="tanya"
                       data-pesan="Sesudah diberlakukan, perubahan tidak dapat diubah lagi. Lanjutkan?">
                     <div class="aksi"><button type="submit" class="tombol">Berlakukan</button></div>
@@ -62,6 +75,48 @@
             <div class="aksi"><button type="submit" class="tautan">Tarik draf</button></div>
         </form>
     </th:block>
+
+    <section th:if="${tugas}" class="keputusan" aria-label="Keputusan">
+        <h2 th:text="|${@label.peranLangkah(tugas.peran())}: ${tugas.jabatan()}|">Putusan</h2>
+        <p class="keterangan" th:if="${tugas.atasNama()}">Pemegang jabatan ini tidak masuk ke aplikasi. Catat putusannya
+            atas namanya, dengan rujukan dokumen yang memuat putusan tersebut.</p>
+        <form method="post" th:action="@{/perubahan/{id}/langkah(id=${id})}">
+            <label for="catatan">Catatan (wajib untuk mengembalikan atau menolak)</label>
+            <textarea id="catatan" name="catatan" rows="3"></textarea>
+            <th:block th:if="${tugas.atasNama() or tugas.peran() == 'pertimbangan'}">
+                <label for="rujukan" th:text="${tugas.peran() == 'pertimbangan'} ? 'Rujukan notulen rapat Senat' : 'Rujukan dokumen putusan'">Rujukan</label>
+                <input id="rujukan" name="rujukan" type="text" required>
+            </th:block>
+            <div class="aksi">
+                <button type="submit" class="tombol" name="keputusan" value="setuju">Setujui</button>
+                <button type="submit" class="tombol sekunder" name="keputusan" value="kembalikan">Kembalikan</button>
+                <button type="submit" class="tombol bahaya" name="keputusan" value="tolak">Tolak</button>
+            </div>
+        </form>
+    </section>
+
+    <section th:unless="${langkah.isEmpty()}" aria-label="Persetujuan">
+        <h2>Persetujuan</h2>
+        <table class="langkah" aria-label="Langkah persetujuan">
+            <thead><tr><th>Putaran</th><th>Langkah</th><th>Keputusan</th><th>Oleh</th><th>Catatan</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${langkah}">
+                <td th:text="${l.putaran()}"></td>
+                <td th:text="|${@label.peranLangkah(l.peran())}: ${l.jabatan()}|"></td>
+                <td th:text="${l.keputusan() == null} ? 'Menunggu' : ${@label.keputusan(l.keputusan())}"></td>
+                <td><span th:if="${l.keputusan()}"
+                        th:text="|${l.pelaku()}, ${l.atasNama() ? 'atas nama' : 'sebagai'} ${l.sebagai()}, ${@tgl.waktu(l.waktu())}|"></span></td>
+                <td><span th:text="${l.catatan()}"></span><span th:if="${l.rujukan()}" class="rujukan"
+                        th:text="|Rujukan: ${l.rujukan()}|"></span></td>
+            </tr>
+            </tbody>
+        </table>
+        <form th:if="${admin and (status == 'diajukan' or status == 'dalam_persetujuan')}" method="post"
+              th:action="@{/perubahan/{id}/tarik-pengajuan(id=${id})}"
+              x-data="konfirmasi" x-on:submit="tanya" data-pesan="Tarik pengajuan ini? Perubahan tetap tercatat sebagai ditarik.">
+            <div class="aksi"><button type="submit" class="tautan">Tarik pengajuan</button></div>
+        </form>
+    </section>
 </div>
 </body>
 </html>

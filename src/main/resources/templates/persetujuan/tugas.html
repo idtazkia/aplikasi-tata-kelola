@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tugas Persetujuan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Tugas Persetujuan</h1>
+    <p class="keterangan">Perubahan struktur yang menunggu langkah dari jabatan yang dijalankan hari ini.</p>
+    <p th:if="${daftar.isEmpty()}">Tidak ada perubahan yang menunggu.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Tugas persetujuan">
+        <thead><tr><th>Perubahan</th><th>Berlaku</th><th>Langkah</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${daftar}">
+            <td><a th:href="@{/perubahan/{id}(id=${t.perubahanId()})}" th:text="${t.judul()}">Judul</a></td>
+            <td th:text="${@tgl.format(t.tanggalBerlaku(), t.presisiTanggal())}"></td>
+            <td th:text="|${@label.peranLangkah(t.peran())}: ${t.jabatan()}${t.atasNama() ? ' (dicatat atas nama)' : ''}|"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

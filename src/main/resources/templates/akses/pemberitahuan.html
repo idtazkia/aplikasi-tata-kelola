@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Pemberitahuan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Pemberitahuan</h1>
+    <p th:if="${daftar.isEmpty()}">Belum ada pemberitahuan.</p>
+    <th:block th:unless="${daftar.isEmpty()}">
+        <form method="post" th:action="@{/pemberitahuan/dibaca}">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tandai semua sudah dibaca</button></div>
+        </form>
+        <ul class="pemberitahuan" aria-label="Pemberitahuan">
+            <li th:each="n : ${daftar}" th:classappend="${n.dibacaPada() == null} ? 'baru'">
+                <span class="waktu" th:text="${@tgl.waktu(n.waktu())}"></span>
+                <a th:if="${n.perubahanId()}" th:href="@{/perubahan/{id}(id=${n.perubahanId()})}" th:text="${n.teks()}"></a>
+                <span th:unless="${n.perubahanId()}" th:text="${n.teks()}"></span>
+            </li>
+        </ul>
+    </th:block>
+</div>
+</body>
+</html>

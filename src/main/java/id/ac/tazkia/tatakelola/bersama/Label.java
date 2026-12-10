@@ -22,8 +22,21 @@ public class Label {
 
     static final Map<String, String> STATUS_PERUBAHAN = Map.of(
         "draf", "Draf",
+        "diajukan", "Diajukan",
+        "dalam_persetujuan", "Dalam persetujuan",
         "diberlakukan", "Diberlakukan",
+        "ditolak", "Ditolak",
         "ditarik", "Ditarik");
+
+    static final Map<String, String> PERAN_LANGKAH = Map.of(
+        "usul", "Usulan",
+        "pertimbangan", "Pertimbangan Senat",
+        "putusan", "Putusan");
+
+    static final Map<String, String> KEPUTUSAN = Map.of(
+        "setuju", "Disetujui",
+        "kembalikan", "Dikembalikan",
+        "tolak", "Ditolak");
 
     static final Map<String, String> JENIS_ORANG = Map.of(
         "pegawai", "Pegawai",
@@ -44,6 +57,14 @@ public class Label {
 
     public String statusPerubahan(String kode) {
         return dari(STATUS_PERUBAHAN, kode, "status perubahan");
+    }
+
+    public String peranLangkah(String kode) {
+        return dari(PERAN_LANGKAH, kode, "langkah persetujuan");
+    }
+
+    public String keputusan(String kode) {
+        return dari(KEPUTUSAN, kode, "keputusan");
     }
 
     public String jenisOrang(String kode) {

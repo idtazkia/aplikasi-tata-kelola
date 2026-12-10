@@ -114,3 +114,21 @@ fieldset.urutan legend { font-weight: 600; }
 fieldset.urutan li { margin: 0.25rem 0; }
 fieldset.urutan li button { margin-left: 0.4rem; }
 table.selisih td { width: 50%; }
+
+fieldset.pilihan-ganda { margin-top: 1rem; border: 1px solid var(--garis); border-radius: 4px; max-width: 30rem; }
+label.centang { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.2rem 0; }
+label.centang input { width: auto; }
+
+.tombol.sekunder { background: #fff; color: var(--biru); border: 1px solid var(--biru); }
+.tombol.bahaya { background: var(--merah); }
+.status.diajukan, .status.dalam_persetujuan { background: #e8eefb; color: var(--biru); }
+.status.ditolak { background: #fdecea; color: var(--merah); }
+section.keputusan { margin-top: 1.5rem; padding: 0.5rem 1rem 1rem; border: 1px solid var(--biru); border-radius: 4px; }
+form textarea { width: 100%; max-width: 30rem; padding: 0.4rem 0.5rem; border: 1px solid var(--garis); border-radius: 4px; font: inherit; }
+.rujukan { display: block; font-size: 0.85rem; color: #4b4f5a; }
+.lencana { display: inline-block; min-width: 1.25rem; margin-left: 0.35rem; padding: 0 0.35rem; border-radius: 999px;
+    background: var(--merah); color: #fff; font-size: 0.75rem; text-align: center; }
+ul.pemberitahuan { list-style: none; padding: 0; }
+ul.pemberitahuan li { padding: 0.5rem 0; border-bottom: 1px solid var(--garis); }
+ul.pemberitahuan li.baru { font-weight: 600; }
+ul.pemberitahuan .waktu { display: block; font-size: 0.8rem; font-weight: 400; color: #6b6f7a; }

@@ -1,6 +1,8 @@
 package id.ac.tazkia.tatakelola.akses;
 
+import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +15,27 @@ import org.springframework.web.bind.annotation.ModelAttribute;
  */
 @ControllerAdvice
 class ModelPengguna {
+
+    private final LayananPersetujuan persetujuan;
+    private final Pemberitahuan pemberitahuan;
+
+    ModelPengguna(LayananPersetujuan persetujuan, Pemberitahuan pemberitahuan) {
+        this.persetujuan = persetujuan;
+        this.pemberitahuan = pemberitahuan;
+    }
+
+    /** Counts shown beside the approval entries of the menu; null before sign-in. */
+    @ModelAttribute("jumlahTugas")
+    Integer jumlahTugas(HttpServletRequest req) {
+        Pengguna p = (Pengguna) req.getAttribute(Pengguna.ATRIBUT);
+        return p == null ? null : persetujuan.tugas(p).size();
+    }
+
+    @ModelAttribute("jumlahPemberitahuan")
+    Integer jumlahPemberitahuan(HttpServletRequest req) {
+        Pengguna p = (Pengguna) req.getAttribute(Pengguna.ATRIBUT);
+        return p == null || p.orangId() == null ? 0 : pemberitahuan.belumDibaca(p.orangId());
+    }
 
     @ModelAttribute(Pengguna.ATRIBUT)
     Pengguna pengguna(HttpServletRequest req) {
@@ -28,7 +51,9 @@ class ModelPengguna {
         Map.entry("/impor", "impor"),
         Map.entry("/jenis-unit", "jenis-unit"),
         Map.entry("/akses/jejak", "jejak"),
-        Map.entry("/akses", "akses"));
+        Map.entry("/akses", "akses"),
+        Map.entry("/persetujuan", "tugas"),
+        Map.entry("/pemberitahuan", "pemberitahuan"));
 
     @ModelAttribute("halaman")
     String halaman(HttpServletRequest req) {

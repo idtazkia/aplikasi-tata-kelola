@@ -34,6 +34,13 @@
             <li><a th:href="@{/organisasi/orang}" th:attr="aria-current=${halaman == 'orang'} ? 'page'">Orang</a></li>
             <li><a th:href="@{/organisasi/fakta-tanpa-sk}" th:attr="aria-current=${halaman == 'fakta'} ? 'page'">Fakta tanpa SK</a></li>
         </ul>
+        <p class="kelompok">Persetujuan</p>
+        <ul>
+            <li><a th:href="@{/persetujuan}" th:attr="aria-current=${halaman == 'tugas'} ? 'page'">Tugas persetujuan<span
+                    class="lencana" th:if="${jumlahTugas > 0}" th:text="${jumlahTugas}"></span></a></li>
+            <li><a th:href="@{/pemberitahuan}" th:attr="aria-current=${halaman == 'pemberitahuan'} ? 'page'">Pemberitahuan<span
+                    class="lencana" th:if="${jumlahPemberitahuan > 0}" th:text="${jumlahPemberitahuan}"></span></a></li>
+        </ul>
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>

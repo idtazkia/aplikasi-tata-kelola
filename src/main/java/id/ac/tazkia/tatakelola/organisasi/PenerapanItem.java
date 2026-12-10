@@ -117,6 +117,27 @@ class PenerapanItem {
             case ItemPerubahan.UbahGelar i ->
                 ganti("orang_gelar", "orang_id", i.orang(), d, cs,
                     kolom("gelar_depan", i.gelarDepan(), "gelar_belakang", i.gelarBelakang()));
+            case ItemPerubahan.TetapkanRute i -> {
+                for (String jenis : i.jenisItem()) {
+                    if (!FormulirItem.SEMUA.containsKey(jenis)) {
+                        throw new PerubahanDitolak("rute_jenis_item_tidak_dikenal", "jenis butir tidak dikenal: " + jenis);
+                    }
+                    db.sql("""
+                        delete from rute_persetujuan
+                        where jenis_item = ? and jabatan_sasaran is not distinct from ? and lower(berlaku) = ?::date""")
+                        .params(jenis, i.jabatanSasaran(), d).update();
+                    db.sql("""
+                        update rute_persetujuan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
+                        where jenis_item = ? and jabatan_sasaran is not distinct from ? and berlaku @> ?::date""")
+                        .params(d, cs, jenis, i.jabatanSasaran(), d).update();
+                    db.sql("""
+                        insert into rute_persetujuan
+                            (id, jenis_item, jabatan_sasaran, usul, pertimbangan, putusan, berlaku, perubahan_buka)
+                        values (?, ?, ?, ?, ?, ?, daterange(?::date, null), ?)""")
+                        .params(Uuid7.baru(), jenis, i.jabatanSasaran(), i.usul(), i.pertimbangan(), i.putusan(), d, cs)
+                        .update();
+                }
+            }
             case ItemPerubahan.UbahKebijakanPelaksana i -> {
                 db.sql("""
                     update kebijakan_pelaksana set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?

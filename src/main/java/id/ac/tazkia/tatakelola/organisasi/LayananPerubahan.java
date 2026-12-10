@@ -4,6 +4,7 @@ import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +20,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Change sets (ORG-21 to ORG-25): drafted, previewed, enacted. Approval steps arrive after the
- * Access module; until then a draft is enacted directly.
+ * Change sets (ORG-21 to ORG-25): drafted, previewed, enacted. A change set on the approval route
+ * is enacted by its final approval ({@link LayananPersetujuan}); the record-only and import routes
+ * are enacted here by the administrator.
  *
  * <p>A draft never touches the fact tables (ORG-22). Preview and enactment run the same code:
  * apply the items, then ask the database to check every rule now ({@code set constraints all
@@ -76,8 +78,8 @@ public class LayananPerubahan {
     public UUID buatDraf(Perubahan p) {
         UUID id = p.id() == null ? Uuid7.baru() : p.id();
         jalankan(() -> db.sql("""
-                insert into perubahan (id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar, keterangan_dasar, rute, status)
-                values (?, ?, ?, ?, ?, ?, ?, 'draf')""")
+                insert into perubahan (id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar, keterangan_dasar, rute, status, putaran)
+                values (?, ?, ?, ?, ?, ?, ?, 'draf', 0)""")
             .params(id, p.judul(), p.tanggalBerlaku(), p.presisiTanggal(), p.jenisDasar(), p.keteranganDasar(), p.rute())
             .update());
         return id;
@@ -190,18 +192,92 @@ public class LayananPerubahan {
         }
     }
 
-    /** Applies every item, or none (ORG-25). Refused: {@link PerubahanDitolak} names the rule. */
+    /**
+     * Enacts a draft on the record-only or import route (ORG-25g, ORG-25h): every item, or none
+     * (ORG-25). The approval route is enacted only by its final approval.
+     */
     public void berlakukan(UUID perubahan) {
         jalankan(() -> {
             Perubahan p = baca(perubahan);
             wajibDraf(perubahan);
-            penerapan.terapkan(p, item(perubahan));
-            db.sql("set constraints all immediate").update();
-            db.sql("update perubahan set status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
-                .params(OffsetDateTime.now(jam), perubahan).update();
-            jejak.catat("berlakukan", Peran.ADMIN_ORGANISASI, "perubahan", perubahan,
-                "Memberlakukan " + p.judul() + " (rute " + p.rute() + ")");
+            if (p.rute().equals("persetujuan")) {
+                throw new PerubahanDitolak("perlu_persetujuan", "perubahan " + perubahan + " harus disetujui lebih dahulu");
+            }
+            List<ItemPerubahan> item = item(perubahan);
+            if (p.rute().equals("catat_saja")) {
+                periksaCatatSaja(p, item);
+            }
+            terapkan(p, item);
         });
+    }
+
+    /** Enacts a change set whose last step was just approved, inside the approval's transaction. */
+    void berlakukanSetelahDisetujui(UUID perubahan) {
+        Perubahan p = baca(perubahan);
+        terapkan(p, item(perubahan));
+    }
+
+    private void terapkan(Perubahan p, List<ItemPerubahan> item) {
+        penerapan.terapkan(p, item);
+        db.sql("set constraints all immediate").update();
+        db.sql("update perubahan set status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
+            .params(OffsetDateTime.now(jam), p.id()).update();
+        jejak.catat("berlakukan", Peran.ADMIN_ORGANISASI, "perubahan", p.id(),
+            "Memberlakukan " + p.judul() + " (rute " + p.rute() + ")");
+    }
+
+    /**
+     * ORG-25g: the record-only route carries only facts the institution does not decide, those of
+     * the Foundation: its unit (of the root type), its positions and their holders, and persons.
+     */
+    private void periksaCatatSaja(Perubahan p, List<ItemPerubahan> item) {
+        LocalDate d = p.tanggalBerlaku();
+        Map<UUID, UUID> jabatanBaru = new java.util.HashMap<>();
+        for (ItemPerubahan i : item) {
+            if (i instanceof ItemPerubahan.DirikanJabatan j) {
+                jabatanBaru.put(j.id(), j.unit());
+            }
+        }
+        for (ItemPerubahan i : item) {
+            boolean yayasan = switch (i) {
+                case ItemPerubahan.CatatOrang x -> true;
+                case ItemPerubahan.UbahGelar x -> true;
+                case ItemPerubahan.DirikanUnit x -> jenisAkar(x.jenisUnit());
+                case ItemPerubahan.GantiNamaUnit x -> unitAkar(x.unit());
+                case ItemPerubahan.BubarkanUnit x -> unitAkar(x.unit());
+                case ItemPerubahan.DirikanJabatan x -> unitAkar(x.unit());
+                default -> {
+                    UUID jabatan = LayananPersetujuan.jabatanSasaran(i);
+                    yield jabatan != null && unitAkar(jabatanBaru.containsKey(jabatan) ? jabatanBaru.get(jabatan)
+                        : unitJabatan(jabatan, d));
+                }
+            };
+            if (!yayasan) {
+                throw new PerubahanDitolak("catat_saja_bukan_yayasan",
+                    "butir " + LayananPersetujuan.jenis(i) + " bukan tentang yayasan");
+            }
+        }
+    }
+
+    private boolean jenisAkar(String kode) {
+        return db.sql("""
+                select not exists (select 1 from aturan_induk a join jenis_unit j on j.id = a.jenis_unit_id where j.kode = ?)""")
+            .param(kode).query(Boolean.class).single();
+    }
+
+    private boolean unitAkar(UUID unit) {
+        return db.sql("""
+                select not exists (select 1 from aturan_induk a join unit u on u.jenis_unit_id = a.jenis_unit_id where u.id = ?)""")
+            .param(unit).query(Boolean.class).single();
+    }
+
+    private UUID unitJabatan(UUID jabatan, LocalDate d) {
+        return db.sql("""
+                select unit_id from jabatan_unit where jabatan_id = ?
+                  and (berlaku @> ?::date or berlaku @> (?::date - 1))
+                order by lower(berlaku) desc limit 1""")
+            .params(jabatan, d, d).query(UUID.class).optional()
+            .orElseThrow(() -> new PerubahanDitolak("jabatan_tidak_berlaku", "jabatan " + jabatan + " tidak berlaku pada " + d));
     }
 
     /** Drafts, adds the items and enacts, in one transaction: all or nothing. */

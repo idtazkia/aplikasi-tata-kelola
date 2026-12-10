@@ -164,6 +164,9 @@ public class ImporSejarah {
                 refAda(i, "orang", ref), tanggal(i, "sampai"));
             case "ubah_gelar" -> new ItemPerubahan.UbahGelar(refAda(i, "orang", ref), boleh(i, "gelar_depan"),
                 boleh(i, "gelar_belakang"));
+            case "tetapkan_rute" -> new ItemPerubahan.TetapkanRute(daftarTeks(i, "jenis_item"),
+                refBoleh(i, "jabatan_sasaran", ref), refAda(i, "usul", ref), refBoleh(i, "pertimbangan", ref),
+                refAda(i, "putusan", ref));
             case "ubah_kebijakan_pelaksana" -> new ItemPerubahan.UbahKebijakanPelaksana(wajib(i, "batas_hari_plh").asInt());
             default -> throw new IllegalArgumentException("jenis item tidak dikenal: " + jenis);
         };
@@ -203,6 +206,14 @@ public class ImporSejarah {
                 throw new IllegalArgumentException("ref tidak dikenal pada " + medan + ": " + n.asString());
             }
             hasil.add(id);
+        }
+        return hasil;
+    }
+
+    private static List<String> daftarTeks(JsonNode i, String medan) {
+        List<String> hasil = new ArrayList<>();
+        for (JsonNode n : wajib(i, medan)) {
+            hasil.add(n.asString());
         }
         return hasil;
     }

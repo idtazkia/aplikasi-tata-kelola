@@ -16,12 +16,12 @@ import tools.jackson.databind.node.ObjectNode;
  */
 final class FormulirItem {
 
-    enum Tipe { TEKS, ANGKA, TANGGAL, UNIT, JABATAN, ORANG, JENIS_UNIT, STATUS_PEMEGANG, JENIS_ORANG, DAFTAR_UNIT, DAFTAR_JABATAN }
+    enum Tipe { TEKS, ANGKA, TANGGAL, UNIT, JABATAN, ORANG, JENIS_UNIT, STATUS_PEMEGANG, JENIS_ORANG, DAFTAR_UNIT, DAFTAR_JABATAN, DAFTAR_JENIS_ITEM }
 
     record Medan(String nama, String label, Tipe tipe, boolean wajib) {
 
         boolean daftar() {
-            return tipe == Tipe.DAFTAR_UNIT || tipe == Tipe.DAFTAR_JABATAN;
+            return tipe == Tipe.DAFTAR_UNIT || tipe == Tipe.DAFTAR_JABATAN || tipe == Tipe.DAFTAR_JENIS_ITEM;
         }
     }
 
@@ -83,6 +83,12 @@ final class FormulirItem {
             boleh("gelarBelakang", "Gelar belakang", Tipe.TEKS));
         jenis("ubah_kebijakan_pelaksana", "Ubah batas hari Plh", false,
             wajib("batasHariPlh", "Batas hari Plh", Tipe.ANGKA));
+        jenis("tetapkan_rute", "Tetapkan rute persetujuan", false,
+            wajib("jenisItem", "Untuk jenis butir", Tipe.DAFTAR_JENIS_ITEM),
+            boleh("jabatanSasaran", "Hanya untuk butir tentang jabatan", Tipe.JABATAN),
+            wajib("usul", "Diusulkan oleh", Tipe.JABATAN),
+            boleh("pertimbangan", "Pertimbangan Senat dicatat oleh", Tipe.JABATAN),
+            wajib("putusan", "Diputuskan oleh", Tipe.JABATAN));
     }
 
     private FormulirItem() {

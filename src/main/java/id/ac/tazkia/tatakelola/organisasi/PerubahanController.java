@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +15,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
@@ -59,15 +63,17 @@ class PerubahanController {
     record Opsi(UUID id, String label) {}
 
     private final LayananPerubahan layanan;
+    private final LayananPersetujuan persetujuan;
     private final KueriOrganisasi kueri;
     private final UraianItem uraian;
     private final PenjelasPenolakan penjelas;
     private final JenisUnitRepository jenisUnit;
     private final JsonMapper json;
 
-    PerubahanController(LayananPerubahan layanan, KueriOrganisasi kueri, UraianItem uraian, PenjelasPenolakan penjelas,
-                        JenisUnitRepository jenisUnit, JsonMapper json) {
+    PerubahanController(LayananPerubahan layanan, LayananPersetujuan persetujuan, KueriOrganisasi kueri,
+                        UraianItem uraian, PenjelasPenolakan penjelas, JenisUnitRepository jenisUnit, JsonMapper json) {
         this.layanan = layanan;
+        this.persetujuan = persetujuan;
         this.kueri = kueri;
         this.uraian = uraian;
         this.penjelas = penjelas;
@@ -103,9 +109,24 @@ class PerubahanController {
     }
 
     @GetMapping("/{id}")
-    String rincian(@PathVariable UUID id, Model model) {
+    String rincian(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         Perubahan p = baca(id);
+        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        if (!admin && !persetujuan.terlibat(id, pengguna)) {
+            throw new AccessDeniedException("tidak terlibat dalam perubahan " + id);
+        }
         String status = layanan.status(id);
+        model.addAttribute("admin", admin);
+        model.addAttribute("langkah", persetujuan.langkah(id));
+        model.addAttribute("tugas", persetujuan.tugas(pengguna).stream().filter(t -> t.perubahanId().equals(id))
+            .findFirst().orElse(null));
+        if (status.equals("draf") && p.rute().equals("persetujuan")) {
+            try {
+                model.addAttribute("rute", persetujuan.ruteHariIni(id));
+            } catch (PerubahanDitolak e) {
+                model.addAttribute("ruteDitolak", penjelas.jelaskan(e, p.tanggalBerlaku()));
+            }
+        }
         model.addAttribute("p", p);
         model.addAttribute("id", id);
         model.addAttribute("status", status);
@@ -208,6 +229,50 @@ class PerubahanController {
         return "redirect:/perubahan/" + id;
     }
 
+    @PostMapping("/{id}/ajukan")
+    String ajukan(@PathVariable UUID id, RedirectAttributes redirect) {
+        Perubahan p = baca(id);
+        try {
+            persetujuan.ajukan(id);
+            redirect.addFlashAttribute("pesan", "Perubahan diajukan untuk persetujuan.");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, p.tanggalBerlaku()));
+        }
+        return "redirect:/perubahan/" + id;
+    }
+
+    record FormLangkah(String keputusan, String catatan, String rujukan) {}
+
+    @PostMapping("/{id}/langkah")
+    String langkah(@PathVariable UUID id, FormLangkah form, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna,
+                   RedirectAttributes redirect) {
+        Perubahan p = baca(id);
+        try {
+            persetujuan.putuskan(id, form.keputusan(), form.catatan(), form.rujukan(), pengguna);
+            redirect.addFlashAttribute("pesan", switch (form.keputusan()) {
+                case "setuju" -> "Langkah disetujui.";
+                case "kembalikan" -> "Perubahan dikembalikan ke draf.";
+                default -> "Perubahan ditolak.";
+            });
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, p.tanggalBerlaku()));
+        }
+        return "redirect:/perubahan/" + id;
+    }
+
+    @PostMapping("/{id}/tarik-pengajuan")
+    String tarikPengajuan(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna,
+                          RedirectAttributes redirect) {
+        Perubahan p = baca(id);
+        try {
+            persetujuan.tarik(id, pengguna);
+            redirect.addFlashAttribute("pesan", "Pengajuan ditarik.");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, p.tanggalBerlaku()));
+        }
+        return "redirect:/perubahan/" + id;
+    }
+
     @PostMapping("/{id}/tarik")
     String tarik(@PathVariable UUID id, RedirectAttributes redirect) {
         Perubahan p = baca(id);
@@ -236,6 +301,7 @@ class PerubahanController {
         model.addAttribute("pilihan", gabung);
         model.addAttribute("drafDitolak", !sesudah.diterima());
         model.addAttribute("jenisUnit", jenisUnit.findAllByOrderByKode());
+        model.addAttribute("jenisItem", FormulirItem.SEMUA.values());
     }
 
     private Pilihan pilihanPada(LocalDate t) {

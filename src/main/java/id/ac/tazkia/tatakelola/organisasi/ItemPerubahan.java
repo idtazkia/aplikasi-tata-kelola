@@ -32,6 +32,7 @@ import java.util.UUID;
     @JsonSubTypes.Type(value = ItemPerubahan.CatatKetidakhadiran.class, name = "catat_ketidakhadiran"),
     @JsonSubTypes.Type(value = ItemPerubahan.UbahGelar.class, name = "ubah_gelar"),
     @JsonSubTypes.Type(value = ItemPerubahan.UbahKebijakanPelaksana.class, name = "ubah_kebijakan_pelaksana"),
+    @JsonSubTypes.Type(value = ItemPerubahan.TetapkanRute.class, name = "tetapkan_rute"),
 })
 public sealed interface ItemPerubahan {
 
@@ -78,4 +79,13 @@ public sealed interface ItemPerubahan {
     record UbahGelar(UUID orang, String gelarDepan, String gelarBelakang) implements ItemPerubahan {}
 
     record UbahKebijakanPelaksana(int batasHariPlh) implements ItemPerubahan {}
+
+    /**
+     * The approval route of the item kinds {@code jenisItem} from the effective date (ORG-25b):
+     * the proposing, considering (Senate, null for none), and deciding positions. With
+     * {@code jabatanSasaran}, only for items about that position; it then wins over the route
+     * without one.
+     */
+    record TetapkanRute(List<String> jenisItem, UUID jabatanSasaran, UUID usul, UUID pertimbangan, UUID putusan)
+        implements ItemPerubahan {}
 }
