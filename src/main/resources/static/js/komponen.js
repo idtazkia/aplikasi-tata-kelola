@@ -1,0 +1,63 @@
+/*
+ * Alpine components. The CSP build of Alpine evaluates no inline code: every x-data names a
+ * component registered here, and handlers name its methods. Values a component needs from the
+ * server come from data-* attributes rendered by Thymeleaf.
+ */
+document.addEventListener('alpine:init', () => {
+
+    // A form that asks before it submits: <form x-data="konfirmasi" data-pesan="..." x-on:submit="tanya">.
+    Alpine.data('konfirmasi', () => ({
+        tanya(event) {
+            if (!window.confirm(this.$el.dataset.pesan)) {
+                event.preventDefault()
+            }
+        }
+    }))
+
+    // An ordered choice from a list, e.g. the Plh stand-ins of a position in order. The options
+    // are the <option>s of the <select> inside; the order chosen is submitted as repeated hidden
+    // inputs named data-nama, first to last.
+    Alpine.data('urutan', () => ({
+        opsi: [],
+        terpilih: [],
+        pilihan: '',
+        nama: '',
+        init() {
+            this.nama = this.$el.dataset.nama
+            this.opsi = Array.from(this.$el.querySelectorAll('select option'))
+                .filter(o => o.value !== '')
+                .map(o => ({ id: o.value, label: o.textContent.trim() }))
+            const awal = (this.$el.dataset.awal || '').split(',').filter(v => v !== '')
+            this.terpilih = awal.map(id => this.opsi.find(o => o.id === id)).filter(o => o !== undefined)
+        },
+        tambah() {
+            const o = this.opsi.find(x => x.id === this.pilihan)
+            if (o !== undefined && !this.terpilih.some(x => x.id === o.id)) {
+                this.terpilih.push(o)
+            }
+            this.pilihan = ''
+        },
+        naik() {
+            const i = this.terpilih.indexOf(this.item)
+            if (i > 0) {
+                this.terpilih.splice(i - 1, 0, this.terpilih.splice(i, 1)[0])
+            }
+        },
+        turun() {
+            const i = this.terpilih.indexOf(this.item)
+            if (i < this.terpilih.length - 1) {
+                this.terpilih.splice(i + 1, 0, this.terpilih.splice(i, 1)[0])
+            }
+        },
+        buang() {
+            this.terpilih.splice(this.terpilih.indexOf(this.item), 1)
+        }
+    }))
+})
+
+// Content swapped in by HTMX gets its Alpine components started.
+document.addEventListener('htmx:afterSettle', (event) => {
+    if (window.Alpine && event.detail.target) {
+        Alpine.initTree(event.detail.target)
+    }
+})

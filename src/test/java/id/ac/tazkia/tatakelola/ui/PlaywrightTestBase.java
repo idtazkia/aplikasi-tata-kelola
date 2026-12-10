@@ -7,6 +7,8 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -64,17 +66,29 @@ public abstract class PlaywrightTestBase {
         playwright.close();
     }
 
+    /** Script errors and console errors (a CSP violation is one) seen by the page during the test. */
+    final List<String> galatHalaman = new ArrayList<>();
+
     @BeforeEach
     void bukaHalaman() {
         context = browser.newContext();
         page = context.newPage();
         page.setDefaultTimeout(10_000);
+        page.onPageError(galatHalaman::add);
+        page.onConsoleMessage(m -> {
+            if (m.type().equals("error")) {
+                galatHalaman.add(m.text());
+            }
+        });
     }
 
     @AfterEach
     void tutupHalaman() {
         // Closed after the TestWatcher has taken its screenshot.
         context.close();
+        // A page that broke its own scripts fails the test even when the assertions passed:
+        // under the CSP (ADR-0006) a blocked inline handler fails silently otherwise.
+        org.assertj.core.api.Assertions.assertThat(galatHalaman).as("galat di halaman").isEmpty();
     }
 
     protected String url(String path) {

@@ -3,8 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- HTMX under the CSP (ADR-0006): no eval, no script tags in swapped content, no injected styles. -->
+    <meta name="htmx-config"
+          content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
     <title layout:title-pattern="$CONTENT_TITLE — Tata Kelola">Tata Kelola</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/vendor/htmx-2.0.10.min.js}"></script>
+    <script defer th:src="@{/js/komponen.js}"></script>
+    <script defer th:src="@{/vendor/alpine-csp-3.15.12.min.js}"></script>
 </head>
 <body>
 <header>
@@ -14,8 +20,11 @@
         <a th:href="@{/jenis-unit}">Jenis Unit</a>
     </nav>
 </header>
-<main layout:fragment="isi">
-    <p>Isi halaman.</p>
+<main>
+    <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+    <div layout:fragment="isi">
+        <p>Isi halaman.</p>
+    </div>
 </main>
 <footer>
     Aplikasi Tata Kelola · AGPL-3.0

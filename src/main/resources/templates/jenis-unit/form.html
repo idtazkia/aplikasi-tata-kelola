@@ -5,7 +5,7 @@
     <title th:text="${id == null} ? 'Tambah Jenis Unit' : 'Ubah Jenis Unit'">Jenis Unit</title>
 </head>
 <body>
-<main layout:fragment="isi">
+<div layout:fragment="isi">
     <h1 th:text="${id == null} ? 'Tambah Jenis Unit' : 'Ubah Jenis Unit'">Jenis Unit</h1>
 
     <form method="post" th:object="${form}"
@@ -23,6 +23,6 @@
             <a th:href="@{/jenis-unit}">Batal</a>
         </div>
     </form>
-</main>
+</div>
 </body>
 </html>
