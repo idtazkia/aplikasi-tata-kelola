@@ -1,0 +1,55 @@
+# Build order
+
+The order comes from three inputs: the module dependency graph (`docs/03-modules.md`), external deadlines, and the institution's capacity to absorb change (officials and staff hold several roles each).
+
+## Inputs
+
+**Dependencies.** A module is built after everything it depends on. Organization has no dependencies; Accreditation depends on almost everything.
+
+**Deadlines.**
+
+| Date | Event | Module that needs to be ready |
+|---|---|---|
+| 1 Jan 2027 | New document numbering format takes effect | Register (until it goes live, the register is kept by hand in the same structure, so it can be imported) |
+| Jan–Mar 2027 | Even-semester monitoring | Organization, Activities and evidence |
+| Jun–Jul 2027 | First internal audit | Quality cycle |
+| 2027–2028 | Re-accreditation of both study programs | Accreditation |
+
+**Capacity.** Each release to users needs training, a short parallel run, cut-over, and several weeks of stabilization before the next one.
+
+## Order
+
+| # | Module | Why here |
+|---|---|---|
+| 0 | Walking skeleton | Proves the stack end to end (database, migrations, integration tests, pages, browser tests) on one trivial table, before any domain decision |
+| 1 | Organization | Everything else refers to units, positions, and persons |
+| 2 | Access | Login, roles, audit trail. Needs persons from Organization; see below |
+| 3 | Register | Deadline 1 Jan 2027; needs issuers from Organization |
+| 4 | Decrees | Needs Register, Organization, and Tawqi; position holders then follow from decrees |
+| 5 | Activities and evidence | Needs Organization and Register |
+| 6 | Obligations | Needs Activities |
+| 7 | Strategy and indicators | Needs Organization and Decrees |
+| 8 | Quality cycle | Needs Strategy, Activities, Obligations |
+| 9 | Accreditation | Needs nearly everything, including Access for the assessors' read-only role |
+
+**Why Access comes early.** Nothing depends on Access, so the dependency graph alone would allow it anywhere. Building it right after Organization means that:
+
+- each later module decides its authorization rules (who may allocate a number, who may sign, who sees personal data) while its requirements are written, instead of all modules being retrofitted at once;
+- every table records who created and changed its rows from the start, instead of audit columns being added to existing tables later;
+- browser tests log in through one helper, called before each test; adding it early costs one helper, adding it late changes every test at once.
+
+## Deployment is not release
+
+*Deployment* is a technical event: the application runs on a server reachable by others. *Release* is an organizational one: a group of users starts working with a module. They are planned separately.
+
+- **Development** proceeds module by module on a developer machine, with invented data.
+- **First production deployment**: its timing is decided later, when enough modules are ready to make a first release worthwhile. Whenever it happens, Access is already in place; no deployment without authentication, because the data includes personal data.
+- **Releases to users** follow the deployment in groups, one at a time.
+
+| Release | Modules | Users affected |
+|---|---|---|
+| Governance core | 1–6 | Administrative staff, officials, unit heads |
+| Planning and quality cycle | 7–8 | Quality assurance unit, unit heads |
+| Accreditation | 9 | Quality assurance unit, heads of study programs |
+
+The digital signing application (Tawqi) goes live before the first release, so every decree issued by this application is signed digitally from its first day.
