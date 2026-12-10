@@ -160,3 +160,22 @@ Today's Tawqi API allows reading today's holders with an application key; writin
 **Changed.** ORG-07c (Tawqi position code on signing positions). Q10 decided: reconciliation in Module 4; automatic push becomes a change request to Tawqi, assessed there for its impact on Tawqi's other clients.
 
 **Lesson.** Two systems that seem to hold the same data often hold two facts with a common origin; naming the facts precisely turns a conflict about ownership into a question of keeping them in agreement. And "stable" is not "frozen": an interface owned by the same team can change, but the change is requested from its owner and weighed against every application that uses it, not made by the first application that wants it.
+
+## R13. This application as the only source of signer assignments
+
+> In fact, once this app go-live, we can even lock tawqi's signer management UI so the assignments come 100% from this app.
+
+**Response.** This removes double entry, and with it most of the divergence ranked in R12. Checking the idea against Tawqi's current behaviour gives the content of a change request to Tawqi, to be assessed in a Tawqi session for its impact on Tawqi's other clients:
+
+1. An application credential that can appoint, end a holding early, and correct identifiers, idempotently and with the decree file. Today's admin API takes a personal, short-lived token and cannot end a holding.
+2. Acting holders. Tawqi refuses overlapping terms on one position, but a Pelaksana Harian overlaps the definitive holder (ORG-12) and the statute has the PH Ketua sign in the Ketua's absence (Statuta Pasal 10). Tawqi needs an acting status on a holding, or a separate position per acting role.
+3. The lock as a setting per installation: the university uses its own Tawqi installation without this application.
+4. An emergency path for Tawqi's admin while this application is down, logged and reconciled here afterwards.
+
+Activation stays in Tawqi: the official's consent, authenticator, and key never pass through this application.
+
+It also exposes a gap here: Tawqi requires the holder's NIP, and ORG-10 stores none (employment data was left to HR). Recorded as Q11.
+
+**Changed.** Q10's decision extended with the target state; Q11 added.
+
+**Lesson.** A late remark ("we can even lock the other UI") can be the most consequential one: it turns two systems that need reconciling into one source and one consumer. Following it through against the real behaviour of the other system produces concrete work for its owner, and a gap in this module's own data.
