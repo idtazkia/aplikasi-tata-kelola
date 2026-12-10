@@ -97,3 +97,20 @@ Two directions were confused. As a *client*, this application calls an API whose
 **Changed.** Q6 decided. Build order: new "Integration phase" section separating client from provider; Decrees calls Tawqi in Module 4; the provider API phase precedes the governance core release. Context: SILINCAH's connection points to the integration phase. Q10 added: reading Tawqi's API showed that it keeps its own positions and holders, the same facts this module records.
 
 **Lesson.** A deferral is a decision too. It has to say exactly what is deferred, where the work goes, and what it constrains. "Defer integration" was ambiguous; the reviewer had to correct the analyst's reading, and the correction is worth keeping: *who owns the contract* decides whether integration work can start now or needs design first.
+
+## R9. Unclear questions; single seats; warnings instead of refusals
+
+> Q1 and Q2 look related. Please explain what you are asking. Is it when to implement, or the business rules?
+
+**Response.** Both are business rules, and they ask different things. The draft wrote them in the analyst's shorthand ("multi-seat positions", "refused or reported") without the concrete cases behind them, so the reviewer could not tell what was being decided. Rewritten with cases:
+
+- Q1: the rule "one holder at a time" fits a Ketua, but not the Senate's lecturer representatives (several at once, with terms) or a committee created by a decree. Model them as positions with several seats, or as memberships of a body?
+- Q2: the Foundation reappoints someone for a third consecutive term, which the statute forbids. Does the application block the record (and the record no longer reflects what happened), or accept it with a warning?
+
+The analyst added a distinction behind Q2: *integrity rules* keep the data coherent (no two Ketua at once, no unit its own ancestor) and must be refused; *policy rules* come from the statute and can be broken in reality (term and age limits) and are better reported.
+
+> Q2 : report/display warning. Q1 : ok, let's do single seat only for now. I need to see and simulate how things go before designing the structure.
+
+**Changed.** ORG-09 (one seat per position), ORG-12 simplified, ORG-15 (warning, with acceptance case), multi-seat positions and bodies listed as out of scope. Q1 and Q2 decided. Whether the integrity/policy distinction becomes a rule for every module is not decided.
+
+**Lesson.** A question to a reviewer is a requirement artefact too: it needs the concrete case, the options, and the consequence of each, in the reviewer's terms. Second lesson: "I need to see it working before designing it" is a legitimate answer. Building the simple case first and deferring the hard one is cheaper than designing the hard one from imagination; the requirement records the deferral so it is not forgotten.

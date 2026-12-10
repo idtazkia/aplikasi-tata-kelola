@@ -93,7 +93,7 @@ Each requirement has an ID used in tests and commit messages.
   - *Acceptance:* a laboratory head position moves from the academic section to a new technical unit on 1 Aug 2027. The structure on 1 Jul 2027 shows it under the academic section; on 1 Sep 2027, under the technical unit; its holder is unchanged.
 - **ORG-07b** A position is abolished by ending its validity, never by deletion.
 - **ORG-08** A position states whom its holder reports to (another position), with a validity period. The reporting line can differ from the unit tree: a study program sits under the institution, but its head reports to Wakil Ketua I (SOTK Pasal 7). *(see Q3)*
-- **ORG-09** A position has a number of seats: one for Ketua or Kepala Bagian, several for a body such as the Senate's lecturer representatives. *(see Q1)*
+- **ORG-09** A position has one seat. Positions with several seats (the Senate's lecturer representatives) and memberships of bodies and teams (committees, task forces) are not modelled yet (Q1).
 
 ### Persons and holders
 
@@ -102,12 +102,13 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-11a** Every fact with history (a unit's establishment, rename, move, dissolution; a position's establishment, move, abolition; a holding) states its basis, chosen explicitly with no default: a decree (cited as text until the Decrees module exists), other evidence (named: a PDDikti report, minutes, a signed letter), or undocumented (with a note on how the fact is known).
   - *Acceptance:* saving a holding without choosing a basis is refused.
 - **ORG-11b** A date may be marked approximate when only the month or year is known. The best-known date is stored for period calculations; the marker shows that it is not exact.
-- **ORG-12** A single-seat position has at most one definitive or acting holder at any date.
+- **ORG-12** A position has at most one definitive or acting holder at any date.
   - *Acceptance:* entering a second definitive Ketua for an overlapping period is refused, naming the existing holder and period.
   - *Acceptance:* a daily acting holder may overlap the definitive holder (that is its purpose), but not another daily acting holder of the same position.
 - **ORG-13** A person may hold several positions at the same time (*rangkap jabatan*).
 - **ORG-14** A holder's period lies within the position's validity.
-- **ORG-15** Terms of office: Ketua, Wakil Ketua, KPS, Kepala Laboratorium, Kepala Bagian, and LPPM heads serve five-year terms, at most two consecutive (Statuta Pasal 9, 20, 22, 25). The application reports a definitive holder whose consecutive service exceeds two terms. *(see Q2)*
+- **ORG-15** Terms of office: Ketua, Wakil Ketua, KPS, Kepala Laboratorium, Kepala Bagian, and LPPM heads serve five-year terms, at most two consecutive (Statuta Pasal 9, 20, 22, 25). The application accepts a holding that breaks the limit and shows a warning on the holder, the position, and a list of warnings; it does not refuse it (Q2).
+  - *Acceptance:* recording a third consecutive five-year term for a KPS is saved, and the holding shows "exceeds two consecutive terms (Statuta Pasal 20)".
 
 ### Making changes
 
@@ -134,7 +135,7 @@ Each requirement has an ID used in tests and commit messages.
 
 - **ORG-16** Who held a given position on a given date, with status, the position's title on that date, and its unit on that date.
 - **ORG-17** Which positions a given person held, now or over time.
-- **ORG-18** Vacant positions on a given date: single-seat positions without a definitive or acting holder.
+- **ORG-18** Vacant positions on a given date: positions without a definitive or acting holder.
 - **ORG-19** Names as of a date, for other modules. Given a unit or position and a date, the module returns the name and code valid on that date. Modules that show documents (Register, Decrees, Activities) use it, so a document issued before a rename keeps showing the names it was issued under, in lists and searches as well as in its signed file.
   - *Acceptance:* a decree issued on 10 Jan 2027 by a section renamed on 1 Mar 2027 is listed in March with the section's old name.
 - **ORG-20** Removing a record is allowed only when it was entered by mistake: it was never in effect according to anything else in the application and nothing refers to it. Otherwise the user is directed to end its period instead.
@@ -147,6 +148,7 @@ Each requirement has an ID used in tests and commit messages.
 |---|---|
 | Who may edit organization data | Access module |
 | Decrees as data (a decree that establishes a unit or appoints a holder) | Decrees module; until then the basis is cited as text |
+| Multi-seat positions, bodies, teams, committees | Q1: deferred until single-seat positions have been tried with real data |
 | Age limits for positions (Statuta Pasal 9) | Needs birth dates and academic rank from HR; not stored here |
 | API offered to other applications | Integration phase (`docs/05-build-order.md`), Q6 |
 
@@ -154,8 +156,8 @@ Each requirement has an ID used in tests and commit messages.
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | Are multi-seat positions (Senate members, committee members) positions in this module, or memberships of a body handled with teams in the Decrees module? | Decides whether the "one holder at a time" rule applies per position or per seat | Single-seat positions only in this module; bodies and teams in Decrees |
-| Q2 | Is the two-term limit refused, or reported? The foundation may grant an exception | Refusing blocks recording a real appointment that breaks the rule | Reported, not refused |
+| Q1 | ~~Are multi-seat positions and memberships of bodies in this module?~~ | | Decided in review (R9): single-seat positions only for now. Multi-seat positions and bodies are designed after simulating the structure with single-seat positions |
+| Q2 | ~~Is the two-term limit refused, or reported?~~ | | Decided in review (R9): reported as a warning, not refused |
 | Q3 | Is the reporting line needed in this module, or can it wait until approval routing (Decrees) needs it? | It adds a second tree with its own history | Record it now; only display it until Decrees uses it |
 | Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
