@@ -1,0 +1,111 @@
+# Module 1: Organization — requirements
+
+Status: **draft for review by the product owner.** Written from the institution's documents; the questions at the end are unresolved and block parts of the design.
+
+## Sources
+
+| Source | Used for |
+|---|---|
+| Statuta STMIK Tazkia, Pasal 9, 10, 13, 17, 20, 22, 25 | Terms of office, acting arrangements, who appoints whom |
+| Peraturan tentang SOTK STMIK Tazkia, Pasal 6, 7 | Units and reporting lines |
+| `docs/01-vision-and-scope.md`, `docs/04-quality-attributes.md` | History never rewritten, no conflicting facts, a faculty level added without migration |
+| Architecture notes of the institution (typed unit tree, decided 9 Dec 2026) | Unit types with allowed parents instead of fixed levels |
+
+## Problem in the current records
+
+Structure and appointments are known only from documents, and the documents disagree:
+
+- The statute names the deputies *Wakil Ketua I (Akademik, Kerjasama & Kemahasiswaan)* and *Wakil Ketua II (Sarpras, Administrasi Umum & Keuangan)*; the SOTK names them *Wakil Ketua Bidang Akademik dan Kemahasiswaan* and *Wakil Ketua Bidang Sumberdaya dan Kerjasama*. Cooperation moved from one deputy to the other, and no record says when.
+- The SOTK calls the head of a study program both *Koordinator Program Studi* and *Kepala Prodi*.
+- "Who was head of this unit on that date" is answered by searching scanned decrees.
+- One person holding two positions at once (common in a small institution) is visible only by reading both decrees.
+
+## Actors
+
+| Actor | Does |
+|---|---|
+| Administrator of organization data (a staff member of the secretariat) | Maintains unit types, units, positions, persons, holders |
+| Any staff member | Looks up the structure and who holds what, now or on a past date |
+| Other modules (Register, Decrees, Access) | Read units, positions, holders |
+| Other applications (SILINCAH, HRIS) | Read units and holders through an API (later; see Q6) |
+
+Who may change what is decided in the Access module; until then every page is open on the developer's machine.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Unit (*unit*) | A part of the organization: the institution itself, a study program, a section (*bagian*), a laboratory, a faculty later |
+| Unit type (*jenis unit*) | Category of a unit; decides which types it may sit under |
+| Position (*jabatan*) | A role in a unit that a person holds: Ketua, Wakil Ketua I, Kepala Bagian, Koordinator Program Studi |
+| Holder (*pemegang jabatan*) | A person holding a position for a period, with a status |
+| Definitive (*definitif*) | Appointed holder for a term |
+| Acting (*Pelaksana Tugas*, *Pejabat*) | Appointed while the position is vacant, until a definitive holder is appointed (Statuta Pasal 10: Pejabat Ketua) |
+| Daily acting (*Pelaksana Harian*, PH) | Stands in while the holder is temporarily unable to act; the holder stays in office (Statuta Pasal 10) |
+| Validity period | Dates from which and until which a fact holds; open-ended when the end is unknown |
+
+## Requirements
+
+Each requirement has an ID used in tests and commit messages.
+
+### Unit types
+
+- **ORG-01** Unit types are maintained as data (done in Module 0).
+- **ORG-02** For each unit type, the types it may sit under are maintained as data. The institution type sits under nothing.
+  - *Acceptance:* with rules "prodi under institusi" and "prodi under fakultas", placing a study program under a section (*bagian*) is refused with a message naming both types.
+  - *Acceptance:* adding the type *fakultas* and its rules requires no schema change (quality attribute: change of structure without migration).
+
+### Units and the structure over time
+
+- **ORG-03** A unit has a code, a name, a type, and a validity period (established on, dissolved on).
+- **ORG-04** A unit sits under one parent unit at any date. The parent link has its own validity period, so a unit can move.
+  - *Acceptance:* a study program sits under the institution until 31 Dec 2027 and under a new faculty from 1 Jan 2028. The structure on 1 Jun 2027 shows it under the institution; on 1 Jun 2028, under the faculty.
+  - *Acceptance:* a second parent for an overlapping period is refused.
+  - *Acceptance:* a link that would make a unit its own ancestor is refused.
+  - *Acceptance:* a parent link outside the validity of either unit is refused.
+- **ORG-05** A renamed unit keeps its identity; the name it had on a past date is shown for that date. *(see Q4)*
+- **ORG-06** The structure can be displayed as a tree for any date.
+
+### Positions
+
+- **ORG-07** A position belongs to one unit and has a code, a name, and a validity period within the unit's.
+- **ORG-08** A position states whom its holder reports to (another position), with a validity period. The reporting line can differ from the unit tree: a study program sits under the institution, but its head reports to Wakil Ketua I (SOTK Pasal 7). *(see Q3)*
+- **ORG-09** A position has a number of seats: one for Ketua or Kepala Bagian, several for a body such as the Senate's lecturer representatives. *(see Q1)*
+
+### Persons and holders
+
+- **ORG-10** A person has a name, academic titles before and after the name, and optional identifiers: institutional email (used for login later), NIDN, NUPTK. Nothing else personal is stored here; employment data belongs to HR.
+- **ORG-11** A holder record links a person to a position for a period, with a status: definitive, acting (*Pelaksana Tugas* / *Pejabat*), or daily acting (*Pelaksana Harian*). It may cite the decree it rests on, as text until the Decrees module exists.
+- **ORG-12** A single-seat position has at most one definitive or acting holder at any date.
+  - *Acceptance:* entering a second definitive Ketua for an overlapping period is refused, naming the existing holder and period.
+  - *Acceptance:* a daily acting holder may overlap the definitive holder (that is its purpose), but not another daily acting holder of the same position.
+- **ORG-13** A person may hold several positions at the same time (*rangkap jabatan*).
+- **ORG-14** A holder's period lies within the position's validity.
+- **ORG-15** Terms of office: Ketua, Wakil Ketua, KPS, Kepala Laboratorium, Kepala Bagian, and LPPM heads serve five-year terms, at most two consecutive (Statuta Pasal 9, 20, 22, 25). The application reports a definitive holder whose consecutive service exceeds two terms. *(see Q2)*
+
+### Queries
+
+- **ORG-16** Who held a given position on a given date, with status.
+- **ORG-17** Which positions a given person held, now or over time.
+- **ORG-18** Vacant positions on a given date: single-seat positions without a definitive or acting holder.
+
+## Out of scope for this module
+
+| Item | Where |
+|---|---|
+| Who may edit organization data | Access module |
+| Decrees as data (a decree that establishes a unit or appoints a holder) | Decrees module; until then the basis is cited as text |
+| Age limits for positions (Statuta Pasal 9) | Needs birth dates and academic rank from HR; not stored here |
+| API for other applications | See Q6 |
+
+## Open questions for the product owner
+
+| # | Question | Why it matters | Proposed answer |
+|---|---|---|---|
+| Q1 | Are multi-seat positions (Senate members, committee members) positions in this module, or memberships of a body handled with teams in the Decrees module? | Decides whether the "one holder at a time" rule applies per position or per seat | Single-seat positions only in this module; bodies and teams in Decrees |
+| Q2 | Is the two-term limit refused, or reported? The foundation may grant an exception | Refusing blocks recording a real appointment that breaks the rule | Reported, not refused |
+| Q3 | Is the reporting line needed in this module, or can it wait until approval routing (Decrees) needs it? | It adds a second tree with its own history | Record it now; only display it until Decrees uses it |
+| Q4 | Must past names of units and positions be kept (the deputies' portfolios changed), or is the current name enough? | Name history means names also get validity periods | Keep name history |
+| Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
+| Q6 | Does SILINCAH need to read units and holders through an API in this module, or later? | Adds an API and its contract to the scope | Later, with the Register module, when SILINCAH starts requesting numbers |
+| Q7 | How far back is history entered at go-live: from the founding of STMIK, from the current statute, or from the current office holders only? | Determines import effort and how far back date queries are meaningful | From the current statute and SOTK |
