@@ -1,6 +1,6 @@
 # Module 3: Register — design
 
-Status: **draft, 10 Dec 2026.** Derived from `requirements.md` and its review (R1 to R3). Q5 and Q6 follow their proposed answers; each answer is confined to one place named below, so a different decision changes that place only.
+Status: **decided, 10 Dec 2026.** Derived from `requirements.md` and its review (R1 to R4).
 
 ## 1. Codes and issuers
 
@@ -102,7 +102,7 @@ The allocation service takes the document's data, not a person's request: the sa
 - Reserved for more than 14 days without a file: listed on the Register's start page for the administrator, and counted in the menu like approval tasks. The 14 days are configuration (`tatakelola.register.batas-cadangan-hari`), required.
 - Per register: gaps without a cancelled number, duplicates, dates out of order outside inserted numbers, codes outside the lists. In registers managed here these cannot arise and the report proves it; it is meant for recorded and imported registers.
 
-## 8. Incoming documents and controlled codes (REG-30, REG-31, Q6)
+## 8. Incoming documents and controlled codes (REG-30, REG-31)
 
 - Incoming documents: `naskah_masuk (agenda_tahun, agenda_urut, nomor_asli, pengirim, tanggal, perihal, berkas)`, agenda numbers `M-{TAHUN}-{URUT}` allocated with the same lock pattern on a per-year row.
 - Controlled documents: `dokumen_terkendali (jenis, klas, nn)` with the next `nn` per `(jenis, klas)`; `revisi (dokumen_id, rev, nomor_id)` linking each revision to the decree number that put it in force.

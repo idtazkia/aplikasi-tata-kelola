@@ -1,6 +1,6 @@
 # Module 3: Register — requirements
 
-Status: **draft, 10 Dec 2026, in review.** Q1, Q2, Q4 are decided (`review.md`, R1 to R3); Q5 and Q6 carry proposed answers, which the design follows until the product owner decides otherwise.
+Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review.md`: no hand-kept register tool (R1), every register in this application (R2), no clerks per department with sequences kept per issuer (R3), and the remaining questions as proposed (R4).
 
 ## Sources
 
@@ -102,5 +102,5 @@ Status: **draft, 10 Dec 2026, in review.** Q1, Q2, Q4 are decided (`review.md`, 
 | Q2 | ~~Who allocates numbers: one central clerk, or a clerk in each issuer's office?~~ | | Decided in review (R3): no clerks; the application allocates when a document is issued through it; until then the administrator of organization data. Sequences stay per issuer |
 | Q3 | ~~Does an allocation need the issuer's confirmation?~~ | | Moot after R3: allocation is part of issuing a document, whose approval belongs to the document (Decrees module); the manual path records the expected signer, and the signed file is the evidence |
 | Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027 |
-| Q5 | For document types other than decrees (letters, circulars, minutes), is "amends/revokes" needed? | Decides whether the Register keeps document relations or only Decrees does | Only a free reference to another number (an erratum refers to its original); full amend/revoke relations belong to decrees in the Decrees module |
-| Q6 | Are the incoming-document agenda (REG-30) and controlled document codes (REG-31) in this module, or later? | Both are numbering, but neither blocks 1 January | In this module, as two further sequences with the same mechanics; they are small once allocation exists |
+| Q5 | ~~Is "amends/revokes" needed for documents other than decrees?~~ | | Decided in review (R4): a reference to another number only; amend and revoke relations belong to decrees (Decrees module) |
+| Q6 | ~~Are the incoming-document agenda and controlled document codes in this module?~~ | | Decided in review (R4): yes, with the same allocation mechanics |

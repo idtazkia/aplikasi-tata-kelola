@@ -43,3 +43,9 @@ The same argument was put to the per-issuer sequences of PENOMORAN-NASKAH §2.1,
 **Changed.** Q2 is decided: no register clerk role, no scoped roles; allocation, cancellation, recording, and attaching files are done by the administrator of organization data, and later by the application itself. Actors, REG-22, and design sections 3, 6, 7, and pages follow. Q3 (no confirmation per number) is moot as phrased and is marked so.
 
 **Lesson.** A requirement copied from a manual process can carry a workaround for a limit the new system does not have. Ask what the practice protects against before modelling it. Here the same question had two answers: the clerk role protected only against queueing, so it went; the per-issuer sequence also carried information, so it stayed.
+
+## R4. Q5 and Q6 accepted as proposed
+
+> Q5 and Q6, go as you suggest
+
+**Changed.** Q5: documents other than decrees carry a reference to another number (an erratum to its original); amend and revoke relations belong to decrees, in the Decrees module. Q6: the incoming-document agenda and the controlled document codes are built in this module. The requirements are marked reviewed.
