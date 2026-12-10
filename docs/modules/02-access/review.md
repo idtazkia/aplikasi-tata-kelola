@@ -25,3 +25,13 @@ The draft ended with seven questions, each with a proposed answer: whether an ab
 **Changed.** ACC-06, ACC-11, ACC-12, ACC-14, and ACC-24 state the decided values instead of pointing at the questions; the questions are marked decided. The status line says the requirements are reviewed.
 
 **Lesson.** Seven questions decided in one line is a result of how they were asked, not of a careless review: each named what depends on the answer and carried a concrete proposal the reviewer could accept or replace. Compare Module 1 R17, where a question stated in design terms had to be asked twice. Q6 is decided as "not now" with a named moment to revisit it (before the first deployment), so the decision does not silently become permanent.
+
+## R3. Nothing records that an employee has left (raised by the analyst while designing)
+
+ACC-05 refuses sign-in to "a person who is no longer an employee". Writing the check showed there is nothing to check: Organization records the kind of person (employee or external, ORG-10), not when employment starts or ends. Two shortcuts were rejected. Changing the person's kind to external is a correction, which says the record was wrong (ADR-0005), when in fact the person left. Adding employment periods to Organization takes on HR's data, which ORG-10 leaves to an HR application.
+
+**Decision (analyst, open to the product owner).** The system administrator blocks a person's sign-in with a reason and may lift the block; both keep who and when. Once an HR application supplies employment periods, the end of employment refuses sign-in by itself, and blocks remain for other cases (suspension, a lost device). Design entry A2.
+
+**Changed.** ACC-05 names the block; the system administrator's duties include it.
+
+**Lesson.** A requirement can be agreed by everyone and still not be checkable with the data the system holds. Designing the check, not re-reading the sentence, is what exposed it. The fix keeps each fact with its owner: leaving is HR's fact, blocking is Access's, and neither is faked with a correction in Organization.

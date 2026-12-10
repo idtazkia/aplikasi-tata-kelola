@@ -25,7 +25,7 @@ The institution's Google Workspace is shared with another institution of the sam
 | Employee of the institution (ORG-10) | Signs in with their office Google account; sees what their positions and roles allow |
 | Position holder, including Plt and Plh | Performs the approval steps of their position (Module 1) and, later, of other modules |
 | Administrator of organization data | Maintains organization data (Module 1); a role, not a position |
-| System administrator | Grants and revokes roles; reads the audit trail |
+| System administrator | Grants and revokes roles; blocks and unblocks sign-in; reads the audit trail |
 | Person outside the institution (the Foundation's personnel, assessors, auditors) | No account. The Foundation's decisions are recorded by the administrator (ORG-25g, Module 1 R11); assessors and auditors read the Accreditation module's exports on the accreditation site (R1) |
 
 ## Glossary
@@ -45,7 +45,7 @@ The institution's Google Workspace is shared with another institution of the sam
 - **ACC-02** A sign-in is admitted only when all hold: Google reports the email as verified; the hosted-domain claim and the email's domain are both in the installation's allow-list; and the email belongs to an **employee** recorded in Organization (ORG-10). The last condition is what separates this institution's staff from the other institution in the shared workspace.
 - **ACC-03** A refused sign-in shows the reason in terms the user can act on (not an employee of this institution, email not verified, domain not allowed) and is recorded in the audit trail with the reason. It never reveals whether another person's email is recorded.
 - **ACC-04** On the first admitted sign-in the account is linked to Google's stable subject identifier. Later sign-ins are matched by subject, so a changed email in Google does not lose the account; a mismatch between subject and recorded email is refused and recorded until an administrator resolves it.
-- **ACC-05** A person who is no longer an employee, or whose record is removed, cannot sign in, and their open sessions end at their next request.
+- **ACC-05** A person who is no longer an employee, whose record is removed, or whose sign-in is blocked cannot sign in, and their open sessions end at their next request. Until an HR application supplies the end of employment, the system administrator blocks a person who has left, with a reason; the block can be lifted and keeps its history (R3).
 - **ACC-06** Sessions end after 30 minutes of inactivity and 12 hours after sign-in, whichever comes first (Q4). Signing out ends the session in the application; it does not sign the user out of Google.
 
 ### What a user may do
