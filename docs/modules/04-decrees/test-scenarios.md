@@ -1,0 +1,122 @@
+# Module 4: Decrees — test scenarios
+
+Written after the design and before the code. Each scenario states what a user does and what the application must answer; it names no tables or classes. IDs are prefixed `TK` (test, Keputusan). The service tests are `SkenarioKeputusanTest`, one test per scenario named after its ID; the pages are tested by `KeputusanUiTest` for what a page adds: drafting with its preview, submitting, the waiting and signed states, a decree hidden from a non-reader, and the reconciliation list.
+
+## Starting point
+
+Module 1's fabricated history and Module 3's sample code lists are imported. The stand-in Tawqi (design section 9) knows the positions with a Tawqi code in the history; unless a scenario says otherwise, each has today's holder from the history, activated. The clock stands at 11 January 2027 09:00, Jakarta.
+
+Persons used below, all invented:
+
+| Person | Positions on the scenario dates |
+|---|---|
+| Rina Contoh | Ketua (Tawqi code `ketua`) |
+| Budi Contoh | Wakil Ketua I (`wk1`) |
+| Sari Contoh | Wakil Ketua II (`wk2`); Plt Koordinator Program Studi SI (`kaprodi.si`) |
+| Gita Contoh | Ketua Senat (no Tawqi code) |
+| Hadi Contoh | Ketua Yayasan Tazkia Cendekia; no account |
+| Wati Contoh | Kepala Bagian SDM; administrator of organization data |
+| Joko Contoh | Kepala Laboratorium |
+| Eko Contoh | Employee without a position |
+
+The Kepala Bagian Perpustakaan position is vacant (Maya's term ended in January 2025).
+
+## Drafting
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-01 | Wati drafts a decree of the Ketua, classification KP, subject "Penunjukan Koordinator Laboratorium Komputer", three considerations, two legal bases, three clauses, three copies, readers: all employees | A draft with no number and no date. The preview PDF carries the generic letterhead, a draft mark, and clauses labelled KESATU, KEDUA, KETIGA |
+| TK-02 | The third clause is moved to the top | Labels follow the new order: the moved clause is KESATU; no two clauses share a label |
+| TK-03 | The draft is submitted with no readers; then a decree of the Senate is submitted | Refused: readers must be chosen; refused: the Ketua Senat position has no Tawqi code |
+
+## Setting and signing
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-10 | Wati submits the decree of TK-01 | Number `001/SK-KET/KP/STMIK-TZK/2027` reserved; date set 11 Jan 2027; signer Rina Contoh as Ketua; status waiting for signature. Tawqi received one document for `ketua`, external reference ending `:1`, signature box on the page where the signature block lies and within the page. The unsigned PDF is not offered as the decree |
+| TK-11 | Tawqi signs it | The decree is set; its number is `ditetapkan` with the signed file, byte-identical to the PDF Tawqi serves |
+| TK-12 | The same webhook delivery arrives twice; then a webhook with a wrong signature | Handled once; refused with no change |
+| TK-13 | Rina rejects a submitted decree in Tawqi with reason "Tanggal salah"; Wati submits it again | The number is cancelled with that reason; the draft shows the reason; resubmission takes `002` |
+| TK-14 | Tawqi reports the request rejected because the holder's term ended | Submitted again, to the position's next holder, with the same number and a new external reference |
+| TK-15 | Tawqi answers 503 on submission; Wati sends again; on another decree Wati withdraws after the failure | The number stays reserved and the failure is shown; the second send succeeds with the same external reference; withdrawal cancels the number with reason "pengiriman ke Tawqi gagal" |
+| TK-16 | Tawqi signs but its webhook never arrives; the polling interval passes | The poll finds the decree signed and sets it, as in TK-11 |
+| TK-17 | Rina has not activated in Tawqi; then Tawqi reports no holder in term for `ketua` | Both submissions refused, each saying why; no number allocated |
+| TK-18 | Rina is recorded absent 18–22 Jan with Budi as Plh Ketua; on 20 Jan a decree is submitted. Later Rina's holding ends and Budi becomes Plt Ketua; a decree is submitted | First refused: a Plh signs no decree, naming Rina and her absence. Second submitted, signer Budi Contoh as Plt. Ketua |
+
+## Decisions as data
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-20 | A route for appointing the Kepala Bagian Perpustakaan: proposed by Wakil Ketua II, decided by the Ketua. Wati drafts a decree carrying a change set that appoints Joko from 15 Jan 2027 to 31 Jan 2031; submits it; Sari approves the proposal; Tawqi signs | After Sari's approval the decree is ready and is submitted to Rina; after the signature Joko holds the position from 15 Jan 2027, Rina's step is recorded as decided with the Tawqi document code, and the holding's basis is the decree, not text |
+| TK-21 | As TK-20, but Rina rejects in Tawqi with reason "Ejaan nama salah" | The change set returns to draft with the reason; Joko holds nothing; resubmission starts a new round |
+| TK-22 | A decree carrying a change set that appoints Agus as Wakil Ketua I (route: Ketua proposes, Ketua Senat considers, Ketua Yayasan decides). Rina, Gita approve; Wati records Hadi's decision with the Foundation's letter as reference | The change set is approved but not enacted: Budi still holds the position. After Tawqi signs, Agus holds it from the decree's effective date |
+| TK-23 | A decree whose change set is still on its route is submitted for signing | Refused: its changes are not yet approved |
+| TK-24 | A decree adopts a new controlled document "SOP Audit Mutu Internal", classification PM; Tawqi signs | `SOP-PM-01 rev 00`, put in force by the decree's number |
+
+## Amendment, revocation, validity
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-30 | Decree B, effective 1 Feb 2027, revokes decree A; both signed | A is in force on 31 Jan and not on 1 Feb; A shows it was revoked by B; A's Tawqi document is revoked with B's number in the reason |
+| TK-31 | Decree C amends clause KEDUA of A | A stays in force and shows clause KEDUA amended by C |
+| TK-32 | A draft cites the revoked A as legal basis; another cites C | A warning names A as not in force; C is shown as a link |
+| TK-33 | A decree effective 1 Jan 2027 ends 31 Jan 2027; the warning period is 14 days | Not listed on 16 Jan; listed on 17 Jan |
+| TK-34 | After TK-30, B revokes the decree that appointed Joko (TK-20) | Joko's holding is listed as resting on a decree no longer in force; it is not ended |
+| TK-35 | A draft amends itself; another amends a decree dated after it | Both refused |
+
+## Readers
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-40 | A signed decree whose readers are the position Koordinator Program Studi SI and whose change set names Joko | Sari (Plt of that position), Joko (named), Rina (signer), and Wati (administrator) read it; Eko does not see it in the list or a search, and its page and PDF answer "not found" |
+| TK-41 | Readers: the SI study program unit; a new Koordinator is appointed in March | From the appointment the new holder reads it and Sari no longer does |
+| TK-42 | Wati widens TK-40's readers to all employees with reason "Diumumkan pada rapat dosen" | Eko reads it; the widening is recorded with Wati and the reason; there is no way to remove a reader |
+
+## External decrees and the archive
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-50 | Wati records a decree of Yayasan Tazkia Cendekia, number "012/SK/YTC/I/2027", appointing Rina as Ketua for another term, with its scan and a change set on the record-only route | Recorded with agenda number `M-2027-001`; the change set is enacted on recording, its basis the recorded decree |
+| TK-51 | Wati imports an archive of three decrees: two of 2024 (one revoking the other), one of 2026 with full text | Recorded as hand-signed archive decrees; numbers linked to the register archive; the revocation imported; the 2026 decree shows its clauses |
+| TK-52 | A Module 1 change set cites `003/SK-KET/STMIK-TZK/II/2024` as text; Wati confirms the match; another candidate is rejected | The confirmed change set's basis links the decree; the rejected one keeps its text |
+| TK-53 | An archive whose YAML names a scan missing from the zip | Nothing imported; the missing file is named |
+
+## Reconciling and per person
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-60 | In the stand-in Tawqi: `wk1` held by Eko; `kaprodi.si` with no holder; `kaprodi.ti` held by Dedi, not activated; a code `bendahara` unknown here | Listed with the dangerous case first: `wk1` held in Tawqi by someone else than Budi; `kaprodi.si` with Sari here and nobody in Tawqi; `kaprodi.ti` waiting for activation; `bendahara` a code mismatch |
+| TK-61 | Joko's assignments, read by Wati and by Eko | Wati sees the appointment of TK-20 with number, date, and term; Eko sees no assignment from a decree he may not read |
+
+## Audit
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-70 | Drafting, submitting, a signature, a rejection, a revocation, an import, a widening of readers | Each in the audit trail with its actor and capacity; outcomes from Tawqi recorded with their delivery ID |
+
+## Coverage
+
+| Requirement | Scenarios |
+|---|---|
+| DEC-01, DEC-03 | TK-01, TK-02 |
+| DEC-02 | TK-10, TK-18 |
+| DEC-04 | TK-11 |
+| DEC-10, DEC-11 | TK-03, TK-10, TK-17 |
+| DEC-12 | TK-18 |
+| DEC-13 | TK-10 |
+| DEC-14 | TK-11 to TK-14, TK-16 |
+| DEC-15 | TK-15 |
+| DEC-16 | TK-30 |
+| DEC-17 | TK-01, TK-10 |
+| DEC-20 | TK-30, TK-31, TK-35 |
+| DEC-21 | TK-32 |
+| DEC-22 | TK-30 |
+| DEC-23 | TK-33 |
+| DEC-30, DEC-31 | TK-20 to TK-24 |
+| DEC-32 | TK-34 |
+| DEC-33 | TK-61 |
+| DEC-40 | TK-50 |
+| DEC-41 | TK-51 to TK-53 |
+| DEC-50, DEC-53 | TK-03, TK-40 to TK-42 |
+| DEC-51 | TK-60 |
+| DEC-52 | TK-70 |
