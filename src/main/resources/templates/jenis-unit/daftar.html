@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jenis Unit</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Jenis Unit</h1>
+    <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+    <p><a class="tombol" th:href="@{/jenis-unit/baru}">Tambah jenis unit</a></p>
+
+    <p th:if="${daftar.isEmpty()}">Belum ada jenis unit.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead>
+        <tr><th>Kode</th><th>Nama</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="jenis : ${daftar}" th:attr="data-kode=${jenis.kode}">
+            <td><code th:text="${jenis.kode}">prodi</code></td>
+            <td th:text="${jenis.nama}">Program Studi</td>
+            <td class="aksi">
+                <a th:href="@{/jenis-unit/{id}/ubah(id=${jenis.id})}">Ubah</a>
+                <form method="post" th:action="@{/jenis-unit/{id}/hapus(id=${jenis.id})}"
+                      th:attr="onsubmit=|return confirm('Hapus jenis unit ${jenis.kode}?')|">
+                    <button type="submit" class="tautan">Hapus</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

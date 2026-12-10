@@ -22,3 +22,10 @@ management:
     web:
       exposure:
         include: health,info
+
+server:
+  servlet:
+    session:
+      # Session id only in a cookie, never appended to URLs (;jsessionid=...), where it would
+      # leak into logs, browser history, and shared links.
+      tracking-modes: cookie
