@@ -191,3 +191,17 @@ On the employee record: the institution's architecture notes already decide that
 **Changed.** ORG-10 (minimal employee record, with required and optional fields; ownership moves to the HR application when joined). Q11 decided. Q12 added: the chair of the Foundation holds a position but is not an employee.
 
 **Lesson.** A detail raised by a neighbouring system (Tawqi needs an NIP; Tawqi refuses overlapping terms) is often a question of this system's domain in disguise. Answering it in the neighbour would put organizational policy into a signing service.
+
+## R15. Who needs an NIP
+
+> Is Ketua Yayasan relevant here? Yayasan is a 'record only' entity. Its personnel don't do signing with Tawqi, while we need NIP only for writing the signature block, right?
+
+**Response.** The chair of the Foundation stays in the record: the Foundation's approval step, the top of the Ketua's reporting line, and the signatory of appointment decrees all point to that position. The NIP, though, serves only employees: Tawqi requires it on every appointment (`nidn` may be null, `nip` may not), the signature block prints what Tawqi returns, and it is the likely key for matching people when the institution joins the HR application. The Foundation's personnel are neither employees nor signers.
+
+So the question shrinks: allow a person who is not an employee, and forbid such a person a signing position, which guarantees that Tawqi always receives an NIP.
+
+> Yes, Tawqi signer can only be employee, therefore NIP is a must-have.
+
+**Changed.** ORG-10a (non-employee persons), ORG-10b (only employees hold positions with a Tawqi code). Q12 decided.
+
+**Lesson.** The reviewer questioned whether the case behind Q12 mattered at all. Answering it meant listing what the field is actually used for; once the uses were listed, a required-field problem became a rule about who may hold which position, which is easier to enforce and to explain.
