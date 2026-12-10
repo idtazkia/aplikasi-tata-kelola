@@ -57,6 +57,8 @@ Two kinds of edit are handled oppositely:
 
 Nothing that was ever in effect is deleted. A unit is dissolved, a position abolished, a term ended: each is an end date on its period. Removal is allowed only for a record entered by mistake that nothing refers to.
 
+The model alone does not protect history. If a page offers a plain "Edit" form on a unit, someone renames it in place and the old name is gone, however well the tables record periods. The same failure in course data breaks graduated students' transcripts when a course name is edited directly. The user interface therefore never offers a free edit of a fact that is in effect: every edit starts by choosing whether it is a change or a correction. The institution's curriculum rules already draw this line (a typo in a course name is an erratum fixed in place; a substantive change creates a new version).
+
 ## Requirements
 
 Each requirement has an ID used in tests and commit messages.
@@ -78,7 +80,7 @@ Each requirement has an ID used in tests and commit messages.
   - *Acceptance:* a parent link outside the validity of either unit is refused.
 - **ORG-05** A unit's name and code have their own history. A renamed unit keeps its identity; for any date, the name and code valid on that date are shown.
   - *Acceptance:* a section renamed on 1 Mar 2027 shows its old name for 15 Feb 2027 and its new name for 15 Mar 2027.
-- **ORG-06** The structure can be displayed as a tree for any date, with the names valid on that date.
+- **ORG-06** The structure can be displayed as a tree for any date, with the names valid on that date. Every organization page has an "as of" date, defaulting to today, and each unit and position has a history timeline.
 - **ORG-06a** A unit is dissolved by ending its validity, never by deletion. Its positions and parent links end with it or earlier.
   - *Acceptance:* dissolving a unit that still has a child unit or a position with a holder after the dissolution date is refused, listing what is still open.
 - **ORG-06b** When units merge or split, each new unit records which dissolved units it succeeds, so a history can be followed across a reorganization.
@@ -104,6 +106,19 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-13** A person may hold several positions at the same time (*rangkap jabatan*).
 - **ORG-14** A holder's period lies within the position's validity.
 - **ORG-15** Terms of office: Ketua, Wakil Ketua, KPS, Kepala Laboratorium, Kepala Bagian, and LPPM heads serve five-year terms, at most two consecutive (Statuta Pasal 9, 20, 22, 25). The application reports a definitive holder whose consecutive service exceeds two terms. *(see Q2)*
+
+### Making changes
+
+- **ORG-21** Changes to the structure are made through a change set (*perubahan struktur*) with an effective date and a basis (the decree, cited as text until the Decrees module exists). Its items: establish a unit, rename a unit or position, move a unit, move a position, dissolve a unit, establish or abolish a position, merge or split units with successor links. A single rename is a change set with one item; there is no second path.
+- **ORG-22** A change set is drafted first. A draft changes nothing that other users see.
+- **ORG-23** Before enactment the change set shows the structure on the day before and on the effective date side by side, with differences marked.
+- **ORG-24** Before enactment the change set lists its consequences, and refuses enactment while any is unresolved: a dissolved unit that still has child units or positions after the date, a holder whose term runs past the abolition of the position, a position left without a unit.
+  - *Acceptance:* a change set dissolves a section whose head's term ends a year later. Enactment is refused until the change set also ends that holding or moves the position.
+- **ORG-25** Enactment applies every item of the change set at once, or none. The effective date may be in the future: views before that date are unaffected.
+  - *Acceptance:* a change set enacted on 15 Dec 2027 with effective date 1 Jan 2028 leaves the structure shown for 31 Dec 2027 unchanged and shows the new structure from 1 Jan 2028.
+- **ORG-26** Every change to a unit or position links to the change set that made it, so its history shows why and on what basis it changed.
+- **ORG-27** Correction is a separate action, not the default edit. It requires a reason and first shows what refers to the value being corrected (for a name: the documents issued under it). It is recorded with the value before and after.
+- **ORG-28** Unit types are reference data and keep plain editing (Module 0); a type is not printed on documents. A type used by any unit cannot be deleted.
 
 ### Queries
 
@@ -134,3 +149,4 @@ Each requirement has an ID used in tests and commit messages.
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
 | Q6 | Does SILINCAH need to read units and holders through an API in this module, or later? | Adds an API and its contract to the scope | Later, with the Register module, when SILINCAH starts requesting numbers |
 | Q7 | How far back is history entered at go-live: from the founding of STMIK, from the current statute, or from the current office holders only? | Determines import effort and how far back date queries are meaningful | From the current statute and SOTK |
+| Q8 | Who enacts a change set: the administrator citing the signed decree, or an official in the application? | Adds an approval step, or not | The administrator, citing the signed decree. Officials approve by signing the decree, not by clicking in this application; later the Decrees module enacts the change set when the decree is signed |
