@@ -24,3 +24,12 @@ To replay a phase: `git log --reverse --stat big-picture..build-order`, then `gi
 Copyright (C) 2026 Endy Muhardin. Copyright is to be transferred to STMIK Tazkia by a deed of assignment.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License version 3 as published by the Free Software Foundation. See `LICENSE`.
+
+## Development
+
+Requirements: Docker, JDK 25.
+
+```bash
+docker compose up -d                                       # PostgreSQL on localhost:5433
+psql -h localhost -p 5433 -U tatakelola tatakelola         # password: tatakelola
+```

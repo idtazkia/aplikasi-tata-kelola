@@ -1,0 +1,15 @@
+# Local development database. Port 5433 so it can run next to other projects using 5432.
+services:
+  postgres:
+    image: postgres:17
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: tatakelola
+      POSTGRES_USER: tatakelola
+      POSTGRES_PASSWORD: tatakelola
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
