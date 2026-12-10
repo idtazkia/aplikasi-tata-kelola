@@ -25,7 +25,7 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 | 1 | Organization | Everything else refers to units, positions, and persons. Approval of change sets is completed after Access |
 | 2 | Access | Login, roles, audit trail. Needs persons from Organization; see below |
 | 3 | Register | Deadline 1 Jan 2027; needs issuers from Organization |
-| 4 | Decrees | Needs Register, Organization, and Tawqi; position holders then follow from decrees |
+| 4 | Decrees | Needs Register, Organization, and Tawqi (as a client of its published API); position holders then follow from decrees |
 | 5 | Activities and evidence | Needs Organization and Register |
 | 6 | Obligations | Needs Activities |
 | 7 | Strategy and indicators | Needs Organization and Decrees |
@@ -37,6 +37,15 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 - each later module decides its authorization rules (who may allocate a number, who may sign, who sees personal data) while its requirements are written, instead of all modules being retrofitted at once;
 - every table records who created and changed its rows from the start, instead of audit columns being added to existing tables later;
 - browser tests log in through one helper, called before each test; adding it early costs one helper, adding it late changes every test at once.
+
+## Integration phase
+
+Two directions of integration are planned differently:
+
+- **This application as a client** of another application's published API (Tawqi for signing, later SISTER for lecturer data) is built in the module that needs it. The contract is the other application's; Decrees calls Tawqi's API in Module 4.
+- **This application as a provider**: the API it offers to other applications (SILINCAH requesting numbers and reading units and position holders, HRIS, Tawqi, others) is built in one dedicated phase. The phase defines one API structure for all consumers: resource naming, identifiers, authentication between applications, versioning, errors. Built module by module, each endpoint would set its own conventions, and the consumers would face several styles from one system.
+
+Until the phase, modules serve their own pages only: the Register allocates numbers through this application's pages; requests from SILINCAH wait for the phase. The phase comes before the release of the governance core, since that release promises numbers requested from SILINCAH.
 
 ## Deployment is not release
 

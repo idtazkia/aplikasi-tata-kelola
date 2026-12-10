@@ -27,7 +27,7 @@ Structure and appointments are known only from documents, and the documents disa
 | Administrator of organization data (a staff member of the secretariat) | Maintains unit types, units, positions, persons, holders |
 | Any staff member | Looks up the structure and who holds what, now or on a past date |
 | Other modules (Register, Decrees, Access) | Read units, positions, holders |
-| Other applications (SILINCAH, HRIS) | Read units and holders through an API (later; see Q6) |
+| Other applications (SILINCAH, HRIS) | Read units and holders through an API, built in the integration phase (Q6) |
 
 Who may change what is decided in the Access module; until then every page is open on the developer's machine.
 
@@ -148,7 +148,7 @@ Each requirement has an ID used in tests and commit messages.
 | Who may edit organization data | Access module |
 | Decrees as data (a decree that establishes a unit or appoints a holder) | Decrees module; until then the basis is cited as text |
 | Age limits for positions (Statuta Pasal 9) | Needs birth dates and academic rank from HR; not stored here |
-| API for other applications | See Q6 |
+| API offered to other applications | Integration phase (`docs/05-build-order.md`), Q6 |
 
 ## Open questions for the product owner
 
@@ -159,7 +159,8 @@ Each requirement has an ID used in tests and commit messages.
 | Q3 | Is the reporting line needed in this module, or can it wait until approval routing (Decrees) needs it? | It adds a second tree with its own history | Record it now; only display it until Decrees uses it |
 | Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
-| Q6 | Does SILINCAH need to read units and holders through an API in this module, or later? | Adds an API and its contract to the scope | Later, with the Register module, when SILINCAH starts requesting numbers |
+| Q6 | ~~Does SILINCAH need an API in this module?~~ | | Decided in review (R8): the API this application offers is deferred to the integration phase, which defines one structure for SILINCAH, Tawqi, and the other consumers. Calling other applications' published APIs is not deferred |
 | Q7 | ~~How far back is history entered at go-live?~~ | | Decided in review (R6): from the founding. Facts without a decree are recorded with their actual basis (ORG-11a, ORG-11b) and listed (ORG-20a); no document is created afterwards with a past date; where a formal basis is needed now, a confirming decree is issued, dated on its issue date, confirming the appointment from its actual start |
 | Q8 | ~~Who enacts a change set?~~ | | Decided in review (R7): enactment follows formal approval in the application (ORG-25a to ORG-25f). Approval steps need user identity, so they are built after the Access module |
-| Q9 | How does the Foundation act in the approval: an account for its official in this application, or the administrator recording the Foundation's decree as the decision step? | The Foundation is outside the institution (see Q5); an account means giving an external body access | The administrator records the Foundation's decree as the decision, citing it; an account for the Foundation can be added later without changing the route |
+| Q9 | *Raised by the answer to Q8 (see review R7).* How does the Foundation act in the approval: an account for its official in this application, or the administrator recording the Foundation's decree as the decision step? | The Foundation is outside the institution (see Q5); an account means giving an external body access | The administrator records the Foundation's decree as the decision, citing it; an account for the Foundation can be added later without changing the route |
+| Q10 | *Raised by reading Tawqi's API for R8.* Tawqi keeps its own positions and holders in term (`GET /positions`), the same facts this module records. Which is the source, and how do they stay in agreement? | Two records of who holds a position will diverge; a signature by a holder this module does not recognise, or the reverse | This module is the source. Until Decrees exists, holders are entered in both and compared by a report; Module 4 decides whether issuing an appointment decree updates Tawqi |

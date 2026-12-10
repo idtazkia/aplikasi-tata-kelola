@@ -76,4 +76,24 @@ Each step is performed by whoever holds the named position on that date, includi
 
 **Changed.** ORG-25a to ORG-25f (states, route as data, approver resolved from positions, step record, no editing after submission, notifications). ADR-0005 rule 3 now includes approval. Q8 decided; Q9 added (how the Foundation, an external body, acts in the route).
 
+**New question.** The answer raised a question that did not exist before: the route ends with the Foundation, which is outside the institution and has no place in the application. How does it act? Recorded as Q9. This is normal in a requirements phase: each decision narrows the design and exposes the next question, so the list of open questions does not shrink steadily. Expect it to grow before it converges, and record each new question with the decision that raised it, so the reason for it is not lost.
+
 **Lesson.** The analyst's proposal kept the application simple; the product owner chose control over simplicity. Both are legitimate; the requirement records which was chosen and why. A second effect: approval needs user identity, so part of this module is built only after the Access module, and the build order says so.
+
+## R8. Integration deferred to its own phase
+
+> Q6 : defer. We'll allocate dedicated phase for integration later. In that phase, we will define API structure not only for silincah, but also for tawqi and other apps.
+
+**Response.** Agreed. Built inside each module, every connection would set its own conventions (naming, identifiers, authentication between applications, errors), and the other applications would meet several styles from one system. A single phase designs them together.
+
+The decision moves more than this module's question. The analyst's first reading moved Tawqi out of the Decrees module and SILINCAH's number requests out of the Register module, both into the integration phase; see the correction below.
+
+**Correction by the reviewer.** The analyst read "integration" as every connection and moved Tawqi out of the Decrees module. The reviewer corrected it:
+
+> Tawqi's API should be freezed by now, therefore we can use it in Module 4. It's GOV's public facing API endpoint that I'd like to defer, not the API client
+
+Two directions were confused. As a *client*, this application calls an API whose contract belongs to someone else; Tawqi's is published and stable, so there is nothing to design and no reason to wait. As a *provider*, this application offers an API whose contract it must design, and other systems will depend on that design for years; that is what benefits from one deliberate phase.
+
+**Changed.** Q6 decided. Build order: new "Integration phase" section separating client from provider; Decrees calls Tawqi in Module 4; the provider API phase precedes the governance core release. Context: SILINCAH's connection points to the integration phase. Q10 added: reading Tawqi's API showed that it keeps its own positions and holders, the same facts this module records.
+
+**Lesson.** A deferral is a decision too. It has to say exactly what is deferred, where the work goes, and what it constrains. "Defer integration" was ambiguous; the reviewer had to correct the analyst's reading, and the correction is worth keeping: *who owns the contract* decides whether integration work can start now or needs design first.

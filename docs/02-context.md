@@ -36,8 +36,8 @@ flowchart LR
 | Neighbour | Direction | What crosses | When it matters |
 |---|---|---|---|
 | Google Workspace | out | Login (OpenID Connect) | Before the first deployment |
-| Tawqi | both | Document to sign; signed PDF and signature status | Decrees module |
-| SILINCAH | both | Number requests and issued teaching letters in; units and position holders out | Register module |
+| Tawqi | both | Document to sign; signed PDF and signature status | Decrees module (client of Tawqi's API) |
+| SILINCAH | both | Number requests and issued teaching letters in; units and position holders out | Integration phase (this application's API) |
 | HRIS | out | Decrees on employment and positions | When the institution joins HRIS |
 | SISTER / PDDikti | in | Lecturer data and outputs for indicators | Indicators and accreditation |
 | LAM / BAN-PT | out | Report tables and evidence packs in the required format | Accreditation module |
