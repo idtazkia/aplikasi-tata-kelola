@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Buat Draf Perubahan</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Buat Draf Perubahan</h1>
+
+    <form method="post" th:object="${form}" th:action="@{/perubahan}">
+        <label for="judul">Judul Perubahan</label>
+        <input id="judul" type="text" th:field="*{judul}" maxlength="200" autocomplete="off">
+        <p class="galat" th:if="${#fields.hasErrors('judul')}" th:errors="*{judul}"></p>
+
+        <label for="tanggalBerlaku">Tanggal Berlaku</label>
+        <input id="tanggalBerlaku" type="date" th:field="*{tanggalBerlaku}">
+        <p class="galat" th:if="${#fields.hasErrors('tanggalBerlaku')}" th:errors="*{tanggalBerlaku}"></p>
+
+        <label for="presisiTanggal">Presisi Tanggal</label>
+        <select id="presisiTanggal" th:field="*{presisiTanggal}">
+            <option value="hari">Hari (tepat tanggalnya)</option>
+            <option value="bulan">Bulan (perkiraan)</option>
+            <option value="tahun">Tahun (perkiraan)</option>
+        </select>
+        <p class="galat" th:if="${#fields.hasErrors('presisiTanggal')}" th:errors="*{presisiTanggal}"></p>
+
+        <label for="jenisDasar">Jenis Dasar (pilih secara eksplisit)</label>
+        <select id="jenisDasar" th:field="*{jenisDasar}">
+            <option value="">-- Pilih dasar --</option>
+            <option value="sk">Surat Keputusan (SK)</option>
+            <option value="bukti_lain">Bukti lain (laporan PDDikti, notulen, surat)</option>
+            <option value="tidak_terdokumentasi">Tidak terdokumentasi</option>
+        </select>
+        <p class="galat" th:if="${#fields.hasErrors('jenisDasar')}" th:errors="*{jenisDasar}"></p>
+
+        <label for="keteranganDasar">Keterangan Dasar</label>
+        <textarea id="keteranganDasar" th:field="*{keteranganDasar}" rows="3"></textarea>
+        <p class="galat" th:if="${#fields.hasErrors('keteranganDasar')}" th:errors="*{keteranganDasar}"></p>
+
+        <label for="rute">Rute</label>
+        <select id="rute" th:field="*{rute}">
+            <option value="impor">Impor riwayat (tanpa persetujuan)</option>
+            <option value="catat_saja">Catat saja (khusus unit/jabatan akar Yayasan)</option>
+            <option value="persetujuan">Persetujuan (menunggu modul Akses)</option>
+        </select>
+        <p class="galat" th:if="${#fields.hasErrors('rute')}" th:errors="*{rute}"></p>
+
+        <div class="aksi">
+            <button type="submit" class="tombol">Buat Draf</button>
+            <a th:href="@{/perubahan}">Batal</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

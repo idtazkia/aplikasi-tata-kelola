@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Orang</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Orang</h1>
+    <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+    <p class="pesan-galat" th:if="${galat}" th:text="${galat}" role="alert"></p>
+    <p><a class="tombol" th:href="@{/orang/baru}">Tambah orang</a></p>
+
+    <p th:if="${daftar.isEmpty()}">Belum ada data orang.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead>
+        <tr><th>Nama</th><th>Jenis</th><th>NIP</th><th>Email</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="orang : ${daftar}" th:attr="data-email=${orang.email}">
+            <td><a th:href="@{/orang/{id}(id=${orang.id})}" th:text="${orang.nama}">Budi</a></td>
+            <td th:text="${orang.jenis == 'pegawai'} ? 'Pegawai' : 'Eksternal'">Pegawai</td>
+            <td><code th:text="${orang.nip ?: '-'}">12345</code></td>
+            <td th:text="${orang.email}">budi@tazkia.invalid</td>
+            <td class="aksi">
+                <a th:href="@{/orang/{id}/koreksi(id=${orang.id})}">Koreksi</a>
+                <form method="post" th:action="@{/orang/{id}/hapus(id=${orang.id})}"
+                      th:data-nama="${orang.nama}"
+                      onsubmit="return confirm('Hapus data ' + this.dataset.nama + '?')">
+                    <button type="submit" class="tautan">Hapus</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

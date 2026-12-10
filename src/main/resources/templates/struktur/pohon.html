@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Struktur Organisasi</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1>Struktur Organisasi</h1>
+    <nav class="subnav">
+        <a th:href="@{/struktur(tanggal=${tanggal})}">Pohon Unit</a>
+        <a th:href="@{/struktur/bagan(tanggal=${tanggal})}">Bagan Garis Lapor</a>
+        <a th:href="@{/struktur/kosong(tanggal=${tanggal})}">Jabatan Kosong</a>
+        <a th:href="@{/struktur/tanpa-sk(tanggal=${tanggal})}">Fakta Tanpa SK</a>
+        <a th:href="@{/struktur/peringatan(tanggal=${tanggal})}">Peringatan Kebijakan</a>
+    </nav>
+
+    <form method="get" th:action="@{/struktur}">
+        <label for="tanggal">Per tanggal</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <div class="aksi"><button type="submit" class="tombol">Tampilkan</button></div>
+    </form>
+
+    <p th:if="${pohon.isEmpty()}" class="redup">Tidak ada unit yang berlaku pada tanggal ini.</p>
+    <ul th:unless="${pohon.isEmpty()}" class="pohon">
+        <li th:each="u : ${pohon}" th:style="${'margin-left:' + (u.kedalaman * 1.5) + 'rem'}">
+            <strong th:text="${u.kode + ' — ' + u.nama}">YYS — Yayasan</strong>
+            <span class="redup" th:text="${'(' + u.jenis + ')'}">(yayasan)</span>
+            <a th:href="@{/struktur/unit/{id}(id=${u.id})}">Riwayat</a>
+            <ul th:if="${!u.jabatan.isEmpty()}">
+                <li th:each="j : ${u.jabatan}">
+                    <span th:text="${j.nama + ' (' + j.kode + ')'}">Ketua</span>
+                    <span th:if="${j.kodeTawqi != null}" class="redup" th:text="${'[Tawqi: ' + j.kodeTawqi + ']'}"></span>
+                    <span th:if="${j.pemegang.isEmpty()}" class="redup">— Kosong</span>
+                    <span th:each="p : ${j.pemegang}"
+                          th:text="${' — ' + p.namaLengkap + ' (' + p.sebutanJabatan + ')'}"></span>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

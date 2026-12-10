@@ -18,6 +18,16 @@
         <input id="nama" type="text" th:field="*{nama}" maxlength="100" autocomplete="off">
         <p class="galat" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
 
+        <fieldset th:if="${!semuaJenis.isEmpty()}" class="pilihan-induk">
+            <legend>Induk yang diizinkan</legend>
+            <p class="petunjuk">Kosongkan bila jenis ini adalah jenis akar (tidak berada di bawah jenis lain).</p>
+            <label class="centang" th:each="induk : ${semuaJenis}">
+                <input type="checkbox" th:field="*{indukIds}" th:value="${induk.id}">
+                <span th:text="${induk.nama + ' (' + induk.kode + ')'}">Institusi (institusi)</span>
+            </label>
+            <p class="galat" th:if="${#fields.hasErrors('indukIds')}" th:errors="*{indukIds}"></p>
+        </fieldset>
+
         <div class="aksi">
             <button type="submit" class="tombol">Simpan</button>
             <a th:href="@{/jenis-unit}">Batal</a>

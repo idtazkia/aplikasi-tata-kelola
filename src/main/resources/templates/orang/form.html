@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${id == null} ? 'Tambah Orang' : 'Koreksi Data Orang'">Orang</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1 th:text="${id == null} ? 'Tambah Orang' : 'Koreksi Data Orang'">Orang</h1>
+
+    <form method="post" th:object="${form}"
+          th:action="${id == null} ? @{/orang} : @{/orang/{id}/koreksi(id=${id})}">
+        <label for="jenis">Jenis</label>
+        <select id="jenis" th:field="*{jenis}">
+            <option value="pegawai">Pegawai</option>
+            <option value="eksternal">Eksternal (Yayasan / Non-pegawai)</option>
+        </select>
+        <p class="galat" th:if="${#fields.hasErrors('jenis')}" th:errors="*{jenis}"></p>
+
+        <label for="nama">Nama Lengkap (tanpa gelar)</label>
+        <input id="nama" type="text" th:field="*{nama}" maxlength="200" autocomplete="off">
+        <p class="galat" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
+
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" maxlength="254" autocomplete="off">
+        <p class="galat" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+
+        <label for="ponsel">Ponsel</label>
+        <input id="ponsel" type="text" th:field="*{ponsel}" maxlength="20" autocomplete="off">
+        <p class="galat" th:if="${#fields.hasErrors('ponsel')}" th:errors="*{ponsel}"></p>
+
+        <label for="nip">NIP (wajib untuk pegawai, kosongkan untuk eksternal)</label>
+        <input id="nip" type="text" th:field="*{nip}" maxlength="30" autocomplete="off">
+        <p class="galat" th:if="${#fields.hasErrors('nip')}" th:errors="*{nip}"></p>
+
+        <label for="nidn">NIDN (opsional, 10 digit untuk dosen)</label>
+        <input id="nidn" type="text" th:field="*{nidn}" maxlength="10" autocomplete="off">
+        <p class="galat" th:if="${#fields.hasErrors('nidn')}" th:errors="*{nidn}"></p>
+
+        <div th:if="${id != null}">
+            <label for="alasan">Alasan Koreksi</label>
+            <input id="alasan" type="text" th:field="*{alasan}" autocomplete="off">
+            <p class="galat" th:if="${#fields.hasErrors('alasan')}" th:errors="*{alasan}"></p>
+        </div>
+
+        <div class="aksi">
+            <button type="submit" class="tombol">Simpan</button>
+            <a th:href="${id == null} ? @{/orang} : @{/orang/{id}(id=${id})}">Batal</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${orang.nama}">Rincian Orang</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1 th:text="${orang.nama}">Nama</h1>
+    <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+
+    <dl class="ringkasan">
+        <dt>Jenis</dt><dd th:text="${orang.jenis == 'pegawai'} ? 'Pegawai' : 'Eksternal'">Pegawai</dd>
+        <dt>Email</dt><dd th:text="${orang.email}">budi@tazkia.invalid</dd>
+        <dt>Ponsel</dt><dd th:text="${orang.ponsel}">0812</dd>
+        <dt>NIP</dt><dd th:text="${orang.nip ?: '-'}">-</dd>
+        <dt>NIDN</dt><dd th:text="${orang.nidn ?: '-'}">-</dd>
+    </dl>
+
+    <p class="aksi-bar">
+        <a class="tombol" th:href="@{/orang/{id}/koreksi(id=${orang.id})}">Koreksi data</a>
+        <a th:href="@{/orang}">Kembali ke daftar</a>
+    </p>
+
+    <h2>Riwayat Jabatan</h2>
+    <p th:if="${riwayatJabatan.isEmpty()}" class="redup">Belum pernah memegang jabatan.</p>
+    <table th:unless="${riwayatJabatan.isEmpty()}">
+        <thead>
+        <tr><th>Jabatan</th><th>Unit</th><th>Status</th><th>Mulai</th><th>Selesai</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="j : ${riwayatJabatan}">
+            <td th:text="${j.namaJabatan + ' (' + j.kodeJabatan + ')'}">Ketua</td>
+            <td th:text="${j.namaUnit}">STMIK</td>
+            <td th:text="${j.status}">definitif</td>
+            <td th:text="${j.mulai}">2025-01-01</td>
+            <td th:text="${j.selesai ?: 'Sekarang'}">Sekarang</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Riwayat Gelar Akademik</h2>
+    <p th:if="${riwayatGelar.isEmpty()}" class="redup">Belum ada catatan gelar.</p>
+    <table th:unless="${riwayatGelar.isEmpty()}">
+        <thead>
+        <tr><th>Gelar Depan</th><th>Gelar Belakang</th><th>Mulai</th><th>Selesai</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="g : ${riwayatGelar}">
+            <td th:text="${g.gelarDepan ?: '-'}">Dr.</td>
+            <td th:text="${g.gelarBelakang ?: '-'}">M.Kom.</td>
+            <td th:text="${g.mulai}">2025-01-01</td>
+            <td th:text="${g.selesai ?: 'Sekarang'}">Sekarang</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Riwayat Koreksi</h2>
+    <p th:if="${riwayatKoreksi.isEmpty()}" class="redup">Belum ada koreksi.</p>
+    <table th:unless="${riwayatKoreksi.isEmpty()}">
+        <thead>
+        <tr><th>Kolom</th><th>Nilai Lama</th><th>Nilai Baru</th><th>Alasan</th><th>Waktu</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="k : ${riwayatKoreksi}">
+            <td><code th:text="${k.kolom}">nama</code></td>
+            <td th:text="${k.nilaiLama ?: '-'}">Lama</td>
+            <td th:text="${k.nilaiBaru ?: '-'}">Baru</td>
+            <td th:text="${k.alasan}">Salah ketik</td>
+            <td th:text="${#temporals.format(k.waktu, 'yyyy-MM-dd HH:mm')}">2026-12-10</td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${perubahan.judul}">Rincian Perubahan</title>
+</head>
+<body>
+<main layout:fragment="isi">
+    <h1 th:text="${perubahan.judul}">Judul</h1>
+    <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+    <p class="pesan-galat" th:if="${galat}" th:text="${galat}" role="alert"></p>
+
+    <dl class="ringkasan">
+        <dt>Tanggal Berlaku</dt>
+        <dd th:text="${perubahan.tanggalBerlaku + ' (' + perubahan.presisiTanggal + ')'}">2026-12-10</dd>
+        <dt>Dasar</dt>
+        <dd th:text="${perubahan.jenisDasar + ' — ' + perubahan.keteranganDasar}">sk</dd>
+        <dt>Rute</dt><dd th:text="${perubahan.rute}">impor</dd>
+        <dt>Status</dt><dd th:text="${perubahan.status}">draf</dd>
+    </dl>
+
+    <h2>Daftar Item Perubahan</h2>
+    <p th:if="${items.isEmpty()}" class="redup">Belum ada item dalam perubahan ini.</p>
+    <table th:unless="${items.isEmpty()}">
+        <thead>
+        <tr><th>#</th><th>Jenis</th><th>Rincian</th><th></th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${items}">
+            <td th:text="${b.urutan}">1</td>
+            <td><code th:text="${b.jenis}">dirikan_unit</code></td>
+            <td th:text="${b.item}">detail</td>
+            <td class="aksi">
+                <form th:if="${perubahan.status == 'draf'}" method="post"
+                      th:action="@{/perubahan/{id}/item/{itemId}/hapus(id=${perubahan.id},itemId=${b.id})}">
+                    <button type="submit" class="tautan">Hapus</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <section th:if="${perubahan.status == 'draf'}">
+        <h2>Tambah Item ke Draf</h2>
+
+        <details>
+            <summary>Dirikan Unit</summary>
+            <form method="post" th:action="@{/perubahan/{id}/item/dirikan-unit(id=${perubahan.id})}">
+                <label for="du-jenis">Jenis Unit</label>
+                <select id="du-jenis" name="jenisUnitId" required>
+                    <option th:each="j : ${semuaJenis}" th:value="${j.id}" th:text="${j.nama + ' (' + j.kode + ')'}"></option>
+                </select>
+                <label for="du-kode">Kode Unit</label>
+                <input id="du-kode" type="text" name="kode" required maxlength="30">
+                <label for="du-nama">Nama Unit</label>
+                <input id="du-nama" type="text" name="nama" required maxlength="200">
+                <label for="du-induk">Unit Induk (kosongkan jika jenis akar)</label>
+                <select id="du-induk" name="indukId">
+                    <option value="">-- Tanpa induk (akar) --</option>
+                    <option th:each="u : ${unitAktif}" th:value="${u.id}" th:text="${u.kode + ' — ' + u.nama}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Dirikan Unit</button></div>
+            </form>
+        </details>
+
+        <details>
+            <summary>Ubah Nama / Pindah / Bubarkan Unit</summary>
+            <form method="post" th:action="@{/perubahan/{id}/item/ubah-nama-unit(id=${perubahan.id})}">
+                <label for="unu-unit">Unit (Ubah Nama/Kode)</label>
+                <select id="unu-unit" name="unitId" required>
+                    <option th:each="u : ${unitAktif}" th:value="${u.id}" th:text="${u.kode + ' — ' + u.nama}"></option>
+                </select>
+                <label for="unu-kode">Kode Baru</label>
+                <input id="unu-kode" type="text" name="kode" required maxlength="30">
+                <label for="unu-nama">Nama Baru</label>
+                <input id="unu-nama" type="text" name="nama" required maxlength="200">
+                <div class="aksi"><button type="submit" class="tombol">Tambah Ubah Nama Unit</button></div>
+            </form>
+            <form method="post" th:action="@{/perubahan/{id}/item/pindah-unit(id=${perubahan.id})}">
+                <label for="pu-unit">Unit (Pindah Induk)</label>
+                <select id="pu-unit" name="unitId" required>
+                    <option th:each="u : ${unitAktif}" th:value="${u.id}" th:text="${u.kode + ' — ' + u.nama}"></option>
+                </select>
+                <label for="pu-induk">Induk Baru</label>
+                <select id="pu-induk" name="indukBaruId" required>
+                    <option th:each="u : ${unitAktif}" th:value="${u.id}" th:text="${u.kode + ' — ' + u.nama}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Pindah Unit</button></div>
+            </form>
+            <form method="post" th:action="@{/perubahan/{id}/item/bubarkan-unit(id=${perubahan.id})}">
+                <label for="bu-unit">Unit (Bubarkan)</label>
+                <select id="bu-unit" name="unitId" required>
+                    <option th:each="u : ${unitAktif}" th:value="${u.id}" th:text="${u.kode + ' — ' + u.nama}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Bubarkan Unit</button></div>
+            </form>
+        </details>
+
+        <details>
+            <summary>Dirikan / Ubah / Hapus Jabatan</summary>
+            <form method="post" th:action="@{/perubahan/{id}/item/dirikan-jabatan(id=${perubahan.id})}">
+                <label for="dj-unit">Unit</label>
+                <select id="dj-unit" name="unitId" required>
+                    <option th:each="u : ${unitAktif}" th:value="${u.id}" th:text="${u.kode + ' — ' + u.nama}"></option>
+                </select>
+                <label for="dj-kode">Kode Jabatan</label>
+                <input id="dj-kode" type="text" name="kode" required maxlength="30">
+                <label for="dj-nama">Nama Jabatan</label>
+                <input id="dj-nama" type="text" name="nama" required maxlength="200">
+                <label for="dj-tawqi">Kode Tawqi (opsional, khusus penanda tangan)</label>
+                <input id="dj-tawqi" type="text" name="kodeTawqi" maxlength="50">
+                <label for="dj-atasan">Melapor Kepada (opsional)</label>
+                <select id="dj-atasan" name="atasanId">
+                    <option value="">-- Tidak ada / puncak --</option>
+                    <option th:each="j : ${jabatanAktif}" th:value="${j.id}" th:text="${j.kode + ' — ' + j.nama}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Dirikan Jabatan</button></div>
+            </form>
+            <form method="post" th:action="@{/perubahan/{id}/item/hapus-jabatan(id=${perubahan.id})}">
+                <label for="hj-jab">Jabatan (Hapus / Akhiri)</label>
+                <select id="hj-jab" name="jabatanId" required>
+                    <option th:each="j : ${jabatanAktif}" th:value="${j.id}" th:text="${j.kode + ' — ' + j.nama}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Hapus Jabatan</button></div>
+            </form>
+        </details>
+
+        <details>
+            <summary>Pemegang Jabatan, Ketidakhadiran &amp; Gelar</summary>
+            <form method="post" th:action="@{/perubahan/{id}/item/angkat-pemegang(id=${perubahan.id})}">
+                <label for="ap-jab">Jabatan</label>
+                <select id="ap-jab" name="jabatanId" required>
+                    <option th:each="j : ${jabatanAktif}" th:value="${j.id}" th:text="${j.kode + ' — ' + j.nama}"></option>
+                </select>
+                <label for="ap-orang">Orang</label>
+                <select id="ap-orang" name="orangId" required>
+                    <option th:each="o : ${semuaOrang}" th:value="${o.id}" th:text="${o.nama + ' (' + o.jenis + ')'}"></option>
+                </select>
+                <label for="ap-status">Status</label>
+                <select id="ap-status" name="status" required>
+                    <option value="definitif">Definitif</option>
+                    <option value="plt">Pelaksana Tugas (Plt)</option>
+                    <option value="plh">Pelaksana Harian (Plh)</option>
+                </select>
+                <label for="ap-selesai">Tanggal Selesai (opsional)</label>
+                <input id="ap-selesai" type="date" name="tanggalSelesai">
+                <div class="aksi"><button type="submit" class="tombol">Tambah Angkat Pemegang</button></div>
+            </form>
+            <form method="post" th:action="@{/perubahan/{id}/item/berhentikan-pemegang(id=${perubahan.id})}">
+                <label for="bp-pemegang">Berhentikan Pemegang</label>
+                <select id="bp-pemegang" name="pemegangId" required>
+                    <option th:each="pm : ${pemegangAktif}" th:value="${pm.id}" th:text="${pm.label}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Berhentikan Pemegang</button></div>
+            </form>
+            <form method="post" th:action="@{/perubahan/{id}/item/catat-ketidakhadiran(id=${perubahan.id})}">
+                <label for="ck-pemegang">Pemegang Tidak Hadir</label>
+                <select id="ck-pemegang" name="pemegangId" required>
+                    <option th:each="pm : ${pemegangAktif}" th:value="${pm.id}" th:text="${pm.label}"></option>
+                </select>
+                <label for="ck-selesai">Sampai Tanggal</label>
+                <input id="ck-selesai" type="date" name="tanggalSelesai" required>
+                <div class="aksi"><button type="submit" class="tombol">Tambah Ketidakhadiran</button></div>
+            </form>
+            <form method="post" th:action="@{/perubahan/{id}/item/ubah-gelar(id=${perubahan.id})}">
+                <label for="ug-orang">Orang (Ubah Gelar)</label>
+                <select id="ug-orang" name="orangId" required>
+                    <option th:each="o : ${semuaOrang}" th:value="${o.id}" th:text="${o.nama}"></option>
+                </select>
+                <label for="ug-depan">Gelar Depan</label>
+                <input id="ug-depan" type="text" name="gelarDepan" maxlength="50">
+                <label for="ug-belakang">Gelar Belakang</label>
+                <input id="ug-belakang" type="text" name="gelarBelakang" maxlength="100">
+                <div class="aksi"><button type="submit" class="tombol">Tambah Ubah Gelar</button></div>
+            </form>
+        </details>
+
+        <h2>Pratinjau &amp; Pemeriksaan Konsekuensi</h2>
+        <p th:if="${!pratinjau.sah}" class="pesan-galat" role="alert" th:text="${pratinjau.pesanPenolakan}"></p>
+
+        <div th:if="${pratinjau.sah}">
+            <div th:if="${!pratinjau.peringatan.isEmpty()}" class="pesan-peringatan">
+                <strong>Peringatan Kebijakan:</strong>
+                <ul>
+                    <li th:each="w : ${pratinjau.peringatan}"
+                        th:text="${w.aturan + ': ' + w.objek + ' — ' + w.keterangan}"></li>
+                </ul>
+            </div>
+
+            <div class="dua-kolom">
+                <div>
+                    <h3 th:text="${'Sebelum (' + perubahan.tanggalBerlaku.minusDays(1) + ')'}">Sebelum</h3>
+                    <p th:if="${pratinjau.sebelum.isEmpty()}" class="redup">Belum ada unit.</p>
+                    <ul th:unless="${pratinjau.sebelum.isEmpty()}">
+                        <li th:each="u : ${pratinjau.sebelum}"
+                            th:style="${'margin-left:' + (u.kedalaman * 1.25) + 'rem'}"
+                            th:text="${u.kode + ' — ' + u.nama + ' (' + u.jenis + ')'}"></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 th:text="${'Sesudah (' + perubahan.tanggalBerlaku + ')'}">Sesudah</h3>
+                    <p th:if="${pratinjau.sesudah.isEmpty()}" class="redup">Tidak ada unit.</p>
+                    <ul th:unless="${pratinjau.sesudah.isEmpty()}">
+                        <li th:each="u : ${pratinjau.sesudah}"
+                            th:style="${'margin-left:' + (u.kedalaman * 1.25) + 'rem'}"
+                            th:text="${u.kode + ' — ' + u.nama + ' (' + u.jenis + ')'}"></li>
+                    </ul>
+                </div>
+            </div>
+
+            <form th:if="${perubahan.rute != 'persetujuan'}" method="post"
+                  th:action="@{/perubahan/{id}/berlakukan(id=${perubahan.id})}">
+                <div class="aksi">
+                    <button type="submit" class="tombol">Berlakukan perubahan</button>
+                </div>
+            </form>
+            <p th:if="${perubahan.rute == 'persetujuan'}" class="redup">
+                Rute persetujuan menunggu modul Akses sebelum dapat diberlakukan.
+            </p>
+        </div>
+    </section>
+
+    <p class="aksi-bar"><a th:href="@{/perubahan}">Kembali ke daftar perubahan</a></p>
+</main>
+</body>
+</html>
