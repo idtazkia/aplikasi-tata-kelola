@@ -1,6 +1,6 @@
 # Module 2: Access — test scenarios
 
-Written after the design and before the code. Each scenario states what a user does and what the application must answer; it names no tables or classes. IDs are prefixed `TA` (test, Access) so they do not collide with Module 1's `TS`. The browser tests are `AksesUiTest`; scenarios with no page of their own (the database refusing an unattributed write, the trail refusing an edit) are in `SkenarioAksesTest`.
+Written after the design and before the code. Each scenario states what a user does and what the application must answer; it names no tables or classes. IDs are prefixed `TA` (test, Access) so they do not collide with Module 1's `TS`. The browser tests are `AksesUiTest`, one test per scenario named after its ID. `SkenarioAksesTest` holds what no page shows: the 12-hour limit (TA-07, which no browser test can wait for), the configuration's grant (TA-10, which needs another first administrator), an email changed in Google and then corrected (TA-05), the installation account linked to an employee (design A1), the audit columns (TA-20), and the database's refusals (TA-21, TA-23, TA-24).
 
 ## Starting point
 
@@ -40,7 +40,7 @@ Signing in goes through a stand-in for Google that lets the test choose the emai
 | ID | Scenario | Expected |
 |---|---|---|
 | TA-08 | Nothing has been imported. The first administrator signs in | Admitted as the installation administrator, with both roles; the import page opens. Eko's email is refused: he is not recorded yet |
-| TA-09 | After the import, the installation administrator grants Sari the system administrator role, then clicks again | The installation administrator's session ends; signing in again with the first administrator's email is refused: only employees may sign in |
+| TA-09 | After the import, the installation administrator grants Sari the system administrator role | The installation administrator's session ends at the next page, saying the institution now has its own system administrator; signing in again with the first administrator's email gives the same answer |
 | TA-10 | The first administrator's email is Sari's; no one holds the system administrator role | Sari signs in and holds the system administrator role, recorded as granted by the installation's configuration |
 
 ## What a user may do

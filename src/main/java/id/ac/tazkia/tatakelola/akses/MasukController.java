@@ -17,7 +17,8 @@ class MasukController {
         "bukan_pegawai", "Hanya pegawai institusi yang tercatat yang dapat masuk. Pegawai yang belum tercatat dapat menghubungi administrator data organisasi.",
         "akun_tidak_cocok", "Akun Google ini tidak cocok dengan akun yang tercatat. Hubungi administrator sistem.",
         "diblokir", "Akses akun ini diblokir. Hubungi administrator sistem.",
-        "akun_tidak_ada", "Akun tidak lagi tercatat. Silakan masuk kembali.");
+        "akun_tidak_ada", "Akun tidak lagi tercatat. Silakan masuk kembali.",
+        "instalasi_berakhir", "Akun instalasi berakhir karena institusi sudah memiliki administrator sistem. Masuk dengan akun Google pegawai.");
 
     @GetMapping("/masuk")
     String masuk(@RequestParam(required = false) String ditolak, @RequestParam(required = false) String keluar,

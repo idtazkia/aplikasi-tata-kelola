@@ -57,7 +57,7 @@ public class KueriAkses {
         if (a.orangId() == null) {
             // Design A1: the installation account acts until an employee holds the system administrator role.
             if (a.adaAdminSistem()) {
-                throw new MasukDitolak("bukan_pegawai");
+                throw new MasukDitolak("instalasi_berakhir");
             }
             return new Pengguna(a.id(), null, "Administrator instalasi", pengaturan.adminAwal(),
                 Set.of(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM));

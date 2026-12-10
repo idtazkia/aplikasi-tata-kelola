@@ -72,13 +72,30 @@ public abstract class PlaywrightTestBase {
     /** Script errors and console errors (a CSP violation is one) seen by the page during the test. */
     final List<String> galatHalaman = new ArrayList<>();
 
-    @BeforeEach
-    void bukaHalaman() {
-        context = browser.newContext();
+    /** Further browsers opened by a test, for a second user signed in at the same time. */
+    final List<BrowserContext> konteksLain = new ArrayList<>();
+
+    private static BrowserContext konteksBaru() {
+        BrowserContext k = browser.newContext();
         // The stand-in provider's login page loads a web font from the internet; answering it
         // locally keeps sign-in fast and the tests independent of the network.
-        context.route("**://fonts.googleapis.com/**",
+        k.route("**://fonts.googleapis.com/**",
             r -> r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("text/css").setBody("")));
+        return k;
+    }
+
+    /** A page in a separate browser (own cookies), for a second user. Closed after the test. */
+    protected Page halamanLain() {
+        BrowserContext k = konteksBaru();
+        konteksLain.add(k);
+        Page p = k.newPage();
+        p.setDefaultTimeout(10_000);
+        return p;
+    }
+
+    @BeforeEach
+    void bukaHalaman() {
+        context = konteksBaru();
         page = context.newPage();
         page.setDefaultTimeout(10_000);
         page.onPageError(galatHalaman::add);
@@ -92,6 +109,7 @@ public abstract class PlaywrightTestBase {
     @AfterEach
     void tutupHalaman() {
         // Closed after the TestWatcher has taken its screenshot.
+        konteksLain.forEach(BrowserContext::close);
         context.close();
         // A page that broke its own scripts fails the test even when the assertions passed:
         // under the CSP (ADR-0006) a blocked inline handler fails silently otherwise.
@@ -104,12 +122,16 @@ public abstract class PlaywrightTestBase {
 
     /** Signs in with a verified office account of the allowed domain; the email is also the Google subject. */
     protected void masuk(String email) {
-        masuk(email, email, true, "contoh.invalid");
+        masuk(page, email, email, true, "contoh.invalid");
+    }
+
+    protected void masuk(Page p, String email) {
+        masuk(p, email, email, true, "contoh.invalid");
     }
 
     /** Signs in as the first administrator, with the installation account's subject ({@link DataUji}). */
     protected void masukSebagaiPemasang() {
-        masuk(DataUji.SUBJEK_PEMASANG, "admin@contoh.invalid", true, "contoh.invalid");
+        masuk(page, DataUji.SUBJEK_PEMASANG, "admin@contoh.invalid", true, "contoh.invalid");
     }
 
     /**
@@ -117,13 +139,13 @@ public abstract class PlaywrightTestBase {
      * the claims a test chooses; {@code hd} null leaves the claim out, as for a personal Google
      * account. Ends on whatever page the application sends the browser to.
      */
-    protected void masuk(String subjek, String email, boolean terverifikasi, String hd) {
-        page.navigate(url("/masuk"));
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Masuk dengan Google")).click();
-        page.locator("input[name=username]").fill(subjek);
-        page.locator("textarea[name=claims]").fill("{\"email\":\"" + email + "\",\"email_verified\":" + terverifikasi
+    protected void masuk(Page p, String subjek, String email, boolean terverifikasi, String hd) {
+        p.navigate(url("/masuk"));
+        p.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Masuk dengan Google")).click();
+        p.locator("input[name=username]").fill(subjek);
+        p.locator("textarea[name=claims]").fill("{\"email\":\"" + email + "\",\"email_verified\":" + terverifikasi
             + (hd == null ? "" : ",\"hd\":\"" + hd + "\"") + "}");
-        page.locator("input[type=submit]").click();
-        page.waitForURL(u -> u.startsWith(url("/")) && !u.contains("/login/oauth2/"));
+        p.locator("input[type=submit]").click();
+        p.waitForURL(u -> u.startsWith(url("/")) && !u.contains("/login/oauth2/"));
     }
 }

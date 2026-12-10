@@ -39,6 +39,7 @@ sequenceDiagram
 | Account found by subject: its person's email equals the token's email | `akun_tidak_cocok` |
 | No account for the subject: the email belongs to a person, the person is an employee, and that person has no account under another subject | `bukan_pegawai`, `akun_tidak_cocok` |
 | The person is not blocked (A2) | `diblokir` |
+| The first administrator's email, not an employee's, after an employee holds the system administrator role (A1) | `instalasi_berakhir` |
 
 `bukan_pegawai` covers both "no person with that email" and "the person is external", so the page never reveals whether an email is recorded (ACC-03).
 

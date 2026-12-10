@@ -101,6 +101,9 @@ public class LayananMasuk {
         if (pengaturan.adminAwal(email) && orang.isEmpty() && !adaAdminSistem()) {
             return masukSebagaiInstalasi(akun.map(AkunTercatat::id), k.subjek());
         }
+        if (pengaturan.adminAwal(email) && orang.isEmpty()) {
+            throw new MasukDitolak("instalasi_berakhir");
+        }
         throw new MasukDitolak(akun.isPresent() ? "akun_tidak_cocok" : "bukan_pegawai");
     }
 
