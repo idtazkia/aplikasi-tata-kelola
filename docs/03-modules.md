@@ -1,0 +1,39 @@
+# Modules
+
+The application is one deployable unit divided into modules. A module owns its tables and is the only code that writes them; other modules read through its Java interface, never by querying its tables directly. This keeps a later split into separate services possible without forcing it now.
+
+| Module | Owns | Depends on |
+|---|---|---|
+| Organization | Unit types, units and their parent links over time, positions, persons, position holders | — |
+| Register | Numbering sequences per document type, issuer, and year; allocated numbers and their status | Organization (issuer is a unit or position) |
+| Decrees | Decrees (SK) with their decisions, legal basis, amends/revokes relations, validity; signing state | Register, Organization, Tawqi |
+| Activities and evidence | Activities held by a unit on a date; evidence files with state and hash | Organization, Register (numbered artefacts) |
+| Obligations | Recurring duties from standards, procedures, and regulations; reminders; generated activities | Activities |
+| Strategy and indicators | Vision, mission, goals, targets as linked records; indicators with targets and realization | Organization, Decrees (adoption) |
+| Quality cycle | Standards, monitoring, internal audit, findings, corrective actions, management review | Strategy, Activities, Obligations |
+| Accreditation | Instruments, item-to-statement mapping, readiness, assessment events, export packages | Strategy, Quality cycle, Activities |
+| Access | Login, roles, audit trail | Organization (persons, positions) |
+
+```mermaid
+flowchart BT
+  org[Organization]
+  reg[Register] --> org
+  dec[Decrees] --> reg
+  dec --> org
+  act[Activities and evidence] --> org
+  act --> reg
+  obl[Obligations] --> act
+  str[Strategy and indicators] --> org
+  str --> dec
+  qc[Quality cycle] --> str
+  qc --> act
+  qc --> obl
+  acc[Accreditation] --> str
+  acc --> qc
+  acc --> act
+  access[Access] --> org
+```
+
+Arrows point from a module to what it depends on. The graph has no cycles; a change that would add one means a responsibility is in the wrong module.
+
+Access is drawn as a module, but every other module is affected when it arrives: pages require login, and changes record who made them.
