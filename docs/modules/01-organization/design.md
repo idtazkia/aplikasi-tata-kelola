@@ -296,6 +296,8 @@ States: `draf` → `diajukan` (submitted, first step pending) → `dalam_persetu
 
 ORG-25a says an approved change set is enacted on its effective date. Implementing it showed two costs: enactment would run in a scheduled job, at night, with nobody to see a refusal (a change set enacted in the meantime may conflict with it), and every write needs an actor (Access design, section 3), which a scheduled job does not have. The final approval therefore enacts the change set in the same transaction. A future effective date still leaves every view before that date unchanged (ORG-25), so nothing is visible early. If the rules refuse the change set at that moment, the approval is refused with the rule, and the decider returns the change set with a note.
 
+Confirmed by the product owner on 10 Dec 2026, for now: enactment at the final approval stays until operation shows a need for enactment on the effective date.
+
 ### Notifications
 
 ORG-25f is met inside the application: a `pemberitahuan` row per person, listed on their notifications page and counted in the menu. The persons due to act on a step are those who exercise its position that day; for a step recorded on behalf of an external holder, the organization data administrators. Email goes through the group's notification service once the integration phase builds that client.
