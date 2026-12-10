@@ -30,7 +30,7 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 | 6 | Obligations | Needs Activities |
 | 7 | Strategy and indicators | Needs Organization and Decrees |
 | 8 | Quality cycle | Needs Strategy, Activities, Obligations |
-| 9 | Accreditation | Needs nearly everything, including Access for the assessors' read-only role |
+| 9 | Accreditation | Needs nearly everything. Assessors read its exports on the accreditation site, not this application (Access review R1) |
 
 **Why Access comes early.** Approval of changes (ADR-0005) needs to know who the user is and which position they hold, so every module with approval steps depends on Access. Organization is the exception that comes first, because Access needs its persons and positions: Module 1 delivers change sets up to the approval step, and its approval steps are completed once Access exists. Building Access right after Organization also means that:
 

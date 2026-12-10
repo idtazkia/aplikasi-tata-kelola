@@ -17,11 +17,12 @@ flowchart LR
   hris["HRIS<br/>(human resources)"]
   sister["SISTER / PDDikti<br/>(national lecturer and<br/>student databases)"]
   lam["LAM / BAN-PT portals<br/>(accreditation)"]
+  site["Accreditation site<br/>(static, per-document addresses;<br/>restricted part behind Cloudflare Access)"]
 
   officials -->|approve, sign| gov
   staff -->|enter facts, upload evidence| gov
   lpm -->|run the quality cycle| gov
-  assessors -->|read-only trace| gov
+  assessors -->|read evidence| site
 
   gov -->|authenticate| google
   gov -->|documents to sign| tawqi
@@ -31,6 +32,7 @@ flowchart LR
   gov -->|decrees about employees| hris
   sister -->|lecturer data, publications| gov
   gov -->|export packages| lam
+  gov -->|published exports| site
 ```
 
 | Neighbour | Direction | What crosses | When it matters |
@@ -41,5 +43,6 @@ flowchart LR
 | HRIS | out | Decrees on employment and positions | When the institution joins HRIS |
 | SISTER / PDDikti | in | Lecturer data and outputs for indicators | Indicators and accreditation |
 | LAM / BAN-PT | out | Report tables and evidence packs in the required format | Accreditation module |
+| Accreditation site | out | Evidence and traces exported for assessors, with a permanent address per document; assessors have no account in this application (Access review R1) | Accreditation module |
 
 Integration is always through an API, an event, or an export file. No system reads another system's database.
