@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The reader picker: one value, "semua_pegawai" or the kind and the id (KeputusanController.pembaca). -->
+<th:block th:fragment="pilih(idPilihan)">
+    <label th:for="${idPilihan}">Pembaca</label>
+    <select th:id="${idPilihan}" name="pembaca">
+        <option value="">—</option>
+        <option value="semua_pegawai">Semua pegawai</option>
+        <optgroup label="Jabatan (siapa pun yang menjalankannya)">
+            <option th:each="j : ${daftarJabatan}" th:value="|jabatan:${j.jabatanId()}|" th:text="${j.nama()}"></option>
+        </optgroup>
+        <optgroup label="Unit (pejabat unit dan sub-unitnya)">
+            <option th:each="u : ${daftarUnit}" th:value="|unit:${u.unitId()}|" th:text="${u.nama()}"></option>
+        </optgroup>
+        <optgroup label="Orang">
+            <option th:each="o : ${daftarOrang}" th:value="|orang:${o.id()}|" th:text="${o.nama()}"></option>
+        </optgroup>
+    </select>
+</th:block>
+</body>
+</html>

@@ -197,6 +197,10 @@ public class LayananPersetujuan {
                 throw new PerubahanDitolak("perubahan_tidak_dalam_persetujuan", "perubahan " + id + " berstatus " + status);
             }
             LangkahTertunda l = tertunda(id).orElseThrow();
+            if (langkahTandaTangan(id, l)) {
+                throw new PerubahanDitolak("langkah_lewat_tanda_tangan",
+                    "langkah " + l.jabatan() + " diputuskan dengan menandatangani keputusannya di Tawqi");
+            }
             Pelaksana pelaksana = pelaksana(l, pengguna).orElseThrow(() -> new PerubahanDitolak("bukan_giliran",
                 pengguna.nama() + " tidak menjalankan jabatan " + l.jabatan() + " pada " + hariIni()));
             UUID pengaju = db.sql("select diajukan_oleh from perubahan where id = ?").param(id).query(UUID.class).single();
@@ -205,7 +209,7 @@ public class LayananPersetujuan {
             }
             db.sql("""
                     update langkah_persetujuan
-                    set keputusan = ?, akun_id = ?, pemegang_jabatan_id = ?, atas_nama = ?, catatan = ?, rujukan = ?, waktu = ?
+                    set keputusan = ?, lewat_tanda_tangan = false, akun_id = ?, pemegang_jabatan_id = ?, atas_nama = ?, catatan = ?, rujukan = ?, waktu = ?
                     where id = ?""")
                 .params(keputusan, pengguna.akunId(), pelaksana.pemegangJabatanId(), pelaksana.atasNama(),
                     kosongJadiNull(catatan), kosongJadiNull(rujukan), OffsetDateTime.now(jam), l.id())
@@ -218,10 +222,19 @@ public class LayananPersetujuan {
             switch (keputusan) {
                 case "setuju" -> {
                     Optional<LangkahTertunda> berikut = tertunda(id);
-                    if (berikut.isPresent()) {
+                    if (berikut.isPresent() && langkahTandaTangan(id, berikut.get())) {
+                        // The rest is the signature (design A4 of Module 4): the decree goes to Tawqi.
+                        db.sql("update perubahan set status = 'dalam_persetujuan' where id = ?").param(id).update();
+                        beritahu(orangPengaju, "Perubahan " + p.judul()
+                            + " disetujui; keputusannya siap diajukan untuk ditandatangani.", id);
+                    } else if (berikut.isPresent()) {
                         db.sql("update perubahan set status = 'dalam_persetujuan' where id = ?").param(id).update();
                         beritahuLangkah(id, p.judul(), new Langkah(berikut.get().urutan(), berikut.get().peran(),
                             berikut.get().jabatanId(), berikut.get().jabatan()));
+                    } else if (keputusanPembawa(id) != null) {
+                        db.sql("update perubahan set status = 'disetujui' where id = ?").param(id).update();
+                        beritahu(orangPengaju, "Perubahan " + p.judul()
+                            + " disetujui; berlaku setelah keputusannya ditandatangani.", id);
                     } else {
                         perubahan.berlakukanSetelahDisetujui(id);
                         beritahu(orangPengaju, "Perubahan " + p.judul() + " disetujui dan diberlakukan.", id);
@@ -263,6 +276,103 @@ public class LayananPersetujuan {
         });
     }
 
+    /**
+     * Whether the change set carried by a decree is ready for its signature (Module 4, DEC-31): it
+     * is approved, or only the signature step is left.
+     */
+    public boolean siapDitandatangani(UUID id) {
+        String status = perubahan.status(id);
+        if (status.equals("disetujui")) {
+            return true;
+        }
+        if (!status.equals("diajukan") && !status.equals("dalam_persetujuan")) {
+            return false;
+        }
+        return tertunda(id).map(l -> langkahTandaTangan(id, l)).orElse(false);
+    }
+
+    /**
+     * The decree carrying the change set is signed (Module 4, design A4): completes the signature
+     * step as {@code orang} exercising the position, then enacts. {@code rujukan}: Tawqi's document
+     * code. Runs in the caller's transaction, as the actor on this thread.
+     */
+    public void putuskanLewatTandaTangan(UUID id, UUID orang, String rujukan) {
+        jalankan(() -> {
+            Perubahan p = perubahan.baca(id);
+            String status = perubahan.status(id);
+            if (status.equals("disetujui")) {
+                perubahan.berlakukanSetelahDisetujui(id);
+                return;
+            }
+            LangkahTertunda l = tertunda(id).filter(x -> langkahTandaTangan(id, x))
+                .orElseThrow(() -> new PerubahanDitolak("perubahan_belum_siap_ditandatangani",
+                    "perubahan " + p.judul() + " berstatus " + status));
+            UUID pemegang = pemegangPelaksana(l.jabatanId(), orang);
+            db.sql("""
+                    update langkah_persetujuan
+                    set keputusan = 'setuju', lewat_tanda_tangan = true, pemegang_jabatan_id = ?, atas_nama = false,
+                        rujukan = ?, waktu = ?
+                    where id = ?""")
+                .params(pemegang, rujukan, OffsetDateTime.now(jam), l.id()).update();
+            jejak.catat("setujui", "tawqi", "perubahan", id,
+                "Menyetujui " + p.judul() + " dengan menandatangani keputusan " + rujukan);
+            perubahan.berlakukanSetelahDisetujui(id);
+            beritahu(orangDari(db.sql("select diajukan_oleh from perubahan where id = ?").param(id).query(UUID.class).single()),
+                "Perubahan " + p.judul() + " diberlakukan: keputusannya ditandatangani.", id);
+        });
+    }
+
+    /**
+     * The signer rejected the decree in Tawqi (Module 4, design A2): the signature step is recorded
+     * as returned with the reason, and the change set goes back to draft. A change set already
+     * approved by someone else stays approved; only the decree's text is redrafted.
+     */
+    public void kembalikanLewatTandaTangan(UUID id, UUID orang, String alasan, String rujukan) {
+        jalankan(() -> {
+            Perubahan p = perubahan.baca(id);
+            if (perubahan.status(id).equals("disetujui")) {
+                return;
+            }
+            LangkahTertunda l = tertunda(id).filter(x -> langkahTandaTangan(id, x))
+                .orElseThrow(() -> new PerubahanDitolak("perubahan_belum_siap_ditandatangani",
+                    "perubahan " + p.judul() + " berstatus " + perubahan.status(id)));
+            db.sql("""
+                    update langkah_persetujuan
+                    set keputusan = 'kembalikan', lewat_tanda_tangan = true, pemegang_jabatan_id = ?, atas_nama = false,
+                        catatan = ?, rujukan = ?, waktu = ?
+                    where id = ?""")
+                .params(pemegangPelaksana(l.jabatanId(), orang), alasan, rujukan, OffsetDateTime.now(jam), l.id()).update();
+            db.sql("update perubahan set status = 'draf' where id = ?").param(id).update();
+            jejak.catat("kembalikan", "tawqi", "perubahan", id,
+                "Mengembalikan " + p.judul() + " dengan menolak keputusan di Tawqi. Catatan: " + alasan);
+            beritahu(orangDari(db.sql("select diajukan_oleh from perubahan where id = ?").param(id).query(UUID.class).single()),
+                "Perubahan " + p.judul() + " dikembalikan: keputusannya ditolak penandatangan: " + alasan, id);
+        });
+    }
+
+    /** The decree carrying the change set, if any. */
+    private UUID keputusanPembawa(UUID id) {
+        return db.sql("select keputusan_id from perubahan where id = ?").param(id).query(UUID.class).list().getFirst();
+    }
+
+    /** The last step of the round, on the position whose signature completes it (design A4 of Module 4). */
+    private boolean langkahTandaTangan(UUID id, LangkahTertunda l) {
+        return db.sql("""
+                select coalesce(p.jabatan_tanda_tangan = ?
+                                and ? = (select max(x.urutan) from langkah_persetujuan x
+                                         where x.perubahan_id = p.id and x.putaran = p.putaran), false)
+                from perubahan p where p.id = ?""")
+            .params(l.jabatanId(), l.urutan(), id).query(Boolean.class).single();
+    }
+
+    /** The holding through which {@code orang} exercises the position today. */
+    private UUID pemegangPelaksana(UUID jabatan, UUID orang) {
+        return pelaksanaJabatan(jabatan).stream().filter(x -> x.orangId().equals(orang)).findFirst()
+            .map(PelaksanaJabatan::pemegangJabatanId)
+            .orElseThrow(() -> new PerubahanDitolak("penandatangan_bukan_pelaksana",
+                "penanda tangan tidak menjalankan jabatan itu pada " + hariIni()));
+    }
+
     /** Every step of every round, in order. */
     public List<LangkahTercatat> langkah(UUID id) {
         return db.sql("""
@@ -291,7 +401,7 @@ public class LayananPersetujuan {
                 select id from perubahan where status in ('diajukan', 'dalam_persetujuan') order by diajukan_pada""")
                 .query(UUID.class).list()) {
             Optional<LangkahTertunda> l = tertunda(id);
-            if (l.isEmpty()) {
+            if (l.isEmpty() || langkahTandaTangan(id, l.get())) {
                 continue;
             }
             Optional<Pelaksana> boleh = pelaksana(l.get(), pengguna);

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tautan perubahan ke keputusan arsip</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Tautan perubahan ke keputusan arsip</h1>
+    <p class="keterangan">Perubahan data organisasi yang dasarnya menyebut nomor keputusan arsip. Konfirmasi
+        menautkan dasar perubahan ke keputusan itu; penolakan membiarkan teks dasarnya.</p>
+    <table>
+        <thead><tr><th>Perubahan</th><th>Dasar tercatat</th><th>Keputusan</th><th>Tindakan</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${calon}">
+            <td th:text="${c.judul()}"></td>
+            <td th:text="${c.keteranganDasar()}"></td>
+            <td><a th:href="@{/keputusan/{id}(id=${c.keputusanId()})}" th:text="${c.nomor()}"></a>
+                <span th:text="${c.tentang()}"></span></td>
+            <td>
+                <form method="post" th:action="@{/keputusan/tautan}" class="sebaris">
+                    <input type="hidden" name="perubahanId" th:value="${c.perubahanId()}">
+                    <input type="hidden" name="keputusanId" th:value="${c.keputusanId()}">
+                    <button type="submit" name="aksi" value="konfirmasi" class="tombol kecil">Konfirmasi</button>
+                    <button type="submit" name="aksi" value="tolak" class="tombol sekunder kecil">Bukan ini</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${calon.isEmpty()}"><td colspan="4">Tidak ada calon tautan.</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

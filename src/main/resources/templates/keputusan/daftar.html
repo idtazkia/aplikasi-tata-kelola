@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Keputusan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Keputusan</h1>
+    <p th:if="${admin}" class="aksi">
+        <a class="tombol" th:href="@{/keputusan/baru}">Susun keputusan</a>
+        <a class="tombol sekunder" th:href="@{/keputusan/eksternal}">Catat keputusan pihak luar</a>
+    </p>
+    <form method="get" th:action="@{/keputusan}" role="search">
+        <label for="cari">Cari tentang, nomor, atau penerbit</label>
+        <input id="cari" type="search" name="cari" th:value="${cari}">
+        <label class="centang"><input type="checkbox" name="semua" value="true" th:checked="${semua}"> Termasuk yang tidak berlaku</label>
+        <div class="aksi"><button type="submit" class="tombol sekunder">Cari</button></div>
+    </form>
+
+    <section th:if="${admin and !peringatan.isEmpty()}" aria-labelledby="judul-peringatan">
+        <h2 id="judul-peringatan">Segera berakhir</h2>
+        <table>
+            <thead><tr><th>Tanggal</th><th>Keputusan</th><th>Yang berakhir</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${peringatan}">
+                <td th:text="${@tgl.hari(p.tanggal())}"></td>
+                <td><a th:href="@{/keputusan/{id}(id=${p.keputusanId()})}" th:text="${p.nomor()}"></a> <span th:text="${p.tentang()}"></span></td>
+                <td th:text="${p.uraian()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${admin and !dasarGugur.isEmpty()}" aria-labelledby="judul-gugur">
+        <h2 id="judul-gugur">Fakta yang keputusannya tidak berlaku lagi</h2>
+        <p class="keterangan">Tidak ada yang berakhir dengan sendirinya: akhiri lewat perubahan bila memang harus berakhir.</p>
+        <table>
+            <thead><tr><th>Fakta</th><th>Keputusan</th><th>Sebab</th></tr></thead>
+            <tbody>
+            <tr th:each="g : ${dasarGugur}">
+                <td th:text="${g.uraian()}"></td>
+                <td><a th:href="@{/keputusan/{id}(id=${g.keputusanId()})}" th:text="${g.nomor()}"></a></td>
+                <td th:text="${g.sebab()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <table aria-label="Daftar keputusan">
+        <thead><tr><th>Nomor</th><th>Tentang</th><th>Penerbit</th><th>Ditetapkan</th><th>Berlaku</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${daftar}">
+            <td><a th:href="@{/keputusan/{id}(id=${k.id()})}" th:text="${k.nomor().isEmpty()} ? 'Draf' : ${k.nomor()}"></a></td>
+            <td th:text="${k.tentang()}"></td>
+            <td th:text="${k.penerbit()}"></td>
+            <td th:text="${@tgl.hari(k.tanggalDitetapkan())}"></td>
+            <td><span th:text="${@tgl.hari(k.tanggalBerlaku())}"></span><span th:if="${k.berlakuSampai()}"
+                    th:text="| s.d. ${@tgl.hari(k.berlakuSampai())}|"></span></td>
+            <td><span class="status" th:classappend="${k.status()}" th:text="${@label.statusKeputusan(k.status())}"></span>
+                <span th:if="${k.status() == 'ditetapkan' or k.status() == 'dicatat'}"
+                      th:text="${k.berlaku()} ? '' : '(tidak berlaku)'"></span></td>
+        </tr>
+        <tr th:if="${daftar.isEmpty()}"><td colspan="6">Tidak ada keputusan yang dapat Anda baca.</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

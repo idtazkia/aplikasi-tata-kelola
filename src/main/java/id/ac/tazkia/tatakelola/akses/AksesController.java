@@ -50,13 +50,31 @@ class AksesController {
         Map.entry("ubah_kode_register", "Mengubah kode register"),
         Map.entry("catat_naskah_masuk", "Mencatat naskah masuk"),
         Map.entry("dokumen_terkendali_baru", "Mencatat dokumen terkendali"),
-        Map.entry("revisi_dokumen", "Merevisi dokumen terkendali"));
+        Map.entry("revisi_dokumen", "Merevisi dokumen terkendali"),
+        Map.entry("draf_keputusan", "Menyusun draf keputusan"),
+        Map.entry("ubah_draf_keputusan", "Mengubah draf keputusan"),
+        Map.entry("tautkan_perubahan", "Melampirkan perubahan pada keputusan"),
+        Map.entry("ajukan_keputusan", "Menetapkan keputusan"),
+        Map.entry("kirim_tawqi", "Mengirim keputusan ke Tawqi"),
+        Map.entry("kirim_tawqi_gagal", "Pengiriman ke Tawqi gagal"),
+        Map.entry("tarik_keputusan", "Menarik keputusan"),
+        Map.entry("keputusan_ditetapkan", "Keputusan ditandatangani"),
+        Map.entry("keputusan_ditolak", "Keputusan ditolak penanda tangan"),
+        Map.entry("ajukan_ulang_keputusan", "Mengajukan ulang keputusan"),
+        Map.entry("perlebar_pembaca", "Menambah pembaca keputusan"),
+        Map.entry("catat_keputusan_eksternal", "Mencatat keputusan pihak luar"),
+        Map.entry("impor_keputusan", "Mengimpor arsip keputusan"),
+        Map.entry("tautkan_dasar", "Menautkan dasar perubahan ke keputusan"),
+        Map.entry("tolak_tautan", "Menolak calon tautan keputusan"),
+        Map.entry("cabut_dokumen_tawqi", "Mencabut dokumen di Tawqi"),
+        Map.entry("cabut_dokumen_tawqi_gagal", "Pencabutan dokumen di Tawqi gagal"));
 
     static final Map<String, String> NAMA_KAPASITAS = Map.of(
         "admin_organisasi", "Administrator data organisasi",
         "admin_sistem", "Administrator sistem",
         "konfigurasi", "Konfigurasi instalasi",
-        "jabatan", "Pemegang jabatan");
+        "jabatan", "Pemegang jabatan",
+        "tawqi", "Tawqi");
 
     private final KueriAkses kueri;
     private final LayananAkses layanan;

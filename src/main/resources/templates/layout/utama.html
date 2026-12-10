@@ -55,6 +55,18 @@
                 <li><a th:href="@{/register/impor}" th:attr="aria-current=${halaman == 'impor-register'} ? 'page'">Impor register</a></li>
             </th:block>
         </ul>
+        <p class="kelompok">Keputusan</p>
+        <ul>
+            <li><a th:href="@{/keputusan}" th:attr="aria-current=${halaman == 'keputusan'} ? 'page'">Daftar keputusan<span
+                    class="lencana" th:if="${jumlahPeringatanKeputusan > 0}" th:text="${jumlahPeringatanKeputusan}"></span></a></li>
+            <th:block th:if="${admOrg}">
+                <li><a th:href="@{/keputusan/baru}" th:attr="aria-current=${halaman == 'keputusan-baru'} ? 'page'">Susun keputusan</a></li>
+                <li><a th:href="@{/keputusan/eksternal}" th:attr="aria-current=${halaman == 'keputusan-eksternal'} ? 'page'">Catat keputusan pihak luar</a></li>
+                <li><a th:href="@{/keputusan/impor}" th:attr="aria-current=${halaman == 'keputusan-impor'} ? 'page'">Impor arsip keputusan</a></li>
+                <li><a th:href="@{/keputusan/tautan}" th:attr="aria-current=${halaman == 'keputusan-tautan'} ? 'page'">Tautan arsip</a></li>
+                <li><a th:href="@{/keputusan/tawqi}" th:attr="aria-current=${halaman == 'keputusan-tawqi'} ? 'page'">Pemeriksaan Tawqi</a></li>
+            </th:block>
+        </ul>
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>

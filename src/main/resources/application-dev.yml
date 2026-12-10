@@ -30,3 +30,18 @@ tatakelola:
   akses:
     domain: contoh.invalid
     admin-awal: admin@contoh.invalid
+  naskah:
+    # The generic letterhead; an installation points this at its own (review R1).
+    kop: src/main/resources/naskah/kop
+    typst: typst
+  keputusan:
+    peringatan-hari: 30
+  # Tawqi's staging installation; the key and secret come from the environment, never from here.
+  tawqi:
+    url: ${TAWQI_URL}
+    kunci-api: ${TAWQI_KUNCI_API}
+    rahasia-webhook: ${TAWQI_RAHASIA_WEBHOOK}
+    url-callback: ${TAWQI_URL_CALLBACK}
+    jenis-dokumen: SK_TATA_KELOLA
+    periksa-setelah: 30m
+    jadwal-periksa: "0 */10 * * * *"

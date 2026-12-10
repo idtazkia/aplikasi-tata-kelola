@@ -127,7 +127,7 @@ public class LayananMasuk {
     }
 
     private UUID masukSebagaiInstalasi(Optional<UUID> akun, String subjek) {
-        if (akun.isEmpty() && db.sql("select exists (select 1 from akun where orang_id is null)")
+        if (akun.isEmpty() && db.sql("select exists (select 1 from akun where instalasi)")
                 .query(Boolean.class).single()) {
             throw new MasukDitolak("akun_tidak_cocok");
         }

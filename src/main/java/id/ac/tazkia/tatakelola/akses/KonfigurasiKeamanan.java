@@ -18,6 +18,8 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
@@ -47,7 +49,24 @@ class KonfigurasiKeamanan {
         "base-uri 'none'",
         "object-src 'none'");
 
+    /**
+     * Tawqi's webhook (Module 4 design section 2): no session, no sign-in, no CSRF; the controller
+     * accepts only a body signed with the webhook secret.
+     */
     @Bean
+    @Order(1)
+    SecurityFilterChain rantaiTawqi(HttpSecurity http) throws Exception {
+        http.securityMatcher("/tawqi/webhook")
+            .authorizeHttpRequests(a -> a.anyRequest().permitAll())
+            .csrf(c -> c.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(r -> r.disable())
+            .securityContext(c -> c.disable());
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain rantai(HttpSecurity http, LayananMasuk masuk, KueriAkses kueri, Jejak jejak, Clock jam)
             throws Exception {
         http.authorizeHttpRequests(a -> a
@@ -65,6 +84,13 @@ class KonfigurasiKeamanan {
                 .requestMatchers(HttpMethod.POST, "/perubahan/*/langkah").authenticated()
                 .requestMatchers("/perubahan/**", "/impor/**", "/jenis-unit/**", "/organisasi/unit/*/koreksi-nama",
                     "/organisasi/orang/*/koreksi", "/organisasi/orang/*/hapus").hasAuthority(Peran.ADMIN_ORGANISASI)
+                // Decrees: every signed-in person lists and reads what they may read; the controller answers
+                // 404 for the rest (Module 4 design section 6). Writing is the administrator's.
+                .requestMatchers("/keputusan/baru", "/keputusan/eksternal", "/keputusan/impor", "/keputusan/tautan",
+                    "/keputusan/tawqi").hasAuthority(Peran.ADMIN_ORGANISASI)
+                .requestMatchers(HttpMethod.GET, "/keputusan", "/keputusan/*", "/keputusan/*/berkas",
+                    "/keputusan/*/lampiran/*").authenticated()
+                .requestMatchers("/keputusan/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers("/akses/**").hasAuthority(Peran.ADMIN_SISTEM)
                 .anyRequest().authenticated())
             .oauth2Login(o -> o

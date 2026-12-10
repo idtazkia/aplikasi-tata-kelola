@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Pemeriksaan Tawqi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Pemeriksaan Tawqi</h1>
+    <p class="keterangan">Pemegang jabatan di aplikasi ini dibandingkan dengan pemegang jabatan yang sama di Tawqi.
+        Perbaikan dilakukan oleh administrator Tawqi.</p>
+    <table aria-label="Selisih dengan Tawqi">
+        <thead><tr><th>Keadaan</th><th>Kode</th><th>Jabatan</th><th>Di aplikasi ini</th><th>Di Tawqi</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${selisih}">
+            <td th:text="${@label.selisihTawqi(s.kasus())}"></td>
+            <td th:text="${s.kode()}"></td>
+            <td th:text="${s.jabatan()}"></td>
+            <td th:text="${s.diSini()}"></td>
+            <td th:text="${s.diTawqi()}"></td>
+        </tr>
+        <tr th:if="${selisih.isEmpty() and galat == null}"><td colspan="5">Tidak ada selisih.</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

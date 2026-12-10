@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Impor arsip keputusan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Impor arsip keputusan</h1>
+    <p class="keterangan">Berkas zip berisi satu berkas YAML dan pindaian PDF yang disebutnya. Seluruh isi arsip
+        diimpor sekaligus, atau tidak sama sekali.</p>
+    <form method="post" th:action="@{/keputusan/impor}" enctype="multipart/form-data">
+        <label for="berkas">Arsip zip</label>
+        <input id="berkas" type="file" name="berkas" accept=".zip,application/zip">
+        <div class="aksi"><button type="submit" class="tombol">Impor</button></div>
+    </form>
+</div>
+</body>
+</html>

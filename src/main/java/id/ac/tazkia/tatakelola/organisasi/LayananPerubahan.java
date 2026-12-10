@@ -211,6 +211,32 @@ public class LayananPerubahan {
         });
     }
 
+    /**
+     * Attaches a draft change set to the decree that will carry it (Module 4, design section 4):
+     * the decree becomes its basis, and the signature of {@code jabatanTandaTangan} completes the
+     * route's last step when that step is on that position. Null detaches it.
+     */
+    public void tautkanKeputusan(UUID perubahan, UUID keputusan, UUID jabatanTandaTangan, String keteranganDasar) {
+        String status = status(perubahan);
+        if (!status.equals("draf")) {
+            throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
+        }
+        if (keputusan == null) {
+            db.sql("update perubahan set keputusan_id = null, jabatan_tanda_tangan = null where id = ?")
+                .param(perubahan).update();
+            return;
+        }
+        db.sql("""
+                update perubahan set keputusan_id = ?, jabatan_tanda_tangan = ?, jenis_dasar = 'sk', keterangan_dasar = ?
+                where id = ?""")
+            .params(keputusan, jabatanTandaTangan, keteranganDasar, perubahan).update();
+    }
+
+    /** Links an enacted or imported change set to the decree it cites as text (Module 4, DEC-41). */
+    public void tautkanDasar(UUID perubahan, UUID keputusan) {
+        db.sql("update perubahan set keputusan_id = ? where id = ?").params(keputusan, perubahan).update();
+    }
+
     /** Enacts a change set whose last step was just approved, inside the approval's transaction. */
     void berlakukanSetelahDisetujui(UUID perubahan) {
         Perubahan p = baca(perubahan);

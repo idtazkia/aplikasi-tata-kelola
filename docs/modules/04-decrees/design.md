@@ -22,12 +22,12 @@ The clause label (KESATU, KEDUA, …) is derived from `urutan` when rendering, s
 
 | Status | Meaning | Next |
 |---|---|---|
-| `draf` | Editable; no number, no date (DEC-03) | `menunggu_persetujuan` when the change set is submitted, or `menunggu_tanda_tangan` directly when there is none |
-| `menunggu_persetujuan` | The change set it carries is on its approval route (DEC-31) | `draf` when a step returns or rejects it; `siap` when every step except the signature is approved |
-| `siap` | Approved, not yet submitted to Tawqi | `menunggu_tanda_tangan` |
-| `menunggu_tanda_tangan` | Number allocated, PDF rendered and submitted (DEC-10) | `ditetapkan` on `SIGNED`; `draf` on the signer's rejection |
+| `draf` | Editable; no number, no date (DEC-03) | `menunggu_tanda_tangan` when submitted |
+| `menunggu_tanda_tangan` | Number allocated, PDF rendered and submitted (DEC-10) | `ditetapkan` on `SIGNED`; `draf` on the signer's rejection or a withdrawn failed send |
 | `ditetapkan` | Signed, file stored, decisions taken effect | — (revoked or amended only by another decree) |
 | `dicatat` | External or archive decree recorded with its file | — |
+
+Whether a draft carrying a change set is awaiting approval or ready for signing is read from the change set (`LayananPersetujuan.siapDitandatangani`), not stored on the decree: two stored copies of one fact could disagree. Submission is refused while the change set is not ready (`perubahan_belum_disetujui`).
 
 A trigger refuses any change to the decree's columns and parts outside `draf`, except the status moves above and the columns each move sets (DEC-04), the same pattern as `jaga_nomor`.
 
@@ -50,7 +50,9 @@ ORG-12d's policy per document type was deferred to the modules issuing documents
 
 ### The webhook and polling (DEC-14)
 
-`POST /tawqi/webhook` takes no session; it is outside the sign-in filter and CSRF, and accepts only a body whose `X-Tawqi-Signature` matches the HMAC-SHA256 of the raw body under the webhook secret, compared in constant time. The delivery ID is inserted into `kiriman_tawqi` first; a duplicate key means the event was already handled, and the endpoint answers `200` without acting.
+`POST /tawqi/webhook` takes no session; it has its own security chain, outside the sign-in filter and CSRF, and accepts only a body whose `X-Tawqi-Signature` matches the HMAC-SHA256 of the raw body under the webhook secret, compared in constant time. The delivery ID is inserted into `kiriman_tawqi` first; a duplicate key means the event was already handled, and the endpoint answers `200` without acting.
+
+Writes from the webhook and the poll need an actor (`catat_pelaku`). They act as a system account, `akun.sistem` = `tawqi` (subject `sistem:tawqi`, no person, created on first use), which cannot sign in because Google subjects never start with `sistem:`; the audit trail shows it as "Sistem: tawqi", with the delivery ID or "pemeriksaan berkala" in the entry. When handling fails, the delivery ID is released and the endpoint answers `500`, so Tawqi's retry is handled rather than dropped as a duplicate.
 
 The body is only a trigger. The handler reads `GET /documents/{id}` and acts on the status Tawqi reports, so a forged body that somehow passed the signature still cannot set a status Tawqi does not hold. The same handler runs from a scheduled poll for submissions waiting longer than `tatakelola.tawqi.periksa-setelah` (DEC-14).
 
@@ -81,6 +83,7 @@ The signature completes the route's last step when that step belongs to the issu
 | `tatakelola.tawqi.url-callback` | This application's public webhook URL, HTTPS |
 | `tatakelola.tawqi.jenis-dokumen` | Tawqi document type for decrees, as granted to the API key |
 | `tatakelola.tawqi.periksa-setelah` | Waiting time before a submission is polled |
+| `tatakelola.tawqi.jadwal-periksa` | Cron expression of the poll; `-` turns it off (tests call it directly) |
 
 All required, no defaults; the application does not start without them. The API key and secret live in the installation repository's secrets (ADR-0002).
 
@@ -131,7 +134,7 @@ DEC-23 lists decrees whose end date, or whose appointment term (`pemegang_jabata
 
 ## 6. Readers (DEC-50, DEC-53, R3)
 
-`pembaca_keputusan (keputusan_id, jenis, sasaran_id, ditambahkan_oleh, ditambahkan_pada, alasan)`, insert-only: `jenis` in `semua_pegawai`, `jabatan`, `unit`, `orang`. Submission is refused while a decree has no reader row (`pembaca_wajib`); there is no default.
+`pembaca_keputusan (keputusan_id, jenis, jabatan_id | unit_id | orang_id, alasan)`, with who added it and when in the audit columns, insert-only after the draft: `jenis` in `semua_pegawai`, `jabatan`, `unit`, `orang`. Submission is refused while a decree has no reader row (`pembaca_wajib`); there is no default.
 
 A SQL function `boleh_baca_keputusan(keputusan, orang, tanggal)` decides, and every query of the module filters through it:
 
@@ -150,7 +153,9 @@ A decree the user may not read answers `404`, not `403`, so its existence is not
 
 **Archive.** A zip of one YAML file and the scans it names. Per decree: number text (matched to `nomor_arsip`, REG-50), issuer, subject, dates, relations by number, readers, scan, and the JSON source's parts when there is one. One transaction for the whole file; the archive decrees have `asal` `arsip` and status `dicatat`.
 
-After the import, `/keputusan/tautan` lists Module 1 change sets whose `keterangan_dasar` contains an imported decree's number text, each with the candidate decree; the administrator confirms or rejects each match, and a confirmation sets the change set's `keputusan_id` through Module 1's interface.
+Each archive number must match exactly one `nomor_arsip` entry by text; a number the read-back shares between two decrees is told apart by its date, and an unmatched number refuses the whole file.
+
+After the import, `/keputusan/tautan` lists Module 1 change sets whose `keterangan_dasar` contains an imported decree's number text, each with the candidate decree; the administrator confirms or rejects each match, and a confirmation sets the change set's `keputusan_id` through Module 1's interface. A rejection is kept in `tautan_ditolak` so the pair is not offered again. `perubahan.keputusan_id` is the link every query follows (readers, assignments, DEC-32); `keputusan.perubahan_id` only records the change set a draft carries.
 
 ## 8. Reconciling with Tawqi (DEC-51)
 
@@ -165,7 +170,7 @@ After the import, `/keputusan/tautan` lists Module 1 change sets whose `keterang
 
 ## 9. Tests without a real Tawqi
 
-The tests run against a stand-in Tawqi inside the test application context: a controller under `/uji-tawqi/api/v1` that implements the calls this module makes, keeps submissions in memory, and lets a test sign or reject a document, which sends the webhook with a correct HMAC to the application. Its own security chain admits it; it exists only in test sources. The real contract is checked against Tawqi's staging installation by hand before go-live (Tawqi developer guide, Testing).
+The tests run against a stand-in Tawqi in test sources (`TawqiUji`): a plain JDK HTTP server started once for every test context, as the OIDC stand-in is, so that service tests without a web server reach it too. It implements the calls this module makes, keeps submissions in memory, and lets a test sign or reject a document and build the webhook with a correct HMAC, which the test then delivers to `/tawqi/webhook`. The real contract is checked against Tawqi's staging installation by hand before go-live (Tawqi developer guide, Testing).
 
 ## Configuration
 

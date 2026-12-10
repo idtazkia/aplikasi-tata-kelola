@@ -1,0 +1,338 @@
+package id.ac.tazkia.tatakelola.keputusan;
+
+import id.ac.tazkia.tatakelola.akses.KueriAkses;
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+
+/**
+ * Reading decrees (design sections 4 to 8). Every query for a person other than the
+ * administrator filters through {@code boleh_baca_keputusan}; drafts are the administrator's only.
+ */
+@Service
+public class KueriKeputusan {
+
+    public record Ringkasan(UUID id, String asal, String status, String nomor, String tentang, String penerbit,
+                            LocalDate tanggalDitetapkan, LocalDate tanggalBerlaku, LocalDate berlakuSampai,
+                            boolean berlaku) {
+    }
+
+    public record BagianTampil(String jenis, int urutan, String teks, UUID merujuk, String merujukNomor,
+                               Boolean merujukBerlaku) {
+    }
+
+    public record DiktumTampil(int urutan, String label, String teks, List<Relasi> disentuh) {
+    }
+
+    /** {@code keputusanId}: the decree on the other side; {@code diktum} null for the whole decree. */
+    public record Relasi(UUID id, UUID keputusanId, String nomor, String tentang, String jenis, Integer diktum,
+                         String status) {
+    }
+
+    public record Lampiran(UUID id, int urutan, String judul, String berkasNama) {
+    }
+
+    public record PembacaTampil(UUID id, String jenis, String uraian, String alasan, String oleh, OffsetDateTime pada) {
+    }
+
+    public record Pengajuan(int putaran, String referensi, String kodeJabatan, String status, String kodeDokumen,
+                            String galat, String alasan, OffsetDateTime dikirimPada, OffsetDateTime selesaiPada) {
+    }
+
+    public record DokumenTampil(UUID id, String uraian) {
+    }
+
+    public record Detail(LayananKeputusan.Baris k, String penerbit, boolean berlaku, List<BagianTampil> bagian,
+                         List<DiktumTampil> diktum, List<Lampiran> lampiran, List<Relasi> keluar, List<Relasi> masuk,
+                         List<PembacaTampil> pembaca, List<Pengajuan> pengajuan, List<DokumenTampil> dokumen,
+                         String perubahanJudul, String perubahanStatus) {
+
+        public List<BagianTampil> bagian(String jenis) {
+            return bagian.stream().filter(b -> b.jenis().equals(jenis)).toList();
+        }
+
+        /** DEC-21: legal bases citing a decree here that is not in force today. */
+        public List<BagianTampil> dasarTidakBerlaku() {
+            return bagian.stream().filter(b -> b.merujuk() != null && !b.merujukBerlaku()).toList();
+        }
+    }
+
+    /** DEC-23: a decree's end, or the planned end of a holding it made. */
+    public record Peringatan(UUID keputusanId, String nomor, String tentang, String uraian, LocalDate tanggal) {
+    }
+
+    /** DEC-32: a current fact whose decree is no longer in force. */
+    public record DasarGugur(String jenis, String uraian, UUID keputusanId, String nomor, String sebab) {
+    }
+
+    /** DEC-33. */
+    public record Penugasan(UUID keputusanId, String nomor, LocalDate tanggalDitetapkan, String jenis, String jabatan,
+                            LocalDate mulai, LocalDate sampai) {
+    }
+
+    /** DEC-51; {@code kasus} in urutan of danger: beda, belum_diangkat, belum_aktivasi, kode_tidak_cocok. */
+    public record Selisih(String kasus, String kode, String jabatan, String diSini, String diTawqi) {
+    }
+
+    private final JdbcClient db;
+    private final Clock jam;
+    private final KlienTawqi tawqi;
+    private final PengaturanKeputusan.Umum umum;
+
+    KueriKeputusan(JdbcClient db, Clock jam, KlienTawqi tawqi, PengaturanKeputusan.Umum umum) {
+        this.db = db;
+        this.jam = jam;
+        this.tawqi = tawqi;
+        this.umum = umum;
+    }
+
+    private LocalDate hariIni() {
+        return LocalDate.now(jam);
+    }
+
+    private static boolean admin(Pengguna p) {
+        return p.boleh(Peran.ADMIN_ORGANISASI);
+    }
+
+    /** Whether the user may see the decree; a non-reader gets 404 (design section 6). */
+    public boolean bolehBaca(Pengguna p, UUID id) {
+        if (admin(p)) {
+            return db.sql("select exists (select 1 from keputusan where id = ?)").param(id).query(Boolean.class).single();
+        }
+        if (p.orangId() == null) {
+            return false;
+        }
+        return db.sql("""
+                select exists (select 1 from keputusan where id = ? and status <> 'draf'
+                               and boleh_baca_keputusan(id, ?, ?))""")
+            .params(id, p.orangId(), hariIni()).query(Boolean.class).single();
+    }
+
+    private static final String KOLOM = """
+            select k.id, k.asal, k.status, coalesce(k.nomor_teks, '') as nomor, k.tentang,
+                   coalesce(k.penerbit_luar, (select n.nama from penerbit pn
+                                               cross join lateral nama_jabatan_pada(pn.jabatan_id,
+                                                   coalesce(k.tanggal_ditetapkan, ?::date)) n
+                                               where pn.kode = k.penerbit)) as penerbit,
+                   k.tanggal_ditetapkan, k.tanggal_berlaku, k.berlaku_sampai,
+                   k.id in (select keputusan_berlaku(?::date)) as berlaku
+            from keputusan k
+            """;
+
+    /** DEC-22: decrees the user may read; {@code teks} matches subject, number, or issuer. */
+    public List<Ringkasan> daftar(Pengguna p, String teks, boolean hanyaBerlaku) {
+        LocalDate t = hariIni();
+        String pola = teks == null || teks.isBlank() ? null : "%" + teks.strip().toLowerCase() + "%";
+        List<Ringkasan> semua = db.sql(KOLOM + """
+                where (cast(? as boolean) or (k.status <> 'draf' and boleh_baca_keputusan(k.id, ?, ?::date)))
+                order by k.tanggal_ditetapkan desc nulls first, k.dibuat_pada desc""")
+            .params(t, t, admin(p), p.orangId(), t).query(Ringkasan.class).list();
+        return semua.stream()
+            // Drafts and decrees awaiting signature are not yet in force, but are still work in hand.
+            .filter(r -> !hanyaBerlaku || r.berlaku() || r.status().equals("draf")
+                || r.status().equals("menunggu_tanda_tangan"))
+            .filter(r -> pola == null || (r.tentang() + " " + r.nomor() + " " + r.penerbit()).toLowerCase()
+                .contains(pola.substring(1, pola.length() - 1)))
+            .toList();
+    }
+
+    public Detail detail(UUID id) {
+        LocalDate t = hariIni();
+        LayananKeputusan.Baris k = db.sql("""
+                select id, asal, status, penerbit, penerbit_luar, klas, tentang, tempat, tanggal_berlaku, berlaku_sampai,
+                       nomor_id, nomor_teks, tanggal_ditetapkan, penandatangan_orang_id, penandatangan_nama,
+                       penandatangan_sebutan, perubahan_id, draf_sha256, berkas_sha256, berkas_nama, alasan_kembali, agenda
+                from keputusan where id = ?""").param(id).query(LayananKeputusan.Baris.class).single();
+        Ringkasan r = db.sql(KOLOM + "where k.id = ?").params(t, t, id).query(Ringkasan.class).single();
+        List<BagianTampil> bagian = db.sql("""
+                select b.jenis, b.urutan, b.teks, b.merujuk_keputusan_id as merujuk, m.nomor_teks as merujuk_nomor,
+                       case when m.id is null then null else m.id in (select keputusan_berlaku(?::date)) end as merujuk_berlaku
+                from keputusan_bagian b left join keputusan m on m.id = b.merujuk_keputusan_id
+                where b.keputusan_id = ? order by b.jenis, b.urutan""").params(t, id).query(BagianTampil.class).list();
+        List<Relasi> masuk = db.sql("""
+                select r.id, r.keputusan_id, k.nomor_teks as nomor, k.tentang, r.jenis, r.diktum, k.status
+                from relasi_keputusan r join keputusan k on k.id = r.keputusan_id
+                where r.terhadap_id = ? and k.status in ('ditetapkan', 'dicatat')
+                order by k.tanggal_ditetapkan""").param(id).query(Relasi.class).list();
+        List<Relasi> keluar = db.sql("""
+                select r.id, r.terhadap_id as keputusan_id, k.nomor_teks as nomor, k.tentang, r.jenis, r.diktum, k.status
+                from relasi_keputusan r join keputusan k on k.id = r.terhadap_id
+                where r.keputusan_id = ? order by k.tanggal_ditetapkan""").param(id).query(Relasi.class).list();
+        List<String> teksDiktum = db.sql("select teks from diktum where keputusan_id = ? order by urutan").param(id)
+            .query(String.class).list();
+        List<DiktumTampil> diktum = new ArrayList<>();
+        for (int i = 0; i < teksDiktum.size(); i++) {
+            int n = i + 1;
+            diktum.add(new DiktumTampil(n, LayananKeputusan.LABEL.get(i), teksDiktum.get(i),
+                masuk.stream().filter(x -> x.diktum() != null && x.diktum() == n).toList()));
+        }
+        List<Lampiran> lampiran = db.sql("""
+                select id, urutan, judul, berkas_nama from lampiran_keputusan where keputusan_id = ? order by urutan""")
+            .param(id).query(Lampiran.class).list();
+        List<PembacaTampil> pembaca = db.sql("""
+                select pk.id, pk.jenis,
+                       case pk.jenis when 'semua_pegawai' then 'Semua pegawai'
+                                     when 'jabatan' then (select nama from nama_jabatan_pada(pk.jabatan_id, ?::date))
+                                     when 'unit' then (select nama from nama_unit_pada(pk.unit_id, ?::date))
+                                     else (select nama from orang where id = pk.orang_id) end as uraian,
+                       pk.alasan, %s as oleh, pk.dibuat_pada as pada
+                from pembaca_keputusan pk join akun a on a.id = pk.dibuat_oleh left join orang o on o.id = a.orang_id
+                where pk.keputusan_id = ? order by pk.dibuat_pada""".formatted(
+                    KueriAkses.namaPelaku("o", "a")))
+            .params(t, t, id).query(PembacaTampil.class).list();
+        List<Pengajuan> pengajuan = db.sql("""
+                select putaran, referensi, kode_jabatan, status, kode_dokumen, galat, alasan, dikirim_pada, selesai_pada
+                from pengajuan_tawqi where keputusan_id = ? order by putaran""").param(id).query(Pengajuan.class).list();
+        List<DokumenTampil> dokumen = db.sql("""
+                select kd.id,
+                       coalesce(d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul || ' (revisi)',
+                                kd.jenis_dokumen || '-' || kd.klas || ' ' || kd.judul || ' (baru)') as uraian
+                from keputusan_dokumen kd left join dokumen_terkendali d on d.id = kd.dokumen_terkendali_id
+                where kd.keputusan_id = ? order by kd.dibuat_pada""").param(id).query(DokumenTampil.class).list();
+        String judul = null;
+        String status = null;
+        if (k.perubahanId() != null) {
+            Map<String, Object> p = db.sql("select judul, status from perubahan where id = ?").param(k.perubahanId())
+                .query().singleRow();
+            judul = (String) p.get("judul");
+            status = (String) p.get("status");
+        }
+        return new Detail(k, r.penerbit(), r.berlaku(), bagian, diktum, lampiran, keluar, masuk, pembaca, pengajuan,
+            dokumen, judul, status);
+    }
+
+    /** Decrees set or recorded, for choosing what a draft amends, revokes, or cites. */
+    public List<Ringkasan> pilihan() {
+        LocalDate t = hariIni();
+        return db.sql(KOLOM + "where k.status in ('ditetapkan', 'dicatat') order by k.tanggal_ditetapkan desc")
+            .params(t, t).query(Ringkasan.class).list();
+    }
+
+    /** DEC-23: within {@code tatakelola.keputusan.peringatan-hari} of an end. */
+    public List<Peringatan> peringatan() {
+        LocalDate t = hariIni();
+        LocalDate batas = t.plusDays(umum.peringatanHari());
+        List<Peringatan> semua = new ArrayList<>(db.sql("""
+                select k.id as keputusan_id, k.nomor_teks as nomor, k.tentang, 'Berakhir' as uraian,
+                       k.berlaku_sampai as tanggal
+                from keputusan k
+                where k.id in (select keputusan_berlaku(?::date)) and k.berlaku_sampai between ? and ?""")
+            .params(t, t, batas).query(Peringatan.class).list());
+        semua.addAll(db.sql("""
+                select k.id as keputusan_id, k.nomor_teks as nomor, k.tentang,
+                       'Masa jabatan ' || o.nama || ' sebagai ' || (select nama from nama_jabatan_pada(pj.jabatan_id, ?::date))
+                           || ' berakhir' as uraian,
+                       upper(pj.berlaku) - 1 as tanggal
+                from pemegang_jabatan pj
+                join perubahan p on p.id = pj.perubahan_buka
+                join keputusan k on k.id = p.keputusan_id
+                join orang o on o.id = pj.orang_id
+                where pj.berlaku @> ?::date and not upper_inf(pj.berlaku) and upper(pj.berlaku) - 1 between ? and ?
+                  and k.id in (select keputusan_berlaku(?::date))""")
+            .params(t, t, t, batas, t).query(Peringatan.class).list());
+        semua.sort(Comparator.comparing(Peringatan::tanggal));
+        return semua;
+    }
+
+    /** DEC-32: nothing ends by itself; the administrator decides. */
+    public List<DasarGugur> dasarGugur() {
+        LocalDate t = hariIni();
+        String sebab = """
+                case when k.berlaku_sampai < ?::date then 'berakhir ' || to_char(k.berlaku_sampai, 'YYYY-MM-DD')
+                     else 'dicabut' end""";
+        String syarat = """
+                k.status in ('ditetapkan', 'dicatat') and k.id not in (select keputusan_berlaku(?::date))""";
+        List<DasarGugur> semua = new ArrayList<>(db.sql("""
+                select 'pemegang_jabatan' as jenis,
+                       o.nama || ' sebagai ' || (select nama from nama_jabatan_pada(x.jabatan_id, ?::date)) as uraian,
+                       k.id as keputusan_id, k.nomor_teks as nomor, %s as sebab
+                from pemegang_jabatan x join perubahan p on p.id = x.perubahan_buka join keputusan k on k.id = p.keputusan_id
+                join orang o on o.id = x.orang_id
+                where x.berlaku @> ?::date and %s""".formatted(sebab, syarat))
+            .params(t, t, t, t).query(DasarGugur.class).list());
+        semua.addAll(db.sql("""
+                select 'jabatan' as jenis, (select nama from nama_jabatan_pada(x.jabatan_id, ?::date)) as uraian,
+                       k.id as keputusan_id, k.nomor_teks as nomor, %s as sebab
+                from jabatan_unit x join perubahan p on p.id = x.perubahan_buka join keputusan k on k.id = p.keputusan_id
+                where x.berlaku @> ?::date and %s""".formatted(sebab, syarat))
+            .params(t, t, t, t).query(DasarGugur.class).list());
+        semua.addAll(db.sql("""
+                select 'unit' as jenis, (select nama from nama_unit_pada(x.unit_id, ?::date)) as uraian,
+                       k.id as keputusan_id, k.nomor_teks as nomor, %s as sebab
+                from unit_induk x join perubahan p on p.id = x.perubahan_buka join keputusan k on k.id = p.keputusan_id
+                where x.berlaku @> ?::date and %s""".formatted(sebab, syarat))
+            .params(t, t, t, t).query(DasarGugur.class).list());
+        return semua;
+    }
+
+    /** DEC-33: appointments and endings naming the person, from decrees the reader may read. */
+    public List<Penugasan> penugasan(Pengguna pembaca, UUID orang) {
+        LocalDate t = hariIni();
+        return db.sql("""
+                select k.id as keputusan_id, k.nomor_teks as nomor, k.tanggal_ditetapkan, i.jenis,
+                       (select nama from nama_jabatan_pada((i.isi ->> 'jabatan')::uuid, p.tanggal_berlaku)) as jabatan,
+                       p.tanggal_berlaku as mulai, (i.isi ->> 'sampai')::date as sampai
+                from item_perubahan i join perubahan p on p.id = i.perubahan_id join keputusan k on k.id = p.keputusan_id
+                where i.jenis in ('angkat', 'akhiri') and i.isi ->> 'orang' = ?
+                  and k.status in ('ditetapkan', 'dicatat')
+                  and (cast(? as boolean) or boleh_baca_keputusan(k.id, ?, ?::date))
+                order by p.tanggal_berlaku""")
+            .params(orang.toString(), admin(pembaca), pembaca.orangId(), t).query(Penugasan.class).list();
+    }
+
+    private record PosisiSini(String kode, UUID jabatanId, String jabatan, String email, String nama) {
+    }
+
+    /** DEC-51 (design section 8); the dangerous case first. Calls Tawqi; its failure is the caller's to show. */
+    public List<Selisih> rekonsiliasi() {
+        LocalDate t = hariIni();
+        List<PosisiSini> sini = db.sql("""
+                select j.kode_tawqi as kode, j.id as jabatan_id, (select nama from nama_jabatan_pada(j.id, ?::date)) as jabatan,
+                       o.email, o.nama
+                from jabatan j
+                left join lateral pelaksana_jabatan(j.id, ?::date) x on x.status <> 'plh'
+                left join orang o on o.id = x.orang_id
+                where j.kode_tawqi is not null and j.berlaku @> ?::date""")
+            .params(t, t, t).query(PosisiSini.class).list();
+        Map<String, PosisiSini> perKode = new HashMap<>();
+        sini.forEach(s -> perKode.put(s.kode(), s));
+        List<Selisih> hasil = new ArrayList<>();
+        Map<String, KlienTawqi.Posisi> diTawqi = new HashMap<>();
+        for (KlienTawqi.Posisi p : tawqi.posisi()) {
+            diTawqi.put(p.code(), p);
+            PosisiSini s = perKode.get(p.code());
+            Optional<KlienTawqi.Pemegang> h = Optional.ofNullable(p.holder());
+            if (s == null) {
+                hasil.add(new Selisih("kode_tidak_cocok", p.code(), p.title(), "tidak ada jabatan dengan kode ini",
+                    h.map(KlienTawqi.Pemegang::name).orElse("tanpa pemegang")));
+            } else if (h.isPresent() && (s.email() == null || !s.email().equalsIgnoreCase(h.get().email()))) {
+                hasil.add(new Selisih("beda", p.code(), s.jabatan(), s.nama() == null ? "tanpa pemegang" : s.nama(),
+                    h.get().name()));
+            } else if (h.isEmpty() && s.email() != null) {
+                hasil.add(new Selisih("belum_diangkat", p.code(), s.jabatan(), s.nama(), "tanpa pemegang"));
+            } else if (h.isPresent() && !h.get().activated()) {
+                hasil.add(new Selisih("belum_aktivasi", p.code(), s.jabatan(), s.nama(), h.get().name() + " (belum aktivasi)"));
+            }
+        }
+        for (PosisiSini s : sini) {
+            if (!diTawqi.containsKey(s.kode())) {
+                hasil.add(new Selisih("kode_tidak_cocok", s.kode(), s.jabatan(), s.nama() == null ? "tanpa pemegang" : s.nama(),
+                    "kode tidak ada di Tawqi"));
+            }
+        }
+        List<String> urutan = List.of("beda", "belum_diangkat", "belum_aktivasi", "kode_tidak_cocok");
+        hasil.sort(Comparator.comparing((Selisih x) -> urutan.indexOf(x.kasus())).thenComparing(Selisih::kode));
+        return hasil;
+    }
+}

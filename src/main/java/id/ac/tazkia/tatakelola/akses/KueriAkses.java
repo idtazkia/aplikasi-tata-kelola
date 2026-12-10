@@ -33,8 +33,8 @@ public class KueriAkses {
     public record Orang(UUID id, String nama, String email, String jenis) {}
 
     /** Name shown for an account (aliases {@code a}) of a person (alias {@code o}). */
-    private static String namaPelaku(String o, String a) {
-        return "coalesce(%s.nama, case when %s.instalasi then 'Administrator instalasi' end)".formatted(o, a);
+    public static String namaPelaku(String o, String a) {
+        return "coalesce(%s.nama, case when %s.instalasi then 'Administrator instalasi' when %s.sistem is not null then 'Sistem: ' || %s.sistem end)".formatted(o, a, a, a);
     }
 
     private final JdbcClient db;

@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.akses;
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.keputusan.KueriKeputusan;
 import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import id.ac.tazkia.tatakelola.register.KueriRegister;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,11 +22,21 @@ class ModelPengguna {
     private final LayananPersetujuan persetujuan;
     private final Pemberitahuan pemberitahuan;
     private final KueriRegister register;
+    private final KueriKeputusan keputusan;
 
-    ModelPengguna(LayananPersetujuan persetujuan, Pemberitahuan pemberitahuan, KueriRegister register) {
+    ModelPengguna(LayananPersetujuan persetujuan, Pemberitahuan pemberitahuan, KueriRegister register,
+                  KueriKeputusan keputusan) {
         this.persetujuan = persetujuan;
         this.pemberitahuan = pemberitahuan;
         this.register = register;
+        this.keputusan = keputusan;
+    }
+
+    /** Decrees near an end (DEC-23), for the administrator only. */
+    @ModelAttribute("jumlahPeringatanKeputusan")
+    Integer jumlahPeringatanKeputusan(HttpServletRequest req) {
+        Pengguna p = (Pengguna) req.getAttribute(Pengguna.ATRIBUT);
+        return p == null || !p.boleh(Peran.ADMIN_ORGANISASI) ? 0 : keputusan.peringatan().size();
     }
 
     /** Reserved numbers past their limit without a file (REG-22), for the administrator only. */
@@ -72,7 +83,13 @@ class ModelPengguna {
         Map.entry("/register/laporan", "laporan"),
         Map.entry("/register/kode", "kode"),
         Map.entry("/register/impor", "impor-register"),
-        Map.entry("/register", "register"));
+        Map.entry("/register", "register"),
+        Map.entry("/keputusan/baru", "keputusan-baru"),
+        Map.entry("/keputusan/eksternal", "keputusan-eksternal"),
+        Map.entry("/keputusan/impor", "keputusan-impor"),
+        Map.entry("/keputusan/tautan", "keputusan-tautan"),
+        Map.entry("/keputusan/tawqi", "keputusan-tawqi"),
+        Map.entry("/keputusan", "keputusan"));
 
     @ModelAttribute("halaman")
     String halaman(HttpServletRequest req) {

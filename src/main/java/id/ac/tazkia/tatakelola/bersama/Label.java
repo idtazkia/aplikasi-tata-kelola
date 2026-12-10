@@ -67,6 +67,56 @@ public class Label {
         "aplikasi", "Aplikasi Tata Kelola",
         "silincah", "SILINCAH");
 
+    private static final Map<String, String> STATUS_KEPUTUSAN = Map.of(
+        "draf", "Draf",
+        "menunggu_tanda_tangan", "Menunggu tanda tangan",
+        "ditetapkan", "Ditetapkan",
+        "dicatat", "Dicatat");
+
+    private static final Map<String, String> ASAL_KEPUTUSAN = Map.of(
+        "diterbitkan", "Diterbitkan di sini",
+        "eksternal", "Dari pihak luar",
+        "arsip", "Arsip bertanda tangan basah");
+
+    private static final Map<String, String> STATUS_PENGAJUAN = Map.of(
+        "disiapkan", "Disiapkan",
+        "gagal_kirim", "Gagal dikirim",
+        "menunggu", "Menunggu tanda tangan",
+        "ditandatangani", "Ditandatangani",
+        "ditolak", "Ditolak penanda tangan",
+        "berakhir", "Masa jabatan penanda tangan berakhir",
+        "ditarik", "Ditarik");
+
+    private static final Map<String, String> SELISIH_TAWQI = Map.of(
+        "beda", "Pemegang di Tawqi harus diakhiri",
+        "belum_diangkat", "Pemegang baru belum diangkat di Tawqi",
+        "belum_aktivasi", "Menunggu aktivasi",
+        "kode_tidak_cocok", "Kode tidak cocok");
+
+    private static final Map<String, String> RELASI = Map.of(
+        "mengubah", "Mengubah",
+        "mencabut", "Mencabut");
+
+    public String statusKeputusan(String kode) {
+        return dari(STATUS_KEPUTUSAN, kode, "status keputusan");
+    }
+
+    public String asalKeputusan(String kode) {
+        return dari(ASAL_KEPUTUSAN, kode, "asal keputusan");
+    }
+
+    public String statusPengajuan(String kode) {
+        return dari(STATUS_PENGAJUAN, kode, "status pengajuan");
+    }
+
+    public String selisihTawqi(String kode) {
+        return dari(SELISIH_TAWQI, kode, "selisih Tawqi");
+    }
+
+    public String relasi(String kode) {
+        return dari(RELASI, kode, "relasi keputusan");
+    }
+
     public String statusNomor(String kode) {
         return dari(STATUS_NOMOR, kode, "status nomor");
     }

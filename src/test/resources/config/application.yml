@@ -20,3 +20,16 @@ tatakelola:
     domain: contoh.invalid
     # Not a person in the fabricated history (Access test scenarios, starting point).
     admin-awal: admin@contoh.invalid
+  naskah:
+    kop: src/main/resources/naskah/kop
+    typst: typst
+  keputusan:
+    peringatan-hari: 14
+  # The stand-in Tawqi (TawqiUji) sets url; tests call the poll themselves.
+  tawqi:
+    kunci-api: kunci-uji
+    rahasia-webhook: rahasia-uji
+    url-callback: https://tatakelola.contoh.invalid/tawqi/webhook
+    jenis-dokumen: SK_TATA_KELOLA
+    periksa-setelah: 30m
+    jadwal-periksa: "-"

@@ -1,0 +1,483 @@
+package id.ac.tazkia.tatakelola.keputusan;
+
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
+import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
+import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
+import id.ac.tazkia.tatakelola.register.KueriRegister;
+import id.ac.tazkia.tatakelola.register.LayananAgenda;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * Decree pages (design, pages). Listing and reading are for every signed-in person, filtered by
+ * the decree's readers; a decree they may not read answers 404 (design section 6). Everything
+ * that writes is for the administrator of organization data (security configuration).
+ */
+@Controller
+@RequestMapping("/keputusan")
+class KeputusanController {
+
+    record FormDraf(String penerbit, String klas, String tentang, String tempat,
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggalBerlaku,
+                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate berlakuSampai) {
+        LayananKeputusan.Draf draf() {
+            return new LayananKeputusan.Draf(penerbit, klas, tentang, tempat, tanggalBerlaku, berlakuSampai);
+        }
+    }
+
+    record FormEksternal(String penerbitLuar, String nomor,
+                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate diterima,
+                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggalBerlaku,
+                         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate berlakuSampai,
+                         String tentang, UUID perubahanId, String pembaca) {
+    }
+
+    private final LayananKeputusan layanan;
+    private final KueriKeputusan kueri;
+    private final ImporKeputusan impor;
+    private final KueriRegister register;
+    private final KueriOrganisasi organisasi;
+    private final LayananPerubahan perubahan;
+    private final LayananAgenda agenda;
+    private final PenjelasPenolakan penjelas;
+    private final Clock jam;
+
+    KeputusanController(LayananKeputusan layanan, KueriKeputusan kueri, ImporKeputusan impor, KueriRegister register,
+                        KueriOrganisasi organisasi, LayananPerubahan perubahan, LayananAgenda agenda,
+                        PenjelasPenolakan penjelas, Clock jam) {
+        this.layanan = layanan;
+        this.kueri = kueri;
+        this.impor = impor;
+        this.register = register;
+        this.organisasi = organisasi;
+        this.perubahan = perubahan;
+        this.agenda = agenda;
+        this.penjelas = penjelas;
+        this.jam = jam;
+    }
+
+    // --- Reading
+
+    @GetMapping
+    String daftar(@RequestParam(required = false) String cari, @RequestParam(required = false) Boolean semua,
+                  @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        boolean hanyaBerlaku = semua == null || !semua;
+        model.addAttribute("cari", cari);
+        model.addAttribute("semua", !hanyaBerlaku);
+        model.addAttribute("daftar", kueri.daftar(pengguna, cari, hanyaBerlaku));
+        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        model.addAttribute("admin", admin);
+        if (admin) {
+            model.addAttribute("peringatan", kueri.peringatan());
+            model.addAttribute("dasarGugur", kueri.dasarGugur());
+        }
+        return "keputusan/daftar";
+    }
+
+    @GetMapping("/{id}")
+    String detail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        wajibBaca(pengguna, id);
+        model.addAttribute("d", kueri.detail(id));
+        model.addAttribute("jenisPertimbangan", List.of("menimbang", "mengingat", "memperhatikan"));
+        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        pilihanPembaca(model);
+        return "keputusan/detail";
+    }
+
+    @GetMapping("/{id}/berkas")
+    ResponseEntity<byte[]> berkas(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
+        wajibBaca(pengguna, id);
+        LayananKeputusan.Baris k = layanan.baris(id);
+        if (k.berkasSha256() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return pdf(layanan.berkas(id), k.berkasNama());
+    }
+
+    @GetMapping("/{id}/lampiran/{lampiran}")
+    ResponseEntity<byte[]> lampiran(@PathVariable UUID id, @PathVariable UUID lampiran,
+                                    @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
+        wajibBaca(pengguna, id);
+        try {
+            return pdf(layanan.berkasLampiran(id, lampiran), "lampiran.pdf");
+        } catch (PerubahanDitolak e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    // --- Drafting
+
+    @GetMapping("/baru")
+    String baru(Model model) {
+        model.addAttribute("form", new FormDraf(null, null, null, null, null, null));
+        pilihanDraf(model);
+        return "keputusan/baru";
+    }
+
+    @PostMapping("/baru")
+    String buat(@ModelAttribute("form") FormDraf form, Model model, RedirectAttributes redirect) {
+        try {
+            UUID id = layanan.buatDraf(form.draf());
+            redirect.addFlashAttribute("pesan", "Draf keputusan dibuat.");
+            return "redirect:/keputusan/" + id + "/ubah";
+        } catch (PerubahanDitolak e) {
+            model.addAttribute("galat", jelaskan(e));
+            pilihanDraf(model);
+            return "keputusan/baru";
+        }
+    }
+
+    @GetMapping("/{id}/ubah")
+    String ubah(@PathVariable UUID id, Model model) {
+        KueriKeputusan.Detail d = kueri.detail(id);
+        if (!d.k().status().equals("draf") || !d.k().asal().equals("diterbitkan")) {
+            return "redirect:/keputusan/" + id;
+        }
+        model.addAttribute("d", d);
+        LayananKeputusan.Baris k = d.k();
+        model.addAttribute("form", new FormDraf(k.penerbit(), k.klas(), k.tentang(), k.tempat(), k.tanggalBerlaku(),
+            k.berlakuSampai()));
+        Map<String, String> teks = new HashMap<>();
+        for (String jenis : List.of("menimbang", "mengingat", "memperhatikan", "tembusan")) {
+            teks.put(jenis, String.join("\n", d.bagian(jenis).stream().map(KueriKeputusan.BagianTampil::teks).toList()));
+        }
+        model.addAttribute("teks", teks);
+        model.addAttribute("jenisBagian", List.of("menimbang", "mengingat", "memperhatikan", "tembusan"));
+        model.addAttribute("teksDiktum", String.join("\n", d.diktum().stream().map(KueriKeputusan.DiktumTampil::teks).toList()));
+        model.addAttribute("daftarKeputusan", kueri.pilihan().stream().filter(r -> !r.id().equals(id)).toList());
+        model.addAttribute("daftarPerubahan", perubahan.daftar().stream()
+            .filter(p -> p.status().equals("draf") && p.rute().equals("persetujuan")).toList());
+        model.addAttribute("daftarDokumen", agenda.dokumen());
+        model.addAttribute("daftarJenisDokumen", register.jenisDokumen());
+        pilihanDraf(model);
+        pilihanPembaca(model);
+        return "keputusan/ubah";
+    }
+
+    @PostMapping("/{id}/ubah")
+    String simpanKepala(@PathVariable UUID id, @ModelAttribute FormDraf form, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Kepala keputusan disimpan.", () -> layanan.ubahDraf(id, form.draf()));
+    }
+
+    /** One item per line; a line of the legal basis that cites a decree here keeps its citation. */
+    @PostMapping("/{id}/bagian/{jenis}")
+    String simpanBagian(@PathVariable UUID id, @PathVariable String jenis, @RequestParam String teks,
+                        RedirectAttributes redirect) {
+        Map<String, UUID> rujukan = new HashMap<>();
+        kueri.detail(id).bagian(jenis).stream().filter(b -> b.merujuk() != null)
+            .forEach(b -> rujukan.put(b.teks(), b.merujuk()));
+        List<LayananKeputusan.Bagian> isi = baris(teks).stream()
+            .map(t -> new LayananKeputusan.Bagian(t, rujukan.get(t))).toList();
+        return ubahan(id, redirect, "Bagian " + jenis + " disimpan.", () -> layanan.simpanBagian(id, jenis, isi));
+    }
+
+    /** DEC-21: a legal basis citing a decree set here, appended to the list. */
+    @PostMapping("/{id}/mengingat")
+    String tambahMengingat(@PathVariable UUID id, @RequestParam UUID merujuk, RedirectAttributes redirect) {
+        KueriKeputusan.Detail d = kueri.detail(id);
+        KueriKeputusan.Detail r = kueri.detail(merujuk);
+        List<LayananKeputusan.Bagian> isi = new ArrayList<>(d.bagian("mengingat").stream()
+            .map(b -> new LayananKeputusan.Bagian(b.teks(), b.merujuk())).toList());
+        isi.add(new LayananKeputusan.Bagian("Keputusan %s Nomor %s tentang %s".formatted(r.penerbit(),
+            r.k().nomorTeks(), r.k().tentang()), merujuk));
+        return ubahan(id, redirect, "Dasar hukum ditambahkan.", () -> layanan.simpanBagian(id, "mengingat", isi));
+    }
+
+    @PostMapping("/{id}/diktum")
+    String simpanDiktum(@PathVariable UUID id, @RequestParam String teks, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Diktum disimpan.", () -> layanan.simpanDiktum(id, baris(teks)));
+    }
+
+    @PostMapping("/{id}/lampiran")
+    String tambahLampiran(@PathVariable UUID id, @RequestParam String judul, @RequestParam MultipartFile berkas,
+                          RedirectAttributes redirect) {
+        byte[] isi = bytes(berkas);
+        return ubahan(id, redirect, "Lampiran ditambahkan.",
+            () -> layanan.tambahLampiran(id, judul, berkas.getOriginalFilename(), isi));
+    }
+
+    @PostMapping("/{id}/lampiran/{lampiran}/hapus")
+    String hapusLampiran(@PathVariable UUID id, @PathVariable UUID lampiran, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Lampiran dihapus.", () -> layanan.hapusLampiran(id, lampiran));
+    }
+
+    @PostMapping("/{id}/perubahan")
+    String tautkanPerubahan(@PathVariable UUID id, @RequestParam UUID perubahanId, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Perubahan dilampirkan.", () -> layanan.tautkanPerubahan(id, perubahanId));
+    }
+
+    @PostMapping("/{id}/perubahan/lepas")
+    String lepasPerubahan(@PathVariable UUID id, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Perubahan dilepas.", () -> layanan.lepasPerubahan(id));
+    }
+
+    @PostMapping("/{id}/relasi")
+    String tambahRelasi(@PathVariable UUID id, @RequestParam UUID terhadap, @RequestParam String jenis,
+                        @RequestParam(required = false) Integer diktum, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Relasi ditambahkan.", () -> layanan.tambahRelasi(id, terhadap, jenis, diktum));
+    }
+
+    @PostMapping("/{id}/relasi/{relasi}/hapus")
+    String hapusRelasi(@PathVariable UUID id, @PathVariable UUID relasi, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Relasi dihapus.", () -> layanan.hapusRelasi(id, relasi));
+    }
+
+    @PostMapping("/{id}/dokumen")
+    String tambahDokumen(@PathVariable UUID id, @RequestParam(required = false) UUID dokumen,
+                         @RequestParam(required = false) String jenis, @RequestParam(required = false) String klas,
+                         @RequestParam(required = false) String judul, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Dokumen terkendali ditambahkan.",
+            () -> layanan.tambahDokumen(id, dokumen, dokumen == null ? jenis : null, dokumen == null ? klas : null,
+                dokumen == null ? judul : null));
+    }
+
+    @PostMapping("/{id}/pembaca/tambah")
+    String tambahPembaca(@PathVariable UUID id, @RequestParam String pembaca, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Pembaca ditambahkan.", () -> layanan.tambahPembaca(id, pembaca(pembaca)));
+    }
+
+    @PostMapping("/{id}/pembaca/{pembaca}/hapus")
+    String hapusPembaca(@PathVariable UUID id, @PathVariable UUID pembaca, RedirectAttributes redirect) {
+        return ubahan(id, redirect, "Pembaca dihapus.", () -> layanan.hapusPembaca(id, pembaca));
+    }
+
+    @GetMapping("/{id}/pratinjau")
+    ResponseEntity<byte[]> pratinjau(@PathVariable UUID id) {
+        return pdf(layanan.pratinjau(id), "pratinjau.pdf");
+    }
+
+    // --- Setting and signing
+
+    @PostMapping("/{id}/ajukan")
+    String ajukan(@PathVariable UUID id, RedirectAttributes redirect) {
+        try {
+            kiriman(layanan.ajukan(id), redirect);
+            return "redirect:/keputusan/" + id;
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+            return "redirect:/keputusan/" + id + "/ubah";
+        }
+    }
+
+    @PostMapping("/{id}/kirim-ulang")
+    String kirimUlang(@PathVariable UUID id, RedirectAttributes redirect) {
+        try {
+            kiriman(layanan.kirimUlang(id), redirect);
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+        }
+        return "redirect:/keputusan/" + id;
+    }
+
+    @PostMapping("/{id}/tarik")
+    String tarik(@PathVariable UUID id, RedirectAttributes redirect) {
+        try {
+            layanan.tarik(id);
+            redirect.addFlashAttribute("pesan", "Pengajuan ditarik; nomornya dibatalkan dan keputusan kembali menjadi draf.");
+            return "redirect:/keputusan/" + id + "/ubah";
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+            return "redirect:/keputusan/" + id;
+        }
+    }
+
+    @PostMapping("/{id}/pembaca")
+    String perlebarPembaca(@PathVariable UUID id, @RequestParam String pembaca, @RequestParam String alasan,
+                           RedirectAttributes redirect) {
+        try {
+            layanan.perlebarPembaca(id, pembaca(pembaca), alasan);
+            redirect.addFlashAttribute("pesan", "Pembaca ditambahkan.");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+        }
+        return "redirect:/keputusan/" + id;
+    }
+
+    // --- External decrees, archive, links, reconciliation
+
+    @GetMapping("/eksternal")
+    String eksternal(Model model) {
+        model.addAttribute("form", new FormEksternal(null, null, null, null, null, null, null, null, null));
+        pilihanEksternal(model);
+        return "keputusan/eksternal";
+    }
+
+    @PostMapping("/eksternal")
+    String catatEksternal(@ModelAttribute("form") FormEksternal form, @RequestParam MultipartFile berkas, Model model,
+                          RedirectAttributes redirect) {
+        try {
+            List<LayananKeputusan.Pembaca> pembaca = form.pembaca() == null || form.pembaca().isBlank()
+                ? List.of() : List.of(pembaca(form.pembaca()));
+            UUID id = layanan.catatEksternal(new LayananKeputusan.Eksternal(form.penerbitLuar(), form.nomor(),
+                form.tanggal(), form.diterima(), form.tanggalBerlaku(), form.berlakuSampai(), form.tentang(),
+                form.perubahanId(), pembaca, berkas.getOriginalFilename(), bytes(berkas)));
+            redirect.addFlashAttribute("pesan", "Keputusan dicatat dengan nomor agenda " + layanan.baris(id).agenda() + ".");
+            return "redirect:/keputusan/" + id;
+        } catch (PerubahanDitolak e) {
+            model.addAttribute("galat", jelaskan(e));
+            pilihanEksternal(model);
+            return "keputusan/eksternal";
+        }
+    }
+
+    @GetMapping("/impor")
+    String imporForm() {
+        return "keputusan/impor";
+    }
+
+    @PostMapping("/impor")
+    String imporArsip(@RequestParam MultipartFile berkas, Model model, RedirectAttributes redirect) {
+        try {
+            ImporKeputusan.Hasil h = impor.impor(berkas.getInputStream());
+            redirect.addFlashAttribute("pesan", "Diimpor: " + h.uraian() + ".");
+            return "redirect:/keputusan/tautan";
+        } catch (PerubahanDitolak e) {
+            model.addAttribute("galat", jelaskan(e));
+            return "keputusan/impor";
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    @GetMapping("/tautan")
+    String tautan(Model model) {
+        model.addAttribute("calon", impor.calon());
+        return "keputusan/tautan";
+    }
+
+    @PostMapping("/tautan")
+    String putuskanTautan(@RequestParam UUID perubahanId, @RequestParam UUID keputusanId, @RequestParam String aksi,
+                          RedirectAttributes redirect) {
+        try {
+            if (aksi.equals("konfirmasi")) {
+                impor.konfirmasi(perubahanId, keputusanId);
+                redirect.addFlashAttribute("pesan", "Tautan dikonfirmasi.");
+            } else {
+                impor.tolak(perubahanId, keputusanId);
+                redirect.addFlashAttribute("pesan", "Calon tautan ditolak.");
+            }
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+        }
+        return "redirect:/keputusan/tautan";
+    }
+
+    @GetMapping("/tawqi")
+    String rekonsiliasi(Model model) {
+        try {
+            model.addAttribute("selisih", kueri.rekonsiliasi());
+        } catch (KlienTawqi.TawqiGagal e) {
+            model.addAttribute("galat", "Tawqi tidak dapat diperiksa: " + e.getMessage());
+            model.addAttribute("selisih", List.of());
+        }
+        return "keputusan/tawqi";
+    }
+
+    // --- Helpers
+
+    private void wajibBaca(Pengguna p, UUID id) {
+        if (!kueri.bolehBaca(p, id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    private void kiriman(LayananKeputusan.Kiriman k, RedirectAttributes redirect) {
+        if (k.terkirim()) {
+            redirect.addFlashAttribute("pesan", "Keputusan " + k.nomor() + " dikirim ke Tawqi untuk ditandatangani.");
+        } else {
+            redirect.addFlashAttribute("galat", "Nomor " + k.nomor() + " dicadangkan, tetapi pengiriman ke Tawqi gagal: "
+                + k.galat() + ". Kirim ulang, atau tarik pengajuan.");
+        }
+    }
+
+    private String ubahan(UUID id, RedirectAttributes redirect, String pesan, Runnable kerja) {
+        try {
+            kerja.run();
+            redirect.addFlashAttribute("pesan", pesan);
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+        }
+        return "redirect:/keputusan/" + id + "/ubah";
+    }
+
+    private String jelaskan(PerubahanDitolak e) {
+        return penjelas.jelaskan(e, LocalDate.now(jam));
+    }
+
+    /** The reader picker's value: {@code semua_pegawai}, or {@code jabatan:}, {@code unit:}, {@code orang:} and an id. */
+    private static LayananKeputusan.Pembaca pembaca(String nilai) {
+        if (nilai.equals("semua_pegawai")) {
+            return new LayananKeputusan.Pembaca(nilai, null);
+        }
+        int titik = nilai.indexOf(':');
+        if (titik < 0) {
+            throw new PerubahanDitolak("pembaca_jenis_sah", "Pilih pembaca.");
+        }
+        return new LayananKeputusan.Pembaca(nilai.substring(0, titik), UUID.fromString(nilai.substring(titik + 1)));
+    }
+
+    private static List<String> baris(String teks) {
+        return teks.lines().map(String::strip).filter(s -> !s.isEmpty()).toList();
+    }
+
+    private static byte[] bytes(MultipartFile f) {
+        try {
+            return f.getBytes();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static ResponseEntity<byte[]> pdf(byte[] isi, String nama) {
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(nama).build().toString())
+            .contentType(MediaType.APPLICATION_PDF).body(isi);
+    }
+
+    private void pilihanDraf(Model model) {
+        model.addAttribute("daftarPenerbit", register.penerbit());
+        model.addAttribute("daftarKlas", register.klasifikasi());
+    }
+
+    private void pilihanPembaca(Model model) {
+        LocalDate t = LocalDate.now(jam);
+        model.addAttribute("daftarJabatan", organisasi.jabatan(t));
+        model.addAttribute("daftarUnit", organisasi.struktur(t));
+        model.addAttribute("daftarOrang", organisasi.orang());
+    }
+
+    private void pilihanEksternal(Model model) {
+        model.addAttribute("daftarPerubahan", perubahan.daftar().stream()
+            .filter(p -> p.status().equals("draf") && p.rute().equals("catat_saja")).toList());
+        pilihanPembaca(model);
+    }
+}

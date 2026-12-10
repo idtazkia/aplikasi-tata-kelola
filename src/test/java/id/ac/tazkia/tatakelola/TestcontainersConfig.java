@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola;
 
+import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import java.time.Clock;
@@ -44,7 +45,10 @@ public class TestcontainersConfig {
 
     @Bean
     DynamicPropertyRegistrar penerbitOidc() {
-        return r -> r.add("spring.security.oauth2.client.provider.google.issuer-uri",
-            () -> "http://localhost:" + OIDC.getMappedPort(8080) + "/default");
+        return r -> {
+            r.add("spring.security.oauth2.client.provider.google.issuer-uri",
+                () -> "http://localhost:" + OIDC.getMappedPort(8080) + "/default");
+            r.add("tatakelola.tawqi.url", TawqiUji::url);
+        };
     }
 }

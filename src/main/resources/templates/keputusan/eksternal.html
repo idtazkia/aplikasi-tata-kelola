@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat keputusan pihak luar</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Catat keputusan pihak luar</h1>
+    <p class="keterangan">Keputusan yayasan, kementerian, atau pihak lain yang diterima. Nomor agenda naskah masuk diberikan saat dicatat.</p>
+    <form method="post" th:action="@{/keputusan/eksternal}" enctype="multipart/form-data">
+        <label for="penerbitLuar">Penerbit</label>
+        <input id="penerbitLuar" type="text" name="penerbitLuar" th:value="${form.penerbitLuar()}">
+        <label for="nomor">Nomor, sebagaimana tercetak</label>
+        <input id="nomor" type="text" name="nomor" th:value="${form.nomor()}">
+        <label for="tentang">Tentang</label>
+        <input id="tentang" type="text" name="tentang" th:value="${form.tentang()}">
+        <label for="tanggal">Tanggal penetapan</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${form.tanggal()}">
+        <label for="diterima">Tanggal diterima</label>
+        <input id="diterima" type="date" name="diterima" th:value="${form.diterima()}">
+        <label for="tanggalBerlaku">Mulai berlaku</label>
+        <input id="tanggalBerlaku" type="date" name="tanggalBerlaku" th:value="${form.tanggalBerlaku()}">
+        <label for="berlakuSampai">Berlaku sampai (kosongkan bila tidak berakhir)</label>
+        <input id="berlakuSampai" type="date" name="berlakuSampai" th:value="${form.berlakuSampai()}">
+        <label for="perubahanId">Perubahan data organisasi yang dicatat (rute catat saja, boleh kosong)</label>
+        <select id="perubahanId" name="perubahanId">
+            <option value="">—</option>
+            <option th:each="p : ${daftarPerubahan}" th:value="${p.id()}" th:text="${p.judul()}"
+                    th:selected="${p.id() == form.perubahanId()}"></option>
+        </select>
+        <div th:replace="~{keputusan/pilih-pembaca :: pilih('pembacaEksternal')}"></div>
+        <label for="berkas">Pindaian PDF</label>
+        <input id="berkas" type="file" name="berkas" accept="application/pdf">
+        <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
+    </form>
+</div>
+</body>
+</html>

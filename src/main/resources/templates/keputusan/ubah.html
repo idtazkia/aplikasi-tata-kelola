@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Draf keputusan</title>
+</head>
+<body>
+<div layout:fragment="isi" th:with="k=${d.k()}">
+    <h1 th:text="|Draf: ${k.tentang()}|">Draf keputusan</h1>
+    <p th:if="${k.alasanKembali()}" class="penolakan" role="alert"
+       th:text="|Dikembalikan penanda tangan: ${k.alasanKembali()}|"></p>
+    <p th:each="b : ${d.dasarTidakBerlaku()}" class="penolakan" role="alert"
+       th:text="|Dasar hukum tidak berlaku: ${b.teks()}|"></p>
+    <p class="aksi">
+        <a class="tombol sekunder" th:href="@{/keputusan/{id}/pratinjau(id=${k.id()})}" target="_blank">Pratinjau PDF</a>
+        <a class="tombol sekunder" th:href="@{/keputusan/{id}(id=${k.id()})}">Lihat</a>
+    </p>
+
+    <section aria-labelledby="judul-kepala">
+        <h2 id="judul-kepala">Kepala</h2>
+        <form method="post" th:action="@{/keputusan/{id}/ubah(id=${k.id()})}">
+            <div th:replace="~{keputusan/kepala :: kolom}"></div>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Simpan kepala</button></div>
+        </form>
+    </section>
+
+    <section th:each="jenis : ${jenisBagian}"
+             th:attr="aria-labelledby=|judul-${jenis}|">
+        <h2 th:id="|judul-${jenis}|" th:text="${#strings.capitalize(jenis)}"></h2>
+        <form method="post" th:action="@{/keputusan/{id}/bagian/{j}(id=${k.id()},j=${jenis})}">
+            <label th:for="|teks-${jenis}|">Satu butir per baris</label>
+            <textarea th:id="|teks-${jenis}|" name="teks" rows="5" th:text="${teks.get(jenis)}"></textarea>
+            <div class="aksi"><button type="submit" class="tombol sekunder" th:text="|Simpan ${jenis}|"></button></div>
+        </form>
+        <form th:if="${jenis == 'mengingat'}" method="post" th:action="@{/keputusan/{id}/mengingat(id=${k.id()})}">
+            <label for="merujuk">Tambah keputusan di aplikasi ini sebagai dasar hukum</label>
+            <select id="merujuk" name="merujuk">
+                <option th:each="r : ${daftarKeputusan}" th:value="${r.id()}"
+                        th:text="|${r.nomor()} — ${r.tentang()}${r.berlaku() ? '' : ' (tidak berlaku)'}|"></option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-diktum">
+        <h2 id="judul-diktum">Diktum</h2>
+        <form method="post" th:action="@{/keputusan/{id}/diktum(id=${k.id()})}">
+            <label for="teksDiktum">Satu diktum per baris, berurutan; label KESATU, KEDUA, … mengikuti urutan</label>
+            <textarea id="teksDiktum" name="teks" rows="6" th:text="${teksDiktum}"></textarea>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Simpan diktum</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-lampiran">
+        <h2 id="judul-lampiran">Lampiran</h2>
+        <ol>
+            <li th:each="l : ${d.lampiran()}"><span th:text="${l.judul()}"></span>
+                <form method="post" th:action="@{/keputusan/{id}/lampiran/{l}/hapus(id=${k.id()},l=${l.id()})}" class="sebaris">
+                    <button type="submit" class="tombol bahaya kecil">Hapus</button></form></li>
+        </ol>
+        <form method="post" th:action="@{/keputusan/{id}/lampiran(id=${k.id()})}" enctype="multipart/form-data">
+            <label for="judulLampiran">Judul lampiran</label>
+            <input id="judulLampiran" type="text" name="judul">
+            <label for="berkasLampiran">Berkas PDF</label>
+            <input id="berkasLampiran" type="file" name="berkas" accept="application/pdf">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah lampiran</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-perubahan">
+        <h2 id="judul-perubahan">Perubahan data organisasi yang dibawa</h2>
+        <th:block th:if="${d.perubahanJudul()}">
+            <p th:text="|${d.perubahanJudul()} (${d.perubahanStatus()})|"></p>
+            <form method="post" th:action="@{/keputusan/{id}/perubahan/lepas(id=${k.id()})}">
+                <button type="submit" class="tombol sekunder">Lepas</button></form>
+        </th:block>
+        <form th:unless="${d.perubahanJudul()}" method="post" th:action="@{/keputusan/{id}/perubahan(id=${k.id()})}">
+            <label for="perubahanId">Draf perubahan pada rute persetujuan</label>
+            <select id="perubahanId" name="perubahanId">
+                <option th:each="p : ${daftarPerubahan}" th:value="${p.id()}"
+                        th:text="|${p.judul()} (berlaku ${@tgl.hari(p.tanggalBerlaku())})|"></option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Lampirkan</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-relasi">
+        <h2 id="judul-relasi">Mengubah atau mencabut</h2>
+        <ul>
+            <li th:each="r : ${d.keluar()}"><span th:text="${@label.relasi(r.jenis())}"></span><span th:if="${r.diktum()}"
+                    th:text="| diktum ${r.diktum()} dari|"></span> <span th:text="${r.nomor()}"></span>
+                <form method="post" th:action="@{/keputusan/{id}/relasi/{r}/hapus(id=${k.id()},r=${r.id()})}" class="sebaris">
+                    <button type="submit" class="tombol bahaya kecil">Hapus</button></form></li>
+        </ul>
+        <form method="post" th:action="@{/keputusan/{id}/relasi(id=${k.id()})}">
+            <label for="terhadap">Keputusan</label>
+            <select id="terhadap" name="terhadap">
+                <option th:each="r : ${daftarKeputusan}" th:value="${r.id()}" th:text="|${r.nomor()} — ${r.tentang()}|"></option>
+            </select>
+            <label for="jenisRelasi">Jenis</label>
+            <select id="jenisRelasi" name="jenis">
+                <option value="mengubah">Mengubah</option>
+                <option value="mencabut">Mencabut</option>
+            </select>
+            <label for="diktumRelasi">Nomor diktum (kosongkan untuk seluruh keputusan)</label>
+            <input id="diktumRelasi" type="number" min="1" name="diktum">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah relasi</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-dokumen">
+        <h2 id="judul-dokumen">Dokumen terkendali yang diberlakukan</h2>
+        <ul><li th:each="x : ${d.dokumen()}" th:text="${x.uraian()}"></li></ul>
+        <form method="post" th:action="@{/keputusan/{id}/dokumen(id=${k.id()})}">
+            <label for="dokumen">Revisi dokumen yang ada</label>
+            <select id="dokumen" name="dokumen">
+                <option value="">— dokumen baru —</option>
+                <option th:each="x : ${daftarDokumen}" th:value="${x.id()}" th:text="|${x.kode()} ${x.judul()}|"></option>
+            </select>
+            <label for="jenisDokumen">Jenis dokumen baru</label>
+            <select id="jenisDokumen" name="jenis">
+                <option value="">—</option>
+                <option th:each="j : ${daftarJenisDokumen}" th:value="${j.kode()}" th:text="${j.nama()}"></option>
+            </select>
+            <label for="klasDokumen">Klasifikasi dokumen baru</label>
+            <select id="klasDokumen" name="klas">
+                <option value="">—</option>
+                <option th:each="x : ${daftarKlas}" th:value="${x.kode()}" th:text="|${x.kode()} — ${x.nama()}|"></option>
+            </select>
+            <label for="judulDokumen">Judul dokumen baru</label>
+            <input id="judulDokumen" type="text" name="judul">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah dokumen</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-pembaca">
+        <h2 id="judul-pembaca">Pembaca</h2>
+        <p class="keterangan">Penanda tangan, orang yang disebut dalam perubahan, dan administrator selalu dapat membaca.</p>
+        <ul>
+            <li th:each="p : ${d.pembaca()}"><span th:text="${p.uraian()}"></span>
+                <form method="post" th:action="@{/keputusan/{id}/pembaca/{p}/hapus(id=${k.id()},p=${p.id()})}" class="sebaris">
+                    <button type="submit" class="tombol bahaya kecil">Hapus</button></form></li>
+        </ul>
+        <form method="post" th:action="@{/keputusan/{id}/pembaca/tambah(id=${k.id()})}">
+            <div th:replace="~{keputusan/pilih-pembaca :: pilih('pembacaDraf')}"></div>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah pembaca</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="judul-ajukan">
+        <h2 id="judul-ajukan">Tetapkan</h2>
+        <p class="keterangan">Nomor dicadangkan, naskah disusun, lalu dikirim ke Tawqi untuk ditandatangani pejabat penerbit.</p>
+        <form method="post" th:action="@{/keputusan/{id}/ajukan(id=${k.id()})}">
+            <button type="submit" class="tombol">Tetapkan dan kirim ke Tawqi</button></form>
+    </section>
+</div>
+</body>
+</html>

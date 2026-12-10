@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The header fields of a draft, shared by the new and edit pages. -->
+<th:block th:fragment="kolom">
+    <label for="penerbit">Penerbit</label>
+    <select id="penerbit" name="penerbit">
+        <option value="">—</option>
+        <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="|${p.kode()} — ${p.nama()}|"
+                th:selected="${p.kode() == form.penerbit()}"></option>
+    </select>
+    <label for="klas">Klasifikasi</label>
+    <select id="klas" name="klas">
+        <option value="">—</option>
+        <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"
+                th:selected="${k.kode() == form.klas()}"></option>
+    </select>
+    <label for="tentang">Tentang</label>
+    <input id="tentang" type="text" name="tentang" th:value="${form.tentang()}">
+    <label for="tempat">Tempat penetapan</label>
+    <input id="tempat" type="text" name="tempat" th:value="${form.tempat()}">
+    <label for="tanggalBerlaku">Mulai berlaku</label>
+    <input id="tanggalBerlaku" type="date" name="tanggalBerlaku" th:value="${form.tanggalBerlaku()}">
+    <label for="berlakuSampai">Berlaku sampai (kosongkan bila tidak berakhir)</label>
+    <input id="berlakuSampai" type="date" name="berlakuSampai" th:value="${form.berlakuSampai()}">
+</th:block>
+</body>
+</html>

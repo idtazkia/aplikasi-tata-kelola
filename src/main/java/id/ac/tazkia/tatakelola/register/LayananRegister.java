@@ -242,7 +242,7 @@ public class LayananRegister {
         });
     }
 
-    Nomor nomor(UUID id) {
+    public Nomor nomor(UUID id) {
         return db.sql("""
                 select n.*, o.nama as penandatangan
                 from nomor n left join orang o on o.id = n.penandatangan_orang_id
@@ -252,7 +252,7 @@ public class LayananRegister {
 
     // --- rules shared by allocation, insertion and recording
 
-    void periksaKode(String jenis, String penerbit, String klas, String subjenis, LocalDate tanggal) {
+    public void periksaKode(String jenis, String penerbit, String klas, String subjenis, LocalDate tanggal) {
         if (tanggal == null) {
             throw new PerubahanDitolak("tanggal_wajib", "Isi tanggal naskah.");
         }
