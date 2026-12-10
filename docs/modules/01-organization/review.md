@@ -51,3 +51,17 @@ Read it alongside the history: each entry corresponds to the commits that follow
 **Response.** They were reflected in the changes but not recorded as challenges; a reader of the final requirements would see the result without the reasoning that produced it. This file records them.
 
 **Lesson.** The final document shows what was decided. The review record shows why, and which decisions came from the analyst's reading and which from the product owner's experience.
+
+## R6. History from the founding, with missing documents
+
+> If we migrate from the foundation (several years back, not much of a data anyway), how do we handle missing docs? By which I mean missing because we're not producing it, mostly due to lack of knowledge, some due to negligence, some due to lack of clear responsibility. On one hand, I'd like to preserve history. On the other hand, this can be unnecessary hassle if assessors see it.
+
+**Response.** "Missing documents" mixes two things: the fact (who held which position from when) and the evidence (the decree that should have appointed them). The fact is usually knowable without the decree: from payroll, PDDikti reports, minutes, letters the holder signed, and people's memory. So the history is recorded, and each fact states how it is supported: a decree, other evidence, or undocumented. Approximate dates are marked as such rather than invented to the day.
+
+Two lines are drawn. First, no document is created afterwards and dated in the past: that is forgery (KUHP Pasal 263), and far worse in front of an assessor than a gap. Where a formal basis is needed now (a current official never given a decree), a confirming decree is issued, dated on its issue date, confirming the appointment from its actual start. Second, the gaps are not hidden: the application lists facts without a decree, and the quality unit records the list as a finding with corrective action.
+
+On assessors: they do not browse this application; they see the evidence staged for each accreditation item, and the assessment window covers recent years, not the founding. Within the window, a documented gap with its corrective action shows the quality cycle working (find, fix, prevent); for an institution in its first accreditation cycle, a flawless record is less credible than a record of improvement.
+
+**Changed.** ORG-11a (basis of every fact, no default), ORG-11b (approximate dates), ORG-20a (facts without a decree as of a date). Q7 decided.
+
+**Lesson.** Missing records are a data-quality status to record, not something to hide or to fill in after the fact. The model gets one more attribute (basis), and the institution gets a list it can act on.

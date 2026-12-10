@@ -98,7 +98,10 @@ Each requirement has an ID used in tests and commit messages.
 ### Persons and holders
 
 - **ORG-10** A person has a name, academic titles before and after the name, and optional identifiers: institutional email (used for login later), NIDN, NUPTK. Nothing else personal is stored here; employment data belongs to HR.
-- **ORG-11** A holder record links a person to a position for a period, with a status: definitive, acting (*Pelaksana Tugas* / *Pejabat*), or daily acting (*Pelaksana Harian*). It may cite the decree it rests on, as text until the Decrees module exists.
+- **ORG-11** A holder record links a person to a position for a period, with a status: definitive, acting (*Pelaksana Tugas* / *Pejabat*), or daily acting (*Pelaksana Harian*).
+- **ORG-11a** Every fact with history (a unit's establishment, rename, move, dissolution; a position's establishment, move, abolition; a holding) states its basis, chosen explicitly with no default: a decree (cited as text until the Decrees module exists), other evidence (named: a PDDikti report, minutes, a signed letter), or undocumented (with a note on how the fact is known).
+  - *Acceptance:* saving a holding without choosing a basis is refused.
+- **ORG-11b** A date may be marked approximate when only the month or year is known. The best-known date is stored for period calculations; the marker shows that it is not exact.
 - **ORG-12** A single-seat position has at most one definitive or acting holder at any date.
   - *Acceptance:* entering a second definitive Ketua for an overlapping period is refused, naming the existing holder and period.
   - *Acceptance:* a daily acting holder may overlap the definitive holder (that is its purpose), but not another daily acting holder of the same position.
@@ -127,6 +130,8 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-19** Names as of a date, for other modules. Given a unit or position and a date, the module returns the name and code valid on that date. Modules that show documents (Register, Decrees, Activities) use it, so a document issued before a rename keeps showing the names it was issued under, in lists and searches as well as in its signed file.
   - *Acceptance:* a decree issued on 10 Jan 2027 by a section renamed on 1 Mar 2027 is listed in March with the section's old name.
 - **ORG-20** Removing a record is allowed only when it was entered by mistake: it was never in effect according to anything else in the application and nothing refers to it. Otherwise the user is directed to end its period instead.
+- **ORG-20a** Facts without a decree, as of a date: every unit, position, and holding in effect on that date whose basis is other evidence or undocumented. The quality unit uses the list to record a finding and its corrective action.
+  - *Acceptance:* a current holder recorded as undocumented appears in the list until a decree is cited as basis.
 
 ## Out of scope for this module
 
@@ -147,5 +152,5 @@ Each requirement has an ID used in tests and commit messages.
 | Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
 | Q6 | Does SILINCAH need to read units and holders through an API in this module, or later? | Adds an API and its contract to the scope | Later, with the Register module, when SILINCAH starts requesting numbers |
-| Q7 | How far back is history entered at go-live: from the founding of STMIK, from the current statute, or from the current office holders only? | Determines import effort and how far back date queries are meaningful | From the current statute and SOTK |
+| Q7 | ~~How far back is history entered at go-live?~~ | | Decided in review (R6): from the founding. Facts without a decree are recorded with their actual basis (ORG-11a, ORG-11b) and listed (ORG-20a); no document is created afterwards with a past date; where a formal basis is needed now, a confirming decree is issued, dated on its issue date, confirming the appointment from its actual start |
 | Q8 | Who enacts a change set: the administrator citing the signed decree, or an official in the application? | Adds an approval step, or not | The administrator, citing the signed decree. Officials approve by signing the decree, not by clicking in this application; later the Decrees module enacts the change set when the decree is signed |
