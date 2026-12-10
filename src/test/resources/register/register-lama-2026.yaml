@@ -1,0 +1,48 @@
+# Old-format register of December 2026 (PENOMORAN-NASKAH §9.1), invented subjects.
+register:
+  - jenis: SK
+    penerbit: KET
+    tahun: 2026
+    format: "{URUT}/SK-KET/STMIK-TZK/{BULAN}/{TAHUN}"
+    nomor:
+      - {urut: 1, tanggal: 2026-01-08, perihal: Keputusan contoh 1, status: dicadangkan}
+      - {urut: 2, tanggal: 2026-01-16, perihal: Keputusan contoh 2, status: dicadangkan}
+      - {urut: 3, tanggal: 2026-01-24, perihal: Keputusan contoh 3, status: dicadangkan}
+      - {urut: 4, tanggal: 2026-02-01, perihal: Keputusan contoh 4, status: dicadangkan}
+      - {urut: 5, tanggal: 2026-02-09, perihal: Keputusan contoh 5, status: dicadangkan}
+      - {urut: 6, tanggal: 2026-02-17, perihal: Keputusan contoh 6, status: dicadangkan}
+      - {urut: 7, tanggal: 2026-02-25, perihal: Keputusan contoh 7, status: dicadangkan}
+      - {urut: 8, tanggal: 2026-03-05, perihal: Keputusan contoh 8, status: dicadangkan}
+      - {urut: 9, tanggal: 2026-03-13, perihal: Keputusan contoh 9, status: dicadangkan}
+      - {urut: 10, tanggal: 2026-03-21, perihal: Keputusan contoh 10, status: dicadangkan}
+      - {urut: 11, tanggal: 2026-03-29, perihal: Keputusan contoh 11, status: dicadangkan}
+      - {urut: 12, tanggal: 2026-04-06, perihal: Keputusan contoh 12, status: dicadangkan}
+      - {urut: 13, tanggal: 2026-04-14, perihal: Keputusan contoh 13, status: dicadangkan}
+      - {urut: 14, tanggal: 2026-04-22, perihal: Keputusan contoh 14, status: dicadangkan}
+      - {urut: 15, tanggal: 2026-04-30, perihal: Keputusan contoh 15, status: dicadangkan}
+      - {urut: 16, tanggal: 2026-05-08, perihal: Keputusan contoh 16, status: dicadangkan}
+      - {urut: 17, tanggal: 2026-05-16, perihal: Keputusan contoh 17, status: dicadangkan}
+      - {urut: 18, tanggal: 2026-05-24, perihal: Keputusan contoh 18, status: dicadangkan}
+      - {urut: 19, tanggal: 2026-06-01, perihal: Keputusan contoh 19, status: dicadangkan}
+      - {urut: 20, tanggal: 2026-06-09, perihal: Keputusan contoh 20, status: dicadangkan}
+      - {urut: 21, tanggal: 2026-06-17, perihal: Keputusan contoh 21, status: dicadangkan}
+      - {urut: 22, tanggal: 2026-06-25, perihal: Keputusan contoh 22, status: dicadangkan}
+      - {urut: 23, tanggal: 2026-07-03, perihal: Keputusan contoh 23, status: dicadangkan}
+      - {urut: 24, tanggal: 2026-07-11, perihal: Keputusan contoh 24, status: dicadangkan}
+      - {urut: 25, tanggal: 2026-07-19, perihal: Keputusan contoh 25, status: dicadangkan}
+      - {urut: 26, tanggal: 2026-07-27, perihal: Keputusan contoh 26, status: dicadangkan}
+      - {urut: 27, tanggal: 2026-08-04, perihal: Keputusan contoh 27, status: dicadangkan}
+      - {urut: 28, tanggal: 2026-08-12, perihal: Keputusan contoh 28, status: dicadangkan}
+      - {urut: 29, tanggal: 2026-08-20, perihal: Keputusan contoh 29, status: dicadangkan}
+      - {urut: 30, tanggal: 2026-08-28, perihal: Keputusan contoh 30, status: dicadangkan}
+      - {urut: 31, tanggal: 2026-09-05, perihal: Keputusan contoh 31, status: dicadangkan}
+      - {urut: 32, tanggal: 2026-09-13, perihal: Keputusan contoh 32, status: dicadangkan}
+      - {urut: 33, tanggal: 2026-09-21, perihal: Keputusan contoh 33, status: dicadangkan}
+      - {urut: 34, tanggal: 2026-09-29, perihal: Keputusan contoh 34, status: dicadangkan}
+      - {urut: 35, tanggal: 2026-10-07, perihal: Keputusan contoh 35, status: dicadangkan}
+      - {urut: 36, tanggal: 2026-10-15, perihal: Keputusan contoh 36, status: dicadangkan}
+      - {urut: 37, tanggal: 2026-10-23, perihal: Keputusan contoh 37, status: dicadangkan}
+      - {urut: 38, tanggal: 2026-10-31, perihal: Keputusan contoh 38, status: dicadangkan}
+      - {urut: 39, tanggal: 2026-11-08, perihal: Keputusan contoh 39, status: dicadangkan}
+      - {urut: 40, tanggal: 2026-11-16, perihal: Keputusan contoh 40, status: dicadangkan}
+      - {urut: 41, tanggal: 2026-11-24, perihal: Keputusan contoh 41, status: dicadangkan}

@@ -1,0 +1,9 @@
+# Numbers given by hand before the module went live (review R1), invented.
+register:
+  - jenis: SK
+    penerbit: KET
+    tahun: 2027
+    nomor:
+      - {urut: 1, klas: AK, tanggal: 2027-01-04, perihal: Penetapan kalender akademik semester genap, status: dicadangkan}
+      - {urut: 2, klas: KP, tanggal: 2027-01-06, perihal: Pengangkatan dosen tetap, status: dicadangkan}
+      - {urut: 3, klas: TK, tanggal: 2027-01-07, perihal: Pembentukan panitia, status: batal, alasan_batal: Tidak jadi ditandatangani}

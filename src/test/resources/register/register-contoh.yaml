@@ -1,0 +1,68 @@
+# Code lists of PENOMORAN-NASKAH §3 with issuers mapped to the positions of the fabricated
+# history (organisasi/sejarah-contoh.yaml), for tests and the manual. Every field is required
+# except where a section says otherwise; there are no defaults (ImporRegister).
+jenis:
+  - {kode: SK, nama: Keputusan, semua_penerbit: false, mulai: 2026-12-01}
+  - {kode: PER, nama: Peraturan, semua_penerbit: false, mulai: 2026-12-01}
+  - {kode: SE, nama: Surat Edaran, semua_penerbit: false, mulai: 2026-12-01}
+  - {kode: ST, nama: Surat Tugas, semua_penerbit: false, mulai: 2026-12-01}
+  - {kode: S, nama: Surat Dinas, semua_penerbit: true, mulai: 2026-12-01}
+  - {kode: BA, nama: Berita Acara, semua_penerbit: true, mulai: 2026-12-01}
+  - {kode: ND, nama: Nota Dinas, semua_penerbit: true, mulai: 2026-12-01}
+  - {kode: MEMO, nama: Memo, semua_penerbit: true, mulai: 2026-12-01}
+klasifikasi:
+  - {kode: TK, nama: Tata kelola, mulai: 2026-12-01}
+  - {kode: AK, nama: Akademik, mulai: 2026-12-01}
+  - {kode: KM, nama: Kemahasiswaan, mulai: 2026-12-01}
+  - {kode: KP, nama: Kepegawaian, mulai: 2026-12-01}
+  - {kode: PM, nama: Penjaminan mutu, mulai: 2026-12-01}
+  - {kode: PP, nama: Penelitian dan PkM, mulai: 2026-12-01}
+  - {kode: KS, nama: Kerjasama, mulai: 2026-12-01}
+  - {kode: KU, nama: Keuangan, mulai: 2026-12-01}
+  - {kode: SP, nama: Sarana dan prasarana, mulai: 2026-12-01}
+  - {kode: HM, nama: Kehumasan, mulai: 2026-12-01}
+subjenis:
+  - {kode: undangan, nama: Undangan, mulai: 2026-12-01}
+  - {kode: keterangan, nama: Keterangan, mulai: 2026-12-01}
+  - {kode: pengantar, nama: Pengantar, mulai: 2026-12-01}
+  - {kode: permohonan, nama: Permohonan, mulai: 2026-12-01}
+  - {kode: pemberitahuan, nama: Pemberitahuan, mulai: 2026-12-01}
+  - {kode: ralat, nama: Ralat, mulai: 2026-12-01}
+jenis_dokumen:
+  - {kode: KEB, nama: Kebijakan, mulai: 2026-12-01}
+  - {kode: MAN, nama: Manual, mulai: 2026-12-01}
+  - {kode: STD, nama: Standar, mulai: 2026-12-01}
+  - {kode: PED, nama: Pedoman, mulai: 2026-12-01}
+  - {kode: SOP, nama: Standar Operasional Prosedur, mulai: 2026-12-01}
+  - {kode: IK, nama: Instruksi Kerja, mulai: 2026-12-01}
+  - {kode: FM, nama: Formulir, mulai: 2026-12-01}
+penerbit:
+  - {kode: KET, jabatan: KETUA, mulai: 2026-12-01}
+  - {kode: SEN, jabatan: KETUA-SENAT, mulai: 2026-12-01}
+  - {kode: WK1, jabatan: WK1, mulai: 2026-12-01}
+  - {kode: WK2, jabatan: WK2, mulai: 2026-12-01}
+  - {kode: SI, jabatan: KPS-SI, mulai: 2026-12-01}
+  - {kode: TI, jabatan: KPS-TI, mulai: 2026-12-01}
+  - {kode: LPM, jabatan: KEPALA-LPM, mulai: 2026-12-01}
+  - {kode: LPPM, jabatan: KEPALA-LPPM, mulai: 2026-12-01}
+  - {kode: AAK, jabatan: KABAG-AAK, mulai: 2026-12-01}
+  - {kode: AUK, jabatan: KABAG-AUK, mulai: 2026-12-01}
+  - {kode: SDM, jabatan: KABAG-SDM, mulai: 2026-12-01}
+  - {kode: APK, jabatan: KABAG-APK, mulai: 2026-12-01}
+  - {kode: PUS, jabatan: KABAG-PERPUS, mulai: 2026-12-01}
+  - {kode: LAB, jabatan: KABAG-LAB, mulai: 2026-12-01}
+izin:
+  - {jenis: SK, penerbit: [KET, SEN]}
+  - {jenis: PER, penerbit: [KET]}
+  - {jenis: SE, penerbit: [KET, WK1, WK2]}
+  - {jenis: ST, penerbit: [KET, WK1, WK2]}
+# Review R2: every register here, except those SILINCAH numbers until it calls the API.
+pengelola:
+  - {jenis: SK, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: PER, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: SE, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: ST, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: S, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: BA, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: ND, pengelola: aplikasi, mulai: 2026-12-01}
+  - {jenis: MEMO, pengelola: silincah, mulai: 2026-12-01, keterangan: "Masa peralihan sampai SILINCAH memanggil API"}

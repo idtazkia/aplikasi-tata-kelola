@@ -1,0 +1,8 @@
+# A hand-kept list with a gap at 002, which the import refuses.
+register:
+  - jenis: SK
+    penerbit: SEN
+    tahun: 2027
+    nomor:
+      - {urut: 1, klas: AK, tanggal: 2027-01-04, perihal: Yudisium, status: dicadangkan}
+      - {urut: 3, klas: AK, tanggal: 2027-01-06, perihal: Kelulusan, status: dicadangkan}

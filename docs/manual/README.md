@@ -9,6 +9,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, memblokir akses, jejak audit | Administrator sistem |
 | [Perubahan Struktur](04-perubahan.md) | Menyusun perubahan dari SK, mengajukan, mencatat putusan yayasan, rute persetujuan | Administrator data organisasi |
 | [Persetujuan Perubahan](05-persetujuan.md) | Tugas persetujuan, menyetujui, mengembalikan, menolak, pemberitahuan | Pejabat pada rute persetujuan |
+| [Register Naskah](06-register.md) | Mencari nomor, mengalokasikan, melampirkan berkas, membatalkan, nomor SILINCAH, naskah masuk, dokumen terkendali, kode register | Semua pegawai (mencari); administrator data organisasi |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 
@@ -16,9 +17,9 @@ Bab impor sejarah dan koreksi salah input untuk administrator data organisasi be
 
 | Peran | Wewenang |
 |---|---|
-| Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Melihat data pribadinya sendiri |
+| Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Mencari nomor naskah dan dokumen terkendali. Melihat data pribadinya sendiri |
 | Pejabat pada rute persetujuan | Mengusulkan, mempertimbangkan, atau memutuskan perubahan sesuai jabatan yang dijalankan hari ini. Wewenang ini mengikuti pemegang jabatan, tanpa pemberian peran |
-| Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Melihat data pribadi semua pegawai |
+| Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Mengalokasikan dan mencatat nomor naskah, mengelola kode register. Melihat data pribadi semua pegawai |
 | Administrator sistem | Memberi dan mencabut peran, memblokir akses, membaca jejak audit |
 
 Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi kiri dikelompokkan per bagian aplikasi; kelompok **Data organisasi** dan **Sistem** hanya tampil untuk pemegang peran administrator yang bersangkutan.

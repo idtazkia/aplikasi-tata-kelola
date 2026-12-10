@@ -5,6 +5,12 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import id.ac.tazkia.tatakelola.DataUji;
+import id.ac.tazkia.tatakelola.JamUji;
+import id.ac.tazkia.tatakelola.register.ImporRegister;
+import id.ac.tazkia.tatakelola.register.LayananAgenda;
+import id.ac.tazkia.tatakelola.register.LayananRegister;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
@@ -53,6 +59,12 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananPerubahan perubahan;
     @Autowired
     LayananPersetujuan persetujuan;
+    @Autowired
+    ImporRegister imporRegister;
+    @Autowired
+    LayananRegister register;
+    @Autowired
+    LayananAgenda agenda;
 
     ImporSejarah.Hasil h;
 
@@ -191,6 +203,55 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/pemberitahuan"));
         manualScreenshot("persetujuan/pemberitahuan");
+    }
+
+    @Test
+    void register() throws IOException {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 10, 9, 0));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        // Signing in creates her account; the numbers below are then allocated under it.
+        masuk("wati@contoh.invalid");
+        UUID wati = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("wati"));
+        UUID kurikulum = Pelaku.sebagai(wati, () -> {
+            UUID id = register.alokasi(new LayananRegister.Permintaan("SK", "KET", "AK", null, LocalDate.of(2027, 1, 10),
+                "Penetapan kurikulum Program Studi Sistem Informasi 2024", "keputusan/2027/sk-kurikulum-si", null));
+            register.lampirkan(id, "sk-kurikulum-si.pdf", "%PDF-1.4\n%%EOF\n".getBytes(StandardCharsets.US_ASCII));
+            register.alokasi(new LayananRegister.Permintaan("SK", "KET", "KP", null, LocalDate.of(2027, 1, 10),
+                "Pengangkatan dosen tetap Program Studi Teknik Informatika", null, null));
+            register.alokasi(new LayananRegister.Permintaan("S", "SI", "AK", "undangan", LocalDate.of(2027, 1, 10),
+                "Undangan rapat dosen awal semester", null, null));
+            agenda.catatMasuk(new LayananAgenda.Masuk("012/SK-YTC/I/2027", "Yayasan Tazkia Cendekia", LocalDate.of(2027, 1, 8),
+                LocalDate.of(2027, 1, 10), "Penetapan RKAT 2027", null));
+            agenda.dokumenBaru("SOP", "PM", "SOP Audit Mutu Internal", id);
+            return id;
+        });
+
+        page.navigate(url("/register/alokasi"));
+        page.getByLabel("Jenis naskah").selectOption("SK");
+        page.getByLabel("Penerbit").selectOption("KET");
+        page.getByLabel("Klasifikasi").selectOption("TK");
+        page.getByLabel("Perihal").fill("Pembentukan panitia penerimaan mahasiswa baru 2027");
+        klik("Pratinjau");
+        assertThat(page.getByText("003/SK-KET/TK/STMIK-TZK/2027")).isVisible();
+        manualScreenshot("register/alokasi");
+
+        page.navigate(url("/register/nomor/" + kurikulum));
+        manualScreenshot("register/nomor");
+
+        page.navigate(url("/register?teks=&cari=1"));
+        manualScreenshot("register/cari");
+
+        page.navigate(url("/register/kode"));
+        manualScreenshot("register/kode");
+
+        page.navigate(url("/register/masuk"));
+        manualScreenshot("register/masuk");
+
+        page.navigate(url("/register/dokumen"));
+        manualScreenshot("register/dokumen");
     }
 
     /** The holder approves their step through the service, as they would in their own browser. */
