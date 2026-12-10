@@ -1,6 +1,6 @@
 # Module 2: Access — requirements
 
-Status: **draft for review, 10 Dec 2026.** Questions for the product owner are at the end; the review is recorded in `review.md` as it happens, as in Module 1. One requirement arrived while the draft was being written (assessors do not sign in, `review.md` R1) and is already reflected here.
+Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review.md`: one requirement arrived while the draft was being written (assessors do not sign in, R1), and every proposed answer to the questions at the end was accepted (R2).
 
 ## Sources
 
@@ -46,15 +46,15 @@ The institution's Google Workspace is shared with another institution of the sam
 - **ACC-03** A refused sign-in shows the reason in terms the user can act on (not an employee of this institution, email not verified, domain not allowed) and is recorded in the audit trail with the reason. It never reveals whether another person's email is recorded.
 - **ACC-04** On the first admitted sign-in the account is linked to Google's stable subject identifier. Later sign-ins are matched by subject, so a changed email in Google does not lose the account; a mismatch between subject and recorded email is refused and recorded until an administrator resolves it.
 - **ACC-05** A person who is no longer an employee, or whose record is removed, cannot sign in, and their open sessions end at their next request.
-- **ACC-06** Sessions end after a period of inactivity and at an absolute maximum length (Q4). Signing out ends the session in the application; it does not sign the user out of Google.
+- **ACC-06** Sessions end after 30 minutes of inactivity and 12 hours after sign-in, whichever comes first (Q4). Signing out ends the session in the application; it does not sign the user out of Google.
 
 ### What a user may do
 
 - **ACC-10** What a user may do is decided on every request, from the user's roles and the positions they hold **on that day** (Module 1, ORG-16). Rights follow a change of positions without signing in again.
-- **ACC-11** A Plt has the authority of the position they fill. A Plh has the authority of the position during the absence they cover (ORG-12b), limited by the acting policy where it restricts them (ORG-12d, enforced by the modules that issue documents). Whether the absent holder keeps the authority during the absence: Q1.
-- **ACC-12** Roles are granted and revoked by a system administrator, with a reason, and keep their history (who held the role, from when to when, granted by whom). A role is not removed from the record when revoked (ADR-0005).
+- **ACC-11** A Plt has the authority of the position they fill. A Plh has the authority of the position during the absence they cover (ORG-12b), limited by the acting policy where it restricts them (ORG-12d, enforced by the modules that issue documents). The absent holder does not exercise the position's authority during the absence (Q1).
+- **ACC-12** Two roles exist at first: administrator of organization data and system administrator (Q2); later modules add their own. Roles are granted and revoked by a system administrator, with a reason, and keep their history (who held the role, from when to when, granted by whom). A role is not removed from the record when revoked (ADR-0005).
 - **ACC-13** Every employee who can sign in may read the organization structure, positions, and holders, now and on past dates (Module 1 actors: "any staff member").
-- **ACC-14** Personal data beyond name, titles, and office email (mobile phone, NIP, NIDN) is shown only to roles that need it (Q3).
+- **ACC-14** Personal data beyond name, titles, and office email (mobile phone, NIP, NIDN) is shown only to the person themselves and the administrator of organization data; HR joins when the institution has an HR application (Q3).
 - **ACC-15** The first system administrator is named in the installation's configuration, since no one could grant the role otherwise. Every later grant goes through the application.
 - **ACC-16** A user who holds several positions acts in one capacity at a time where the capacity is recorded (an approval step records "as Ketua" or "as Plh Ketua"); the application asks which when more than one applies.
 
@@ -64,7 +64,7 @@ The institution's Google Workspace is shared with another institution of the sam
 - **ACC-21** Every change set step, enactment, correction (ORG-27), removal, and role grant records the person and the capacity they acted in.
 - **ACC-22** Sign-ins, refused sign-ins, and sign-outs are recorded with time and reason.
 - **ACC-23** The audit trail is append-only: no page or service edits or deletes it.
-- **ACC-24** Viewing personal data of another person is recorded (Q5).
+- **ACC-24** Viewing the fields of ACC-14 for another person is recorded (Q5).
 
 ### Security of the pages
 
@@ -88,10 +88,10 @@ The institution's Google Workspace is shared with another institution of the sam
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | While a Plh stands in, does the absent holder keep the position's authority (e.g. approve a change set from abroad)? | Two people could approve the same step in one capacity | No: during a recorded absence the authority passes to the Plh; the holder's other positions are unaffected |
-| Q2 | Which roles are needed now? | Each role is a set of pages and actions to test | Two: administrator of organization data, system administrator. Others are added by the modules that need them |
-| Q3 | Who sees mobile phone, NIP, and NIDN of other people? | UU 27/2022: data minimisation | The person themselves, the administrator of organization data, and (later) HR; everyone else sees name, titles, office email |
-| Q4 | Inactivity timeout and maximum session length? | Shared office computers | 30 minutes inactive, 12 hours maximum |
-| Q5 | Should viewing another person's personal data be recorded? | UU 27/2022 accountability; cost is a log entry per view | Yes, for the fields of Q3 only |
-| Q6 | Second factor at sign-in? | Tawqi requires a code per signing action; this application approves structure and personnel changes | Not now: rely on Google Workspace's own 2-step verification, which the workspace administrator can enforce; revisit before the first deployment |
-| Q7 | Is the domain allow-list one domain or several? | The workspace may hold aliases | Configured per installation; no default value |
+| Q1 | ~~While a Plh stands in, does the absent holder keep the position's authority (e.g. approve a change set from abroad)?~~ | | Decided in review (R2): no; during a recorded absence the authority passes to the Plh, and the holder's other positions are unaffected (ACC-11) |
+| Q2 | ~~Which roles are needed now?~~ | | Decided in review (R2): two roles, administrator of organization data and system administrator; later modules add their own (ACC-12) |
+| Q3 | ~~Who sees mobile phone, NIP, and NIDN of other people?~~ | | Decided in review (R2): the person themselves, the administrator of organization data, and later HR; everyone else sees name, titles, office email (ACC-14) |
+| Q4 | ~~Inactivity timeout and maximum session length?~~ | | Decided in review (R2): 30 minutes inactive, 12 hours maximum (ACC-06) |
+| Q5 | ~~Should viewing another person's personal data be recorded?~~ | | Decided in review (R2): yes, for the fields of Q3 only (ACC-24) |
+| Q6 | ~~Second factor at sign-in?~~ | | Decided in review (R2): not now; Google Workspace's 2-step verification, enforced by the workspace administrator; revisited before the first deployment |
+| Q7 | ~~Is the domain allow-list one domain or several?~~ | | Decided in review (R2): configured per installation, one or more domains, no default value (ACC-02) |
