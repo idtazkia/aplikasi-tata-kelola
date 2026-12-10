@@ -128,3 +128,19 @@ Three options were offered: record reporting lines now as a second relation with
 **Changed.** ORG-08 (reporting line between positions, with history, changed through change sets, no cycles), ORG-08a (org chart drawn from it; no other function depends on it yet). Change items include changing a reporting line. Q3 decided.
 
 **Lesson.** Two relations that look alike (contained in, reports to) are often merged in a first model because the org chart seems to show one tree. Checking the model against a real case (SOTK Pasal 7) shows they diverge. Keeping both costs one more table; merging them would make one of the two questions unanswerable.
+
+## R11. The Foundation in the tree
+
+> Explain the consequences of options for Q5
+
+**Response.** Three options, compared by their effect on requirements already decided rather than on the tree alone: (1) the Foundation outside, named only on decrees; (2) one Foundation unit at the root, holding only the positions that act on the institution; (3) the Foundation's whole structure.
+
+Option 1 leaves the Ketua's reporting line (Q3) and the last approval step (Q8) pointing at nothing, each needing an exception, and the Foundation's signatory becomes free text that drifts between decrees. Option 3 records a structure the institution does not own and learns about late. Option 2 matches the SOTK, which lists the Foundation first in the structure (Pasal 6), and makes the Foundation step an ordinary step on a position. It brings one new requirement: the institution cannot approve the Foundation's own appointments, only record them, so those facts need a record-only route.
+
+The analyst's first proposal had been option 1; the comparison against later decisions changed it to option 2.
+
+> Yes option 2. Option 1 will lead to dangling record. Option 3 is too invasive, we might need to create app user for Yayasan, and their PICs are not known to be responsive.
+
+**Changed.** ORG-02 (governing body at the root), ORG-02a (Foundation unit, positions that act on the institution only), ORG-25g (record-only route). Q5 decided; the same reasons (no accounts for the Foundation, unresponsive contacts) decided Q9: the administrator records the Foundation's signed decree as its decision step.
+
+**Lesson.** An early proposal can be right when made and wrong later: Q5 was proposed before Q3 and Q8 were decided, and those decisions changed the answer. Open questions should be re-checked against each new decision, not answered in the order they were listed. The reviewer's reasons add what the document could not know: how responsive the people behind an option are, which decides whether a design that depends on them will work.

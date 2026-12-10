@@ -65,12 +65,13 @@ Each requirement has an ID used in tests and commit messages.
 ### Unit types
 
 - **ORG-01** Unit types are maintained as data (done in Module 0).
-- **ORG-02** For each unit type, the types it may sit under are maintained as data. The institution type sits under nothing.
+- **ORG-02** For each unit type, the types it may sit under are maintained as data. The governing body type (the Foundation, *Yayasan*) sits under nothing; the institution sits under it.
   - *Acceptance:* with rules "prodi under institusi" and "prodi under fakultas", placing a study program under a section (*bagian*) is refused with a message naming both types.
   - *Acceptance:* adding the type *fakultas* and its rules requires no schema change (quality attribute: change of structure without migration).
 
 ### Units and the structure over time
 
+- **ORG-02a** The Foundation is one unit at the root of the tree, holding only the positions that act on the institution (the chair of the Foundation, who signs appointments and receives the Ketua's accountability). Its internal structure (patrons, board, supervisors) is not recorded (Q5).
 - **ORG-03** A unit has a code, a name, a type, and a validity period (established on, dissolved on).
 - **ORG-04** A unit sits under one parent unit at any date. The parent link has its own validity period, so a unit can move.
   - *Acceptance:* a study program sits under the institution until 31 Dec 2027 and under a new faculty from 1 Jan 2028. The structure on 1 Jun 2027 shows it under the institution; on 1 Jun 2028, under the faculty.
@@ -130,6 +131,8 @@ Each requirement has an ID used in tests and commit messages.
 - **ORG-25d** Every step records who acted, in which capacity, when, the decision (approve, return, reject), and a note; return and reject require a note. The proposer cannot perform an approval step on their own change set.
 - **ORG-25e** A submitted change set cannot be edited. Editing requires returning it to draft, after which approval starts again from the first step.
 - **ORG-25f** The persons due to act on a step are notified, and so is the proposer when the change set is returned, rejected, approved, or enacted.
+- **ORG-25g** Facts the institution does not decide follow a record-only route: the change set is drafted, checked, and enacted by the administrator with its basis cited (the Foundation's deed or decision), without approval steps. It applies to the Foundation's own unit and positions, such as a new chair of the Foundation.
+  - *Acceptance:* a change set appointing a new chair of the Foundation, citing the Foundation's deed, is enacted without approval steps; a change set that also renames an institution unit is refused on the record-only route.
 - **ORG-26** Every change to a unit or position links to the change set that made it, so its history shows why and on what basis it changed.
 - **ORG-27** Correction is a separate action, not the default edit. It requires a reason and first shows what refers to the value being corrected (for a name: the documents issued under it). It is recorded with the value before and after.
 - **ORG-28** Unit types are reference data and keep plain editing (Module 0); a type is not printed on documents. A type used by any unit cannot be deleted.
@@ -163,9 +166,9 @@ Each requirement has an ID used in tests and commit messages.
 | Q2 | ~~Is the two-term limit refused, or reported?~~ | | Decided in review (R9): reported as a warning, not refused |
 | Q3 | ~~Is the reporting line needed in this module?~~ | | Decided in review (R10): recorded now as a relation between positions with history, shown in the org chart only (ORG-08, ORG-08a) |
 | Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |
-| Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
+| Q5 | ~~Is the Foundation a unit in this tree?~~ | | Decided in review (R11): one Foundation unit at the root with only the positions that act on the institution (ORG-02a); its own facts follow a record-only route (ORG-25g) |
 | Q6 | ~~Does SILINCAH need an API in this module?~~ | | Decided in review (R8): the API this application offers is deferred to the integration phase, which defines one structure for SILINCAH, Tawqi, and the other consumers. Calling other applications' published APIs is not deferred |
 | Q7 | ~~How far back is history entered at go-live?~~ | | Decided in review (R6): from the founding. Facts without a decree are recorded with their actual basis (ORG-11a, ORG-11b) and listed (ORG-20a); no document is created afterwards with a past date; where a formal basis is needed now, a confirming decree is issued, dated on its issue date, confirming the appointment from its actual start |
 | Q8 | ~~Who enacts a change set?~~ | | Decided in review (R7): enactment follows formal approval in the application (ORG-25a to ORG-25f). Approval steps need user identity, so they are built after the Access module |
-| Q9 | *Raised by the answer to Q8 (see review R7).* How does the Foundation act in the approval: an account for its official in this application, or the administrator recording the Foundation's decree as the decision step? | The Foundation is outside the institution (see Q5); an account means giving an external body access | The administrator records the Foundation's decree as the decision, citing it; an account for the Foundation can be added later without changing the route |
+| Q9 | ~~*Raised by the answer to Q8 (see review R7).* How does the Foundation act in the approval?~~ | | Decided in review (R11): the administrator records the Foundation's signed decree as the decision step, acting on behalf of the chair of the Foundation; the Foundation has no accounts |
 | Q10 | *Raised by reading Tawqi's API for R8.* Tawqi keeps its own positions and holders in term (`GET /positions`), the same facts this module records. Which is the source, and how do they stay in agreement? | Two records of who holds a position will diverge; a signature by a holder this module does not recognise, or the reverse | This module is the source. Until Decrees exists, holders are entered in both and compared by a report; Module 4 decides whether issuing an appointment decree updates Tawqi |
