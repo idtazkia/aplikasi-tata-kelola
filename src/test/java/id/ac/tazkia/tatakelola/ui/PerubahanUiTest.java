@@ -122,7 +122,7 @@ class PerubahanUiTest extends SejarahUiTestBase {
         page.onceDialog(d -> d.accept());
         page.getByText("Tarik draf").click();
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Draf ditarik");
-        assertThat(page.locator("dl.data")).containsText("ditarik");
+        assertThat(page.locator("dl.data")).containsText("Ditarik");
         assertThat(page.getByLabel("Tambah butir")).hasCount(0);
     }
 

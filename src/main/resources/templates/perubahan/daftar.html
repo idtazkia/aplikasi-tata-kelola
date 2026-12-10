@@ -15,9 +15,9 @@
         <tr th:each="r : ${daftar}">
             <td th:text="${@tgl.format(r.tanggalBerlaku(), r.presisiTanggal())}"></td>
             <td><a th:href="@{/perubahan/{id}(id=${r.id()})}" th:text="${r.judul()}">Judul</a></td>
-            <td th:text="${r.jenisDasar()}"></td>
-            <td th:text="${r.rute()}"></td>
-            <td><span class="status" th:classappend="${r.status()}" th:text="${r.status()}"></span></td>
+            <td th:text="${@label.dasar(r.jenisDasar())}"></td>
+            <td th:text="${@label.rute(r.rute())}"></td>
+            <td><span class="status" th:classappend="${r.status()}" th:text="${@label.statusPerubahan(r.status())}"></span></td>
             <td th:text="${r.jumlahItem()}"></td>
         </tr>
         </tbody>

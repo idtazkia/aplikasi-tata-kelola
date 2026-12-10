@@ -8,10 +8,10 @@
 <div layout:fragment="isi">
     <h1 th:text="${p.judul()}">Perubahan</h1>
     <dl class="data">
-        <dt>Status</dt><dd><span class="status" th:classappend="${status}" th:text="${status}"></span></dd>
+        <dt>Status</dt><dd><span class="status" th:classappend="${status}" th:text="${@label.statusPerubahan(status)}"></span></dd>
         <dt>Berlaku</dt><dd th:text="${@tgl.format(p.tanggalBerlaku(), p.presisiTanggal())}"></dd>
-        <dt>Dasar</dt><dd th:text="|${p.jenisDasar()}: ${p.keteranganDasar()}|"></dd>
-        <dt>Rute</dt><dd th:text="${p.rute()}"></dd>
+        <dt>Dasar</dt><dd th:text="|${@label.dasar(p.jenisDasar())}: ${p.keteranganDasar()}|"></dd>
+        <dt>Rute</dt><dd th:text="${@label.rute(p.rute())}"></dd>
     </dl>
 
     <h2>Butir</h2>

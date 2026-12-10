@@ -8,7 +8,7 @@
 <div layout:fragment="isi">
     <h1 th:text="${orang.nama()}">Nama</h1>
     <dl class="data">
-        <dt>Jenis</dt><dd th:text="${orang.jenis()}"></dd>
+        <dt>Jenis</dt><dd th:text="${@label.jenisOrang(orang.jenis())}"></dd>
         <th:block th:if="${dataPribadi}">
             <dt>NIP</dt><dd th:text="${orang.nip()} ?: '—'"></dd>
             <dt>NIDN</dt><dd th:text="${orang.nidn()} ?: '—'"></dd>
@@ -29,7 +29,7 @@
             <td th:text="${r.status()}"></td>
             <td th:text="${@tgl.format(r.mulai(), r.presisi())}"></td>
             <td th:text="${r.sampai() == null} ? 'sekarang' : ${@tgl.hari(r.sampai())}"></td>
-            <td th:text="${r.jenisDasar()}"></td>
+            <td th:text="${@label.dasar(r.jenisDasar())}"></td>
         </tr>
         </tbody>
     </table>

@@ -25,9 +25,9 @@
         <thead><tr><th>Peran</th><th>Diberikan</th><th>Dicabut</th><th></th></tr></thead>
         <tbody>
         <tr th:each="h : ${hibah}">
-            <td th:text="${namaPeran.get(h.peran())}"></td>
-            <td th:text="|${#temporals.format(h.diberikanPada(), 'd MMM yyyy HH:mm')} oleh ${h.diberikanOleh()}: ${h.alasanBeri()}|"></td>
-            <td th:text="${h.dicabutPada() == null} ? '' : |${#temporals.format(h.dicabutPada(), 'd MMM yyyy HH:mm')} oleh ${h.dicabutOleh()}: ${h.alasanCabut()}|"></td>
+            <td th:text="${@label.peran(h.peran())}"></td>
+            <td th:text="|${@tgl.waktu(h.diberikanPada())} oleh ${h.diberikanOleh()}: ${h.alasanBeri()}|"></td>
+            <td th:text="${h.dicabutPada() == null} ? '' : |${@tgl.waktu(h.dicabutPada())} oleh ${h.dicabutOleh()}: ${h.alasanCabut()}|"></td>
             <td>
                 <form th:if="${h.dicabutPada() == null}" class="sebaris" method="post"
                       th:action="@{/akses/orang/{id}/peran/{h}/cabut(id=${orang.id()},h=${h.id()})}">
@@ -53,8 +53,8 @@
         <thead><tr><th>Diblokir</th><th>Dibuka</th><th></th></tr></thead>
         <tbody>
         <tr th:each="b : ${blokir}">
-            <td th:text="|${#temporals.format(b.dari(), 'd MMM yyyy HH:mm')} oleh ${b.oleh()}: ${b.alasan()}|"></td>
-            <td th:text="${b.sampai() == null} ? '' : |${#temporals.format(b.sampai(), 'd MMM yyyy HH:mm')} oleh ${b.dibukaOleh()}: ${b.alasanBuka()}|"></td>
+            <td th:text="|${@tgl.waktu(b.dari())} oleh ${b.oleh()}: ${b.alasan()}|"></td>
+            <td th:text="${b.sampai() == null} ? '' : |${@tgl.waktu(b.sampai())} oleh ${b.dibukaOleh()}: ${b.alasanBuka()}|"></td>
             <td>
                 <form th:if="${b.sampai() == null}" class="sebaris" method="post"
                       th:action="@{/akses/orang/{id}/blokir/{b}/buka(id=${orang.id()},b=${b.id()})}">

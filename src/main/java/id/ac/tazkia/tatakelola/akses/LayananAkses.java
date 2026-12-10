@@ -1,13 +1,13 @@
 package id.ac.tazkia.tatakelola.akses;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.dao.DataAccessException;
@@ -23,9 +23,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class LayananAkses {
 
-    static final Map<String, String> NAMA_PERAN = Map.of(
-        Peran.ADMIN_ORGANISASI, "administrator data organisasi",
-        Peran.ADMIN_SISTEM, "administrator sistem");
+    /** A role's name inside a sentence of the audit trail. */
+    static String namaPeran(String peran) {
+        return Label.PERAN.get(peran).toLowerCase(java.util.Locale.ROOT);
+    }
 
     private final JdbcClient db;
     private final TransactionTemplate transaksi;
@@ -48,7 +49,7 @@ public class LayananAkses {
                     values (?, ?, ?, ?, ?, ?)""")
                 .params(id, orang, peran, OffsetDateTime.now(jam), Pelaku.wajib(), alasan).update();
             jejak.catat("beri_peran", Peran.ADMIN_SISTEM, "peran_orang", id,
-                "Memberi peran " + NAMA_PERAN.get(peran) + " kepada " + nama + ". Alasan: " + alasan);
+                "Memberi peran " + namaPeran(peran) + " kepada " + nama + ". Alasan: " + alasan);
             return id;
         });
     }

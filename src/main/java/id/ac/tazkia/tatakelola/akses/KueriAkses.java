@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.akses;
 
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -78,14 +79,19 @@ public class KueriAkses {
             .params(orang, tanggal).query(JabatanBerwenang.class).list();
     }
 
+    /** Employees with their current roles, named for display ({@code peran}: comma-separated names). */
     public List<PegawaiAkses> pegawai() {
         return db.sql("""
                 select o.id, o.nama, o.email,
-                       coalesce((select string_agg(p.peran, ', ' order by p.peran) from peran_orang p
+                       coalesce((select string_agg(p.peran, ',' order by p.peran) from peran_orang p
                                  where p.orang_id = o.id and p.dicabut_pada is null), '') as peran,
                        exists (select 1 from blokir_masuk b where b.orang_id = o.id and b.sampai is null) as diblokir
                 from orang o where o.jenis = 'pegawai' order by o.nama""")
-            .query(PegawaiAkses.class).list();
+            .query(PegawaiAkses.class).list().stream()
+            .map(p -> new PegawaiAkses(p.id(), p.nama(), p.email(), p.peran().isEmpty() ? ""
+                : java.util.Arrays.stream(p.peran().split(",")).map(Label.PERAN::get)
+                    .collect(java.util.stream.Collectors.joining(", ")), p.diblokir()))
+            .toList();
     }
 
     public java.util.Optional<Orang> orang(UUID id) {

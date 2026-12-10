@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.akses;
 
+import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -30,7 +31,7 @@ class SayaController {
             return "redirect:/saya?tanggal=" + LocalDate.now(jam);
         }
         model.addAttribute("tanggal", tanggal);
-        model.addAttribute("namaPeran", pengguna.peran().stream().map(LayananAkses.NAMA_PERAN::get).sorted().toList());
+        model.addAttribute("namaPeran", pengguna.peran().stream().map(Label.PERAN::get).sorted().toList());
         model.addAttribute("jabatan", pengguna.orangId() == null ? List.of()
             : kueri.jabatanBerwenang(pengguna.orangId(), tanggal));
         return "saya";

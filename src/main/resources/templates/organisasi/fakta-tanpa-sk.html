@@ -20,7 +20,7 @@
         <tbody>
         <tr th:each="f : ${daftar}">
             <td><span class="jenis" th:text="${f.fakta()}">unit</span> <span th:text="${f.keterangan()}"></span></td>
-            <td th:text="${f.jenisDasar()}"></td>
+            <td th:text="${@label.dasar(f.jenisDasar())}"></td>
             <td><a th:href="@{/perubahan/{id}(id=${f.perubahanId()})}" th:text="${f.keteranganDasar()}"></a></td>
         </tr>
         </tbody>

@@ -68,7 +68,6 @@ class AksesController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada")));
         model.addAttribute("hibah", kueri.hibah(id));
         model.addAttribute("blokir", kueri.blokir(id));
-        model.addAttribute("namaPeran", LayananAkses.NAMA_PERAN);
         return "akses/orang";
     }
 

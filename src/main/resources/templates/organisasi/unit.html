@@ -19,7 +19,7 @@
             <td th:text="${r.nilai()}">STMIK</td>
             <td><span th:text="${r.perubahan()}">Perubahan</span>
                 <span class="dasar" th:classappend="${r.jenisDasar() != 'sk'} ? 'tanpa-sk'"
-                      th:text="|${r.jenisDasar()}: ${r.keteranganDasar()}|"></span></td>
+                      th:text="|${@label.dasar(r.jenisDasar())}: ${r.keteranganDasar()}|"></span></td>
         </tr>
         </tbody>
     </table>

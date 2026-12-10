@@ -21,7 +21,7 @@
         <thead><tr><th>Waktu</th><th>Pelaku</th><th>Sebagai</th><th>Tindakan</th><th>Uraian</th></tr></thead>
         <tbody>
         <tr th:each="j : ${daftar}">
-            <td th:text="${#temporals.format(j.waktu(), 'd MMM yyyy HH:mm:ss')}"></td>
+            <td th:text="${@tgl.waktuDetik(j.waktu())}"></td>
             <td th:text="${j.pelaku()}"></td>
             <td th:text="${j.kapasitas() == null} ? '' : ${namaKapasitas.get(j.kapasitas())}"></td>
             <td th:text="${namaAksi.get(j.aksi())}"></td>
