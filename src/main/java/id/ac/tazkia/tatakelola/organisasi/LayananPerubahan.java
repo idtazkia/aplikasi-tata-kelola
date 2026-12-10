@@ -81,10 +81,7 @@ public class LayananPerubahan {
 
     public void tambahItem(UUID perubahan, ItemPerubahan item) {
         jalankan(() -> {
-            String status = status(perubahan);
-            if (!status.equals("draf")) {
-                throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
-            }
+            wajibDraf(perubahan);
             String isi = json.writerFor(ItemPerubahan.class).writeValueAsString(item);
             db.sql("""
                     insert into item_perubahan (id, perubahan_id, urutan, jenis, isi)
@@ -103,30 +100,96 @@ public class LayananPerubahan {
 
     /** Applies the draft in a transaction that is always rolled back (ORG-23, ORG-24). */
     public Pratinjau pratinjau(UUID perubahan) {
+        Perubahan p = baca(perubahan);
+        List<KueriOrganisasi.UnitStruktur> sebelum = kueri.struktur(p.tanggalBerlaku().minusDays(1));
+        Simulasi<List<KueriOrganisasi.UnitStruktur>> s = simulasikan(perubahan, x -> kueri.struktur(x.tanggalBerlaku()));
+        return new Pratinjau(sebelum, s.diterima() ? s.hasil() : List.of(), s.ditolak());
+    }
+
+    /** What a question would answer if the draft were enacted, or the rule that refuses the draft. */
+    public record Simulasi<T>(T hasil, PerubahanDitolak ditolak) {
+
+        public boolean diterima() {
+            return ditolak == null;
+        }
+    }
+
+    /**
+     * Applies the draft's items, checks every rule, asks {@code pertanyaan}, and rolls back. Runs in
+     * its own transaction, so the rollback never touches a caller's. After a refusal the
+     * transaction is aborted and no question can be asked: the result carries only the refusal.
+     */
+    public <T> Simulasi<T> simulasikan(UUID perubahan, Function<Perubahan, T> pertanyaan) {
         return transaksiTerpisah.execute(tx -> {
             tx.setRollbackOnly();
             Perubahan p = baca(perubahan);
-            List<KueriOrganisasi.UnitStruktur> sebelum = kueri.struktur(p.tanggalBerlaku().minusDays(1));
             try {
                 penerapan.terapkan(p, item(perubahan));
                 db.sql("set constraints all immediate").update();
             } catch (PerubahanDitolak e) {
-                return new Pratinjau(sebelum, List.of(), e);
+                return new Simulasi<T>(null, e);
             } catch (DataAccessException e) {
-                return new Pratinjau(sebelum, List.of(), PerubahanDitolak.dari(e));
+                return new Simulasi<T>(null, PerubahanDitolak.dari(e));
             }
-            return new Pratinjau(sebelum, kueri.struktur(p.tanggalBerlaku()), null);
+            return new Simulasi<>(pertanyaan.apply(p), null);
         });
+    }
+
+    /** One line of the change set list. */
+    public record Ringkasan(UUID id, String judul, java.time.LocalDate tanggalBerlaku, String presisiTanggal,
+                            String jenisDasar, String rute, String status, int jumlahItem) {}
+
+    /** Change sets, latest effective date first. */
+    public List<Ringkasan> daftar() {
+        return db.sql("""
+                select p.id, p.judul, p.tanggal_berlaku, p.presisi_tanggal, p.jenis_dasar, p.rute, p.status,
+                       (select count(*) from item_perubahan i where i.perubahan_id = p.id) as jumlah_item
+                from perubahan p
+                order by p.tanggal_berlaku desc, p.id desc""")
+            .query(Ringkasan.class).list();
+    }
+
+    public String status(UUID id) {
+        return db.sql("select status from perubahan where id = ?").param(id).query(String.class).optional()
+            .orElseThrow(() -> new PerubahanTidakAda(id));
+    }
+
+    /** Removes one item of a draft; the items after it keep their order. */
+    public void hapusItem(UUID perubahan, int urutan) {
+        jalankan(() -> {
+            wajibDraf(perubahan);
+            db.sql("delete from item_perubahan where perubahan_id = ? and urutan = ?").params(perubahan, urutan).update();
+        });
+    }
+
+    /** Withdraws a draft. It stays listed, with its items, as a record of what was proposed. */
+    public void tarik(UUID perubahan) {
+        jalankan(() -> {
+            wajibDraf(perubahan);
+            db.sql("update perubahan set status = 'ditarik' where id = ?").param(perubahan).update();
+        });
+    }
+
+    private void wajibDraf(UUID perubahan) {
+        String status = status(perubahan);
+        if (!status.equals("draf")) {
+            throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
+        }
+    }
+
+    /** A change set id that does not exist. */
+    public static class PerubahanTidakAda extends RuntimeException {
+
+        PerubahanTidakAda(UUID id) {
+            super("perubahan " + id + " tidak ada");
+        }
     }
 
     /** Applies every item, or none (ORG-25). Refused: {@link PerubahanDitolak} names the rule. */
     public void berlakukan(UUID perubahan) {
         jalankan(() -> {
             Perubahan p = baca(perubahan);
-            String status = status(perubahan);
-            if (!status.equals("draf")) {
-                throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
-            }
+            wajibDraf(perubahan);
             penerapan.terapkan(p, item(perubahan));
             db.sql("set constraints all immediate").update();
             db.sql("update perubahan set status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
@@ -148,11 +211,7 @@ public class LayananPerubahan {
         return db.sql("""
                 select id, judul, tanggal_berlaku, presisi_tanggal, jenis_dasar, keterangan_dasar, rute
                 from perubahan where id = ?""")
-            .param(id).query(Perubahan.class).single();
-    }
-
-    private String status(UUID id) {
-        return db.sql("select status from perubahan where id = ?").param(id).query(String.class).single();
+            .param(id).query(Perubahan.class).optional().orElseThrow(() -> new PerubahanTidakAda(id));
     }
 
     /** Runs in a transaction (joining the caller's, if any) and translates the database's refusals. */

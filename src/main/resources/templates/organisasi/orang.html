@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${orang.nama()}">Orang</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${orang.nama()}">Nama</h1>
+    <dl class="data">
+        <dt>Jenis</dt><dd th:text="${orang.jenis()}"></dd>
+        <dt>NIP</dt><dd th:text="${orang.nip()} ?: '—'"></dd>
+        <dt>NIDN</dt><dd th:text="${orang.nidn()} ?: '—'"></dd>
+        <dt>Surel</dt><dd th:text="${orang.email()}"></dd>
+        <dt>Ponsel</dt><dd th:text="${orang.ponsel()}"></dd>
+    </dl>
+
+    <h2>Riwayat jabatan</h2>
+    <p th:if="${riwayat.isEmpty()}">Tidak pernah memegang jabatan.</p>
+    <table th:unless="${riwayat.isEmpty()}">
+        <thead><tr><th>Jabatan</th><th>Status</th><th>Mulai</th><th>Sampai</th><th>Dasar</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${riwayat}">
+            <td th:text="${r.jabatan()}"></td>
+            <td th:text="${r.status()}"></td>
+            <td th:text="${@tgl.format(r.mulai(), r.presisi())}"></td>
+            <td th:text="${r.sampai() == null} ? 'sekarang' : ${@tgl.hari(r.sampai())}"></td>
+            <td th:text="${r.jenisDasar()}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Koreksi data</h2>
+    <p class="keterangan">Untuk data yang salah sejak awal. Gelar yang berubah dicatat melalui perubahan organisasi.</p>
+    <form method="post" th:action="@{/organisasi/orang/{id}/koreksi(id=${orang.id()})}">
+        <label for="kolom">Data</label>
+        <select id="kolom" name="kolom" required>
+            <option value="nama">Nama</option>
+            <option value="nip">NIP</option>
+            <option value="nidn">NIDN</option>
+            <option value="email">Surel</option>
+            <option value="ponsel">Ponsel</option>
+        </select>
+        <label for="nilai">Nilai yang benar</label>
+        <input id="nilai" name="nilai" type="text" required>
+        <label for="alasan">Alasan</label>
+        <input id="alasan" name="alasan" type="text" required>
+        <div class="aksi"><button type="submit" class="tombol">Koreksi</button></div>
+    </form>
+
+    <form th:if="${riwayat.isEmpty()}" method="post" th:action="@{/organisasi/orang/{id}/hapus(id=${orang.id()})}"
+          x-data="konfirmasi" x-on:submit="tanya" th:data-pesan="|Hapus ${orang.nama()}? Hanya untuk data yang salah input.|">
+        <div class="aksi"><button type="submit" class="tautan">Hapus orang ini</button></div>
+    </form>
+</div>
+</body>
+</html>

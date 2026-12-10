@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${jenis.judul()}">Butir</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${jenis.judul()}">Butir</h1>
+    <p class="keterangan">Untuk <a th:href="@{/perubahan/{id}(id=${id})}" th:text="${p.judul()}"></a>,
+        berlaku <span th:text="${@tgl.format(p.tanggalBerlaku(), p.presisiTanggal())}"></span>.</p>
+    <p class="keterangan" th:if="${drafDitolak}">Draf ini sekarang ditolak oleh aturan, sehingga pilihan hanya memuat
+        data yang berlaku sebelum tanggal berlaku, tanpa unit, jabatan, atau orang yang dibuat draf ini.</p>
+    <p class="penolakan" th:if="${galat}" th:text="${galat}" role="alert"></p>
+
+    <form method="post" th:action="@{/perubahan/{id}/item(id=${id})}">
+        <input type="hidden" name="jenis" th:value="${jenis.kode()}">
+        <th:block th:each="m : ${jenis.medan()}"
+                  th:with="nilai=${isian[m.nama()] != null and !isian[m.nama()].isEmpty()} ? ${isian[m.nama()][0]} : ''">
+            <th:block th:switch="${m.tipe().name()}">
+                <th:block th:case="'DAFTAR_UNIT'">
+                    <th:block th:insert="~{perubahan/urutan :: urutan(${m}, ${pilihan.unit()}, ${isian[m.nama()]})}"></th:block>
+                </th:block>
+                <th:block th:case="'DAFTAR_JABATAN'">
+                    <th:block th:insert="~{perubahan/urutan :: urutan(${m}, ${pilihan.jabatan()}, ${isian[m.nama()]})}"></th:block>
+                </th:block>
+                <th:block th:case="*">
+                    <label th:for="${m.nama()}" th:text="${m.label()} + (${m.wajib()} ? '' : ' (boleh kosong)')">Label</label>
+                    <th:block th:switch="${m.tipe().name()}">
+                        <select th:case="'UNIT'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option th:each="o : ${pilihan.unit()}" th:value="${o.id()}" th:text="${o.label()}"
+                                    th:selected="${nilai == o.id().toString()}"></option>
+                        </select>
+                        <select th:case="'JABATAN'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option th:each="o : ${pilihan.jabatan()}" th:value="${o.id()}" th:text="${o.label()}"
+                                    th:selected="${nilai == o.id().toString()}"></option>
+                        </select>
+                        <select th:case="'ORANG'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option th:each="o : ${pilihan.orang()}" th:value="${o.id()}" th:text="${o.label()}"
+                                    th:selected="${nilai == o.id().toString()}"></option>
+                        </select>
+                        <select th:case="'JENIS_UNIT'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option th:each="j : ${jenisUnit}" th:value="${j.kode}" th:text="${j.nama}"
+                                    th:selected="${nilai == j.kode}"></option>
+                        </select>
+                        <select th:case="'STATUS_PEMEGANG'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option value="definitif" th:selected="${nilai == 'definitif'}">Definitif</option>
+                            <option value="plt" th:selected="${nilai == 'plt'}">Plt (mengisi kekosongan)</option>
+                            <option value="plh" th:selected="${nilai == 'plh'}">Plh (pemegang berhalangan)</option>
+                        </select>
+                        <select th:case="'JENIS_ORANG'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option value="pegawai" th:selected="${nilai == 'pegawai'}">Pegawai</option>
+                            <option value="eksternal" th:selected="${nilai == 'eksternal'}">Pihak luar</option>
+                        </select>
+                        <input th:case="'TANGGAL'" type="date" th:id="${m.nama()}" th:name="${m.nama()}" th:value="${nilai}">
+                        <input th:case="'ANGKA'" type="number" min="1" th:id="${m.nama()}" th:name="${m.nama()}" th:value="${nilai}">
+                        <input th:case="*" type="text" th:id="${m.nama()}" th:name="${m.nama()}" th:value="${nilai}">
+                    </th:block>
+                </th:block>
+            </th:block>
+            <p class="galat" th:if="${galatMedan[m.nama()]}" th:text="${galatMedan[m.nama()]}"></p>
+        </th:block>
+        <div class="aksi">
+            <button type="submit" class="tombol">Tambahkan</button>
+            <a th:href="@{/perubahan/{id}(id=${id})}">Batal</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

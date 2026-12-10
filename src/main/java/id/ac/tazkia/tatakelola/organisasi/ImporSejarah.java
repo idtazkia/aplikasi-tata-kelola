@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -74,6 +75,10 @@ public class ImporSejarah {
 
     public Hasil impor(InputStream berkas) {
         JsonNode akar = yaml.readTree(berkas);
+        if (db.sql("select exists (select 1 from perubahan)").query(Boolean.class).single()) {
+            throw new PerubahanDitolak("impor_hanya_ke_data_kosong",
+                "impor sejarah hanya untuk aplikasi yang belum memiliki perubahan organisasi");
+        }
         imporJenisUnit(wajib(akar, "jenis_unit"));
         Map<String, UUID> ref = new HashMap<>();
         List<UUID> diberlakukan = new ArrayList<>();
@@ -98,6 +103,14 @@ public class ImporSejarah {
 
     /** Unit types and their allowed parents: reference data, not history. */
     void imporJenisUnit(JsonNode daftar) {
+        try {
+            simpanJenisUnit(daftar);
+        } catch (DataAccessException e) {
+            throw PerubahanDitolak.dari(e);
+        }
+    }
+
+    private void simpanJenisUnit(JsonNode daftar) {
         Map<String, UUID> jenis = new HashMap<>();
         for (JsonNode j : daftar) {
             UUID id = Uuid7.baru();

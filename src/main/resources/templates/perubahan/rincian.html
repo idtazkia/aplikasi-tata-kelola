@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${p.judul()}">Perubahan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${p.judul()}">Perubahan</h1>
+    <dl class="data">
+        <dt>Status</dt><dd><span class="status" th:classappend="${status}" th:text="${status}"></span></dd>
+        <dt>Berlaku</dt><dd th:text="${@tgl.format(p.tanggalBerlaku(), p.presisiTanggal())}"></dd>
+        <dt>Dasar</dt><dd th:text="|${p.jenisDasar()}: ${p.keteranganDasar()}|"></dd>
+        <dt>Rute</dt><dd th:text="${p.rute()}"></dd>
+    </dl>
+
+    <h2>Butir</h2>
+    <p th:if="${uraian.isEmpty()}">Belum ada butir.</p>
+    <ol class="butir" th:unless="${uraian.isEmpty()}">
+        <li th:each="u, s : ${uraian}">
+            <span th:text="${u}">Butir</span>
+            <form th:if="${status == 'draf'}" method="post"
+                  th:action="@{/perubahan/{id}/item/{n}/hapus(id=${id}, n=${s.count})}">
+                <button type="submit" class="tautan">hapus</button>
+            </form>
+        </li>
+    </ol>
+
+    <th:block th:if="${status == 'draf'}">
+        <form class="sebaris" method="get" th:action="@{/perubahan/{id}/item/baru(id=${id})}">
+            <label for="jenis">Tambah butir</label>
+            <select id="jenis" name="jenis" required>
+                <option th:each="j : ${jenisItem}" th:value="${j.kode()}" th:text="${j.judul()}">Jenis</option>
+            </select>
+            <button type="submit" class="tombol">Lanjut</button>
+        </form>
+
+        <section id="pratinjau" aria-label="Pratinjau">
+            <h2>Pratinjau</h2>
+            <th:block th:if="${diterima}">
+                <p class="keterangan">Perubahan ini lolos semua aturan. Unit yang berbeda antara
+                    <span th:text="${@tgl.hari(p.tanggalBerlaku().minusDays(1))}"></span> dan
+                    <span th:text="${@tgl.hari(p.tanggalBerlaku())}"></span>:</p>
+                <p th:if="${selisih.isEmpty()}">Tidak ada unit yang berubah.</p>
+                <table th:unless="${selisih.isEmpty()}" class="selisih">
+                    <thead><tr><th>Sebelum</th><th>Sesudah</th></tr></thead>
+                    <tbody>
+                    <tr th:each="x : ${selisih}"><td th:text="${x.sebelum()}"></td><td th:text="${x.sesudah()}"></td></tr>
+                    </tbody>
+                </table>
+                <form method="post" th:action="@{/perubahan/{id}/berlakukan(id=${id})}" th:unless="${uraian.isEmpty()}"
+                      x-data="konfirmasi" x-on:submit="tanya"
+                      data-pesan="Sesudah diberlakukan, perubahan tidak dapat diubah lagi. Lanjutkan?">
+                    <div class="aksi"><button type="submit" class="tombol">Berlakukan</button></div>
+                </form>
+            </th:block>
+            <p th:unless="${diterima}" class="penolakan" th:text="${penolakan}">Ditolak</p>
+        </section>
+
+        <form method="post" th:action="@{/perubahan/{id}/tarik(id=${id})}"
+              x-data="konfirmasi" x-on:submit="tanya" data-pesan="Tarik draf ini? Draf tetap tercatat sebagai ditarik.">
+            <div class="aksi"><button type="submit" class="tautan">Tarik draf</button></div>
+        </form>
+    </th:block>
+</div>
+</body>
+</html>

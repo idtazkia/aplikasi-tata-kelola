@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Orang</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Orang</h1>
+    <p class="keterangan">Orang dicatat melalui perubahan organisasi (butir "Catat orang").</p>
+    <p th:if="${daftar.isEmpty()}">Belum ada orang.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead><tr><th>Nama</th><th>Jenis</th><th>NIP</th><th>Surel</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${daftar}">
+            <td><a th:href="@{/organisasi/orang/{id}(id=${o.id()})}" th:text="${o.nama()}">Nama</a></td>
+            <td th:text="${o.jenis()}">pegawai</td>
+            <td th:text="${o.nip()}"></td>
+            <td th:text="${o.email()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

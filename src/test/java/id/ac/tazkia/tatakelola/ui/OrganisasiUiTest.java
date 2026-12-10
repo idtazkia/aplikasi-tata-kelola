@@ -1,0 +1,246 @@
+package id.ac.tazkia.tatakelola.ui;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Response;
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FilePayload;
+import com.microsoft.playwright.options.SelectOption;
+import id.ac.tazkia.tatakelola.organisasi.ImporSejarah;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+/**
+ * The organization pages, driven through the scenarios of test-scenarios.md that a page adds
+ * something to: the tree, the Plh prefix, warnings, the draft-preview-enact flow, refusals in
+ * words, the ordered choice, corrections, and the import page. The service tests cover the rules
+ * themselves.
+ */
+class OrganisasiUiTest extends PlaywrightTestBase {
+
+    static final String BERKAS = "/organisasi/sejarah-contoh.yaml";
+
+    @Autowired
+    JdbcClient db;
+    @Autowired
+    ImporSejarah impor;
+
+    ImporSejarah.Hasil h;
+
+    @BeforeEach
+    void sejarah() throws IOException {
+        kosongkan();
+        try (InputStream in = getClass().getResourceAsStream(BERKAS)) {
+            h = impor.impor(in);
+        }
+    }
+
+    @AfterEach
+    void kosongkan() {
+        db.sql("""
+            truncate koreksi, kebijakan_pelaksana, ketidakhadiran, pemegang_jabatan, urutan_plh, garis_lapor,
+                     jabatan_unit, jabatan_nama, jabatan, orang_gelar, orang, unit_pendahulu, unit_induk,
+                     unit_nama, unit, aturan_induk, jenis_unit, item_perubahan, perubahan""").update();
+    }
+
+    Locator unit(String kode) {
+        return page.locator(".unit[data-kode='" + kode + "']");
+    }
+
+    Locator jabatan(String kode) {
+        return page.locator("ul.jabatan > li[data-kode='" + kode + "']");
+    }
+
+    void klik(String tombol) {
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(tombol).setExact(true)).click();
+    }
+
+    @Test
+    void kebijakanKeamananKontenDikirim() {
+        Response r = page.navigate(url("/organisasi?tanggal=2026-01-01"));
+        assertThat(r.headers().get("content-security-policy")).contains("script-src 'self'").doesNotContain("unsafe");
+    }
+
+    @Test
+    void ts03StrukturMasaPendiriBertingkat() {
+        page.navigate(url("/organisasi?tanggal=2010-01-01"));
+        assertThat(page.locator(".unit")).hasCount(3);
+        // TI sits in the list under STMIK, which sits under the foundation.
+        assertThat(page.locator(".pohon .pohon .pohon .unit[data-kode='TI']")).hasCount(1);
+        assertThat(unit("STMIK-BC")).containsText("STMIK Bahari Contoh");
+    }
+
+    @Test
+    void tanggalDiubahStrukturDiperbaruiTanpaMemuatUlang() {
+        page.navigate(url("/organisasi?tanggal=2010-01-01"));
+        page.getByLabel("Per tanggal").fill("2024-03-01");
+        assertThat(unit("LPM")).isVisible();
+        assertThat(page).hasURL(Pattern.compile("tanggal=2024-03-01"));
+        assertThat(unit("STMIK-TZK")).containsText("STMIK Tazkia");
+    }
+
+    @Test
+    void ts21PlhDicetakDenganAwalanDanPejabatBerhalangan() {
+        page.navigate(url("/organisasi?tanggal=2026-05-13"));
+        assertThat(jabatan("KETUA")).containsText("Budi Contoh, M.Kom.");
+        assertThat(jabatan("KETUA")).containsText("Plh. Ketua");
+        assertThat(jabatan("KETUA")).containsText("berhalangan");
+    }
+
+    @Test
+    void ts23PeringatanPlhMelebihiBatas() {
+        page.navigate(url("/organisasi?tanggal=2026-07-31"));
+        assertThat(page.getByLabel("Peringatan")).containsText("Plh 45 hari, melebihi batas 30 hari");
+        page.navigate(url("/organisasi?tanggal=2026-05-13"));
+        assertThat(page.getByLabel("Peringatan")).hasCount(0);
+    }
+
+    @Test
+    void ts07RiwayatUnitDenganKetepatanTanggal() {
+        page.navigate(url("/organisasi?tanggal=2024-03-01"));
+        unit("STMIK-TZK").getByRole(AriaRole.LINK).click();
+        assertThat(page.locator("h1")).hasText("STMIK Tazkia");
+        assertThat(page.getByLabel("Nama yang benar")).hasValue("STMIK Tazkia");
+        Locator baris = page.locator("table.riwayat tbody tr");
+        assertThat(baris).hasCount(4);
+        assertThat(baris.nth(0)).containsText("10 Juni 2003");
+        assertThat(baris.nth(3)).containsText("Maret 2023");
+        assertThat(baris.nth(3)).containsText("STMIK Tazkia");
+    }
+
+    @Test
+    void ts30FaktaTanpaSk() {
+        page.navigate(url("/organisasi/fakta-tanpa-sk?tanggal=2026-04-01&impor=true"));
+        assertThat(page.locator("table")).containsText("Joko Contoh sebagai Kepala Perpustakaan (definitif)");
+        assertThat(page.locator("table")).containsText("Sekretaris Program Studi Sistem Informasi");
+    }
+
+    @Test
+    void ts33Ts34DrafPratinjauBerlakukan() {
+        buatDraf("Bagian SDM menjadi Bagian Kepegawaian", "2027-01-01");
+        tambahButir("Ganti nama unit");
+        page.getByLabel("Unit").selectOption(new SelectOption()
+            .setLabel("Bagian Sumber Daya Manusia [SDM]"));
+        page.getByLabel("Kode baru").fill("SDM");
+        page.getByLabel("Nama baru").fill("Bagian Kepegawaian");
+        klik("Tambahkan");
+
+        assertThat(page.locator("ol.butir")).containsText("Ganti nama Bagian Sumber Daya Manusia menjadi Bagian Kepegawaian");
+        assertThat(page.locator("table.selisih")).containsText("Bagian Kepegawaian [SDM]");
+        page.navigate(url("/organisasi?tanggal=2027-02-01"));
+        assertThat(unit("SDM")).containsText("Bagian Sumber Daya Manusia");
+
+        page.goBack();
+        page.onceDialog(d -> d.accept());
+        klik("Berlakukan");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("diberlakukan");
+        page.navigate(url("/organisasi?tanggal=2027-01-01"));
+        assertThat(unit("SDM")).containsText("Bagian Kepegawaian");
+    }
+
+    @Test
+    void ts24PenolakanDijelaskanDenganNama() {
+        buatDraf("Ketua kedua", "2027-01-01");
+        tambahButir("Angkat pemegang jabatan");
+        page.getByLabel("Jabatan").selectOption(new SelectOption().setLabel("Ketua"));
+        page.getByLabel("Orang").selectOption(new SelectOption().setLabel("Dedi Contoh"));
+        page.getByLabel("Status").selectOption("definitif");
+        klik("Tambahkan");
+
+        Locator penolakan = page.locator("#pratinjau .penolakan");
+        assertThat(penolakan).containsText("sudah dipegang pejabat definitif");
+        assertThat(penolakan).containsText("Bentrok dengan Rina Contoh, M.Kom. (definitif), 1 April 2025 sampai 31 Maret 2030.");
+        assertThat(penolakan).not().containsText("constraint");
+        assertThat(penolakan).not().containsText(h.id("ketua").toString());
+        assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Berlakukan"))).hasCount(0);
+    }
+
+    @Test
+    void ts26UrutanPlhDisusunDenganNaikTurun() {
+        buatDraf("Urutan Plh Ketua", "2027-01-01");
+        tambahButir("Tetapkan urutan Plh");
+        page.getByLabel("Jabatan", new Page.GetByLabelOptions().setExact(true))
+            .selectOption(new SelectOption().setLabel("Ketua"));
+        Locator urutan = page.locator("fieldset.urutan");
+        Locator pilih = urutan.locator("select");
+        pilih.selectOption(new SelectOption().setLabel("Wakil Ketua Bidang Sumberdaya dan Kerjasama"));
+        urutan.getByText("Tambahkan ke urutan").click();
+        pilih.selectOption(new SelectOption().setLabel("Wakil Ketua Bidang Akademik dan Kemahasiswaan"));
+        urutan.getByText("Tambahkan ke urutan").click();
+        urutan.locator("li").nth(1).getByText("naik").click();
+        assertThat(urutan.locator("li").first()).containsText("Akademik");
+        klik("Tambahkan");
+
+        assertThat(page.locator("ol.butir")).containsText(
+            "Plh Ketua, menurut urutan: Wakil Ketua Bidang Akademik dan Kemahasiswaan, Wakil Ketua Bidang Sumberdaya dan Kerjasama");
+    }
+
+    @Test
+    void ts41KoreksiNipDanTs43OrangBerjabatanTidakDihapus() {
+        page.navigate(url("/organisasi/orang/" + h.id("tono")));
+        page.getByLabel("Data").selectOption("nip");
+        page.getByLabel("Nilai yang benar").fill("T-0070");
+        page.getByLabel("Alasan").fill("Salah ketik saat impor");
+        klik("Koreksi");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("dikoreksi");
+        assertThat(page.locator("dl.data")).containsText("T-0070");
+
+        page.navigate(url("/organisasi/orang/" + h.id("joko")));
+        assertThat(page.getByText("Hapus orang ini")).hasCount(0);
+    }
+
+    @Test
+    void ts44JenisUnitTerpakaiDitolakDenganPesan() {
+        page.navigate(url("/jenis-unit"));
+        page.onceDialog(d -> d.accept());
+        page.locator("tr[data-kode='bagian']").getByText("Hapus").click();
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("dipakai unit");
+        assertThat(page.locator("tr[data-kode='bagian']")).isVisible();
+    }
+
+    @Test
+    void imporKeAplikasiKosongDanPenolakanImporKedua() throws IOException {
+        byte[] isi;
+        try (InputStream in = getClass().getResourceAsStream(BERKAS)) {
+            isi = in.readAllBytes();
+        }
+        page.navigate(url("/impor"));
+        page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
+        klik("Impor");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("belum memiliki perubahan");
+
+        kosongkan();
+        page.navigate(url("/impor"));
+        page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
+        klik("Impor");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("16 perubahan diimpor");
+        assertThat(page.locator("table tbody tr")).hasCount(16);
+    }
+
+    private void buatDraf(String judul, String tanggal) {
+        page.navigate(url("/perubahan/baru"));
+        page.getByLabel("Judul").fill(judul);
+        page.getByLabel("Tanggal berlaku").fill(tanggal);
+        page.getByLabel("Ketepatan tanggal").selectOption("hari");
+        page.getByLabel("Dasar", new Page.GetByLabelOptions().setExact(true)).selectOption("sk");
+        page.getByLabel("Keterangan dasar").fill("SK uji");
+        page.getByLabel("Rute").selectOption("persetujuan");
+        klik("Buat draf");
+        assertThat(page.locator("h1")).hasText(judul);
+    }
+
+    private void tambahButir(String jenis) {
+        page.getByLabel("Tambah butir").selectOption(new SelectOption().setLabel(jenis));
+        klik("Lanjut");
+        assertThat(page.locator("h1")).hasText(jenis);
+    }
+}

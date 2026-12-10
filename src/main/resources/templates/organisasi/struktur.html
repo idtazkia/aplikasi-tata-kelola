@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Struktur Organisasi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Struktur Organisasi</h1>
+
+    <!-- Without JavaScript a plain GET; with HTMX only the structure is replaced and the URL follows. -->
+    <form class="sebaris" method="get" th:action="@{/organisasi}"
+          hx-get="/organisasi" hx-target="#struktur" hx-select="#struktur" hx-swap="outerHTML" hx-push-url="true"
+          hx-trigger="change from:#tanggal, submit">
+        <label for="tanggal">Per tanggal</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <button type="submit" class="tombol">Tampilkan</button>
+    </form>
+
+    <div id="struktur">
+        <p class="keterangan">Keadaan per <strong th:text="${@tgl.hari(tanggal)}">1 Januari 2026</strong>.
+            <a th:href="@{/organisasi/fakta-tanpa-sk(tanggal=${tanggal})}">Fakta tanpa SK pada tanggal ini</a></p>
+
+        <section class="peringatan" th:unless="${peringatan.isEmpty()}" aria-label="Peringatan">
+            <h2>Peringatan</h2>
+            <ul>
+                <li th:each="w : ${peringatan}" th:text="|${w.jabatan()}: ${w.orang()}, ${w.pesan()}|">Ketua: ...</li>
+            </ul>
+        </section>
+
+        <p th:if="${akar.isEmpty()}">Belum ada unit pada tanggal ini.</p>
+        <ul class="pohon">
+            <li th:each="s : ${akar}"><th:block th:insert="~{organisasi/simpul :: simpul(${s}, ${tanggal})}"></th:block></li>
+        </ul>
+
+        <section th:unless="${kosong.isEmpty()}">
+            <h2>Jabatan kosong</h2>
+            <ul class="jabatan-kosong">
+                <li th:each="j : ${kosong}" th:text="${j.nama()}">Ketua</li>
+            </ul>
+        </section>
+    </div>
+</div>
+</body>
+</html>

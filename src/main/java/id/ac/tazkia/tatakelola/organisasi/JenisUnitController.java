@@ -25,9 +25,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 class JenisUnitController {
 
     private final JenisUnitRepository repo;
+    private final LayananKoreksi koreksi;
+    private final PenjelasPenolakan penjelas;
+    private final java.time.Clock jam;
 
-    JenisUnitController(JenisUnitRepository repo) {
+    JenisUnitController(JenisUnitRepository repo, LayananKoreksi koreksi, PenjelasPenolakan penjelas, java.time.Clock jam) {
         this.repo = repo;
+        this.koreksi = koreksi;
+        this.penjelas = penjelas;
+        this.jam = jam;
     }
 
     @GetMapping
@@ -78,11 +84,16 @@ class JenisUnitController {
         return "redirect:/jenis-unit";
     }
 
+    /** A type in use is refused by the database's references (ORG-28); the refusal is shown, not thrown. */
     @PostMapping("/{id}/hapus")
     String hapus(@PathVariable UUID id, RedirectAttributes redirect) {
         JenisUnit jenis = cari(id);
-        repo.delete(jenis);
-        redirect.addFlashAttribute("pesan", "Jenis unit " + jenis.getKode() + " dihapus.");
+        try {
+            koreksi.hapusJenisUnit(id);
+            redirect.addFlashAttribute("pesan", "Jenis unit " + jenis.getKode() + " dihapus.");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, java.time.LocalDate.now(jam)));
+        }
         return "redirect:/jenis-unit";
     }
 

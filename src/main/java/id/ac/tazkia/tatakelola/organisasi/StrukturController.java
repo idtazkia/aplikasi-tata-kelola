@@ -1,0 +1,175 @@
+package id.ac.tazkia.tatakelola.organisasi;
+
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * The organization as of a date (ORG-06, ORG-08a, ORG-16 to ORG-20a), a unit's history, a person's
+ * record, and corrections. Every page takes the date in its URL, so a link shows the same thing
+ * whenever it is opened; without a date the page redirects to today's.
+ */
+@Controller
+@RequestMapping("/organisasi")
+class StrukturController {
+
+    /** A unit in the tree, with its positions and the units under it. */
+    record Simpul(KueriOrganisasi.UnitStruktur unit, List<JabatanSimpul> jabatan, List<Simpul> anak) {}
+
+    record JabatanSimpul(KueriOrganisasi.Jabatan jabatan, String atasan, List<KueriOrganisasi.Pemegang> pemegang,
+                         boolean berhalangan) {}
+
+    record PeringatanTampil(String jabatan, String orang, String pesan) {}
+
+    private final KueriOrganisasi kueri;
+    private final LayananKoreksi koreksi;
+    private final PenjelasPenolakan penjelas;
+    private final Clock jam;
+
+    StrukturController(KueriOrganisasi kueri, LayananKoreksi koreksi, PenjelasPenolakan penjelas, Clock jam) {
+        this.kueri = kueri;
+        this.koreksi = koreksi;
+        this.penjelas = penjelas;
+        this.jam = jam;
+    }
+
+    @GetMapping
+    String struktur(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                    Model model) {
+        if (tanggal == null) {
+            return "redirect:/organisasi?tanggal=" + LocalDate.now(jam);
+        }
+        List<KueriOrganisasi.UnitStruktur> unit = kueri.struktur(tanggal);
+        Map<UUID, List<KueriOrganisasi.Jabatan>> jabatanPerUnit = kueri.jabatan(tanggal).stream()
+            .collect(Collectors.groupingBy(KueriOrganisasi.Jabatan::unitId));
+        List<Simpul> akar = unit.stream().filter(u -> u.indukId() == null)
+            .map(u -> simpul(u, unit, jabatanPerUnit, tanggal)).toList();
+        model.addAttribute("tanggal", tanggal);
+        model.addAttribute("akar", akar);
+        model.addAttribute("peringatan", kueri.peringatan(tanggal).stream()
+            .map(p -> new PeringatanTampil(nama(p.jabatanId(), tanggal), nama(p.orangId(), tanggal), p.pesan())).toList());
+        model.addAttribute("kosong", kueri.jabatanKosong(tanggal));
+        return "organisasi/struktur";
+    }
+
+    private Simpul simpul(KueriOrganisasi.UnitStruktur u, List<KueriOrganisasi.UnitStruktur> semua,
+                          Map<UUID, List<KueriOrganisasi.Jabatan>> jabatanPerUnit, LocalDate t) {
+        List<JabatanSimpul> jabatan = new ArrayList<>();
+        for (KueriOrganisasi.Jabatan j : jabatanPerUnit.getOrDefault(u.unitId(), List.of())) {
+            String atasan = kueri.atasanPada(j.jabatanId(), t).map(a -> nama(a, t)).orElse(null);
+            List<KueriOrganisasi.Pemegang> pemegang = kueri.pemegangPada(j.jabatanId(), t);
+            boolean berhalangan = pemegang.stream().anyMatch(p -> p.status().equals("plh"));
+            jabatan.add(new JabatanSimpul(j, atasan, pemegang, berhalangan));
+        }
+        List<Simpul> anak = semua.stream().filter(a -> u.unitId().equals(a.indukId()))
+            .map(a -> simpul(a, semua, jabatanPerUnit, t)).toList();
+        return new Simpul(u, jabatan, anak);
+    }
+
+    @GetMapping("/unit/{id}")
+    String unit(@PathVariable UUID id,
+                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                Model model) {
+        if (tanggal == null) {
+            return "redirect:/organisasi/unit/" + id + "?tanggal=" + LocalDate.now(jam);
+        }
+        List<KueriOrganisasi.RiwayatUnit> riwayat = kueri.riwayatUnit(id);
+        if (riwayat.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "unit " + id + " tidak ada");
+        }
+        model.addAttribute("id", id);
+        model.addAttribute("tanggal", tanggal);
+        model.addAttribute("nama", kueri.namaUnitPada(id, tanggal).map(KueriOrganisasi.Nama::nama).orElse(null));
+        model.addAttribute("namaTerakhir", riwayat.stream().filter(r -> r.apa().equals("nama")).reduce((a, b) -> b)
+            .orElseThrow().nilai());
+        model.addAttribute("riwayat", riwayat);
+        model.addAttribute("pendahulu", kueri.pendahulu(id).stream().map(p -> nama(p, tanggal)).toList());
+        model.addAttribute("penerus", kueri.penerus(id).stream().map(p -> nama(p, tanggal)).toList());
+        return "organisasi/unit";
+    }
+
+    /** Corrects the name valid on the date, on every date that name covers (ORG-27). */
+    @PostMapping("/unit/{id}/koreksi-nama")
+    String koreksiNama(@PathVariable UUID id,
+                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                       @RequestParam String nama, @RequestParam String alasan, RedirectAttributes redirect) {
+        UUID baris = kueri.barisNamaUnit(id, tanggal)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "unit tidak bernama pada " + tanggal));
+        try {
+            koreksi.koreksi("unit_nama", baris, "nama", nama, alasan);
+            redirect.addFlashAttribute("pesan", "Nama dikoreksi menjadi " + nama + ".");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, tanggal));
+        }
+        return "redirect:/organisasi/unit/" + id + "?tanggal=" + tanggal;
+    }
+
+    @GetMapping("/orang/{id}")
+    String orang(@PathVariable UUID id, Model model) {
+        model.addAttribute("orang", kueri.orang(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada")));
+        model.addAttribute("riwayat", kueri.riwayatOrang(id));
+        return "organisasi/orang";
+    }
+
+    @PostMapping("/orang/{id}/koreksi")
+    String koreksiOrang(@PathVariable UUID id, @RequestParam String kolom, @RequestParam String nilai,
+                        @RequestParam String alasan, RedirectAttributes redirect) {
+        try {
+            koreksi.koreksi("orang", id, kolom, nilai, alasan);
+            redirect.addFlashAttribute("pesan", "Data dikoreksi.");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
+        }
+        return "redirect:/organisasi/orang/" + id;
+    }
+
+    @PostMapping("/orang/{id}/hapus")
+    String hapusOrang(@PathVariable UUID id, RedirectAttributes redirect) {
+        try {
+            koreksi.hapusOrang(id);
+            redirect.addFlashAttribute("pesan", "Orang dihapus.");
+            return "redirect:/organisasi/orang";
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
+            return "redirect:/organisasi/orang/" + id;
+        }
+    }
+
+    @GetMapping("/orang")
+    String daftarOrang(Model model) {
+        model.addAttribute("daftar", kueri.orang());
+        return "organisasi/daftar-orang";
+    }
+
+    @GetMapping("/fakta-tanpa-sk")
+    String faktaTanpaSk(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
+                        @RequestParam(defaultValue = "false") boolean impor, Model model) {
+        if (tanggal == null) {
+            return "redirect:/organisasi/fakta-tanpa-sk?tanggal=" + LocalDate.now(jam);
+        }
+        model.addAttribute("tanggal", tanggal);
+        model.addAttribute("impor", impor);
+        model.addAttribute("daftar", kueri.faktaTanpaSk(tanggal, impor));
+        return "organisasi/fakta-tanpa-sk";
+    }
+
+    private String nama(UUID id, LocalDate t) {
+        return kueri.namaPada(id, t).orElse(id.toString());
+    }
+}

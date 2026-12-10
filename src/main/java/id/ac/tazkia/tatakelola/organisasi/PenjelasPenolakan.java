@@ -1,0 +1,132 @@
+package id.ac.tazkia.tatakelola.organisasi;
+
+import id.ac.tazkia.tatakelola.bersama.TanggalBerpresisi;
+import java.time.LocalDate;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.springframework.stereotype.Component;
+
+/**
+ * Turns a refusal into a sentence for the user: what the rule means, then the database's message
+ * with every id replaced by the name it had on the change's date. A rule without a description
+ * here is shown by its name, so a missing description is visible rather than hidden.
+ */
+@Component
+public class PenjelasPenolakan {
+
+    private static final Pattern UUID_TEKS =
+        Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+
+    private static final Map<String, String> ATURAN = Map.ofEntries(
+        Map.entry("unit_akar_tunggal", "Hanya boleh ada satu unit puncak (yayasan) pada satu waktu."),
+        Map.entry("unit_akar_berinduk", "Unit puncak tidak boleh berinduk."),
+        Map.entry("unit_induk_jenis", "Jenis unit ini tidak boleh berada di bawah jenis unit induknya."),
+        Map.entry("unit_induk_siklus", "Struktur unit tidak boleh melingkar."),
+        Map.entry("unit_induk_di_luar_masa", "Unit hanya dapat berinduk selama unit itu ada."),
+        Map.entry("unit_anak_di_luar_masa", "Unit tidak dapat dibubarkan selama masih memiliki unit di bawahnya."),
+        Map.entry("unit_induk_menutup_unit", "Unit selain unit puncak harus berinduk sepanjang masanya."),
+        Map.entry("unit_nama_di_luar_unit", "Nama unit hanya berlaku selama unit itu ada."),
+        Map.entry("unit_nama_menutup_unit", "Unit harus bernama sepanjang masanya."),
+        Map.entry("unit_nama_kode_unik", "Kode unit sudah dipakai unit lain pada tanggal yang sama."),
+        Map.entry("jabatan_nama_kode_unik", "Kode jabatan sudah dipakai jabatan lain pada tanggal yang sama."),
+        Map.entry("jabatan_unit_di_luar_unit", "Jabatan masih berada di unit yang dibubarkan atau belum ada. Pindahkan atau hapus jabatannya lebih dahulu."),
+        Map.entry("jabatan_unit_menutup_jabatan", "Jabatan harus berada di sebuah unit sepanjang masanya."),
+        Map.entry("garis_lapor_siklus", "Garis lapor tidak boleh melingkar."),
+        Map.entry("garis_lapor_di_luar_masa", "Garis lapor hanya berlaku selama kedua jabatan ada."),
+        Map.entry("pemegang_di_luar_jabatan", "Jabatan masih memiliki pemegang. Akhiri masa pemegangnya lebih dahulu."),
+        Map.entry("pemegang_definitif_tunggal", "Jabatan sudah dipegang pejabat definitif atau Plt pada tanggal itu."),
+        Map.entry("pemegang_plh_tunggal", "Jabatan sudah memiliki Plh pada tanggal itu."),
+        Map.entry("pemegang_tawqi_bukan_pegawai", "Jabatan penanda tangan hanya dapat dipegang pegawai."),
+        Map.entry("plh_tanpa_ketidakhadiran", "Plh hanya berlaku selama pemegang jabatan berhalangan. Catat ketidakhadirannya lebih dahulu."),
+        Map.entry("ketidakhadiran_di_luar_pemegang", "Ketidakhadiran hanya dapat dicatat selama orang itu memegang jabatannya."),
+        Map.entry("item_tanpa_pemegang", "Orang itu tidak memegang jabatan tersebut pada tanggal berlaku."),
+        Map.entry("orang_pegawai_nip", "Pegawai wajib memiliki NIP."),
+        Map.entry("orang_eksternal_tanpa_nip", "Pihak luar tidak memiliki NIP atau NIDN."),
+        Map.entry("orang_email_unik", "Surel sudah dipakai orang lain."),
+        Map.entry("orang_email_huruf_kecil", "Surel ditulis dengan huruf kecil."),
+        Map.entry("orang_nip_unik", "NIP sudah dipakai orang lain."),
+        Map.entry("orang_nidn_unik", "NIDN sudah dipakai orang lain."),
+        Map.entry("orang_nidn_format", "NIDN terdiri atas 10 angka."),
+        Map.entry("jabatan_kode_tawqi_unik", "Kode Tawqi sudah dipakai jabatan lain."),
+        Map.entry("perubahan_keterangan_dasar_isi", "Keterangan dasar perubahan wajib diisi."),
+        Map.entry("perubahan_bukan_draf", "Perubahan ini bukan draf lagi."),
+        Map.entry("koreksi_alasan_isi", "Alasan koreksi wajib diisi."),
+        Map.entry("koreksi_kolom_tidak_sah", "Data ini tidak dapat dikoreksi; perubahan menurut waktu dilakukan melalui perubahan organisasi."),
+        Map.entry("jenis_unit_tidak_ada", "Jenis unit tidak ada."),
+        Map.entry("jenis_unit_kode_unik", "Kode jenis unit sudah ada."),
+        Map.entry("impor_hanya_ke_data_kosong", "Impor sejarah hanya untuk aplikasi yang belum memiliki perubahan organisasi."),
+        Map.entry("pemegang_jabatan_orang_id_fkey", "Orang ini memiliki riwayat jabatan dan tidak dapat dihapus. Akhiri masa jabatannya."),
+        Map.entry("unit_jenis_unit_id_fkey", "Jenis unit ini dipakai unit dan tidak dapat dihapus."));
+
+    private final KueriOrganisasi kueri;
+
+    PenjelasPenolakan(KueriOrganisasi kueri) {
+        this.kueri = kueri;
+    }
+
+    public String jelaskan(PerubahanDitolak e, LocalDate tanggal) {
+        String aturan = ATURAN.getOrDefault(e.getAturan(), "Ditolak oleh aturan " + e.getAturan() + ".");
+        if (e.isPesanSendiri()) {
+            return aturan + " Rincian: " + denganNama(e.getMessage(), tanggal);
+        }
+        String bentrok = bentrok(e, tanggal);
+        return bentrok == null ? aturan : aturan + " " + bentrok;
+    }
+
+    /**
+     * For an exclusion constraint, the existing row it conflicts with, from PostgreSQL's detail:
+     * "... conflicts with existing key (jabatan_id, berlaku)=(&lt;id&gt;, [2025-04-01,2030-04-01))."
+     * A holding is described by its holder and term; anything else by the name of its owner and
+     * the period. Null when the detail names no existing row.
+     */
+    private String bentrok(PerubahanDitolak e, LocalDate tanggal) {
+        if (e.getRincian() == null) {
+            return null;
+        }
+        Matcher m = KUNCI_ADA.matcher(e.getRincian());
+        if (!m.find()) {
+            return null;
+        }
+        Matcher id = UUID_TEKS.matcher(m.group(1));
+        Matcher masa = MASA.matcher(m.group(1));
+        if (!id.find() || !masa.find()) {
+            return null;
+        }
+        UUID pemilik = UUID.fromString(id.group());
+        String periode = periode(masa.group(1), masa.group(2));
+        if (e.getAturan().startsWith("pemegang_")) {
+            return kueri.pemegangDalamMasa(pemilik, masa.group(0))
+                .map(p -> "Bentrok dengan %s (%s), %s.".formatted(p.namaLengkap(), p.status(), periode))
+                .orElse(null);
+        }
+        return "Bentrok dengan %s, %s.".formatted(
+            kueri.namaPada(pemilik, tanggal).orElse(pemilik.toString()), periode);
+    }
+
+    private static final Pattern KUNCI_ADA = Pattern.compile("existing key \\([^)]*\\)=\\((.*)\\)\\.?$");
+    private static final Pattern MASA = Pattern.compile("\\[(\\d{4}-\\d{2}-\\d{2})?,(\\d{4}-\\d{2}-\\d{2})?\\)");
+
+    /** A half-open period as people read it: first day to last day, inclusive. */
+    private static String periode(String mulai, String akhir) {
+        String dari = mulai == null ? "sejak awal" : TanggalBerpresisi.format(LocalDate.parse(mulai), "hari");
+        String sampai = akhir == null ? "tanpa batas akhir"
+            : "sampai " + TanggalBerpresisi.format(LocalDate.parse(akhir).minusDays(1), "hari");
+        return dari + " " + sampai;
+    }
+
+    /** Replaces each id in a text by the name it had on the date, or the day before (for things ended on it). */
+    String denganNama(String teks, LocalDate tanggal) {
+        Matcher m = UUID_TEKS.matcher(teks);
+        StringBuilder hasil = new StringBuilder();
+        while (m.find()) {
+            UUID id = UUID.fromString(m.group());
+            String nama = kueri.namaPada(id, tanggal).or(() -> kueri.namaPada(id, tanggal.minusDays(1)))
+                .orElse(m.group());
+            m.appendReplacement(hasil, Matcher.quoteReplacement(nama));
+        }
+        m.appendTail(hasil);
+        return hasil.toString();
+    }
+}

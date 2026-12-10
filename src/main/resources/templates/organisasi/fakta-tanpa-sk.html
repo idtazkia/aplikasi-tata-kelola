@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Fakta tanpa SK</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Fakta tanpa SK</h1>
+    <p class="keterangan">Unit, jabatan, dan pemegang jabatan yang berlaku pada tanggal itu dengan dasar selain SK.</p>
+    <form class="sebaris" method="get" th:action="@{/organisasi/fakta-tanpa-sk}">
+        <label for="tanggal">Per tanggal</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <label class="pilihan"><input type="checkbox" name="impor" value="true" th:checked="${impor}"> hanya hasil impor</label>
+        <button type="submit" class="tombol">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Tidak ada.</p>
+    <table th:unless="${daftar.isEmpty()}">
+        <thead><tr><th>Fakta</th><th>Dasar</th><th>Keterangan dasar</th></tr></thead>
+        <tbody>
+        <tr th:each="f : ${daftar}">
+            <td><span class="jenis" th:text="${f.fakta()}">unit</span> <span th:text="${f.keterangan()}"></span></td>
+            <td th:text="${f.jenisDasar()}"></td>
+            <td><a th:href="@{/perubahan/{id}(id=${f.perubahanId()})}" th:text="${f.keteranganDasar()}"></a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

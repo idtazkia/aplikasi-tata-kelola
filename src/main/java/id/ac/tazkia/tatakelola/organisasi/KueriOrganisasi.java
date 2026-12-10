@@ -109,6 +109,19 @@ public class KueriOrganisasi {
             .param("o", orang).param("t", tanggal).query(JabatanOrang.class).list();
     }
 
+    /** The holder of a position over exactly the given period ({@code daterange} text), for refusals. */
+    public Optional<Pemegang> pemegangDalamMasa(UUID jabatan, String masa) {
+        return db.sql("""
+                select p.orang_id, p.status,
+                       concat_ws(', ', concat_ws(' ', g.gelar_depan, o.nama), nullif(g.gelar_belakang, '')) as nama_lengkap,
+                       null as sebutan_jabatan
+                from pemegang_jabatan p
+                join orang o on o.id = p.orang_id
+                left join orang_gelar g on g.orang_id = o.id and g.berlaku @> lower(p.berlaku)
+                where p.jabatan_id = ? and p.berlaku = ?::daterange""")
+            .params(jabatan, masa).query(Pemegang.class).optional();
+    }
+
     /** Positions in effect without a definitive or Plt holder (ORG-18). */
     public List<Jabatan> jabatanKosong(LocalDate tanggal) {
         return jabatan(tanggal).stream()
@@ -205,6 +218,51 @@ public class KueriOrganisasi {
             .param("j", jabatan).param("m", mulai).param("s", sampai)
             .query((rs, n) -> new UsulanPlh(rs.getObject(1, UUID.class), rs.getObject(2, UUID.class)))
             .optional();
+    }
+
+    public record Orang(UUID id, String jenis, String nama, String email, String ponsel, String nip, String nidn) {}
+
+    /** The name a unit, position or person had on a date: for messages that would otherwise show an id. */
+    public Optional<String> namaPada(UUID id, LocalDate tanggal) {
+        return db.sql("""
+                select nama from unit_nama where unit_id = :id and berlaku @> :t
+                union all
+                select nama from jabatan_nama where jabatan_id = :id and berlaku @> :t
+                union all
+                select nama from orang where id = :id""")
+            .param("id", id).param("t", tanggal).query(String.class).optional();
+    }
+
+    public List<Orang> orang() {
+        return db.sql("select id, jenis, nama, email, ponsel, nip, nidn from orang order by nama")
+            .query(Orang.class).list();
+    }
+
+    public Optional<Orang> orang(UUID id) {
+        return db.sql("select id, jenis, nama, email, ponsel, nip, nidn from orang where id = ?")
+            .param(id).query(Orang.class).optional();
+    }
+
+    /** The row holding a unit's name on a date: the row a correction changes (ORG-27). */
+    public Optional<UUID> barisNamaUnit(UUID unit, LocalDate tanggal) {
+        return db.sql("select id from unit_nama where unit_id = ? and berlaku @> ?::date")
+            .params(unit, tanggal).query(UUID.class).optional();
+    }
+
+    /** Positions held by a person over time, with the change set behind each holding. */
+    public record RiwayatPemegang(UUID jabatanId, String jabatan, String status, LocalDate mulai, LocalDate sampai,
+                                  String presisi, String jenisDasar) {}
+
+    public List<RiwayatPemegang> riwayatOrang(UUID orang) {
+        return db.sql("""
+                select p.jabatan_id, coalesce(jn.nama, '?') as jabatan, p.status,
+                       lower(p.berlaku) as mulai, upper(p.berlaku) - 1 as sampai, c.presisi_tanggal as presisi, c.jenis_dasar
+                from pemegang_jabatan p
+                join perubahan c on c.id = p.perubahan_buka
+                left join jabatan_nama jn on jn.jabatan_id = p.jabatan_id and jn.berlaku @> lower(p.berlaku)
+                where p.orang_id = ?
+                order by lower(p.berlaku)""")
+            .param(orang).query(RiwayatPemegang.class).list();
     }
 
     /** Units this unit continues (ORG-06b). */

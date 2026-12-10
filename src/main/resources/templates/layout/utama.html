@@ -16,12 +16,17 @@
 <header>
     <a class="merek" th:href="@{/}">Tata Kelola</a>
     <nav>
-        <a th:href="@{/}">Beranda</a>
+        <a th:href="@{/organisasi}">Struktur</a>
+        <a th:href="@{/perubahan}">Perubahan</a>
+        <a th:href="@{/organisasi/orang}">Orang</a>
+        <a th:href="@{/organisasi/fakta-tanpa-sk}">Fakta tanpa SK</a>
         <a th:href="@{/jenis-unit}">Jenis Unit</a>
+        <a th:href="@{/impor}">Impor</a>
     </nav>
 </header>
 <main>
     <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
+    <p class="penolakan" th:if="${galat}" th:text="${galat}" role="alert"></p>
     <div layout:fragment="isi">
         <p>Isi halaman.</p>
     </div>

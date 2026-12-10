@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  An ordered choice (Alpine component "urutan" in js/komponen.js). The chosen items are submitted
+  as repeated hidden inputs, in the order shown.
+-->
+<fieldset th:fragment="urutan(m, opsi, awal)" class="urutan" x-data="urutan"
+          th:data-nama="${m.nama()}" th:data-awal="${awal == null} ? '' : ${#strings.listJoin(awal, ',')}">
+    <legend th:text="${m.label()}">Urutan</legend>
+    <ol>
+        <template x-for="item in terpilih" x-bind:key="item.id">
+            <li>
+                <span x-text="item.label"></span>
+                <input type="hidden" x-bind:name="nama" x-bind:value="item.id">
+                <button type="button" class="tautan" x-on:click="naik" aria-label="naik">naik</button>
+                <button type="button" class="tautan" x-on:click="turun" aria-label="turun">turun</button>
+                <button type="button" class="tautan" x-on:click="buang" aria-label="buang">buang</button>
+            </li>
+        </template>
+    </ol>
+    <div class="sebaris">
+        <select x-model="pilihan" th:attr="aria-label=|Pilih ${m.label()}|">
+            <option value="">— pilih —</option>
+            <option th:each="o : ${opsi}" th:value="${o.id()}" th:text="${o.label()}"></option>
+        </select>
+        <button type="button" class="tombol" x-on:click="tambah">Tambahkan ke urutan</button>
+    </div>
+</fieldset>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- One unit with its positions and, recursively, the units under it. -->
+<th:block th:fragment="simpul(s, tanggal)">
+    <div class="unit" th:attr="data-kode=${s.unit().kode()}">
+        <a th:href="@{/organisasi/unit/{id}(id=${s.unit().unitId()}, tanggal=${tanggal})}" th:text="${s.unit().nama()}">Unit</a>
+        <span class="kode" th:text="${s.unit().kode()}">KODE</span>
+        <span class="jenis" th:text="${s.unit().jenis()}">jenis</span>
+    </div>
+    <ul class="jabatan" th:unless="${s.jabatan().isEmpty()}">
+        <li th:each="j : ${s.jabatan()}" th:attr="data-kode=${j.jabatan().kode()}">
+            <span class="nama-jabatan" th:text="${j.jabatan().nama()}">Jabatan</span>
+            <span class="atasan" th:if="${j.atasan()}" th:text="|melapor kepada ${j.atasan()}|"></span>
+            <ul class="pemegang">
+                <li th:if="${j.pemegang().isEmpty()}" class="kosong">kosong</li>
+                <li th:each="p : ${j.pemegang()}">
+                    <a th:href="@{/organisasi/orang/{id}(id=${p.orangId()})}" th:text="${p.namaLengkap()}">Nama</a>
+                    <span th:unless="${p.status() == 'definitif'}" class="status" th:text="${p.sebutanJabatan()}">Plt.</span>
+                    <span th:if="${j.berhalangan() and p.status() == 'definitif'}" class="status">berhalangan</span>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <ul class="pohon" th:unless="${s.anak().isEmpty()}">
+        <!-- th:insert runs before th:each on one element, so the loop sits on the li and the insert inside it. -->
+        <li th:each="a : ${s.anak()}"><th:block th:insert="~{organisasi/simpul :: simpul(${a}, ${tanggal})}"></th:block></li>
+    </ul>
+</th:block>
+</body>
+</html>

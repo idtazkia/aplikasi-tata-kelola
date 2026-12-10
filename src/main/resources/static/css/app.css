@@ -52,3 +52,49 @@ form .aksi { display: flex; gap: 1rem; align-items: center; margin-top: 1.5rem; 
 
 .pesan { padding: 0.5rem 0.75rem; border-left: 4px solid var(--hijau); background: #edf7f0; }
 .galat { margin: 0.25rem 0 0; color: var(--merah); font-size: 0.9rem; }
+
+/* Module 1: organization */
+:root { --kuning: #8a6100; --kuning-latar: #fff7e0; }
+
+h2 { margin-top: 2rem; font-size: 1.15rem; }
+.keterangan { color: #4b4f5a; }
+form select { width: 100%; max-width: 30rem; padding: 0.4rem 0.5rem; border: 1px solid var(--garis); border-radius: 4px; font: inherit; background: #fff; }
+form.sebaris, .sebaris { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+form.sebaris label { margin: 0; }
+form.sebaris input, form.sebaris select { width: auto; }
+form label.pilihan { font-weight: 400; display: flex; gap: 0.4rem; align-items: center; }
+form label.pilihan input { width: auto; }
+
+.penolakan { padding: 0.5rem 0.75rem; border-left: 4px solid var(--merah); background: #fdecea; }
+.peringatan { padding: 0.25rem 1rem 0.5rem; border-left: 4px solid var(--kuning); background: var(--kuning-latar); }
+.peringatan h2 { margin-top: 0.5rem; color: var(--kuning); }
+
+.pohon { list-style: none; padding-left: 1.25rem; border-left: 1px solid var(--garis); }
+main > div > div > .pohon, #struktur > .pohon { padding-left: 0; border-left: 0; }
+.pohon > li { margin: 0.75rem 0; }
+.unit { display: flex; gap: 0.5rem; align-items: baseline; font-weight: 600; }
+.unit a { color: var(--biru); }
+.kode, .jenis { font-size: 0.75rem; font-weight: 400; padding: 0 0.35rem; border-radius: 3px; background: var(--abu); color: #4b4f5a; }
+ul.jabatan { list-style: none; padding-left: 0.5rem; margin: 0.25rem 0; }
+ul.jabatan > li { margin: 0.2rem 0; }
+.nama-jabatan { font-style: italic; }
+.atasan { font-size: 0.8rem; color: #6b6f7a; margin-left: 0.5rem; }
+ul.pemegang { list-style: none; display: inline; padding-left: 0.5rem; margin: 0; }
+ul.pemegang li { display: inline; margin-right: 0.75rem; }
+ul.pemegang .kosong { color: var(--merah); }
+.status { font-size: 0.75rem; padding: 0 0.35rem; border-radius: 3px; background: var(--kuning-latar); color: var(--kuning); }
+.status.diberlakukan { background: #edf7f0; color: var(--hijau); }
+.status.ditarik { background: var(--abu); color: #6b6f7a; }
+
+dl.data { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+dl.data dt { font-weight: 600; }
+dl.data dd { margin: 0; }
+.dasar { display: block; font-size: 0.8rem; color: #6b6f7a; }
+.dasar.tanpa-sk { color: var(--kuning); }
+ol.butir li { margin: 0.3rem 0; }
+ol.butir form { display: inline; margin-left: 0.5rem; }
+fieldset.urutan { margin-top: 1rem; border: 1px solid var(--garis); border-radius: 4px; max-width: 30rem; }
+fieldset.urutan legend { font-weight: 600; }
+fieldset.urutan li { margin: 0.25rem 0; }
+fieldset.urutan li button { margin-left: 0.4rem; }
+table.selisih td { width: 50%; }
