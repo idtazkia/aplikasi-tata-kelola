@@ -179,3 +179,15 @@ It also exposes a gap here: Tawqi requires the holder's NIP, and ORG-10 stores n
 **Changed.** Q10's decision extended with the target state; Q11 added.
 
 **Lesson.** A late remark ("we can even lock the other UI") can be the most consequential one: it turns two systems that need reconciling into one source and one consumer. Following it through against the real behaviour of the other system produces concrete work for its owner, and a gap in this module's own data.
+
+## R14. Acting holders are policy; a minimal employee record
+
+> Actually, acting holders is something we need to decide here, since it's more of organizational policy than technical signing process. About the NIP, we plan to implement HR after ORG. Therefore, this app needs to have minimalistic employee record so it can function properly. I think full name with title, office email, mobile phone, NIP, and NIDN (not-mandatory) is sufficient. Job assignment and membership are managed in this app. Payroll, attendance, etc, we don't need here
+
+**Response.** R13 had listed acting holders among the changes to request from Tawqi. The reviewer moved it: who may act for whom, with what authority, and how it shows on a document is the institution's policy, decided in this module; Tawqi only has to represent the result. The policy questions are listed separately (Q13).
+
+On the employee record: the institution's architecture notes already decide that this application holds a minimal employee master until the institution joins the HR application, which then owns it. The reviewer fixed its fields. Excluded: payroll, attendance, leave.
+
+**Changed.** ORG-10 (minimal employee record, with required and optional fields; ownership moves to the HR application when joined). Q11 decided. Q12 added: the chair of the Foundation holds a position but is not an employee.
+
+**Lesson.** A detail raised by a neighbouring system (Tawqi needs an NIP; Tawqi refuses overlapping terms) is often a question of this system's domain in disguise. Answering it in the neighbour would put organizational policy into a signing service.
