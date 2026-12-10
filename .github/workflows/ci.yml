@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  # Runs first: the repository is public (ADR-0002), and a leaked secret blocks everything else.
+  # Personal data is checked before commit by the maintainer's local hooks, against records CI cannot see.
+  secret-scan:
+    name: Secret detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks detect --source . --verbose --redact --exit-code 1
+
+  # Unit, integration and functional (Playwright) tests on a PostgreSQL container, and the 75% line
+  # coverage gate (jacoco:check in verify).
+  build-and-test:
+    name: Build and test
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: maven
+
+      - name: Install Playwright browser
+        run: ./mvnw -B -q test-compile exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps chromium"
+
+      - name: Build, test, coverage gate
+        run: ./mvnw -B verify
+        timeout-minutes: 30
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          csv=target/site/jacoco/jacoco.csv
+          [ -f "$csv" ] || exit 0
+          awk -F, 'NR>1 {m+=$8; c+=$9; bm+=$6; bc+=$7} END {printf "## Coverage\n\n| Counter | Covered |\n|---|---|\n| Lines | %.1f%% (%d of %d) |\n| Branches | %.1f%% |\n\nGate: 75%% of lines.\n", c*100/(m+c), c, m+c, bc*100/(bm+bc)}' "$csv" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Test results
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
+      - name: Coverage report
+        uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore
+
+      - name: Playwright screenshots of failed tests
+        uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: playwright-debug
+          path: target/playwright-debug/
+          if-no-files-found: ignore

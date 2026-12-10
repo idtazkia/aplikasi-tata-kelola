@@ -14,6 +14,7 @@ Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 17, Flyway, Thyme
 docker compose up -d                                   # PostgreSQL :5433
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev  # http://localhost:8180
 ./mvnw verify                                          # build, all tests, coverage gate (Docker required)
+# CI (.github/workflows/ci.yml) runs a secret scan, then the same verify, on every push to main
 ./mvnw verify -Dplaywright.headless=false -Dplaywright.slowmo=300   # watch the browser tests
 ```
 
