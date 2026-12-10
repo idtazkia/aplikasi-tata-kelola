@@ -70,7 +70,7 @@ public abstract class PlaywrightTestBase {
     }
 
     /** Script errors and console errors (a CSP violation is one) seen by the page during the test. */
-    final List<String> galatHalaman = new ArrayList<>();
+    protected final List<String> galatHalaman = new ArrayList<>();
 
     /** Further browsers opened by a test, for a second user signed in at the same time. */
     final List<BrowserContext> konteksLain = new ArrayList<>();

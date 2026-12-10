@@ -15,8 +15,11 @@ docker compose up -d                                   # PostgreSQL :5433, stand
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev  # http://localhost:8180; sign in as admin@contoh.invalid
 # (claims for the stand-in's form: {"email":"admin@contoh.invalid","email_verified":true,"hd":"contoh.invalid"})
 ./mvnw verify                                          # build, all tests, coverage gate (Docker required)
-# CI (.github/workflows/ci.yml) runs a secret scan, then the same verify, on every push to main
+# CI (.github/workflows/ci.yml) runs a secret scan, then the same verify, then generates the user manual;
+# on main it publishes the manual to GitHub Pages
 ./mvnw verify -Dplaywright.headless=false -Dplaywright.slowmo=300   # watch the browser tests
+./mvnw test -Dtest=ManualScreenshotTest && ./mvnw -q exec:java -Dexec.mainClass=id.ac.tazkia.tatakelola.manual.UserManualGenerator -Dexec.classpathScope=test
+#                                                      # user manual → target/user-manual/index.html
 ```
 
 ## Conventions
@@ -30,4 +33,5 @@ docker compose up -d                                   # PostgreSQL :5433, stand
 - **Every write has an actor** (Access design, section 3). The database refuses a write without one. Tests act as the installation account with `DataUji.pasangPelaku` (after `DataUji.kosongkan` where the test commits). Browser tests sign in through the stand-in OpenID Connect container, never around it: `masuk(email)`, `masukSebagaiPemasang()`, or `SejarahUiTestBase.masukSebagaiAdmin()`.
 - **Coverage: at least 75% of lines**, enforced by `jacoco:check` in `verify`; report in `target/site/jacoco/index.html`. Reach it in this order: functional tests first (Playwright pages, and service-level scenario tests in `SkenarioOrganisasiTest` style, both run against the real database and count, since the server runs in the test JVM); integration tests (`@SpringBootTest` on a component) only for paths no user flow reaches; unit tests only for isolated code that needs no mocks or stubs (`TanggalBerpresisi`, `Uuid7`). Do not write tests to cover lines; write the scenario that exercises them.
 - **Access.** Rights are read per request from `bersama.Pengguna` (request attribute `pengguna`); URL rules are in `akses.KonfigurasiKeamanan`. An action worth auditing calls `bersama.Jejak` inside its transaction. Organization code uses `bersama`, never `akses`, so the module graph keeps no cycle.
+- **User manual** (`docs/manual/`, Indonesian, for staff). Chapters are linked from `docs/manual/README.md` in reading order; a chapter it does not link fails the generator. Screenshots are taken only by `manual.ManualScreenshotTest` (one test per chapter, on the fabricated history), and `UserManualCoverageTest` fails when the screenshots taken and those the chapters reference differ. A change to a page that a chapter shows updates the chapter and its screenshot in the same commit. Diagrams: `docs/manual/diagram/*.mmd`, rendered to committed SVG by `render.sh`.
 - **Pages.** Server-rendered, every page decorates `layout/utama.html`. Forms bind to a form record, never to an entity. Successful POSTs redirect (Post/Redirect/Get). User-facing text is Indonesian.

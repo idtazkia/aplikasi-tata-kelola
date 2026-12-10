@@ -6,6 +6,8 @@ Governance application for a higher-education institution in Indonesia: organiza
 
 Early development. Nothing here is in production yet.
 
+User manual (Indonesian): `docs/manual/`, published to GitHub Pages from every push to main.
+
 ## Reading this repository
 
 The repository doubles as a teaching example for application architecture, web information systems, and object-oriented programming. The commit history is arranged to be replayed: each commit is one step of the process, and its message explains what was decided and why.
