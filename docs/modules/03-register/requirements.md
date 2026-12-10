@@ -1,6 +1,6 @@
 # Module 3: Register — requirements
 
-Status: **draft, 10 Dec 2026, in review.** Q1 is decided (`review.md`, R1); Q2 to Q6 carry proposed answers, which the design follows until the product owner decides otherwise.
+Status: **draft, 10 Dec 2026, in review.** Q1 and Q4 are decided (`review.md`, R1, R2); Q2, Q3, Q5, Q6 carry proposed answers, which the design follows until the product owner decides otherwise.
 
 ## Sources
 
@@ -51,7 +51,7 @@ Status: **draft, 10 Dec 2026, in review.** Q1 is decided (`review.md`, R1); Q2 t
 - **REG-02** A register is identified by document type, issuer, and year. Classification does not select the register: the Ketua's decrees of 2027 form one sequence whatever their classification.
 - **REG-03** Document types, issuer codes, classifications, and which issuers may use which document type are closed lists maintained in the application, with history (from when to when a code is valid). A code that is retired is never reused for another issuer, since old numbers still refer to it.
 - **REG-04** An issuer code points at a position (or, for the Senate, at its unit) in Organization. On the document's date, the application shows who held that position, including a Plh (ORG-12b), and that person is the expected signer.
-- **REG-05** Each register has one manager. Registers managed by another system (`MEMO-*` by SILINCAH) accept only the recording of numbers that system issued; the application allocates nothing in them. A register whose manager is undecided (`SK-KET` for the academic calendar, `ST`, `S` for student letters, Q4) accepts neither until decided.
+- **REG-05** Every register is managed by this application (R2). Other applications obtain numbers from it, or send the content and receive the numbered, signed document (the interface is settled in the integration phase). Until an application calls this one, the registers it numbers today (SILINCAH: `MEMO-*` and the others it numbers in production) stay with it and are recorded here; the application allocates nothing in them. Each register has one manager at any moment.
 
 ### Allocation
 
@@ -102,6 +102,6 @@ Status: **draft, 10 Dec 2026, in review.** Q1 is decided (`review.md`, R1); Q2 t
 | Q1 | ~~Which register runs on 1 January 2027?~~ | | Decided in review (R1): this application, deployed with this module; the few documents set before that are numbered by hand in sequence and imported (REG-51). No separate allocation tool |
 | Q2 | Who allocates numbers: one central clerk (secretariat), or a clerk in each issuer's office? | Decides the role and whether allocation is limited per issuer | One role, register clerk, granted per issuer code (e.g. Bagian SDM's clerk allocates only in `*-SDM`); the administrator of organization data may allocate in every register |
 | Q3 | Does an allocation need the issuer's confirmation in the application, or is the clerk's allocation enough? | An approval step per number adds a wait to every letter | The clerk's allocation is enough; the expected signer is recorded (REG-04) and the signed file proves the signature. Decrees keep their own approval in the Decrees module |
-| Q4 | Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters: this application or SILINCAH? | Two managers on one register is how duplicate numbers come back | `SK-KET` here, with SILINCAH requesting the number through the API once it exists (until then the clerk allocates it here at SILINCAH's request); `ST` and student `S` to SILINCAH as registers it manages, recorded here (REG-05) |
+| Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027 |
 | Q5 | For document types other than decrees (letters, circulars, minutes), is "amends/revokes" needed? | Decides whether the Register keeps document relations or only Decrees does | Only a free reference to another number (an erratum refers to its original); full amend/revoke relations belong to decrees in the Decrees module |
 | Q6 | Are the incoming-document agenda (REG-30) and controlled document codes (REG-31) in this module, or later? | Both are numbering, but neither blocks 1 January | In this module, as two further sequences with the same mechanics; they are small once allocation exists |

@@ -1,6 +1,6 @@
 # Module 3: Register — design
 
-Status: **draft, 10 Dec 2026.** Derived from `requirements.md` and its review (R1). Q2 to Q6 follow their proposed answers; each answer is confined to one place named below, so a different decision changes that place only.
+Status: **draft, 10 Dec 2026.** Derived from `requirements.md` and its review (R1, R2). Q2, Q3, Q5, Q6 follow their proposed answers; each answer is confined to one place named below, so a different decision changes that place only.
 
 ## 1. Codes and issuers
 
@@ -20,9 +20,11 @@ Mapping an issuer to a position, rather than adding the code to the position in 
 
 The expected signer of a number (REG-04) is `pelaksana_jabatan(jabatan, tanggal)` from Module 1: during a recorded absence it returns the Plh and not the absent holder (ACC-11), so on any date it returns the one person who exercises the position. It is stored on the number as the person and their capacity ("Plh. Ketua"), like an approval step. A position nobody exercises on that date refuses the allocation (`penerbit_tanpa_pelaksana`): a number for a document nobody can sign would only be cancelled later.
 
-### A1. Who manages a register (REG-05, Q4)
+### A1. Who manages a register (REG-05, R2)
 
-`pengelola_register (jenis, penerbit, pengelola, keterangan)`, with `penerbit` null meaning every issuer of that type. `pengelola` is `aplikasi`, `silincah`, or `belum_diputuskan`. A register whose row says `silincah` accepts recorded numbers only (section 3); `belum_diputuskan` accepts nothing. A type and issuer without a row is refused (`pengelola_tidak_ditetapkan`): every register has a decided state, there is no default. The proposed answer to Q4 becomes three rows: `MEMO,*,silincah`; `ST,*,silincah`; `S,<student-affairs issuers>,silincah`. If the decision differs, only rows change.
+`pengelola_register (jenis, penerbit, pengelola, berlaku, keterangan)`, with `penerbit` null meaning every issuer of that type. `pengelola` is `aplikasi` or `silincah`. The end state is `aplikasi` for every register (R2); a `silincah` row is transitional and closes when SILINCAH switches to this application's API, opening an `aplikasi` row from that date. A register with a `silincah` row accepts recorded numbers only (section 3). A type and issuer with no row in force is refused (`pengelola_tidak_ditetapkan`): there is no default manager.
+
+Rows at go-live: `MEMO,*,silincah`; an `aplikasi` row with `penerbit` null for every other document type; and, above those, a row per register that SILINCAH numbers in production for another type (checked against SILINCAH before go-live). A row naming the issuer takes precedence over the row for every issuer of the same type. `SK-KET` has no `silincah` row: the academic calendar decree is allocated here from 1 Jan 2027.
 
 ## 2. Allocation
 
@@ -73,7 +75,7 @@ Changes `klas` and recomposes `teks`, with a row in `koreksi` (who, when, why, b
 
 ## 3. Numbers issued elsewhere (REG-05)
 
-In a register managed by SILINCAH, the clerk records a number that SILINCAH issued: its segments and date, subject, and the document reference. The same uniqueness holds; the order and date rules are not checked at entry, since the managing system decides them, and REG-41's report shows anomalies instead. The integration phase replaces the clerk's entry with SILINCAH reporting the number through the API.
+In a register SILINCAH still manages during the transition (A1), the clerk records a number that SILINCAH issued: its segments and date, subject, and the document reference. The same uniqueness holds; the order and date rules are not checked at entry, since the managing system decides them, and REG-41's report shows anomalies instead. When SILINCAH calls this application through the integration phase's API, its `silincah` rows close and these registers are allocated here like the others.
 
 ## 4. The signed file (REG-20)
 
