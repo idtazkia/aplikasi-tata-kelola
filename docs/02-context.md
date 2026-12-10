@@ -1,0 +1,45 @@
+# System context
+
+The application sits among other systems. This diagram shows only what crosses the boundary; what happens inside each system is not shown.
+
+```mermaid
+flowchart LR
+  officials([Officials])
+  staff([Administrative staff])
+  lpm([Quality assurance unit])
+  assessors([Assessors])
+
+  gov["<b>Aplikasi Tata Kelola</b><br/>organization, positions, register,<br/>decrees, activities, evidence,<br/>quality cycle, accreditation"]
+
+  google["Google Workspace<br/>(login)"]
+  tawqi["Tawqi<br/>(digital signing)"]
+  siakad["SILINCAH<br/>(academic system)"]
+  hris["HRIS<br/>(human resources)"]
+  sister["SISTER / PDDikti<br/>(national lecturer and<br/>student databases)"]
+  lam["LAM / BAN-PT portals<br/>(accreditation)"]
+
+  officials -->|approve, sign| gov
+  staff -->|enter facts, upload evidence| gov
+  lpm -->|run the quality cycle| gov
+  assessors -->|read-only trace| gov
+
+  gov -->|authenticate| google
+  gov -->|documents to sign| tawqi
+  tawqi -->|signed PDF| gov
+  siakad -->|request document numbers,<br/>file issued letters| gov
+  gov -->|units, position holders| siakad
+  gov -->|decrees about employees| hris
+  sister -->|lecturer data, publications| gov
+  gov -->|export packages| lam
+```
+
+| Neighbour | Direction | What crosses | When it matters |
+|---|---|---|---|
+| Google Workspace | out | Login (OpenID Connect) | Before the first deployment |
+| Tawqi | both | Document to sign; signed PDF and signature status | Decrees module |
+| SILINCAH | both | Number requests and issued teaching letters in; units and position holders out | Register module |
+| HRIS | out | Decrees on employment and positions | When the institution joins HRIS |
+| SISTER / PDDikti | in | Lecturer data and outputs for indicators | Indicators and accreditation |
+| LAM / BAN-PT | out | Report tables and evidence packs in the required format | Accreditation module |
+
+Integration is always through an API, an event, or an export file. No system reads another system's database.
