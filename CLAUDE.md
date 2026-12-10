@@ -6,14 +6,14 @@ This repository is also a teaching example, and its history is meant to be repla
 
 ## Stack
 
-Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 17, Flyway, Thymeleaf with the layout dialect, Maven. Tests: JUnit 5, Testcontainers (PostgreSQL), Playwright (Chromium) (ADR-0001).
+Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 17, Flyway, Thymeleaf with the layout dialect, Maven. Tests: JUnit 5, Testcontainers (PostgreSQL), Playwright (Chromium) (ADR-0001). Pages: HTMX and the CSP build of Alpine, vendored; one plain stylesheet; strict Content Security Policy (ADR-0006).
 
 ## Commands
 
 ```bash
 docker compose up -d                                   # PostgreSQL :5433
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev  # http://localhost:8180
-./mvnw verify                                          # build and all tests (Docker required)
+./mvnw verify                                          # build, all tests, coverage gate (Docker required)
 ./mvnw verify -Dplaywright.headless=false -Dplaywright.slowmo=300   # watch the browser tests
 ```
 
@@ -25,4 +25,5 @@ docker compose up -d                                   # PostgreSQL :5433
 - **Domain names are Indonesian** (`jenis_unit`, `unit`, `jabatan`), because they are the institution's own terms and have no exact English equivalent. Framework and technical names are English. Documentation and commit messages are English.
 - **This repository is public** (ADR-0002). No secrets, no real personal data, no institution-specific data: tests and seeds use invented names and `*.invalid` email addresses. The maintainer's machine runs local `pre-commit` and `commit-msg` hooks that scan staged changes and messages against the institution's private staff records; the hooks and the list stay outside this repository, since the list itself is personal data.
 - **Tests at three levels.** Persistence and database rules: `@SpringBootTest` on a PostgreSQL container, rolled back per test. Pages: Playwright tests extending `ui.PlaywrightTestBase`, which empty the tables they use before each test (the server thread cannot be rolled back). Assert what a user sees (visible text, roles, whether a field is editable), not markup details.
+- **Coverage: at least 75% of lines**, enforced by `jacoco:check` in `verify`; report in `target/site/jacoco/index.html`. Reach it in this order: functional tests first (Playwright pages, and service-level scenario tests in `SkenarioOrganisasiTest` style, both run against the real database and count, since the server runs in the test JVM); integration tests (`@SpringBootTest` on a component) only for paths no user flow reaches; unit tests only for isolated code that needs no mocks or stubs (`TanggalBerpresisi`, `Uuid7`). Do not write tests to cover lines; write the scenario that exercises them.
 - **Pages.** Server-rendered, every page decorates `layout/utama.html`. Forms bind to a form record, never to an entity. Successful POSTs redirect (Post/Redirect/Get). User-facing text is Indonesian.

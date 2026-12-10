@@ -9,15 +9,10 @@ import com.microsoft.playwright.Response;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.SelectOption;
-import id.ac.tazkia.tatakelola.organisasi.ImporSejarah;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * The organization pages, driven through the scenarios of test-scenarios.md that a page adds
@@ -25,32 +20,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
  * words, the ordered choice, corrections, and the import page. The service tests cover the rules
  * themselves.
  */
-class OrganisasiUiTest extends PlaywrightTestBase {
-
-    static final String BERKAS = "/organisasi/sejarah-contoh.yaml";
-
-    @Autowired
-    JdbcClient db;
-    @Autowired
-    ImporSejarah impor;
-
-    ImporSejarah.Hasil h;
-
-    @BeforeEach
-    void sejarah() throws IOException {
-        kosongkan();
-        try (InputStream in = getClass().getResourceAsStream(BERKAS)) {
-            h = impor.impor(in);
-        }
-    }
-
-    @AfterEach
-    void kosongkan() {
-        db.sql("""
-            truncate koreksi, kebijakan_pelaksana, ketidakhadiran, pemegang_jabatan, urutan_plh, garis_lapor,
-                     jabatan_unit, jabatan_nama, jabatan, orang_gelar, orang, unit_pendahulu, unit_induk,
-                     unit_nama, unit, aturan_induk, jenis_unit, item_perubahan, perubahan""").update();
-    }
+class OrganisasiUiTest extends SejarahUiTestBase {
 
     Locator unit(String kode) {
         return page.locator(".unit[data-kode='" + kode + "']");
@@ -58,10 +28,6 @@ class OrganisasiUiTest extends PlaywrightTestBase {
 
     Locator jabatan(String kode) {
         return page.locator("ul.jabatan > li[data-kode='" + kode + "']");
-    }
-
-    void klik(String tombol) {
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(tombol).setExact(true)).click();
     }
 
     @Test
