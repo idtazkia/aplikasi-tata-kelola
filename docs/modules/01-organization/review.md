@@ -215,3 +215,17 @@ The analyst listed six questions on acting holders, each with a proposal, noting
 **Changed.** ORG-12a to ORG-12f, with a note that the policy is provisional. Q13 decided. Tawqi's change request (R13, item 2) now only has to represent what this module decides: overlapping acting holdings and the prefixed title.
 
 **Lesson.** Software often meets a rule the institution never wrote down. The application cannot wait for it, and must not hide the choice in code either. The requirement says the policy is provisional and why, the values that may change are data with effective dates, and the path to change them is named. Two side effects: the reporting line decided in R10 found its first use (who designates a Plh), and the warning-not-refusal stance of R9 applied again (an overlong Plh).
+
+## R17. A route for imported history
+
+Raised by the analyst while planning the import of history (Q7). Every change goes through a change set, and a change set is approved before it takes effect (ORG-25a). Imported history would then ask today's Ketua and Foundation to approve a 2019 appointment, and record an approval trail that never happened. The record-only route (ORG-25g, for the Foundation's own facts) skips approval; the question was whether imported history uses it, or a route of its own that reports can tell apart.
+
+> Explain your question again, I don't comprehend
+
+The question was restated with an example: an appointment in 2019 with a decree, a rename in 2021 without one, and what the approval steps would claim if they ran today.
+
+> Ok, go separate route.
+
+**Changed.** ORG-25h (import route); Q14 recorded as decided. Schema: the route's allowed values extended by a new migration, not by editing the pushed one.
+
+**Lesson.** A question the reviewer cannot follow is the analyst's failure, not the reviewer's: it was stated in terms of the design (routes, approval steps) instead of the case it is about. Restated with a concrete example, it was decided in one line. Second lesson, in the schema: a migration that has been pushed is never edited, because databases that already ran it would refuse the changed version; the change is a new migration.

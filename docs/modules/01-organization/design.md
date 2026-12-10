@@ -194,7 +194,7 @@ erDiagram
     varchar presisi_tanggal "hari | bulan | tahun"
     varchar jenis_dasar "sk | bukti_lain | tidak_terdokumentasi"
     text keterangan_dasar
-    varchar rute "persetujuan | catat_saja"
+    varchar rute "persetujuan | catat_saja | impor"
     varchar status }
   item_perubahan { uuid id PK
     uuid perubahan_id FK
