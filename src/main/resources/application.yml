@@ -1,0 +1,24 @@
+# Settings shared by every installation. Installation-specific settings (the datasource) have
+# no value here: they come from a profile or the environment, and startup fails when one is missing.
+spring:
+  application:
+    name: tata-kelola
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that entities match it.
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

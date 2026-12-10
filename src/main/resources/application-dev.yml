@@ -1,0 +1,9 @@
+# Local development against compose.yml.
+server:
+  port: 8180
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/tatakelola
+    username: tatakelola
+    password: tatakelola

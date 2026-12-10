@@ -32,4 +32,5 @@ Requirements: Docker, JDK 25.
 ```bash
 docker compose up -d                                       # PostgreSQL on localhost:5433
 psql -h localhost -p 5433 -U tatakelola tatakelola         # password: tatakelola
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev     # http://localhost:8180
 ```
