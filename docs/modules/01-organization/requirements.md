@@ -44,6 +44,19 @@ Who may change what is decided in the Access module; until then every page is op
 | Daily acting (*Pelaksana Harian*, PH) | Stands in while the holder is temporarily unable to act; the holder stays in office (Statuta Pasal 10) |
 | Validity period | Dates from which and until which a fact holds; open-ended when the end is unknown |
 
+## History: changes, corrections, and deletion
+
+The module keeps a stable historical record. For any past date it must answer three questions: what the structure was, who held each position, and what each unit and position was called, so that a document issued on that date is shown with the names it carried.
+
+Two kinds of edit are handled oppositely:
+
+| Kind | Meaning | Example | Handling |
+|---|---|---|---|
+| Change | Reality changed on a date | A deputy's portfolio is renamed; a laboratory moves to another unit; a term ends | The current record is closed on that date and a new one opened. Earlier dates keep their answer |
+| Correction | The record was wrong from the start | A typo in a name; a wrong appointment date | Fixed in place, since the wrong value was never true. The audit trail (Access module) keeps the before-value |
+
+Nothing that was ever in effect is deleted. A unit is dissolved, a position abolished, a term ended: each is an end date on its period. Removal is allowed only for a record entered by mistake that nothing refers to.
+
 ## Requirements
 
 Each requirement has an ID used in tests and commit messages.
@@ -63,12 +76,21 @@ Each requirement has an ID used in tests and commit messages.
   - *Acceptance:* a second parent for an overlapping period is refused.
   - *Acceptance:* a link that would make a unit its own ancestor is refused.
   - *Acceptance:* a parent link outside the validity of either unit is refused.
-- **ORG-05** A renamed unit keeps its identity; the name it had on a past date is shown for that date. *(see Q4)*
-- **ORG-06** The structure can be displayed as a tree for any date.
+- **ORG-05** A unit's name and code have their own history. A renamed unit keeps its identity; for any date, the name and code valid on that date are shown.
+  - *Acceptance:* a section renamed on 1 Mar 2027 shows its old name for 15 Feb 2027 and its new name for 15 Mar 2027.
+- **ORG-06** The structure can be displayed as a tree for any date, with the names valid on that date.
+- **ORG-06a** A unit is dissolved by ending its validity, never by deletion. Its positions and parent links end with it or earlier.
+  - *Acceptance:* dissolving a unit that still has a child unit or a position with a holder after the dissolution date is refused, listing what is still open.
+- **ORG-06b** When units merge or split, each new unit records which dissolved units it succeeds, so a history can be followed across a reorganization.
+  - *Acceptance:* sections A and B merge into C on 1 Jan 2028. C lists A and B as predecessors; A and B list C as successor.
 
 ### Positions
 
-- **ORG-07** A position belongs to one unit and has a code, a name, and a validity period within the unit's.
+- **ORG-07** A position has a code, a name, and a validity period. Its name and code have their own history, as for units (ORG-05).
+  - *Acceptance:* the statute and the SOTK give the second deputy different portfolios. Recorded as one position renamed on the SOTK's effective date, a decree dated before shows the old title and one dated after shows the new title.
+- **ORG-07a** A position belongs to one unit at any date. The link has its own validity period, so a position can move to another unit and keep its identity and current holder.
+  - *Acceptance:* a laboratory head position moves from the academic section to a new technical unit on 1 Aug 2027. The structure on 1 Jul 2027 shows it under the academic section; on 1 Sep 2027, under the technical unit; its holder is unchanged.
+- **ORG-07b** A position is abolished by ending its validity, never by deletion.
 - **ORG-08** A position states whom its holder reports to (another position), with a validity period. The reporting line can differ from the unit tree: a study program sits under the institution, but its head reports to Wakil Ketua I (SOTK Pasal 7). *(see Q3)*
 - **ORG-09** A position has a number of seats: one for Ketua or Kepala Bagian, several for a body such as the Senate's lecturer representatives. *(see Q1)*
 
@@ -85,9 +107,12 @@ Each requirement has an ID used in tests and commit messages.
 
 ### Queries
 
-- **ORG-16** Who held a given position on a given date, with status.
+- **ORG-16** Who held a given position on a given date, with status, the position's title on that date, and its unit on that date.
 - **ORG-17** Which positions a given person held, now or over time.
 - **ORG-18** Vacant positions on a given date: single-seat positions without a definitive or acting holder.
+- **ORG-19** Names as of a date, for other modules. Given a unit or position and a date, the module returns the name and code valid on that date. Modules that show documents (Register, Decrees, Activities) use it, so a document issued before a rename keeps showing the names it was issued under, in lists and searches as well as in its signed file.
+  - *Acceptance:* a decree issued on 10 Jan 2027 by a section renamed on 1 Mar 2027 is listed in March with the section's old name.
+- **ORG-20** Removing a record is allowed only when it was entered by mistake: it was never in effect according to anything else in the application and nothing refers to it. Otherwise the user is directed to end its period instead.
 
 ## Out of scope for this module
 
@@ -105,7 +130,7 @@ Each requirement has an ID used in tests and commit messages.
 | Q1 | Are multi-seat positions (Senate members, committee members) positions in this module, or memberships of a body handled with teams in the Decrees module? | Decides whether the "one holder at a time" rule applies per position or per seat | Single-seat positions only in this module; bodies and teams in Decrees |
 | Q2 | Is the two-term limit refused, or reported? The foundation may grant an exception | Refusing blocks recording a real appointment that breaks the rule | Reported, not refused |
 | Q3 | Is the reporting line needed in this module, or can it wait until approval routing (Decrees) needs it? | It adds a second tree with its own history | Record it now; only display it until Decrees uses it |
-| Q4 | Must past names of units and positions be kept (the deputies' portfolios changed), or is the current name enough? | Name history means names also get validity periods | Keep name history |
+| Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |
 | Q5 | Is the Foundation (*Yayasan*) a unit in this tree, or an external body referred to by name? It appoints, but is not part of the institution | Affects where the Foundation's officials are recorded | External body; its officials are recorded as persons when they sign |
 | Q6 | Does SILINCAH need to read units and holders through an API in this module, or later? | Adds an API and its contract to the scope | Later, with the Register module, when SILINCAH starts requesting numbers |
 | Q7 | How far back is history entered at go-live: from the founding of STMIK, from the current statute, or from the current office holders only? | Determines import effort and how far back date queries are meaningful | From the current statute and SOTK |
