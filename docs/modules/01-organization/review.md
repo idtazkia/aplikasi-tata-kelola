@@ -92,7 +92,7 @@ The decision moves more than this module's question. The analyst's first reading
 
 > Tawqi's API should be freezed by now, therefore we can use it in Module 4. It's GOV's public facing API endpoint that I'd like to defer, not the API client
 
-Two directions were confused. As a *client*, this application calls an API whose contract belongs to someone else; Tawqi's is published and stable, so there is nothing to design and no reason to wait. As a *provider*, this application offers an API whose contract it must design, and other systems will depend on that design for years; that is what benefits from one deliberate phase.
+Two directions were confused. As a *client*, this application calls an API whose contract belongs to someone else; Tawqi's is published and stable, so the work can start now; a change to it is requested from Tawqi, not designed here. As a *provider*, this application offers an API whose contract it must design, and other systems will depend on that design for years; that is what benefits from one deliberate phase.
 
 **Changed.** Q6 decided. Build order: new "Integration phase" section separating client from provider; Decrees calls Tawqi in Module 4; the provider API phase precedes the governance core release. Context: SILINCAH's connection points to the integration phase. Q10 added: reading Tawqi's API showed that it keeps its own positions and holders, the same facts this module records.
 
@@ -144,3 +144,19 @@ The analyst's first proposal had been option 1; the comparison against later dec
 **Changed.** ORG-02 (governing body at the root), ORG-02a (Foundation unit, positions that act on the institution only), ORG-25g (record-only route). Q5 decided; the same reasons (no accounts for the Foundation, unresponsive contacts) decided Q9: the administrator records the Foundation's signed decree as its decision step.
 
 **Lesson.** An early proposal can be right when made and wrong later: Q5 was proposed before Q3 and Q8 were decided, and those decisions changed the answer. Open questions should be re-checked against each new decision, not answered in the order they were listed. The reviewer's reasons add what the document could not know: how responsive the people behind an option are, which decides whether a design that depends on them will work.
+
+## R12. Two applications recording position holders
+
+> explain Q10
+
+**Response.** Reading Tawqi's manual showed that the two applications do not record the same fact. Both start from the same appointment decree, but this module records *X holds position P in the organization* (every position, with statuses such as Pelaksana Harian and full history), while Tawqi records *X is authorized to sign as P* (signing positions only; the holding issues a certificate and an activation). The question "which one is the source" therefore dissolves: each is the source of its own fact, and the risk is that they diverge.
+
+The cases were ranked by harm. A new holder entered here but not in Tawqi fails loudly (Tawqi refuses the document). An official dismissed early, ended here but not in Tawqi, can still sign until the term's end in Tawqi: the dangerous case.
+
+Today's Tawqi API allows reading today's holders with an application key; writing goes through an admin API meant for a person (short-lived token, no ending of holdings). The analyst called Tawqi's contract frozen and proposed leaving automatic push out.
+
+> Correction : not 100% frozen as written on stone. I control all apps (tawqi, silincah, and this). Maybe soften 'frozen' into 'stable'. We can raise feature or change request to tawqi no problem. Separate session in tawqi will assess the impact to other connected apps.
+
+**Changed.** ORG-07c (Tawqi position code on signing positions). Q10 decided: reconciliation in Module 4; automatic push becomes a change request to Tawqi, assessed there for its impact on Tawqi's other clients.
+
+**Lesson.** Two systems that seem to hold the same data often hold two facts with a common origin; naming the facts precisely turns a conflict about ownership into a question of keeping them in agreement. And "stable" is not "frozen": an interface owned by the same team can change, but the change is requested from its owner and weighed against every application that uses it, not made by the first application that wants it.
