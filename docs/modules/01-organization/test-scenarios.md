@@ -1,6 +1,6 @@
 # Module 1: Organization — test scenarios
 
-Written after the requirements review and before the services are implemented. Each scenario states what a user or another module does and what the application must answer, in the domain's terms; it names no tables or classes, so it can be checked by someone who does not program. Each becomes an automated test: first against the services, later through the pages.
+Written after the requirements review and before the services are implemented. Each scenario states what a user or another module does and what the application must answer, in the domain's terms; it names no tables or classes, so it can be checked by someone who does not program. Each becomes an automated test: first against the services, later through the pages. The service tests are `SkenarioOrganisasiTest`, one test per scenario named after its ID (TS-39 is checked inside TS-38); the approval scenarios wait for the Access module.
 
 ## Starting point
 
