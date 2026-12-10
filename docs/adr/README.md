@@ -7,3 +7,4 @@ A record is never rewritten after it is accepted. If a later decision overturns 
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-tech-stack.md) | Tech stack | Accepted |
+| [0002](0002-public-code-private-deploy.md) | Public source, private installation repository | Accepted |
