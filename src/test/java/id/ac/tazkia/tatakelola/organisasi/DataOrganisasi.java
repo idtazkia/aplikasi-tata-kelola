@@ -65,6 +65,57 @@ class DataOrganisasi {
             values (?, ?, ?, ?::daterange, ?)""", UUID.randomUUID(), unit, induk, berlaku, perubahan);
     }
 
+    /** A position with one name and one unit for its whole period. */
+    UUID jabatan(UUID unit, String kode, String nama, String berlaku, String kodeTawqi) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("insert into jabatan (id, berlaku, kode_tawqi) values (?, ?::daterange, ?)", id, berlaku, kodeTawqi);
+        jdbc.update("""
+            insert into jabatan_nama (id, jabatan_id, kode, nama, berlaku, perubahan_buka)
+            values (?, ?, ?, ?, ?::daterange, ?)""", UUID.randomUUID(), id, kode, nama, berlaku, perubahan);
+        jdbc.update("""
+            insert into jabatan_unit (id, jabatan_id, unit_id, berlaku, perubahan_buka)
+            values (?, ?, ?, ?::daterange, ?)""", UUID.randomUUID(), id, unit, berlaku, perubahan);
+        return id;
+    }
+
+    void garisLapor(UUID jabatan, UUID atasan, String berlaku) {
+        jdbc.update("""
+            insert into garis_lapor (id, jabatan_id, atasan_id, berlaku, perubahan_buka)
+            values (?, ?, ?, ?::daterange, ?)""", UUID.randomUUID(), jabatan, atasan, berlaku, perubahan);
+    }
+
+    /** An employee with an invented name, email and NIP. */
+    UUID pegawai(String nama) {
+        UUID id = UUID.randomUUID();
+        String slug = nama.toLowerCase().replace(' ', '.');
+        jdbc.update("""
+            insert into orang (id, jenis, nama, email, ponsel, nip)
+            values (?, 'pegawai', ?, ?, '000-0000-0000', ?)""", id, nama, slug + "@contoh.invalid", "NIP-" + slug);
+        return id;
+    }
+
+    UUID eksternal(String nama) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+            insert into orang (id, jenis, nama, email, ponsel)
+            values (?, 'eksternal', ?, ?, '000-0000-0000')""", id, nama, nama.toLowerCase().replace(' ', '.') + "@contoh.invalid");
+        return id;
+    }
+
+    UUID pegang(UUID jabatan, UUID orang, String status, String berlaku) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+            insert into pemegang_jabatan (id, jabatan_id, orang_id, status, berlaku, perubahan_buka)
+            values (?, ?, ?, ?, ?::daterange, ?)""", id, jabatan, orang, status, berlaku, perubahan);
+        return id;
+    }
+
+    void tidakHadir(UUID pemegang, String berlaku) {
+        jdbc.update("""
+            insert into ketidakhadiran (id, pemegang_jabatan_id, berlaku, perubahan_buka)
+            values (?, ?, ?::daterange, ?)""", UUID.randomUUID(), pemegang, berlaku, perubahan);
+    }
+
     /** Runs the rules deferred to commit now, as the preview of a change set will. */
     void periksa() {
         jdbc.execute("set constraints all immediate");
