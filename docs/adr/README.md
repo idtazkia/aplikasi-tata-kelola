@@ -8,3 +8,4 @@ A record is never rewritten after it is accepted. If a later decision overturns 
 |---|---|---|
 | [0001](0001-tech-stack.md) | Tech stack | Accepted |
 | [0002](0002-public-code-private-deploy.md) | Public source, private installation repository | Accepted |
+| [0003](0003-invariants-in-the-database.md) | Invariants are enforced by the database | Accepted |
