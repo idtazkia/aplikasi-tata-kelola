@@ -25,9 +25,23 @@ header {
 
 header a { color: #fff; text-decoration: none; }
 header .merek { font-weight: 600; }
-header nav { display: flex; gap: 1rem; }
 header .pengguna { margin-left: auto; display: flex; gap: 0.75rem; align-items: center; }
 header .pengguna .tautan { color: #fff; }
+
+/* Sidebar menu: one group per module. Below 60rem it sits above the content. */
+.tata-letak.bermenu { display: grid; grid-template-columns: 1fr; }
+nav[aria-label="Menu utama"] { padding: 1rem; border-bottom: 1px solid var(--garis); background: var(--abu); }
+nav[aria-label="Menu utama"] .kelompok { margin: 0.75rem 0 0.25rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #6b6f7a; }
+nav[aria-label="Menu utama"] .kelompok:first-child { margin-top: 0; }
+nav[aria-label="Menu utama"] ul { list-style: none; margin: 0; padding: 0; }
+nav[aria-label="Menu utama"] a { display: block; padding: 0.3rem 0.6rem; border-radius: 4px; color: #1d1d1f; text-decoration: none; }
+nav[aria-label="Menu utama"] a:hover { background: var(--garis); }
+nav[aria-label="Menu utama"] a[aria-current] { background: var(--biru); color: #fff; }
+@media (min-width: 60rem) {
+    .tata-letak.bermenu { grid-template-columns: 14rem 1fr; }
+    nav[aria-label="Menu utama"] { border-bottom: 0; border-right: 1px solid var(--garis); min-height: calc(100vh - 3rem); }
+}
+.isi { min-width: 0; }
 
 main { max-width: 60rem; margin: 0 auto; padding: 1.5rem; }
 

@@ -18,7 +18,7 @@ Bab untuk administrator data organisasi (menyusun perubahan dari SK, impor sejar
 | Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Melihat data pribadi semua pegawai |
 | Administrator sistem | Memberi dan mencabut peran, memblokir akses, membaca jejak audit |
 
-Seorang pegawai dapat memegang kedua peran administrator sekaligus.
+Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi kiri dikelompokkan per bagian aplikasi; kelompok **Data organisasi** dan **Sistem** hanya tampil untuk pemegang peran administrator yang bersangkutan.
 
 ## Tentang panduan ini
 
