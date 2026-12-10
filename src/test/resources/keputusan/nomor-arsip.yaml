@@ -1,0 +1,7 @@
+# Read-back numbers the archive decrees of arsip-keputusan.yaml match (REG-50), invented. The first
+# number is shared by two decrees, as in register/arsip-contoh.yaml; the date tells them apart.
+arsip:
+  - {teks: 003/SK-KET/STMIK-TZK/II/2024, tanggal: 2024-02-05, perihal: Pengangkatan Kepala Laboratorium, sumber: keputusan/2024/contoh-a}
+  - {teks: 003/SK-KET/STMIK-TZK/II/2024, tanggal: 2024-02-12, perihal: Penetapan kalender akademik, sumber: keputusan/2024/contoh-b}
+  - {teks: 021/SK-KET/STMIK-TZK/IX/2024, tanggal: 2024-09-02, perihal: Pencabutan keputusan pengangkatan Kepala Laboratorium, sumber: keputusan/2024/contoh-e}
+  - {teks: 007/SK-KET/STMIK-TZK/III/2026, tanggal: 2026-03-02, perihal: Penunjukan Kepala Perpustakaan, sumber: keputusan/2026/contoh-f}

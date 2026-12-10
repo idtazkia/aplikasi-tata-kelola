@@ -16,10 +16,11 @@ Persons used below, all invented:
 | Gita Contoh | Ketua Senat (no Tawqi code) |
 | Hadi Contoh | Ketua Yayasan Tazkia Cendekia; no account |
 | Wati Contoh | Kepala Bagian SDM; administrator of organization data |
-| Joko Contoh | Kepala Laboratorium |
+| Joko Contoh | Kepala Laboratorium; Kepala Perpustakaan |
+| Nina Contoh | Kepala Bagian APK |
 | Eko Contoh | Employee without a position |
 
-The Kepala Bagian Perpustakaan position is vacant (Maya's term ended in January 2025).
+Joko has held Kepala Perpustakaan concurrently since March 2026, after Maya resigned; Nina Contoh (Kepala Bagian APK) is another employee.
 
 ## Drafting
 
@@ -47,9 +48,9 @@ The Kepala Bagian Perpustakaan position is vacant (Maya's term ended in January 
 
 | ID | Scenario | Expected |
 |---|---|---|
-| TK-20 | A route for appointing the Kepala Bagian Perpustakaan: proposed by Wakil Ketua II, decided by the Ketua. Wati drafts a decree carrying a change set that appoints Joko from 15 Jan 2027 to 31 Jan 2031; submits it; Sari approves the proposal; Tawqi signs | After Sari's approval the decree is ready and is submitted to Rina; after the signature Joko holds the position from 15 Jan 2027, Rina's step is recorded as decided with the Tawqi document code, and the holding's basis is the decree, not text |
-| TK-21 | As TK-20, but Rina rejects in Tawqi with reason "Ejaan nama salah" | The change set returns to draft with the reason; Joko holds nothing; resubmission starts a new round |
-| TK-22 | A decree carrying a change set that appoints Agus as Wakil Ketua I (route: Ketua proposes, Ketua Senat considers, Ketua Yayasan decides). Rina, Gita approve; Wati records Hadi's decision with the Foundation's letter as reference | The change set is approved but not enacted: Budi still holds the position. After Tawqi signs, Agus holds it from the decree's effective date |
+| TK-20 | A route for appointing and ending the Kepala Perpustakaan: proposed by Wakil Ketua II, decided by the Ketua. Wati drafts a decree carrying a change set that ends Joko's holding and appoints Nina from 15 Jan 2027 to 31 Jan 2031; submits it; Sari approves the proposal; Tawqi signs | After Sari's approval the decree is ready and is submitted to Rina, who cannot decide the step in the application; after the signature Nina holds the position from 15 Jan 2027 and Joko until 14 Jan, Rina's step is recorded as decided with the Tawqi document code, and the holding's basis is the decree, not text |
+| TK-21 | As TK-20, but Rina rejects in Tawqi with reason "Ejaan nama salah" | The change set returns to draft with the reason; Joko still holds the position; resubmission starts a new round |
+| TK-22 | A decree carrying a change set that ends Budi's holding and appoints Agus as Wakil Ketua I from 1 Feb 2027 (route: Ketua proposes, Ketua Senat considers, Ketua Yayasan decides). Rina, Gita approve; Wati records Hadi's decision with the Foundation's letter as reference | The change set is approved but not enacted: Budi still holds the position. After Tawqi signs, Agus holds it from the decree's effective date |
 | TK-23 | A decree whose change set is still on its route is submitted for signing | Refused: its changes are not yet approved |
 | TK-24 | A decree adopts a new controlled document "SOP Audit Mutu Internal", classification PM; Tawqi signs | `SOP-PM-01 rev 00`, put in force by the decree's number |
 
@@ -61,22 +62,22 @@ The Kepala Bagian Perpustakaan position is vacant (Maya's term ended in January 
 | TK-31 | Decree C amends clause KEDUA of A | A stays in force and shows clause KEDUA amended by C |
 | TK-32 | A draft cites the revoked A as legal basis; another cites C | A warning names A as not in force; C is shown as a link |
 | TK-33 | A decree effective 1 Jan 2027 ends 31 Jan 2027; the warning period is 14 days | Not listed on 16 Jan; listed on 17 Jan |
-| TK-34 | After TK-30, B revokes the decree that appointed Joko (TK-20) | Joko's holding is listed as resting on a decree no longer in force; it is not ended |
+| TK-34 | After TK-30, B revokes the decree that appointed Joko (TK-20) | Nina's holding is listed as resting on a decree no longer in force; it is not ended |
 | TK-35 | A draft amends itself; another amends a decree dated after it | Both refused |
 
 ## Readers
 
 | ID | Scenario | Expected |
 |---|---|---|
-| TK-40 | A signed decree whose readers are the position Koordinator Program Studi SI and whose change set names Joko | Sari (Plt of that position), Joko (named), Rina (signer), and Wati (administrator) read it; Eko does not see it in the list or a search, and its page and PDF answer "not found" |
-| TK-41 | Readers: the SI study program unit; a new Koordinator is appointed in March | From the appointment the new holder reads it and Sari no longer does |
+| TK-40 | A signed decree whose readers are the position Koordinator Program Studi SI and whose change set names Joko and Nina | Sari (Plt of that position), Joko and Nina (named), Rina (signer), and Wati (administrator) read it; Eko does not see it in the list or a search, and its page and PDF answer "not found" |
+| TK-41 | Readers: the SI study program unit; Dedi is appointed Koordinator in March, replacing Sari | From the appointment Dedi reads it and Sari no longer does |
 | TK-42 | Wati widens TK-40's readers to all employees with reason "Diumumkan pada rapat dosen" | Eko reads it; the widening is recorded with Wati and the reason; there is no way to remove a reader |
 
 ## External decrees and the archive
 
 | ID | Scenario | Expected |
 |---|---|---|
-| TK-50 | Wati records a decree of Yayasan Tazkia Cendekia, number "012/SK/YTC/I/2027", appointing Rina as Ketua for another term, with its scan and a change set on the record-only route | Recorded with agenda number `M-2027-001`; the change set is enacted on recording, its basis the recorded decree |
+| TK-50 | Wati records a decree of Yayasan Tazkia Cendekia, number "012/SK/YTC/I/2027", creating the position Sekretaris Yayasan and appointing Rudi Contoh (external), with its scan and a change set on the record-only route (which takes only Foundation facts, ORG-25g) | Recorded with agenda number `M-2027-001`; the change set is enacted on recording, its basis the recorded decree |
 | TK-51 | Wati imports an archive of three decrees: two of 2024 (one revoking the other), one of 2026 with full text | Recorded as hand-signed archive decrees; numbers linked to the register archive; the revocation imported; the 2026 decree shows its clauses |
 | TK-52 | A Module 1 change set cites `003/SK-KET/STMIK-TZK/II/2024` as text; Wati confirms the match; another candidate is rejected | The confirmed change set's basis links the decree; the rejected one keeps its text |
 | TK-53 | An archive whose YAML names a scan missing from the zip | Nothing imported; the missing file is named |
@@ -86,7 +87,7 @@ The Kepala Bagian Perpustakaan position is vacant (Maya's term ended in January 
 | ID | Scenario | Expected |
 |---|---|---|
 | TK-60 | In the stand-in Tawqi: `wk1` held by Eko; `kaprodi.si` with no holder; `kaprodi.ti` held by Dedi, not activated; a code `bendahara` unknown here | Listed with the dangerous case first: `wk1` held in Tawqi by someone else than Budi; `kaprodi.si` with Sari here and nobody in Tawqi; `kaprodi.ti` waiting for activation; `bendahara` a code mismatch |
-| TK-61 | Joko's assignments, read by Wati and by Eko | Wati sees the appointment of TK-20 with number, date, and term; Eko sees no assignment from a decree he may not read |
+| TK-61 | Nina's assignments, read by Wati and by Eko | Wati sees the appointment of TK-20 with number, date, and term; Eko sees no assignment from a decree he may not read |
 
 ## Audit
 

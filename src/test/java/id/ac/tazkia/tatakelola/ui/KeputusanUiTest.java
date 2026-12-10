@@ -1,0 +1,392 @@
+package id.ac.tazkia.tatakelola.ui;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FilePayload;
+import id.ac.tazkia.tatakelola.JamUji;
+import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
+import id.ac.tazkia.tatakelola.organisasi.ItemPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
+import id.ac.tazkia.tatakelola.organisasi.Perubahan;
+import id.ac.tazkia.tatakelola.register.ImporRegister;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/**
+ * Decree pages (docs/modules/04-decrees/test-scenarios.md): drafting with its preview, setting and
+ * signing through the stand-in Tawqi, refusals in words, a signer's rejection, a Tawqi outage with
+ * resend and withdrawal, readers, external decrees, and the Tawqi reconciliation page. The clock
+ * stands at 11 January 2027 09:00 Jakarta.
+ */
+class KeputusanUiTest extends SejarahUiTestBase {
+
+    static final byte[] PDF = "%PDF-1.4\n% pindaian contoh\n".getBytes(StandardCharsets.US_ASCII);
+
+    @Autowired
+    ImporRegister imporRegister;
+    @Autowired
+    LayananPerubahan perubahan;
+
+    @BeforeEach
+    void keputusan() throws IOException {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        TawqiUji.kosongkan();
+        TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", true);
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Budi Contoh", "budi@contoh.invalid", true);
+        TawqiUji.posisi("wk2", "Wakil Ketua II", "Sari Contoh", "sari@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", "Sari Contoh", "sari@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.ti", "Koordinator Program Studi TI", "Dedi Contoh", "dedi@contoh.invalid", true);
+    }
+
+    @AfterEach
+    void tawqi() {
+        TawqiUji.kosongkan();
+    }
+
+    Locator status() {
+        return page.getByRole(AriaRole.STATUS);
+    }
+
+    /** Drafts a decree of the Ketua through the pages and returns to its edit page. */
+    void susunDraf(String tentang) {
+        page.navigate(url("/keputusan/baru"));
+        page.getByLabel("Penerbit").selectOption("KET");
+        page.getByLabel("Klasifikasi").selectOption("KP");
+        page.getByLabel("Tentang").fill(tentang);
+        page.getByLabel("Tempat penetapan").fill("Kota Contoh");
+        page.getByLabel("Mulai berlaku").fill("2027-01-11");
+        klik("Buat draf");
+        assertThat(status()).hasText("Draf keputusan dibuat.");
+        page.locator("#teks-menimbang").fill("bahwa laboratorium komputer memerlukan koordinator");
+        klik("Simpan menimbang");
+        assertThat(status()).hasText("Bagian menimbang disimpan.");
+        page.locator("#teksDiktum").fill("""
+            Menunjuk Joko Contoh sebagai Koordinator Laboratorium Komputer.
+            Keputusan ini berlaku sejak tanggal ditetapkan.""");
+        klik("Simpan diktum");
+        assertThat(status()).hasText("Diktum disimpan.");
+    }
+
+    void tambahPembacaDraf(String pilihan) {
+        page.locator("#pembacaDraf").selectOption(pilihan);
+        klik("Tambah pembaca");
+        assertThat(status()).hasText("Pembaca ditambahkan.");
+    }
+
+    int kirim(TawqiUji.Webhook w) {
+        try {
+            HttpRequest r = HttpRequest.newBuilder(URI.create(url("/tawqi/webhook")))
+                .header("Content-Type", "application/json").header("X-Tawqi-Signature", w.tanda())
+                .header("X-Tawqi-Delivery", w.kiriman()).POST(HttpRequest.BodyPublishers.ofString(w.isi())).build();
+            return HttpClient.newHttpClient().send(r, HttpResponse.BodyHandlers.discarding()).statusCode();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    Locator tabelPengajuan() {
+        return page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Pengajuan ke Tawqi"));
+    }
+
+    @Test
+    void susunPratinjauTetapkanLaluDitandatangani() {
+        masukSebagaiAdmin();
+        susunDraf("Penunjukan Koordinator Laboratorium Komputer");
+        tambahPembacaDraf("semua_pegawai");
+
+        APIResponse pratinjau = page.request().get(page.url().replace("/ubah", "/pratinjau"));
+        org.assertj.core.api.Assertions.assertThat(pratinjau.status()).isEqualTo(200);
+        org.assertj.core.api.Assertions.assertThat(pratinjau.headers().get("content-type")).startsWith("application/pdf");
+
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(status()).hasText("Keputusan 001/SK-KET/KP/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
+            .hasText("001/SK-KET/KP/STMIK-TZK/2027");
+        assertThat(page.locator("dl.data")).containsText("Menunggu tanda tangan");
+        assertThat(page.locator("dl.data")).containsText("Rina Contoh, M.Kom., Ketua");
+        assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ubah draf"))).hasCount(0);
+
+        org.assertj.core.api.Assertions.assertThat(kirim(TawqiUji.tandatangani(TawqiUji.satuDokumen()))).isEqualTo(200);
+        page.reload();
+        assertThat(page.locator("dl.data")).containsText("Ditetapkan");
+        assertThat(page.locator("dl.data")).containsText("Berlaku hari ini");
+        Locator berkas = page.locator("dl.data a[href$='/berkas']");
+        assertThat(berkas).hasCount(1);
+        APIResponse unduh = page.request().get(berkas.getAttribute("href").startsWith("http")
+            ? berkas.getAttribute("href") : url(berkas.getAttribute("href")));
+        org.assertj.core.api.Assertions.assertThat(unduh.body()).isEqualTo(TawqiUji.satuDokumen().ditandatangani);
+
+        page.navigate(url("/keputusan"));
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Daftar keputusan")))
+            .containsText("Penunjukan Koordinator Laboratorium Komputer");
+    }
+
+    @Test
+    void penolakanDalamKataKata() {
+        masukSebagaiAdmin();
+        susunDraf("Keputusan tanpa pembaca");
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(page.getByRole(AriaRole.ALERT)).hasText("Pilih siapa yang dapat membaca keputusan ini.");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
+            .hasText("Draf: Keputusan tanpa pembaca");
+
+        tambahPembacaDraf("semua_pegawai");
+        TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", false);
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("Tawqi");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
+            .hasText("Draf: Keputusan tanpa pembaca");
+
+        page.navigate(url("/keputusan/baru"));
+        page.getByLabel("Penerbit").selectOption("KET");
+        page.getByLabel("Klasifikasi").selectOption("KP");
+        page.getByLabel("Tentang").fill("Tanpa tanggal berlaku");
+        klik("Buat draf");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Susun keputusan"))).isVisible();
+    }
+
+    @Test
+    void penandaTanganMenolak() {
+        masukSebagaiAdmin();
+        susunDraf("Keputusan yang dikembalikan");
+        tambahPembacaDraf("semua_pegawai");
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(status()).containsText("dikirim ke Tawqi");
+        kirim(TawqiUji.tolak(TawqiUji.satuDokumen(), "SIGNER_REJECTED", "Tanggal salah"));
+
+        page.reload();
+        assertThat(page.locator("dl.data")).containsText("Draf");
+        assertThat(tabelPengajuan()).containsText("Tanggal salah");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ubah draf")).click();
+        assertThat(page.getByRole(AriaRole.ALERT).first()).hasText("Dikembalikan penanda tangan: Tanggal salah");
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(status()).hasText("Keputusan 002/SK-KET/KP/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
+    }
+
+    @Test
+    void tawqiTidakTersediaKirimUlangLaluTarik() {
+        masukSebagaiAdmin();
+        susunDraf("Keputusan saat Tawqi tidak tersedia");
+        tambahPembacaDraf("semua_pegawai");
+        TawqiUji.gagalkanAjukan(1);
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText(
+            "Nomor 001/SK-KET/KP/STMIK-TZK/2027 dicadangkan, tetapi pengiriman ke Tawqi gagal");
+        assertThat(tabelPengajuan()).containsText("Gagal dikirim");
+        klik("Kirim ulang");
+        assertThat(status()).hasText("Keputusan 001/SK-KET/KP/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
+
+        susunDraf("Keputusan yang ditarik");
+        tambahPembacaDraf("semua_pegawai");
+        TawqiUji.gagalkanAjukan(1);
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("002/SK-KET/KP/STMIK-TZK/2027");
+        klik("Tarik dan batalkan nomor");
+        assertThat(status()).hasText("Pengajuan ditarik; nomornya dibatalkan dan keputusan kembali menjadi draf.");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
+            .hasText("Draf: Keputusan yang ditarik");
+    }
+
+    @Test
+    void pembacaTerbatasDanDiperluas() {
+        masukSebagaiAdmin();
+        susunDraf("Keputusan terbatas");
+        page.locator("#pembacaDraf").selectOption("jabatan:" + h.id("wk1"));
+        klik("Tambah pembaca");
+        assertThat(status()).hasText("Pembaca ditambahkan.");
+        klik("Tetapkan dan kirim ke Tawqi");
+        kirim(TawqiUji.tandatangani(TawqiUji.satuDokumen()));
+        String alamat = page.url();
+
+        Page budi = halamanLain();
+        masuk(budi, "budi@contoh.invalid");
+        budi.navigate(alamat);
+        assertThat(budi.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
+            .hasText("001/SK-KET/KP/STMIK-TZK/2027");
+        assertThat(budi.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Tambah pembaca"))).hasCount(0);
+
+        Page eko = halamanLain();
+        masuk(eko, "eko@contoh.invalid");
+        org.assertj.core.api.Assertions.assertThat(eko.navigate(alamat).status()).isEqualTo(404);
+        eko.navigate(url("/keputusan"));
+        assertThat(eko.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Daftar keputusan")))
+            .not().containsText("Keputusan terbatas");
+
+        page.reload();
+        page.locator("#lebarPembaca").selectOption("orang:" + h.id("eko"));
+        klik("Tambah pembaca");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        page.locator("#lebarPembaca").selectOption("orang:" + h.id("eko"));
+        page.getByLabel("Alasan").fill("Diminta untuk arsip");
+        klik("Tambah pembaca");
+        assertThat(status()).hasText("Pembaca ditambahkan.");
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Pembaca")))
+            .containsText("Diminta untuk arsip");
+        org.assertj.core.api.Assertions.assertThat(eko.navigate(alamat).status()).isEqualTo(200);
+    }
+
+    @Test
+    void catatKeputusanPihakLuar() {
+        masukSebagaiAdmin();
+        page.navigate(url("/keputusan/eksternal"));
+        page.getByLabel("Penerbit").fill("Yayasan Tazkia Cendekia");
+        page.getByLabel("Nomor, sebagaimana tercetak").fill("012/SK/YTC/I/2027");
+        page.getByLabel("Tentang").fill("Penetapan Rencana Strategis Yayasan");
+        page.getByLabel("Tanggal penetapan").fill("2027-01-05");
+        page.getByLabel("Tanggal diterima").fill("2027-01-11");
+        page.getByLabel("Mulai berlaku").fill("2027-01-05");
+        page.locator("#pembacaEksternal").selectOption("semua_pegawai");
+        page.getByLabel("Pindaian PDF").setInputFiles(new FilePayload("sk-ytc.pdf", "application/pdf", PDF));
+        klik("Catat");
+        assertThat(status()).hasText("Keputusan dicatat dengan nomor agenda M-2027-001.");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText("012/SK/YTC/I/2027");
+        assertThat(page.locator("dl.data")).containsText("Dicatat");
+
+        page.navigate(url("/keputusan/eksternal"));
+        page.getByLabel("Penerbit").fill("Yayasan Tazkia Cendekia");
+        page.getByLabel("Nomor, sebagaimana tercetak").fill("013/SK/YTC/I/2027");
+        page.getByLabel("Tentang").fill("Tanpa pembaca");
+        page.getByLabel("Tanggal penetapan").fill("2027-01-05");
+        page.getByLabel("Tanggal diterima").fill("2027-01-11");
+        page.getByLabel("Mulai berlaku").fill("2027-01-05");
+        page.getByLabel("Pindaian PDF").setInputFiles(new FilePayload("sk-ytc.pdf", "application/pdf", PDF));
+        klik("Catat");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        assertThat(page.getByLabel("Tentang")).hasValue("Tanpa pembaca");
+    }
+
+    @Test
+    void pemeriksaanTawqi() {
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Eko Contoh", "eko@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.ti", "Koordinator Program Studi TI", "Dedi Contoh", "dedi@contoh.invalid", false);
+        masukSebagaiAdmin();
+        page.navigate(url("/keputusan/tawqi"));
+        Locator tabel = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Selisih dengan Tawqi"));
+        assertThat(tabel).containsText("wk1");
+        assertThat(tabel).containsText("Eko Contoh");
+        assertThat(tabel).containsText("kaprodi.ti");
+
+        Page budi = halamanLain();
+        masuk(budi, "budi@contoh.invalid");
+        budi.navigate(url("/keputusan/tawqi"));
+        assertThat(budi.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Pemeriksaan Tawqi"))).hasCount(0);
+    }
+    Locator bagian(String judul) {
+        return page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName(judul).setExact(true));
+    }
+
+    @Test
+    void lampiranDanRelasiPadaDraf() {
+        masukSebagaiAdmin();
+        susunDraf("Keputusan yang dicabut");
+        tambahPembacaDraf("semua_pegawai");
+        klik("Tetapkan dan kirim ke Tawqi");
+        kirim(TawqiUji.tandatangani(TawqiUji.satuDokumen()));
+
+        susunDraf("Pencabutan keputusan");
+        page.getByLabel("Judul lampiran").fill("Daftar koordinator");
+        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("lampiran.pdf", "application/pdf", PDF));
+        klik("Tambah lampiran");
+        assertThat(status()).hasText("Lampiran ditambahkan.");
+        assertThat(bagian("Lampiran")).containsText("Daftar koordinator");
+        bagian("Lampiran").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Hapus")).click();
+        assertThat(status()).hasText("Lampiran dihapus.");
+        assertThat(bagian("Lampiran")).not().containsText("Daftar koordinator");
+
+        page.getByLabel("Keputusan", new Page.GetByLabelOptions().setExact(true))
+            .selectOption(new com.microsoft.playwright.options.SelectOption()
+                .setLabel("001/SK-KET/KP/STMIK-TZK/2027 — Keputusan yang dicabut"));
+        page.getByLabel("Jenis", new Page.GetByLabelOptions().setExact(true)).selectOption("mencabut");
+        klik("Tambah relasi");
+        assertThat(status()).hasText("Relasi ditambahkan.");
+        assertThat(bagian("Mengubah atau mencabut")).containsText("001/SK-KET/KP/STMIK-TZK/2027");
+        bagian("Mengubah atau mencabut").getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Hapus")).click();
+        assertThat(status()).hasText("Relasi dihapus.");
+    }
+
+    byte[] arsip(String... pindaian) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(out);
+             InputStream yaml = getClass().getResourceAsStream("/keputusan/arsip-keputusan.yaml")) {
+            z.putNextEntry(new ZipEntry("arsip.yaml"));
+            z.write(yaml.readAllBytes());
+            for (String p : pindaian) {
+                z.putNextEntry(new ZipEntry(p));
+                z.write(PDF);
+            }
+        }
+        return out.toByteArray();
+    }
+
+    @Test
+    void imporArsipLaluTautkanPerubahan() throws IOException {
+        try (InputStream in = getClass().getResourceAsStream("/keputusan/nomor-arsip.yaml")) {
+            imporRegister.impor(in);
+        }
+        perubahan.berlakukanLangsung(new Perubahan(null, "Gelar Joko 2024", LocalDate.of(2024, 2, 5), "hari", "sk",
+            "SK Ketua Nomor 003/SK-KET/STMIK-TZK/II/2024", "impor"),
+            List.of(new ItemPerubahan.UbahGelar(h.id("joko"), null, "S.Kom.")));
+        perubahan.berlakukanLangsung(new Perubahan(null, "Gelar Eko 2024", LocalDate.of(2024, 2, 12), "hari", "sk",
+            "Disebut dalam SK 003/SK-KET/STMIK-TZK/II/2024", "impor"),
+            List.of(new ItemPerubahan.UbahGelar(h.id("eko"), null, "M.T.")));
+        masukSebagaiAdmin();
+
+        page.navigate(url("/keputusan/impor"));
+        page.getByLabel("Arsip zip").setInputFiles(new FilePayload("arsip.zip", "application/zip",
+            arsip("sk-003-2024.pdf", "sk-021-2024.pdf")));
+        klik("Impor");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("sk-007-2026.pdf");
+
+        page.getByLabel("Arsip zip").setInputFiles(new FilePayload("arsip.zip", "application/zip",
+            arsip("sk-003-2024.pdf", "sk-021-2024.pdf", "sk-007-2026.pdf")));
+        klik("Impor");
+        assertThat(status()).containsText("Diimpor:");
+
+        page.navigate(url("/keputusan/tautan"));
+        Locator eko = page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("Gelar Eko 2024"));
+        eko.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Bukan ini")).click();
+        assertThat(status()).hasText("Calon tautan ditolak.");
+        Locator joko = page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("Gelar Joko 2024"));
+        joko.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Konfirmasi")).click();
+        assertThat(status()).hasText("Tautan dikonfirmasi.");
+        assertThat(page.getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("Gelar"))).hasCount(0);
+
+        page.navigate(url("/keputusan"));
+        page.getByLabel("Cari tentang, nomor, atau penerbit").fill("003/SK-KET");
+        klik("Cari");
+        Locator daftar = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Daftar keputusan"));
+        // Revoked in September 2024 by 021: shown only with the decrees no longer in force.
+        assertThat(daftar).not().containsText("003/SK-KET/STMIK-TZK/II/2024");
+        page.getByLabel("Termasuk yang tidak berlaku").check();
+        klik("Cari");
+        assertThat(daftar).containsText("003/SK-KET/STMIK-TZK/II/2024");
+        assertThat(daftar).containsText("(tidak berlaku)");
+    }
+}

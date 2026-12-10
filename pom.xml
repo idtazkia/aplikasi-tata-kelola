@@ -94,6 +94,13 @@
             <scope>test</scope>
         </dependency>
         <dependency>
+            <!-- Reads the text of rendered decrees in tests (Module 4). -->
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.5</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.microsoft.playwright</groupId>
             <artifactId>playwright</artifactId>
             <version>1.62.0</version>

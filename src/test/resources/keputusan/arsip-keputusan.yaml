@@ -1,0 +1,35 @@
+# Archive of hand-signed decrees (DEC-41), invented. Scans are named by file; the test builds the zip.
+keputusan:
+  - nomor: 003/SK-KET/STMIK-TZK/II/2024
+    tanggal: 2024-02-05
+    penerbit: KET
+    tentang: Pengangkatan Kepala Laboratorium
+    tanggal_berlaku: 2024-02-05
+    pindaian: sk-003-2024.pdf
+    pembaca: [{jenis: semua_pegawai}]
+  - nomor: 021/SK-KET/STMIK-TZK/IX/2024
+    tanggal: 2024-09-02
+    penerbit: KET
+    tentang: Pencabutan Keputusan Pengangkatan Kepala Laboratorium
+    tanggal_berlaku: 2024-09-02
+    pindaian: sk-021-2024.pdf
+    pembaca: [{jenis: jabatan, kode: KABAG-LAB}]
+    mencabut: [{nomor: 003/SK-KET/STMIK-TZK/II/2024}]
+  - nomor: 007/SK-KET/STMIK-TZK/III/2026
+    tanggal: 2026-03-02
+    penerbit: KET
+    tempat: Kota Contoh
+    tentang: Penunjukan Kepala Perpustakaan
+    tanggal_berlaku: 2026-03-01
+    pindaian: sk-007-2026.pdf
+    pembaca: [{jenis: semua_pegawai}]
+    menimbang:
+      - bahwa Kepala Perpustakaan mengundurkan diri
+      - bahwa layanan perpustakaan harus tetap berjalan
+    mengingat:
+      - Statuta STMIK Contoh
+    diktum:
+      - Menunjuk Joko Contoh sebagai Kepala Perpustakaan.
+      - Keputusan ini berlaku sejak 1 Maret 2026.
+    tembusan:
+      - Wakil Ketua I

@@ -6,6 +6,8 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
+import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
+import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
 import id.ac.tazkia.tatakelola.register.ImporRegister;
 import id.ac.tazkia.tatakelola.register.LayananAgenda;
 import id.ac.tazkia.tatakelola.register.LayananRegister;
@@ -22,7 +24,12 @@ import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
 import id.ac.tazkia.tatakelola.organisasi.PersetujuanUji;
 import id.ac.tazkia.tatakelola.organisasi.Perubahan;
 import com.microsoft.playwright.options.SelectOption;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import id.ac.tazkia.tatakelola.ui.PlaywrightTestBase;
@@ -65,6 +72,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananRegister register;
     @Autowired
     LayananAgenda agenda;
+    @Autowired
+    LayananKeputusan keputusan;
 
     ImporSejarah.Hasil h;
 
@@ -252,6 +261,62 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/register/dokumen"));
         manualScreenshot("register/dokumen");
+    }
+
+    @Test
+    void keputusan() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        TawqiUji.kosongkan();
+        TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", true);
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Eko Contoh", "eko@contoh.invalid", true);
+        TawqiUji.posisi("wk2", "Wakil Ketua II", "Sari Contoh", "sari@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", "Sari Contoh", "sari@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.ti", "Koordinator Program Studi TI", "Dedi Contoh", "dedi@contoh.invalid", false);
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        masuk("wati@contoh.invalid");
+        UUID wati = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("wati"));
+        UUID[] id = Pelaku.sebagai(wati, () -> {
+            UUID lab = keputusan.buatDraf(new LayananKeputusan.Draf("KET", "KP",
+                "Penunjukan Koordinator Laboratorium Komputer", "Kota Contoh", LocalDate.of(2027, 1, 11), null));
+            keputusan.simpanBagian(lab, "menimbang", List.of(
+                new LayananKeputusan.Bagian("bahwa laboratorium komputer memerlukan koordinator", null),
+                new LayananKeputusan.Bagian("bahwa koordinator ditunjuk dengan keputusan Ketua", null)));
+            keputusan.simpanBagian(lab, "mengingat", List.of(
+                new LayananKeputusan.Bagian("Undang-Undang Nomor 12 Tahun 2012 tentang Pendidikan Tinggi", null)));
+            keputusan.simpanDiktum(lab, List.of("Menunjuk Joko Contoh sebagai Koordinator Laboratorium Komputer.",
+                "Koordinator bertanggung jawab kepada Wakil Ketua I.", "Keputusan ini berlaku sejak tanggal ditetapkan."));
+            keputusan.tambahPembaca(lab, new LayananKeputusan.Pembaca("semua_pegawai", null));
+            keputusan.ajukan(lab);
+            UUID kalender = keputusan.buatDraf(new LayananKeputusan.Draf("KET", "AK",
+                "Kalender Akademik Semester Genap 2026/2027", "Kota Contoh", LocalDate.of(2027, 2, 1), null));
+            keputusan.simpanDiktum(kalender, List.of("Menetapkan kalender akademik sebagaimana tercantum dalam lampiran."));
+            keputusan.tambahPembaca(kalender, new LayananKeputusan.Pembaca("semua_pegawai", null));
+            return new UUID[] {lab, kalender};
+        });
+        TawqiUji.Webhook w = TawqiUji.tandatangani(TawqiUji.satuDokumen());
+        HttpRequest r = HttpRequest.newBuilder(URI.create(url("/tawqi/webhook")))
+            .header("Content-Type", "application/json").header("X-Tawqi-Signature", w.tanda())
+            .header("X-Tawqi-Delivery", w.kiriman()).POST(HttpRequest.BodyPublishers.ofString(w.isi())).build();
+        org.assertj.core.api.Assertions.assertThat(HttpClient.newHttpClient().send(r, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(200);
+
+        page.navigate(url("/keputusan"));
+        manualScreenshot("keputusan/daftar");
+
+        page.navigate(url("/keputusan/" + id[1] + "/ubah"));
+        manualScreenshot("keputusan/draf");
+
+        page.navigate(url("/keputusan/" + id[0]));
+        manualScreenshot("keputusan/detail");
+
+        page.navigate(url("/keputusan/eksternal"));
+        manualScreenshot("keputusan/eksternal");
+
+        page.navigate(url("/keputusan/tawqi"));
+        manualScreenshot("keputusan/tawqi");
+        TawqiUji.kosongkan();
     }
 
     /** The holder approves their step through the service, as they would in their own browser. */
