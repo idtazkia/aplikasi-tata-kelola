@@ -1,0 +1,9 @@
+# Architecture Decision Records
+
+One file per decision that is costly to reverse. Format: context (why a decision is needed), options considered, decision, consequences (including the costs accepted).
+
+A record is never rewritten after it is accepted. If a later decision overturns it, the old record gets status "Superseded by ADR-NNNN" and the new one explains why.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-tech-stack.md) | Tech stack | Accepted |
