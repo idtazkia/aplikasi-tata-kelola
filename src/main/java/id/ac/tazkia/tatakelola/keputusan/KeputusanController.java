@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
+import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;

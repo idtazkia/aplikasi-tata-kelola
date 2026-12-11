@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Kegiatan</h1>
+    <p th:if="${bolehCatat}" class="aksi"><a class="tombol" th:href="@{/kegiatan/baru}">Daftarkan kegiatan</a></p>
+    <form method="get" th:action="@{/kegiatan}" role="search">
+        <label for="unit">Unit (termasuk unit di bawahnya)</label>
+        <select id="unit" name="unit">
+            <option value="">Semua unit</option>
+            <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}" th:selected="${u.id() == f.unitId()}"></option>
+        </select>
+        <label for="jenis">Jenis</label>
+        <select id="jenis" name="jenis">
+            <option value="">Semua jenis</option>
+            <option th:each="j : ${daftarJenis}" th:value="${j.kode()}" th:text="${j.nama()}" th:selected="${j.kode() == f.jenis()}"></option>
+        </select>
+        <label for="dari">Dari tanggal</label>
+        <input id="dari" type="date" name="dari" th:value="${f.dari()}">
+        <label for="sampai">Sampai tanggal</label>
+        <input id="sampai" type="date" name="sampai" th:value="${f.sampai()}">
+        <label for="kelengkapan">Kelengkapan</label>
+        <select id="kelengkapan" name="kelengkapan">
+            <option value="">Semua</option>
+            <option th:each="k : ${ {'lengkap','belum_lengkap','terlambat','batal'} }" th:value="${k}"
+                    th:text="${@label.kelengkapan(k)}" th:selected="${k == f.kelengkapan()}"></option>
+        </select>
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+
+    <section th:if="${terlambat != null and !terlambat.isEmpty()}" aria-labelledby="judul-terlambat">
+        <h2 id="judul-terlambat">Terlambat dilengkapi</h2>
+        <table>
+            <thead><tr><th>Kegiatan</th><th>Unit</th><th>Selesai</th></tr></thead>
+            <tbody>
+            <tr th:each="k : ${terlambat}">
+                <td><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a></td>
+                <td th:text="${k.unit()}"></td>
+                <td th:text="${@tgl.hari(k.selesai())}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <p th:if="${daftar.isEmpty()}">Tidak ada kegiatan yang cocok.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar kegiatan">
+        <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th>Unit</th><th>Status</th><th>Kelengkapan</th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${daftar}">
+            <td><span th:text="${@tgl.hari(k.mulai())}"></span><span th:unless="${k.mulai() == k.selesai()}"
+                    th:text="| s.d. ${@tgl.hari(k.selesai())}|"></span></td>
+            <td><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a></td>
+            <td th:text="${k.jenisNama()}"></td>
+            <td th:text="${k.unit()}"></td>
+            <td><span class="status" th:classappend="${k.status()}" th:text="${@label.statusKegiatan(k.status())}"></span></td>
+            <td><span class="status" th:classappend="${k.kelengkapan()}" th:text="${@label.kelengkapan(k.kelengkapan())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

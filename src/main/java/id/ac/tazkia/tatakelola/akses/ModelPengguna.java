@@ -87,7 +87,14 @@ class ModelPengguna {
         Map.entry("/keputusan/impor", "keputusan-impor"),
         Map.entry("/keputusan/tautan", "keputusan-tautan"),
         Map.entry("/keputusan/tawqi", "keputusan-tawqi"),
-        Map.entry("/keputusan", "keputusan"));
+        Map.entry("/keputusan", "keputusan"),
+        Map.entry("/kegiatan/baru", "kegiatan-baru"),
+        Map.entry("/kegiatan/laporan", "kegiatan-laporan"),
+        Map.entry("/kegiatan/jenis", "kegiatan-jenis"),
+        Map.entry("/kegiatan", "kegiatan"),
+        Map.entry("/tindak-lanjut", "tindak-lanjut"),
+        Map.entry("/akses/perekam", "perekam"),
+        Map.entry("/akun/token", "token"));
 
     @ModelAttribute("halaman")
     String halaman(HttpServletRequest req) {

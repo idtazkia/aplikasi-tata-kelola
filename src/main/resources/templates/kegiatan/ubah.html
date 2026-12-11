@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Ubah kegiatan</h1>
+    <p class="keterangan">Kegiatan yang belum dimulai diubah langsung. Sesudah dimulai, unit, jenis, dan tanggalnya dikoreksi dengan alasan.</p>
+    <form method="post" th:action="@{/kegiatan/{id}/ubah(id=${id})}">
+        <div th:replace="~{kegiatan/form :: kolom}"></div>
+        <div class="aksi"><button type="submit" class="tombol">Simpan</button>
+            <a class="tombol sekunder" th:href="@{/kegiatan/{id}(id=${id})}">Kembali</a></div>
+    </form>
+</div>
+</body>
+</html>

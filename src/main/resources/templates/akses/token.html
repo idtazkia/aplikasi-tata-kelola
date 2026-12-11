@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Token API</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Token API</h1>
+    <p class="keterangan">Token dipakai agen AI yang mencatat atas nama Anda lewat API (petunjuk: docs/api/kegiatan.md). Token membawa hak Anda pada hari pemakaian, tidak lebih.</p>
+    <p th:if="${rahasia}" class="peringatan">Token baru: <code th:text="${rahasia}"></code></p>
+    <form method="post" th:action="@{/akun/token}">
+        <label for="nama">Nama token</label>
+        <input id="nama" type="text" name="nama">
+        <label for="berakhir" th:text="|Berakhir (paling lambat ${@tgl.hari(batas)})|"></label>
+        <input id="berakhir" type="date" name="berakhir" th:max="${batas}">
+        <div class="aksi"><button type="submit" class="tombol">Buat token</button></div>
+    </form>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Token">
+        <thead><tr><th>Nama</th><th>Dibuat</th><th>Berakhir</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${daftar}">
+            <td th:text="${t.nama()}"></td><td th:text="${@tgl.waktu(t.dibuatPada())}"></td>
+            <td th:text="${@tgl.hari(t.berakhir())}"></td>
+            <td th:text="${t.dicabutPada() == null} ? 'Aktif' : |Dicabut ${@tgl.waktu(t.dicabutPada())}|"></td>
+            <td><form th:if="${t.dicabutPada() == null}" method="post" th:action="@{/akun/token/{id}/cabut(id=${t.id()})}">
+                <button type="submit" class="tombol sekunder">Cabut</button></form></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jenis kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Jenis kegiatan dan artefak</h1>
+    <p class="keterangan">Kode yang pernah dipakai tidak dihapus dan tidak dipakai ulang; kode ditutup dengan tanggal.</p>
+    <h2>Jenis kegiatan</h2>
+    <table aria-label="Jenis kegiatan">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Batas lengkap (hari)</th><th>Butuh tindak lanjut</th><th>Berlaku</th></tr></thead>
+        <tbody>
+        <tr th:each="j : ${kegiatan}">
+            <td class="kode" th:text="${j.kode()}"></td><td th:text="${j.nama()}"></td><td th:text="${j.hariLengkap()}"></td>
+            <td th:text="${j.butuhTindakLanjut()} ? 'Ya' : 'Tidak'"></td>
+            <td th:text="|${@tgl.hari(j.mulai())}${j.sampai() == null ? '' : ' s.d. ' + @tgl.hari(j.sampai().minusDays(1))}|"></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2>Susunan artefak yang berlaku</h2>
+    <table aria-label="Susunan artefak">
+        <thead><tr><th>Jenis kegiatan</th><th>Artefak</th><th>Wajib</th><th>Sejak</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${susunan}">
+            <td class="kode" th:text="${s.jenisKegiatan()}"></td><td class="kode" th:text="${s.jenisArtefak()}"></td>
+            <td th:text="${s.wajib()} ? 'Wajib' : 'Pilihan'"></td><td th:text="${@tgl.hari(s.mulai())}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2>Jenis artefak</h2>
+    <table aria-label="Jenis artefak">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Berkas</th><th>Templat</th><th>Bernomor</th><th>Berlaku</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${artefak}">
+            <td class="kode" th:text="${a.kode()}"></td><td th:text="${a.nama()}"></td><td th:text="${a.berkas()}"></td>
+            <td th:text="${a.naskah() ?: '—'}"></td><td th:text="${a.jenisNaskah() ?: '—'}"></td>
+            <td th:text="|${@tgl.hari(a.mulai())}${a.sampai() == null ? '' : ' s.d. ' + @tgl.hari(a.sampai().minusDays(1))}|"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <details>
+        <summary>Tambah jenis kegiatan</summary>
+        <form method="post" th:action="@{/kegiatan/jenis/kegiatan}">
+            <label>Kode <input type="text" name="kode"></label>
+            <label>Nama <input type="text" name="nama"></label>
+            <label>Batas lengkap sesudah selesai (hari) <input type="number" name="hariLengkap" min="0"></label>
+            <label class="centang"><input type="checkbox" name="butuhTindakLanjut" value="true"> Butuh tindak lanjut</label>
+            <label>Berlaku mulai <input type="date" name="mulai"></label>
+            <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
+        </form>
+    </details>
+    <details>
+        <summary>Tambah jenis artefak</summary>
+        <form method="post" th:action="@{/kegiatan/jenis/artefak}">
+            <label>Kode <input type="text" name="kode"></label>
+            <label>Nama <input type="text" name="nama"></label>
+            <label>Berkas <select name="berkas"><option th:each="b : ${daftarBerkas}" th:value="${b}" th:text="${b}"></option></select></label>
+            <label class="centang"><input type="checkbox" name="internal" value="true"> Biasanya naskah internal</label>
+            <label>Berlaku mulai <input type="date" name="mulai"></label>
+            <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
+        </form>
+    </details>
+    <details>
+        <summary>Ubah susunan artefak</summary>
+        <form method="post" th:action="@{/kegiatan/jenis/susunan}">
+            <label>Jenis kegiatan <select name="jenisKegiatan"><option th:each="j : ${daftarJenisKegiatan}" th:value="${j.kode()}" th:text="${j.nama()}"></option></select></label>
+            <label>Artefak <select name="jenisArtefak"><option th:each="a : ${daftarJenisArtefak}" th:value="${a.kode()}" th:text="${a.nama()}"></option></select></label>
+            <label>Menjadi <select name="wajib"><option value="wajib">Wajib</option><option value="pilihan">Pilihan</option><option value="hapus">Dihapus dari susunan</option></select></label>
+            <label>Mulai <input type="date" name="mulai"></label>
+            <div class="aksi"><button type="submit" class="tombol">Ubah</button></div>
+        </form>
+    </details>
+    <details>
+        <summary>Tutup kode</summary>
+        <form method="post" th:action="@{/kegiatan/jenis/tutup}">
+            <label>Daftar <select name="daftar"><option value="jenis_kegiatan">Jenis kegiatan</option><option value="jenis_artefak">Jenis artefak</option></select></label>
+            <label>Kode <input type="text" name="kode"></label>
+            <label>Tidak berlaku mulai <input type="date" name="mulai"></label>
+            <div class="aksi"><button type="submit" class="tombol bahaya">Tutup</button></div>
+        </form>
+    </details>
+    <details>
+        <summary>Impor daftar awal (YAML)</summary>
+        <form method="post" enctype="multipart/form-data" th:action="@{/kegiatan/jenis/impor}">
+            <label>Berkas <input type="file" name="berkas"></label>
+            <div class="aksi"><button type="submit" class="tombol">Impor</button></div>
+        </form>
+    </details>
+</div>
+</body>
+</html>

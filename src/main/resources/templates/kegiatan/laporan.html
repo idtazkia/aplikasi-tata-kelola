@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Laporan kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Laporan kegiatan</h1>
+    <form method="get" th:action="@{/kegiatan/laporan}">
+        <label for="unit">Unit</label>
+        <select id="unit" name="unit">
+            <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}" th:selected="${u.id() == unit}"></option>
+        </select>
+        <label for="dari">Dari tanggal</label>
+        <input id="dari" type="date" name="dari" th:value="${dari}">
+        <label for="sampai">Sampai tanggal</label>
+        <input id="sampai" type="date" name="sampai" th:value="${sampai}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <th:block th:if="${l}">
+        <th:block th:each="b : ${ { {'Tanpa dasar dari luar', l.tanpaDasar()}, {'Didaftarkan sesudah dimulai', l.terlambatDidaftarkan()},
+                                     {'Bukti terlambat dilengkapi', l.terlambat()}, {'Masih ada bukti draf', l.buktiDraf()},
+                                     {'Butuh tindak lanjut, belum ada', l.tanpaTindakLanjut()} } }">
+            <h2 th:text="|${b[0]} (${b[1].size()})|"></h2>
+            <ul th:unless="${b[1].isEmpty()}">
+                <li th:each="k : ${b[1]}"><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a>,
+                    <span th:text="${@tgl.hari(k.mulai())}"></span></li>
+            </ul>
+        </th:block>
+        <h2 th:text="|Tindak lanjut lewat tenggat (${l.lewatTenggat().size()})|"></h2>
+        <ul th:unless="${l.lewatTenggat().isEmpty()}">
+            <li th:each="t : ${l.lewatTenggat()}"><a th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a>,
+                <span th:text="|${t.jabatan()}, tenggat ${@tgl.hari(t.tenggat())}|"></span></li>
+        </ul>
+    </th:block>
+</div>
+</body>
+</html>

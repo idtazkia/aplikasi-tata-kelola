@@ -79,6 +79,8 @@ public class UraianItem {
                 n.dari(i.jabatan()), TanggalBerpresisi.format(i.sampai(), "hari"));
             case ItemPerubahan.UbahGelar i -> "Gelar %s menjadi: %s / %s".formatted(n.dari(i.orang()),
                 i.gelarDepan() == null ? "-" : i.gelarDepan(), i.gelarBelakang() == null ? "-" : i.gelarBelakang());
+            case ItemPerubahan.TetapkanKepalaUnit i -> "%s menjadi kepala %s".formatted(n.dari(i.jabatan()), n.dari(i.unit()));
+            case ItemPerubahan.AkhiriKepalaUnit i -> "Akhiri kepala " + n.dari(i.unit());
             case ItemPerubahan.UbahKebijakanPelaksana i -> "Batas hari Plh menjadi " + i.batasHariPlh();
             case ItemPerubahan.TetapkanRute i -> "Rute persetujuan %s%s: diusulkan %s%s, diputuskan %s".formatted(
                 i.jenisItem().stream().map(j -> FormulirItem.SEMUA.get(j) == null ? j : FormulirItem.SEMUA.get(j).judul())

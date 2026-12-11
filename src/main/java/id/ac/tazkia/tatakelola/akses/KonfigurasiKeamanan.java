@@ -31,7 +31,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
  */
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties(PengaturanAkses.class)
+@EnableConfigurationProperties({PengaturanAkses.class, PengaturanApi.class})
 class KonfigurasiKeamanan {
 
     /**
@@ -65,8 +65,25 @@ class KonfigurasiKeamanan {
         return http.build();
     }
 
+    /**
+     * The agent API (Module 5 design section 12): a personal token on every request, no session, no
+     * cookie and therefore no CSRF.
+     */
     @Bean
     @Order(2)
+    SecurityFilterChain rantaiApi(HttpSecurity http, LayananToken token, KueriAkses kueri) throws Exception {
+        http.securityMatcher("/api/**")
+            .authorizeHttpRequests(a -> a.anyRequest().permitAll())
+            .csrf(c -> c.disable())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(r -> r.disable())
+            .securityContext(c -> c.disable())
+            .addFilterBefore(new FilterToken(token, kueri), AuthorizationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    @Order(3)
     SecurityFilterChain rantai(HttpSecurity http, LayananMasuk masuk, KueriAkses kueri, Jejak jejak, Clock jam)
             throws Exception {
         http.authorizeHttpRequests(a -> a
@@ -91,6 +108,9 @@ class KonfigurasiKeamanan {
                 .requestMatchers(HttpMethod.GET, "/keputusan", "/keputusan/*", "/keputusan/*/berkas",
                     "/keputusan/*/lampiran/*").authenticated()
                 .requestMatchers("/keputusan/**").hasAuthority(Peran.ADMIN_ORGANISASI)
+                // Activities: the services check the recorder rule (Module 5 design section 3); the type lists
+                // are the administrator's.
+                .requestMatchers("/kegiatan/jenis", "/kegiatan/jenis/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers("/akses/**").hasAuthority(Peran.ADMIN_SISTEM)
                 .anyRequest().authenticated())
             .oauth2Login(o -> o

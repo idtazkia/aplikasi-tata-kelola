@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tindak lanjut</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Tindak lanjut terbuka</h1>
+    <p class="keterangan">Tindak lanjut milik jabatan yang Anda jalankan hari ini.</p>
+    <p th:if="${daftar.isEmpty()}">Tidak ada tindak lanjut terbuka.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Tindak lanjut">
+        <thead><tr><th>Uraian</th><th>Kegiatan</th><th>Pemilik</th><th>Tenggat</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${daftar}">
+            <td><a th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a></td>
+            <td><a th:href="@{/kegiatan/{id}(id=${t.kegiatanId()})}" th:text="${t.kegiatan()}"></a></td>
+            <td th:text="${t.jabatan()}"></td>
+            <td th:text="${@tgl.hari(t.tenggat())}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

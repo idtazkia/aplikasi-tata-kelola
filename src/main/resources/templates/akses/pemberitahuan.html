@@ -16,7 +16,9 @@
             <li th:each="n : ${daftar}" th:classappend="${n.dibacaPada() == null} ? 'baru'">
                 <span class="waktu" th:text="${@tgl.waktu(n.waktu())}"></span>
                 <a th:if="${n.perubahanId()}" th:href="@{/perubahan/{id}(id=${n.perubahanId()})}" th:text="${n.teks()}"></a>
-                <span th:unless="${n.perubahanId()}" th:text="${n.teks()}"></span>
+                <a th:if="${n.perubahanId() == null and n.rujukan() != null}" th:href="@{${@rujukan.tautan(n.rujukan())}}"
+                   th:text="${n.teks()}"></a>
+                <span th:if="${n.perubahanId() == null and n.rujukan() == null}" th:text="${n.teks()}"></span>
             </li>
         </ul>
     </th:block>

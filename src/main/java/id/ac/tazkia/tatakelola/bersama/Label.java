@@ -92,6 +92,76 @@ public class Label {
         "mengubah", "Mengubah",
         "mencabut", "Mencabut");
 
+    static final Map<String, String> STATUS_KEGIATAN = Map.of(
+        "direncanakan", "Direncanakan",
+        "berlangsung", "Berlangsung",
+        "terlaksana", "Terlaksana",
+        "batal", "Batal");
+
+    static final Map<String, String> KELENGKAPAN = Map.of(
+        "lengkap", "Lengkap",
+        "belum_lengkap", "Belum lengkap",
+        "terlambat", "Terlambat",
+        "batal", "Batal");
+
+    static final Map<String, String> KEADAAN_BUKTI = Map.of(
+        "draf", "Draf",
+        "final", "Final",
+        "digantikan", "Digantikan",
+        "dicabut", "Dicabut",
+        "batal", "Batal",
+        "tidak_berlaku", "Tidak berlaku");
+
+    static final Map<String, String> STATUS_NASKAH = Map.of(
+        "draf", "Draf",
+        "menunggu_tanda_tangan", "Menunggu tanda tangan",
+        "ditandatangani", "Ditandatangani",
+        "dicabut", "Dicabut");
+
+    static final Map<String, String> MODA = Map.of(
+        "luring", "Luring",
+        "daring", "Daring",
+        "hibrida", "Hibrida");
+
+    static final Map<String, String> JENIS_LUAR = Map.of(
+        "hibah", "Hibah",
+        "regulasi", "Regulasi",
+        "undangan", "Undangan pihak luar",
+        "permintaan_mitra", "Permintaan mitra",
+        "asesmen_eksternal", "Asesmen eksternal");
+
+    static final Map<String, String> STATUS_TINDAK_LANJUT = Map.of(
+        "terbuka", "Terbuka",
+        "selesai", "Selesai");
+
+    public String statusKegiatan(String kode) {
+        return dari(STATUS_KEGIATAN, kode, "status kegiatan");
+    }
+
+    public String kelengkapan(String kode) {
+        return dari(KELENGKAPAN, kode, "kelengkapan");
+    }
+
+    public String keadaanBukti(String kode) {
+        return dari(KEADAAN_BUKTI, kode, "keadaan bukti");
+    }
+
+    public String statusNaskah(String kode) {
+        return dari(STATUS_NASKAH, kode, "status naskah");
+    }
+
+    public String moda(String kode) {
+        return dari(MODA, kode, "moda");
+    }
+
+    public String jenisLuar(String kode) {
+        return dari(JENIS_LUAR, kode, "jenis dasar");
+    }
+
+    public String statusTindakLanjut(String kode) {
+        return dari(STATUS_TINDAK_LANJUT, kode, "status tindak lanjut");
+    }
+
     public String statusKeputusan(String kode) {
         return dari(STATUS_KEPUTUSAN, kode, "status keputusan");
     }

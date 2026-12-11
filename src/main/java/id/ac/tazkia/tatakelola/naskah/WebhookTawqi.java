@@ -1,4 +1,4 @@
-package id.ac.tazkia.tatakelola.keputusan;
+package id.ac.tazkia.tatakelola.naskah;
 
 import id.ac.tazkia.tatakelola.bersama.AkunSistem;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
@@ -28,19 +28,19 @@ import tools.jackson.databind.ObjectMapper;
  * status is read back from Tawqi. Both act as the Tawqi system account.
  */
 @RestController
-class WebhookTawqi {
+public class WebhookTawqi {
 
     private static final Logger LOG = LoggerFactory.getLogger(WebhookTawqi.class);
 
-    private final LayananKeputusan layanan;
+    private final LayananPengajuan layanan;
     private final AkunSistem akun;
     private final JdbcClient db;
     private final ObjectMapper json;
     private final Clock jam;
     private final byte[] rahasia;
 
-    WebhookTawqi(LayananKeputusan layanan, AkunSistem akun, JdbcClient db, ObjectMapper json, Clock jam,
-                 PengaturanKeputusan.Tawqi pengaturan) {
+    WebhookTawqi(LayananPengajuan layanan, AkunSistem akun, JdbcClient db, ObjectMapper json, Clock jam,
+                 PengaturanNaskah.Tawqi pengaturan) {
         this.layanan = layanan;
         this.akun = akun;
         this.db = db;
@@ -107,7 +107,8 @@ class WebhookTawqi {
         return MessageDigest.isEqual(diharapkan, diterima);
     }
 
-    static byte[] hmac(byte[] kunci, byte[] isi) {
+    /** HMAC-SHA256 of the body under the webhook secret; public for the stand-in Tawqi of the tests. */
+    public static byte[] hmac(byte[] kunci, byte[] isi) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(kunci, "HmacSHA256"));

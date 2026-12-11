@@ -167,6 +167,9 @@ public class ImporSejarah {
             case "tetapkan_rute" -> new ItemPerubahan.TetapkanRute(daftarTeks(i, "jenis_item"),
                 refBoleh(i, "jabatan_sasaran", ref), refAda(i, "usul", ref), refBoleh(i, "pertimbangan", ref),
                 refAda(i, "putusan", ref));
+            case "tetapkan_kepala_unit" -> new ItemPerubahan.TetapkanKepalaUnit(refAda(i, "unit", ref),
+                refAda(i, "jabatan", ref));
+            case "akhiri_kepala_unit" -> new ItemPerubahan.AkhiriKepalaUnit(refAda(i, "unit", ref));
             case "ubah_kebijakan_pelaksana" -> new ItemPerubahan.UbahKebijakanPelaksana(wajib(i, "batas_hari_plh").asInt());
             default -> throw new IllegalArgumentException("jenis item tidak dikenal: " + jenis);
         };

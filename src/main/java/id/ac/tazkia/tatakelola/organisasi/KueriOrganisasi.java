@@ -88,6 +88,12 @@ public class KueriOrganisasi {
             .params(jabatan, tanggal).query(UUID.class).optional();
     }
 
+    /** The head position of a unit on a date (ORG-07d); empty when none is recorded. */
+    public Optional<UUID> kepalaUnit(UUID unit, LocalDate tanggal) {
+        return db.sql("select jabatan_id from kepala_unit where unit_id = ? and berlaku @> ?::date")
+            .params(unit, tanggal).query(UUID.class).optional();
+    }
+
     public Optional<UUID> atasanPada(UUID jabatan, LocalDate tanggal) {
         return db.sql("select atasan_id from garis_lapor where jabatan_id = ? and berlaku @> ?::date")
             .params(jabatan, tanggal).query(UUID.class).optional();

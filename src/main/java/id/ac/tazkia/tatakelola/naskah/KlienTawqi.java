@@ -1,4 +1,4 @@
-package id.ac.tazkia.tatakelola.keputusan;
+package id.ac.tazkia.tatakelola.naskah;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDate;
@@ -26,7 +26,8 @@ import org.springframework.web.client.RestClientResponseException;
 public class KlienTawqi {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Penanda(String username, String name, String status, String rejectionKind, String rejectionReason) {
+    public record Penanda(String username, String name, String status, String signedAt, String rejectionKind,
+                          String rejectionReason) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -47,6 +48,10 @@ public class KlienTawqi {
     public record Kotak(int page, double x, double y, double width, double height) {
     }
 
+    /** One signer of a submission: a Tawqi position code and its box. */
+    public record PenandaKirim(String kode, Kotak kotak) {
+    }
+
     /** A failed call: Tawqi's HTTP status (0 when Tawqi could not be reached) and its detail. */
     public static final class TawqiGagal extends RuntimeException {
         private final int status;
@@ -62,31 +67,41 @@ public class KlienTawqi {
     }
 
     private final RestClient http;
-    private final PengaturanKeputusan.Tawqi pengaturan;
+    private final PengaturanNaskah.Tawqi pengaturan;
 
-    KlienTawqi(PengaturanKeputusan.Tawqi pengaturan) {
+    KlienTawqi(PengaturanNaskah.Tawqi pengaturan) {
         this.pengaturan = pengaturan;
         this.http = RestClient.builder().baseUrl(pengaturan.url()).defaultHeader("X-API-Key", pengaturan.kunciApi()).build();
     }
 
-    /** {@code POST /documents}, pattern A, one signer (DEC-10). */
-    public Dokumen ajukan(byte[] pdf, String referensi, String judul, LocalDate tanggal, String kodeJabatan, Kotak kotak) {
-        Map<String, Object> penanda = new LinkedHashMap<>();
-        penanda.put("username", kodeJabatan);
-        penanda.put("signaturePlacement", Map.of("page", kotak.page(), "x", kotak.x(), "y", kotak.y(),
-            "width", kotak.width(), "height", kotak.height()));
+    /**
+     * {@code POST /documents}, pattern A: {@code SINGLE} for one signer, {@code ANY_ORDER} for more
+     * (DEC-10, ACT-72). {@code jenis}: the kind of document, mapped to Tawqi's document type.
+     */
+    public Dokumen ajukan(byte[] pdf, String referensi, String judul, LocalDate tanggal, String jenis,
+                          List<PenandaKirim> penanda) {
+        if (penanda.isEmpty()) {
+            throw new IllegalArgumentException("pengajuan tanpa penanda tangan");
+        }
+        List<Map<String, Object>> daftar = penanda.stream().map(p -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("username", p.kode());
+            m.put("signaturePlacement", Map.of("page", p.kotak().page(), "x", p.kotak().x(), "y", p.kotak().y(),
+                "width", p.kotak().width(), "height", p.kotak().height()));
+            return m;
+        }).toList();
         Map<String, Object> metadata = new LinkedHashMap<>();
         metadata.put("externalReference", referensi);
-        metadata.put("documentType", pengaturan.jenisDokumen());
+        metadata.put("documentType", pengaturan.jenisDokumen(jenis));
         metadata.put("title", judul);
         metadata.put("subject", Map.of("name", judul));
         metadata.put("issueDate", tanggal.toString());
-        metadata.put("signers", List.of(penanda));
-        metadata.put("workflow", "SINGLE");
+        metadata.put("signers", daftar);
+        metadata.put("workflow", daftar.size() == 1 ? "SINGLE" : "ANY_ORDER");
         metadata.put("callbackUrl", pengaturan.urlCallback());
         HttpHeaders kepalaBerkas = new HttpHeaders();
         kepalaBerkas.setContentType(MediaType.APPLICATION_PDF);
-        kepalaBerkas.setContentDisposition(ContentDisposition.formData().name("file").filename("keputusan.pdf").build());
+        kepalaBerkas.setContentDisposition(ContentDisposition.formData().name("file").filename(jenis + ".pdf").build());
         HttpHeaders kepalaMetadata = new HttpHeaders();
         kepalaMetadata.setContentType(MediaType.APPLICATION_JSON);
         MultiValueMap<String, Object> isi = new LinkedMultiValueMap<>();

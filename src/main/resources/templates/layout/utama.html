@@ -65,6 +65,15 @@
                 <li><a th:href="@{/keputusan/tawqi}" th:attr="aria-current=${halaman == 'keputusan-tawqi'} ? 'page'">Pemeriksaan Tawqi</a></li>
             </th:block>
         </ul>
+        <p class="kelompok">Kegiatan</p>
+        <ul>
+            <li><a th:href="@{/kegiatan}" th:attr="aria-current=${halaman == 'kegiatan'} ? 'page'">Daftar kegiatan</a></li>
+            <li><a th:href="@{/kegiatan/baru}" th:attr="aria-current=${halaman == 'kegiatan-baru'} ? 'page'">Daftarkan kegiatan</a></li>
+            <li><a th:href="@{/tindak-lanjut}" th:attr="aria-current=${halaman == 'tindak-lanjut'} ? 'page'">Tindak lanjut</a></li>
+            <li><a th:href="@{/kegiatan/laporan}" th:attr="aria-current=${halaman == 'kegiatan-laporan'} ? 'page'">Laporan kegiatan</a></li>
+            <li th:if="${admOrg}"><a th:href="@{/kegiatan/jenis}" th:attr="aria-current=${halaman == 'kegiatan-jenis'} ? 'page'">Jenis kegiatan</a></li>
+            <li><a th:href="@{/akun/token}" th:attr="aria-current=${halaman == 'token'} ? 'page'">Token API</a></li>
+        </ul>
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>
@@ -78,6 +87,7 @@
             <ul>
                 <li><a th:href="@{/akses}" th:attr="aria-current=${halaman == 'akses'} ? 'page'">Akses</a></li>
                 <li><a th:href="@{/akses/jejak}" th:attr="aria-current=${halaman == 'jejak'} ? 'page'">Jejak Audit</a></li>
+                <li><a th:href="@{/akses/perekam}" th:attr="aria-current=${halaman == 'perekam'} ? 'page'">Perekam kegiatan</a></li>
             </ul>
         </th:block>
     </nav>

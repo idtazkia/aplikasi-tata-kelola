@@ -1,0 +1,51 @@
+package id.ac.tazkia.tatakelola.bersama;
+
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.stereotype.Component;
+
+/**
+ * References between modules (Module 5 design A7, section 9): text {@code <kind>:<uuid>}, read
+ * and shown here so that pages link to the record a reference names.
+ */
+@Component("rujukan")
+public class Rujukan {
+
+    /** Kinds of record a reference may name, with the page that shows each. */
+    public static final Map<String, String> HALAMAN = Map.of(
+        "kegiatan", "/kegiatan/",
+        "bukti", "/kegiatan/bukti/",
+        "tindak_lanjut", "/tindak-lanjut/",
+        "keputusan", "/keputusan/",
+        "nomor", "/register/nomor/",
+        "dokumen", "/register/dokumen#");
+
+    public record Bagian(String jenis, UUID id) {
+    }
+
+    /** The kind and id of a reference; a malformed one is an error, not an empty answer. */
+    public static Bagian urai(String rujukan) {
+        int i = rujukan == null ? -1 : rujukan.indexOf(':');
+        if (i < 0 || !HALAMAN.containsKey(rujukan.substring(0, i))) {
+            throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
+        }
+        try {
+            return new Bagian(rujukan.substring(0, i), UUID.fromString(rujukan.substring(i + 1)));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan, e);
+        }
+    }
+
+    public static String dari(String jenis, UUID id) {
+        if (!HALAMAN.containsKey(jenis)) {
+            throw new IllegalArgumentException("jenis rujukan tidak dikenal: " + jenis);
+        }
+        return jenis + ":" + id;
+    }
+
+    /** The page of the record a reference names, for links. */
+    public String tautan(String rujukan) {
+        Bagian b = urai(rujukan);
+        return HALAMAN.get(b.jenis()) + b.id();
+    }
+}

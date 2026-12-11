@@ -1,0 +1,1635 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tata Kelola — API kegiatan",
+    "version": "1",
+    "description": "Panduan agen: docs/api/kegiatan.md. Setiap permintaan membawa Authorization: Bearer <token pribadi>."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "token": []
+    }
+  ],
+  "paths": {
+    "/unit": {
+      "get": {
+        "summary": "Cari unit",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PilihanId"
+              }
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cari",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/jabatan": {
+      "get": {
+        "summary": "Cari jabatan",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PilihanId"
+              }
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cari",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/orang": {
+      "get": {
+        "summary": "Cari pegawai",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PilihanId"
+              }
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "cari",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/jenis-kegiatan": {
+      "get": {
+        "summary": "Jenis kegiatan yang berlaku",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Pilihan"
+              }
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jenis-artefak": {
+      "get": {
+        "summary": "Jenis artefak yang berlaku",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Pilihan"
+              }
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan": {
+      "get": {
+        "summary": "Cari kegiatan",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Ringkas"
+              }
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "unit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dari",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "sampai",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "jenis",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Daftarkan kegiatan",
+        "responses": {
+          "201": {
+            "description": {
+              "$ref": "#/components/schemas/Dibuat"
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Daftar"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Catatan kegiatan; bukti hanya bagi pembacanya",
+        "responses": {
+          "200": {
+            "description": {
+              "type": "object"
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Ubah kegiatan yang belum dimulai",
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Daftar"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan/{id}/koreksi": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Koreksi unit, jenis, atau tanggal dengan alasan",
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Koreksi"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan/{id}/batal": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Batalkan kegiatan",
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Alasan"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan/{id}/bukti": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Lampirkan berkas asli dengan isinya",
+        "responses": {
+          "201": {
+            "description": {
+              "$ref": "#/components/schemas/Dibuat"
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "berkas",
+                  "data"
+                ],
+                "properties": {
+                  "berkas": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Berkas asli"
+                  },
+                  "data": {
+                    "type": "string",
+                    "description": "JSON Lampiran"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan/{id}/rujukan": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Lampirkan catatan aplikasi ini dengan rujukan",
+        "responses": {
+          "201": {
+            "description": {
+              "$ref": "#/components/schemas/Dibuat"
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rujukan"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bukti/{id}/final": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Tandai berkas draf final dengan isinya",
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Isi"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/kegiatan/{id}/tindak-lanjut": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Catat tindak lanjut",
+        "responses": {
+          "201": {
+            "description": {
+              "$ref": "#/components/schemas/Dibuat"
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TindakLanjut"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tindak-lanjut/{id}/tutup": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Tutup tindak lanjut",
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Tutup"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tindak-lanjut/{id}/buka": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Buka kembali tindak lanjut",
+        "responses": {
+          "204": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Alasan"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "Keadaan catatan yang dirujuk",
+        "responses": {
+          "200": {
+            "description": {
+              "$ref": "#/components/schemas/Status"
+            }
+          },
+          "400": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Galat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Galat"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "rujukan",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Galat": {
+        "type": "object",
+        "required": [
+          "aturan",
+          "pesan"
+        ],
+        "properties": {
+          "aturan": {
+            "type": "string"
+          },
+          "pesan": {
+            "type": "string"
+          }
+        }
+      },
+      "Dibuat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Pilihan": {
+        "type": "object",
+        "properties": {
+          "kode": {
+            "type": "string"
+          },
+          "nama": {
+            "type": "string"
+          }
+        }
+      },
+      "PilihanId": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nama": {
+            "type": "string"
+          }
+        }
+      },
+      "Ringkas": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "judul": {
+            "type": "string"
+          },
+          "jenis": {
+            "type": "string"
+          },
+          "jenisNama": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "mulai": {
+            "type": "string"
+          },
+          "selesai": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kelengkapan": {
+            "type": "string"
+          }
+        }
+      },
+      "Dasar": {
+        "type": "object",
+        "required": [
+          "jenisLuar",
+          "keterangan"
+        ],
+        "properties": {
+          "jenisLuar": {
+            "enum": [
+              "hibah",
+              "regulasi",
+              "undangan",
+              "permintaan_mitra",
+              "asesmen_eksternal"
+            ]
+          },
+          "keterangan": {
+            "type": "string"
+          },
+          "naskahMasukId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "keputusanId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "Daftar": {
+        "type": "object",
+        "required": [
+          "unitId",
+          "jenis",
+          "judul",
+          "mulai",
+          "selesai",
+          "tempat",
+          "moda",
+          "penanggungJawab",
+          "peserta",
+          "dasar",
+          "asal",
+          "rekonstruksi"
+        ],
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jenis": {
+            "type": "string"
+          },
+          "judul": {
+            "type": "string"
+          },
+          "mulai": {
+            "type": "string",
+            "format": "date"
+          },
+          "selesai": {
+            "type": "string",
+            "format": "date"
+          },
+          "tempat": {
+            "type": "string"
+          },
+          "moda": {
+            "enum": [
+              "luring",
+              "daring",
+              "hibrida"
+            ]
+          },
+          "uraian": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "penanggungJawab": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "peserta": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "dasar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dasar"
+            }
+          },
+          "alasanTerlambat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "asal": {
+            "enum": [
+              "dicatat",
+              "arsip"
+            ]
+          },
+          "rekonstruksi": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Isi": {
+        "type": "object",
+        "properties": {
+          "tanggal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "nomor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "penandatangan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ringkasan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Lampiran": {
+        "type": "object",
+        "required": [
+          "jenisArtefak",
+          "akhir"
+        ],
+        "properties": {
+          "jenisArtefak": {
+            "type": "string"
+          },
+          "akhir": {
+            "type": "boolean"
+          },
+          "isi": {
+            "$ref": "#/components/schemas/Isi"
+          },
+          "menggantikan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "Rujukan": {
+        "type": "object",
+        "required": [
+          "jenisArtefak",
+          "sumber",
+          "rujukan"
+        ],
+        "properties": {
+          "jenisArtefak": {
+            "type": "string"
+          },
+          "sumber": {
+            "enum": [
+              "nomor",
+              "keputusan",
+              "agenda"
+            ]
+          },
+          "rujukan": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "menggantikan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "Koreksi": {
+        "type": "object",
+        "required": [
+          "kolom",
+          "baru",
+          "alasan"
+        ],
+        "properties": {
+          "kolom": {
+            "enum": [
+              "unit_id",
+              "jenis",
+              "mulai",
+              "selesai"
+            ]
+          },
+          "baru": {
+            "type": "string"
+          },
+          "alasan": {
+            "type": "string"
+          }
+        }
+      },
+      "Alasan": {
+        "type": "object",
+        "required": [
+          "alasan"
+        ],
+        "properties": {
+          "alasan": {
+            "type": "string"
+          }
+        }
+      },
+      "TindakLanjut": {
+        "type": "object",
+        "required": [
+          "uraian",
+          "jabatan",
+          "tenggat"
+        ],
+        "properties": {
+          "uraian": {
+            "type": "string"
+          },
+          "jabatan": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenggat": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Tutup": {
+        "type": "object",
+        "required": [
+          "catatan",
+          "rujukan"
+        ],
+        "properties": {
+          "catatan": {
+            "type": "string"
+          },
+          "rujukan": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "rujukan": {
+            "type": "string"
+          },
+          "jenis": {
+            "type": "string"
+          },
+          "judul": {
+            "type": "string"
+          },
+          "keadaan": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

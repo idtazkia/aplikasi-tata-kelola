@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 public final class Pelaku {
 
     private static final ThreadLocal<UUID> AKUN = new ThreadLocal<>();
+    private static final ThreadLocal<String> TOKEN = new ThreadLocal<>();
 
     private Pelaku() {
     }
@@ -36,6 +37,16 @@ public final class Pelaku {
 
     public static void hapus() {
         AKUN.remove();
+        TOKEN.remove();
+    }
+
+    /** The personal API token the request came through (ACT-81); recorded in the audit trail. */
+    public static void melaluiToken(String nama) {
+        TOKEN.set(nama);
+    }
+
+    public static Optional<String> token() {
+        return Optional.ofNullable(TOKEN.get());
     }
 
     /** Runs {@code kerja} as {@code akun}, then restores the previous actor. */

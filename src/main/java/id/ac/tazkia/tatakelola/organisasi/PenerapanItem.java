@@ -67,6 +67,7 @@ class PenerapanItem {
                 ganti("unit_induk", "unit_id", i.unit(), d, cs, kolom("induk_id", i.induk()));
             case ItemPerubahan.BubarkanUnit i -> {
                 akhiriMasa("unit", "id", i.unit(), d);
+                tutup("kepala_unit", "unit_id", i.unit(), d, cs);
                 tutup("unit_nama", "unit_id", i.unit(), d, cs);
                 tutup("unit_induk", "unit_id", i.unit(), d, cs);
             }
@@ -87,7 +88,7 @@ class PenerapanItem {
                 ganti("garis_lapor", "jabatan_id", i.jabatan(), d, cs, kolom("atasan_id", i.atasan()));
             case ItemPerubahan.HapusJabatan i -> {
                 akhiriMasa("jabatan", "id", i.jabatan(), d);
-                for (String tabel : List.of("jabatan_nama", "jabatan_unit", "garis_lapor", "urutan_plh")) {
+                for (String tabel : List.of("jabatan_nama", "jabatan_unit", "garis_lapor", "urutan_plh", "kepala_unit")) {
                     tutup(tabel, "jabatan_id", i.jabatan(), d, cs);
                 }
             }
@@ -114,6 +115,9 @@ class PenerapanItem {
                     insert into ketidakhadiran (id, pemegang_jabatan_id, berlaku, perubahan_buka)
                     values (?, ?, daterange(?::date, ?::date), ?)""")
                     .params(Uuid7.baru(), pemegangPada(i.jabatan(), i.orang(), d), d, hariSesudah(i.sampai()), cs).update();
+            case ItemPerubahan.TetapkanKepalaUnit i ->
+                ganti("kepala_unit", "unit_id", i.unit(), d, cs, kolom("jabatan_id", i.jabatan()));
+            case ItemPerubahan.AkhiriKepalaUnit i -> tutup("kepala_unit", "unit_id", i.unit(), d, cs);
             case ItemPerubahan.UbahGelar i ->
                 ganti("orang_gelar", "orang_id", i.orang(), d, cs,
                     kolom("gelar_depan", i.gelarDepan(), "gelar_belakang", i.gelarBelakang()));

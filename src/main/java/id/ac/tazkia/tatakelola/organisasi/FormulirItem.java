@@ -73,6 +73,9 @@ final class FormulirItem {
         jenis("catat_ketidakhadiran", "Catat ketidakhadiran pemegang", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("orang", "Orang", Tipe.ORANG),
             wajib("sampai", "Sampai (hari terakhir)", Tipe.TANGGAL));
+        jenis("tetapkan_kepala_unit", "Tetapkan kepala unit", false,
+            wajib("unit", "Unit", Tipe.UNIT), wajib("jabatan", "Jabatan kepala", Tipe.JABATAN));
+        jenis("akhiri_kepala_unit", "Akhiri kepala unit", false, wajib("unit", "Unit", Tipe.UNIT));
         jenis("catat_orang", "Catat orang", true,
             wajib("jenisOrang", "Jenis", Tipe.JENIS_ORANG), wajib("nama", "Nama tanpa gelar", Tipe.TEKS),
             boleh("gelarDepan", "Gelar depan", Tipe.TEKS), boleh("gelarBelakang", "Gelar belakang", Tipe.TEKS),

@@ -45,9 +45,10 @@ public class Jejak {
     private void tulis(UUID akun, String email, String kapasitas, String aksi, String objek, UUID objekId,
                        String uraian) {
         db.sql("""
-                insert into jejak (id, waktu, akun_id, email, kapasitas, aksi, objek, objek_id, uraian)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
-            .params(Uuid7.baru(), OffsetDateTime.now(jam), akun, email, kapasitas, aksi, objek, objekId, uraian)
+                insert into jejak (id, waktu, akun_id, email, kapasitas, aksi, objek, objek_id, uraian, token)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+            .params(Uuid7.baru(), OffsetDateTime.now(jam), akun, email, kapasitas, aksi, objek, objekId, uraian,
+                Pelaku.token().orElse(null))
             .update();
     }
 }

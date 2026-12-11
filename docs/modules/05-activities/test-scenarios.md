@@ -67,7 +67,7 @@ Activity types and artefact kinds are the ACT-12 list, loaded as an installation
 | TG-26 | The same PDF is attached to two activities | Two evidence records, one stored file; both show the same hash |
 | TG-27 | Decree `001/SK-KET/KP/STMIK-TZK/2027` (Module 4, set and signed) is attached to an activity by reference; then a draft decree | Final, content taken from the decree; the draft decree is attached but counts as not final |
 | TG-28 | The decree of TG-27 is revoked by a later decree | Its evidence no longer counts as final, without anyone touching the evidence |
-| TG-29 | An incoming letter of the agenda is attached as `surat_masuk` by reference | Final with the agenda entry's file; nothing uploaded |
+| TG-29 | An incoming letter of the agenda is attached as `surat_masuk` by reference | Final; nothing uploaded (an agenda entry holds no file); the record shows its agenda number, sender, and subject |
 
 ## Completeness and deadlines (ACT-30, ACT-31)
 

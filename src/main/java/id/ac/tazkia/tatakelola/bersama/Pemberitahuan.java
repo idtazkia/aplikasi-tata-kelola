@@ -15,7 +15,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class Pemberitahuan {
 
-    public record Isi(UUID id, OffsetDateTime waktu, String teks, UUID perubahanId, OffsetDateTime dibacaPada) {}
+    public record Isi(UUID id, OffsetDateTime waktu, String teks, UUID perubahanId, OffsetDateTime dibacaPada,
+                      String rujukan) {}
 
     private final JdbcClient db;
     private final Clock jam;
@@ -30,10 +31,16 @@ public class Pemberitahuan {
             .params(Uuid7.baru(), orang, OffsetDateTime.now(jam), teks, perubahan).update();
     }
 
+    /** A notification about a record of another module: {@code rujukan} such as {@code kegiatan:<id>}. */
+    public void kirimRujukan(UUID orang, String teks, String rujukan) {
+        db.sql("insert into pemberitahuan (id, orang_id, waktu, teks, rujukan) values (?, ?, ?, ?, ?)")
+            .params(Uuid7.baru(), orang, OffsetDateTime.now(jam), teks, rujukan).update();
+    }
+
     /** The person's notifications, latest first. */
     public List<Isi> untuk(UUID orang, int batas) {
         return db.sql("""
-                select id, waktu, teks, perubahan_id, dibaca_pada from pemberitahuan
+                select id, waktu, teks, perubahan_id, dibaca_pada, rujukan from pemberitahuan
                 where orang_id = ? order by waktu desc, id desc limit ?""")
             .params(orang, batas).query(Isi.class).list();
     }

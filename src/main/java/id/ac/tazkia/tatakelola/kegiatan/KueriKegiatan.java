@@ -1,0 +1,472 @@
+package id.ac.tazkia.tatakelola.kegiatan;
+
+import id.ac.tazkia.tatakelola.akses.KueriAkses;
+import id.ac.tazkia.tatakelola.bersama.Rujukan;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+/**
+ * Reads activities, evidence, follow-ups, reports, and references (ACT-30, ACT-50 to ACT-53;
+ * design sections 5, 8 to 10). Other modules read activities through this class, never through
+ * the tables: {@link #cari} is the lookup an audit checklist item "from the application" uses,
+ * {@link #status} the state of any reference.
+ */
+@Component
+public class KueriKegiatan {
+
+    public record Ringkas(UUID id, String judul, String jenis, String jenisNama, UUID unitId, String unit,
+                          LocalDate mulai, LocalDate selesai, String status, String kelengkapan) {
+    }
+
+    public record Artefak(String jenisArtefak, String nama, boolean wajib, String naskah, boolean terpenuhi) {
+    }
+
+    public record Bukti(UUID id, String jenisArtefak, String sumber, String namaAsli, String media, Long ukuran,
+                        String berkasSha256, String status, String keadaan, UUID menggantikanId, LocalDate isiTanggal,
+                        String isiNomor, String isiPenandatangan, String isiRingkasan, String rujukanJudul,
+                        String rujukan, OffsetDateTime dibuatPada, String dibuatOleh) {
+    }
+
+    public record Dasar(String jenis, String jenisLuar, String keterangan, UUID naskahMasukId, String naskahMasuk,
+                        UUID keputusanId, String keputusan) {
+    }
+
+    public record Koreksi(String kolom, String lama, String baru, String alasan, OffsetDateTime pada, String oleh) {
+    }
+
+    public record TindakLanjut(UUID id, UUID kegiatanId, String kegiatan, String uraian, UUID jabatanId, String jabatan,
+                               LocalDate tenggat, String status, String catatanTutup, String ditutupDengan,
+                               OffsetDateTime ditutupPada) {
+    }
+
+    public record Riwayat(String aksi, String catatan, String rujukan, OffsetDateTime waktu, String oleh) {
+    }
+
+    public record Detail(Ringkas ringkas, String tempat, String moda, String uraian, UUID penanggungJawabId,
+                         String penanggungJawab, LocalDate didaftarkan, String alasanTerlambat, String alasanBatal,
+                         String asal, boolean rekonstruksi, List<String> peserta, List<UUID> pesertaId, List<Dasar> dasar,
+                         List<Artefak> artefak, List<Bukti> bukti, List<TindakLanjut> tindakLanjut,
+                         List<Koreksi> koreksi) {
+    }
+
+    /** The current state of a referenced record (ACT-53). */
+    public record Status(String rujukan, String jenis, String judul, String keadaan) {
+    }
+
+    /** Filter of {@link #cari}; null fields do not filter. */
+    public record Kriteria(String jenis, UUID unitId, boolean termasukBawahan, LocalDate dari, LocalDate sampai,
+                           String kelengkapan, Boolean tindakLanjutTerbuka) {
+    }
+
+    /** ACT-50: one list per finding, for a unit and period. */
+    public record Laporan(List<Ringkas> tanpaDasar, List<Ringkas> terlambatDidaftarkan, List<Ringkas> terlambat,
+                          List<Ringkas> buktiDraf, List<TindakLanjut> lewatTenggat, List<Ringkas> tanpaTindakLanjut) {
+    }
+
+    private final JdbcClient db;
+    private final Clock jam;
+
+    KueriKegiatan(JdbcClient db, Clock jam) {
+        this.db = db;
+        this.jam = jam;
+    }
+
+    private LocalDate hariIni() {
+        return LocalDate.now(jam);
+    }
+
+    // --- Rights (R2, R3)
+
+    /** The organization data administrator, or the installation account (Access design A1). */
+    public boolean adminOrganisasi(UUID akun) {
+        return db.sql("""
+                select a.instalasi or exists (select 1 from peran_orang p where p.orang_id = a.orang_id
+                                              and p.peran = 'admin_organisasi' and p.dicabut_pada is null)
+                from akun a where a.id = ?""").param(akun).query(Boolean.class).single();
+    }
+
+    public boolean bolehCatat(UUID unit, UUID akun, LocalDate tanggal) {
+        return db.sql("""
+                select a.instalasi or (a.orang_id is not null and boleh_catat_kegiatan(?, a.orang_id, ?))
+                from akun a where a.id = ?""").params(unit, tanggal, akun).query(Boolean.class).single();
+    }
+
+    public boolean bolehBacaBukti(UUID kegiatan, UUID akun, LocalDate tanggal) {
+        return db.sql("""
+                select a.instalasi or (a.orang_id is not null and boleh_baca_bukti(?, a.orang_id, ?))
+                from akun a where a.id = ?""").params(kegiatan, tanggal, akun).query(Boolean.class).single();
+    }
+
+    // --- Lists and the record
+
+    private static final String RINGKAS = """
+        select k.id, k.judul, k.jenis, jk.nama as jenis_nama, k.unit_id, un.nama as unit, k.mulai, k.selesai,
+               status_kegiatan(k.id, :t) as status, kelengkapan_kegiatan(k.id, :t) as kelengkapan
+        from kegiatan k
+        join jenis_kegiatan jk on jk.kode = k.jenis
+        join unit_nama un on un.unit_id = k.unit_id and un.berlaku @> k.mulai
+        """;
+
+    public List<Ringkas> cari(Kriteria c) {
+        LocalDate t = hariIni();
+        StringBuilder sql = new StringBuilder(RINGKAS).append(" where true");
+        var q = new java.util.LinkedHashMap<String, Object>();
+        q.put("t", t);
+        if (c.jenis() != null) {
+            sql.append(" and k.jenis = :jenis");
+            q.put("jenis", c.jenis());
+        }
+        if (c.unitId() != null) {
+            if (c.termasukBawahan()) {
+                sql.append(" and exists (select 1 from jalur_unit(k.unit_id, k.mulai) j where j.unit_id = :unit)");
+            } else {
+                sql.append(" and k.unit_id = :unit");
+            }
+            q.put("unit", c.unitId());
+        }
+        if (c.dari() != null) {
+            sql.append(" and k.selesai >= :dari");
+            q.put("dari", c.dari());
+        }
+        if (c.sampai() != null) {
+            sql.append(" and k.mulai <= :sampai");
+            q.put("sampai", c.sampai());
+        }
+        if (c.kelengkapan() != null) {
+            sql.append(" and kelengkapan_kegiatan(k.id, :t) = :lengkap");
+            q.put("lengkap", c.kelengkapan());
+        }
+        if (c.tindakLanjutTerbuka() != null) {
+            sql.append(c.tindakLanjutTerbuka() ? " and" : " and not")
+                .append(" exists (select 1 from tindak_lanjut tl where tl.kegiatan_id = k.id and tl.status = 'terbuka')");
+        }
+        sql.append(" order by k.mulai desc, k.judul");
+        return db.sql(sql.toString()).params(q).query(Ringkas.class).list();
+    }
+
+    public Optional<Ringkas> ringkas(UUID id) {
+        return db.sql(RINGKAS + " where k.id = :id").param("t", hariIni()).param("id", id).query(Ringkas.class).optional();
+    }
+
+    public Detail detail(UUID id) {
+        LocalDate t = hariIni();
+        Ringkas r = ringkas(id).orElseThrow(() -> new IllegalArgumentException("kegiatan tidak ada: " + id));
+        var k = db.sql("""
+                select k.tempat, k.moda, k.uraian, k.penanggung_jawab, o.nama, k.didaftarkan_tanggal, k.alasan_terlambat,
+                       k.alasan_batal, k.asal, k.rekonstruksi
+                from kegiatan k join orang o on o.id = k.penanggung_jawab where k.id = ?""").param(id).query().singleRow();
+        List<String> peserta = db.sql("""
+                select o.nama from peserta_kegiatan p join orang o on o.id = p.orang_id where p.kegiatan_id = ? order by o.nama""")
+            .param(id).query(String.class).list();
+        List<UUID> pesertaId = db.sql("select orang_id from peserta_kegiatan where kegiatan_id = ?").param(id)
+            .query(UUID.class).list();
+        List<Dasar> dasar = db.sql("""
+                select d.jenis, d.jenis_luar, d.keterangan, d.naskah_masuk_id,
+                       case when nm.id is not null then nm.urut || '/' || nm.tahun || ' ' || nm.perihal end as naskah_masuk,
+                       d.keputusan_id, coalesce(kp.nomor_teks, kp.tentang) as keputusan
+                from dasar_kegiatan d
+                left join naskah_masuk nm on nm.id = d.naskah_masuk_id
+                left join keputusan kp on kp.id = d.keputusan_id
+                where d.kegiatan_id = ? order by d.dibuat_pada""").param(id).query(Dasar.class).list();
+        List<Artefak> artefak = db.sql("""
+                select a.jenis_artefak, ja.nama, a.wajib, ja.naskah,
+                       exists (select 1 from bukti b where b.kegiatan_id = a.kegiatan_id and b.jenis_artefak = a.jenis_artefak
+                               and status_bukti(b.id, ?) = 'final') as terpenuhi
+                from artefak_kegiatan a join jenis_artefak ja on ja.kode = a.jenis_artefak
+                where a.kegiatan_id = ? order by a.wajib desc, ja.nama""").params(t, id).query(Artefak.class).list();
+        List<Bukti> bukti = db.sql(BUKTI + " where b.kegiatan_id = ? order by b.jenis_artefak, b.dibuat_pada")
+            .params(t, id).query(Bukti.class).list();
+        List<Koreksi> koreksi = db.sql("""
+                select k.kolom, k.lama, k.baru, k.alasan, k.dibuat_pada as pada, %s as oleh
+                from koreksi_kegiatan k join akun a on a.id = k.dibuat_oleh left join orang o on o.id = a.orang_id
+                where k.kegiatan_id = ? order by k.dibuat_pada""".formatted(KueriAkses.namaPelaku("o", "a")))
+            .param(id).query(Koreksi.class).list();
+        return new Detail(r, (String) k.get("tempat"), (String) k.get("moda"), (String) k.get("uraian"),
+            (UUID) k.get("penanggung_jawab"), (String) k.get("nama"),
+            ((java.sql.Date) k.get("didaftarkan_tanggal")).toLocalDate(), (String) k.get("alasan_terlambat"),
+            (String) k.get("alasan_batal"), (String) k.get("asal"), (Boolean) k.get("rekonstruksi"), peserta, pesertaId,
+            dasar, artefak, bukti, tindakLanjutKegiatan(id), koreksi);
+    }
+
+    private static final String BUKTI = """
+        select b.id, b.jenis_artefak, b.sumber, b.nama_asli, b.media, b.ukuran, b.berkas_sha256, b.status,
+               status_bukti(b.id, ?) as keadaan, b.menggantikan_id, b.isi_tanggal, b.isi_nomor, b.isi_penandatangan,
+               b.isi_ringkasan,
+               case b.sumber
+                   when 'nomor' then (select n.teks || ' ' || n.perihal from nomor n where n.id = b.nomor_id)
+                   when 'keputusan' then (select coalesce(kp.nomor_teks, 'Draf') || ' tentang ' || kp.tentang
+                                          from keputusan kp where kp.id = b.keputusan_id)
+                   when 'agenda' then (select 'Agenda ' || nm.urut || '/' || nm.tahun || ': ' || nm.pengirim || ', '
+                                          || nm.perihal from naskah_masuk nm where nm.id = b.naskah_masuk_id)
+                   when 'naskah' then (select coalesce(nk.nomor_teks, 'Tanpa nomor') from naskah_kegiatan nk
+                                       where nk.id = b.naskah_id)
+               end as rujukan_judul,
+               case b.sumber
+                   when 'nomor' then 'nomor:' || b.nomor_id
+                   when 'keputusan' then 'keputusan:' || b.keputusan_id
+               end as rujukan,
+               b.dibuat_pada, %s as dibuat_oleh
+        from bukti b join akun a on a.id = b.dibuat_oleh left join orang o on o.id = a.orang_id
+        """.formatted(KueriAkses.namaPelaku("o", "a"));
+
+    public Optional<Bukti> bukti(UUID id) {
+        return db.sql(BUKTI + " where b.id = ?").params(hariIni(), id).query(Bukti.class).optional();
+    }
+
+    public UUID kegiatanBukti(UUID bukti) {
+        return db.sql("select kegiatan_id from bukti where id = ?").param(bukti).query(UUID.class).optional()
+            .orElseThrow(() -> new IllegalArgumentException("bukti tidak ada: " + bukti));
+    }
+
+    // --- Follow-ups
+
+    private static final String TINDAK_LANJUT = """
+        select tl.id, tl.kegiatan_id, k.judul as kegiatan, tl.uraian, tl.jabatan_id,
+               coalesce((select nama from nama_jabatan_pada(tl.jabatan_id, :t)),
+                        (select nama from nama_jabatan_pada(tl.jabatan_id, tl.dibuat_pada::date))) as jabatan,
+               tl.tenggat, tl.status, tl.catatan_tutup, tl.ditutup_dengan, tl.ditutup_pada
+        from tindak_lanjut tl join kegiatan k on k.id = tl.kegiatan_id
+        """;
+
+    public TindakLanjut tindakLanjut(UUID id) {
+        return db.sql(TINDAK_LANJUT + " where tl.id = :id").param("t", hariIni()).param("id", id)
+            .query(TindakLanjut.class).optional()
+            .orElseThrow(() -> new IllegalArgumentException("tindak lanjut tidak ada: " + id));
+    }
+
+    public List<TindakLanjut> tindakLanjutKegiatan(UUID kegiatan) {
+        return db.sql(TINDAK_LANJUT + " where tl.kegiatan_id = :k order by tl.tenggat").param("t", hariIni())
+            .param("k", kegiatan).query(TindakLanjut.class).list();
+    }
+
+    /** Open follow-ups owned by the positions the person exercises today; all of them for the administrator. */
+    public List<TindakLanjut> tindakLanjutTerbuka(UUID akun) {
+        if (adminOrganisasi(akun)) {
+            return db.sql(TINDAK_LANJUT + " where tl.status = 'terbuka' order by tl.tenggat").param("t", hariIni())
+                .query(TindakLanjut.class).list();
+        }
+        return db.sql(TINDAK_LANJUT + """
+                 where tl.status = 'terbuka'
+                   and exists (select 1 from akun a join pelaksana_jabatan(tl.jabatan_id, :t) x on x.orang_id = a.orang_id
+                               where a.id = :akun)
+                 order by tl.tenggat""").param("t", hariIni()).param("akun", akun).query(TindakLanjut.class).list();
+    }
+
+    public List<Riwayat> riwayatTindakLanjut(UUID id) {
+        return db.sql("""
+                select r.aksi, r.catatan, r.rujukan, r.waktu, %s as oleh
+                from riwayat_tindak_lanjut r join akun a on a.id = r.dibuat_oleh left join orang o on o.id = a.orang_id
+                where r.tindak_lanjut_id = ? order by r.waktu""".formatted(KueriAkses.namaPelaku("o", "a")))
+            .param(id).query(Riwayat.class).list();
+    }
+
+    // --- References (ACT-53, design A7)
+
+    /**
+     * The current state of a referenced record, read when asked. An unknown or malformed reference
+     * is an error ({@link IllegalArgumentException}), not an empty answer.
+     */
+    public Status status(String rujukan) {
+        Rujukan.Bagian b = Rujukan.urai(rujukan);
+        LocalDate t = hariIni();
+        Optional<Status> s = switch (b.jenis()) {
+            case "kegiatan" -> ringkas(b.id()).map(r -> new Status(rujukan, b.jenis(), r.judul(),
+                r.status().equals("batal") ? "batal" : r.kelengkapan()));
+            case "bukti" -> bukti(b.id()).map(x -> new Status(rujukan, b.jenis(),
+                x.jenisArtefak() + (x.namaAsli() == null ? "" : " " + x.namaAsli()), x.keadaan()));
+            case "tindak_lanjut" -> db.sql("select uraian, status from tindak_lanjut where id = ?").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "keputusan" -> db.sql("""
+                    select coalesce(k.nomor_teks, 'Draf') || ' tentang ' || k.tentang,
+                           case when k.status in ('draf', 'menunggu_tanda_tangan') then k.status
+                                when k.id in (select keputusan_berlaku(?::date)) then 'berlaku'
+                                else 'tidak_berlaku' end
+                    from keputusan k where k.id = ?""").params(t, b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "nomor" -> db.sql("select teks || ' ' || perihal, status from nomor where id = ?").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "dokumen" -> db.sql("""
+                    select d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul,
+                           'rev ' || coalesce((select max(r.rev)::text from revisi_dokumen r where r.dokumen_id = d.id), '-')
+                    from dokumen_terkendali d where d.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
+        };
+        return s.orElseThrow(() -> new IllegalArgumentException("rujukan tidak ada: " + rujukan));
+    }
+
+    // --- Reports (ACT-50) and the daily check (ACT-31, ACT-41)
+
+    public Laporan laporan(UUID unit, LocalDate dari, LocalDate sampai) {
+        LocalDate t = hariIni();
+        String dasar = RINGKAS + " where k.unit_id = :unit and k.selesai >= :dari and k.mulai <= :sampai and k.dibatalkan_pada is null";
+        var q = new java.util.LinkedHashMap<String, Object>();
+        q.put("t", t);
+        q.put("unit", unit);
+        q.put("dari", dari);
+        q.put("sampai", sampai);
+        List<Ringkas> tanpaDasar = db.sql(dasar + " and not exists (select 1 from dasar_kegiatan d where d.kegiatan_id = k.id)"
+            + " order by k.mulai").params(q).query(Ringkas.class).list();
+        List<Ringkas> telatDaftar = db.sql(dasar + " and k.asal = 'dicatat' and k.didaftarkan_tanggal > k.mulai order by k.mulai")
+            .params(q).query(Ringkas.class).list();
+        List<Ringkas> terlambat = db.sql(dasar + " and kelengkapan_kegiatan(k.id, :t) = 'terlambat' order by k.mulai")
+            .params(q).query(Ringkas.class).list();
+        List<Ringkas> draf = db.sql(dasar + " and exists (select 1 from bukti b where b.kegiatan_id = k.id"
+            + " and status_bukti(b.id, :t) = 'draf') order by k.mulai").params(q).query(Ringkas.class).list();
+        List<TindakLanjut> lewat = db.sql(TINDAK_LANJUT + """
+                 where k.unit_id = :unit and k.selesai >= :dari and k.mulai <= :sampai
+                   and tl.status = 'terbuka' and tl.tenggat < :t order by tl.tenggat""")
+            .params(q).query(TindakLanjut.class).list();
+        List<Ringkas> tanpaTl = db.sql(dasar + """
+                 and jk.butuh_tindak_lanjut and status_kegiatan(k.id, :t) = 'terlaksana'
+                 and not exists (select 1 from tindak_lanjut tl where tl.kegiatan_id = k.id) order by k.mulai""")
+            .params(q).query(Ringkas.class).list();
+        return new Laporan(tanpaDasar, telatDaftar, terlambat, draf, lewat, tanpaTl);
+    }
+
+    /** Activities overdue on a date, every unit; for the administrator's list and the daily check. */
+    public List<Ringkas> terlambat(LocalDate t) {
+        return db.sql(RINGKAS + " where k.dibatalkan_pada is null and kelengkapan_kegiatan(k.id, :t) = 'terlambat'"
+            + " order by k.selesai").param("t", t).query(Ringkas.class).list();
+    }
+
+    // --- Lookups for forms and the agent API
+
+    public record Pilihan(String kode, String nama) {
+    }
+
+    public record PilihanId(UUID id, String nama) {
+    }
+
+    public List<Pilihan> jenisKegiatan(LocalDate t) {
+        return db.sql("select kode, nama from jenis_kegiatan where berlaku @> ?::date order by nama").param(t)
+            .query(Pilihan.class).list();
+    }
+
+    public List<Pilihan> jenisArtefak(LocalDate t) {
+        return db.sql("select kode, nama from jenis_artefak where berlaku @> ?::date order by nama").param(t)
+            .query(Pilihan.class).list();
+    }
+
+    /** Units the account may record for today; every unit for the administrator. */
+    public List<PilihanId> unitBolehCatat(UUID akun) {
+        LocalDate t = hariIni();
+        List<PilihanId> semua = db.sql("""
+                select u.id, un.nama from unit u join unit_nama un on un.unit_id = u.id and un.berlaku @> ?::date
+                where u.berlaku @> ?::date order by un.nama""").params(t, t).query(PilihanId.class).list();
+        List<PilihanId> hasil = new ArrayList<>();
+        for (PilihanId u : semua) {
+            if (bolehCatat(u.id(), akun, t)) {
+                hasil.add(u);
+            }
+        }
+        return hasil;
+    }
+
+    public List<PilihanId> unit(String cari) {
+        LocalDate t = hariIni();
+        return db.sql("""
+                select u.id, un.nama || ' [' || un.kode || ']' as nama
+                from unit u join unit_nama un on un.unit_id = u.id and un.berlaku @> ?::date
+                where u.berlaku @> ?::date and (un.nama ilike ? or un.kode ilike ?) order by un.nama""")
+            .params(t, t, "%" + cari + "%", "%" + cari + "%").query(PilihanId.class).list();
+    }
+
+    public List<PilihanId> jabatan(String cari) {
+        LocalDate t = hariIni();
+        return db.sql("""
+                select j.id, jn.nama || ' [' || jn.kode || ']' as nama
+                from jabatan j join jabatan_nama jn on jn.jabatan_id = j.id and jn.berlaku @> ?::date
+                where j.berlaku @> ?::date and (jn.nama ilike ? or jn.kode ilike ?) order by jn.nama""")
+            .params(t, t, "%" + cari + "%", "%" + cari + "%").query(PilihanId.class).list();
+    }
+
+    public List<PilihanId> pegawai(String cari) {
+        return db.sql("""
+                select id, nama from orang where jenis = 'pegawai' and (nama ilike ? or email ilike ?) order by nama""")
+            .params("%" + cari + "%", "%" + cari + "%").query(PilihanId.class).list();
+    }
+
+    /** An internal document of an activity (ACT-71). */
+    public record Naskah(UUID id, UUID kegiatanId, String jenisArtefak, String nama, String naskah, String status,
+                         String nomorTeks, java.time.LocalDate tanggal, String alasanKembali, String alasanCabut,
+                         String isi, String penerbit, String klas) {
+    }
+
+    private static final String NASKAH = """
+        select n.id, n.kegiatan_id, n.jenis_artefak, ja.nama, ja.naskah, n.status, n.nomor_teks, n.tanggal,
+               n.alasan_kembali, n.alasan_cabut, n.isi::text as isi, n.penerbit, n.klas
+        from naskah_kegiatan n join jenis_artefak ja on ja.kode = n.jenis_artefak
+        """;
+
+    public List<Naskah> naskahKegiatan(UUID kegiatan) {
+        return db.sql(NASKAH + " where n.kegiatan_id = ? order by n.dibuat_pada").param(kegiatan).query(Naskah.class).list();
+    }
+
+    public Naskah naskah(UUID id) {
+        return db.sql(NASKAH + " where n.id = ?").param(id).query(Naskah.class).optional()
+            .orElseThrow(() -> new IllegalArgumentException("naskah tidak ada: " + id));
+    }
+
+    public List<UUID> penandaNaskah(UUID id) {
+        return db.sql("select jabatan_id from penanda_naskah where naskah_id = ? order by urutan").param(id)
+            .query(UUID.class).list();
+    }
+
+    /** Artefact kinds drafted from a template (ACT-71). */
+    public List<Pilihan> jenisBernaskah(LocalDate t) {
+        return db.sql("select kode, nama from jenis_artefak where naskah is not null and berlaku @> ?::date order by nama")
+            .param(t).query(Pilihan.class).list();
+    }
+
+    public record JenisLengkap(String kode, String nama, String berkas, String naskah, String jenisNaskah,
+                               boolean internalBawaan, LocalDate mulai, LocalDate sampai) {
+    }
+
+    public record ArtefakJenis(String jenisKegiatan, String jenisArtefak, boolean wajib, LocalDate mulai) {
+    }
+
+    public record KegiatanJenis(String kode, String nama, int hariLengkap, boolean butuhTindakLanjut, LocalDate mulai,
+                                LocalDate sampai) {
+    }
+
+    public List<JenisLengkap> semuaJenisArtefak() {
+        return db.sql("""
+                select kode, nama, berkas, naskah, jenis_naskah, internal_bawaan, lower(berlaku) as mulai,
+                       upper(berlaku) as sampai from jenis_artefak order by nama""").query(JenisLengkap.class).list();
+    }
+
+    public List<KegiatanJenis> semuaJenisKegiatan() {
+        return db.sql("""
+                select kode, nama, hari_lengkap, butuh_tindak_lanjut, lower(berlaku) as mulai, upper(berlaku) as sampai
+                from jenis_kegiatan order by nama""").query(KegiatanJenis.class).list();
+    }
+
+    public List<ArtefakJenis> artefakBerlaku(LocalDate t) {
+        return db.sql("""
+                select jenis_kegiatan, jenis_artefak, wajib, lower(berlaku) as mulai from artefak_jenis_kegiatan
+                where berlaku @> ?::date order by jenis_kegiatan, wajib desc, jenis_artefak""").param(t)
+            .query(ArtefakJenis.class).list();
+    }
+
+    public record Perekam(UUID id, UUID orangId, String orang, UUID unitId, String unit, OffsetDateTime diberikanPada,
+                          String alasanBeri, OffsetDateTime dicabutPada, String alasanCabut) {
+    }
+
+    public List<Perekam> perekam() {
+        LocalDate t = hariIni();
+        return db.sql("""
+                select r.id, r.orang_id, o.nama as orang, r.unit_id, un.nama as unit, r.diberikan_pada, r.alasan_beri,
+                       r.dicabut_pada, r.alasan_cabut
+                from perekam_unit r join orang o on o.id = r.orang_id
+                join unit_nama un on un.unit_id = r.unit_id and un.berlaku @> ?::date
+                order by r.dicabut_pada nulls first, o.nama""").param(t).query(Perekam.class).list();
+    }
+}

@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
+import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import java.time.Clock;
@@ -192,8 +193,11 @@ public class KueriKeputusan {
                     KueriAkses.namaPelaku("o", "a")))
             .params(t, t, id).query(PembacaTampil.class).list();
         List<Pengajuan> pengajuan = db.sql("""
-                select putaran, referensi, kode_jabatan, status, kode_dokumen, galat, alasan, dikirim_pada, selesai_pada
-                from pengajuan_tawqi where keputusan_id = ? order by putaran""").param(id).query(Pengajuan.class).list();
+                select pt.putaran, pt.referensi,
+                       (select string_agg(pp.kode_jabatan, ', ' order by pp.urutan) from penanda_pengajuan pp
+                        where pp.pengajuan_id = pt.id) as kode_jabatan,
+                       pt.status, pt.kode_dokumen, pt.galat, pt.alasan, pt.dikirim_pada, pt.selesai_pada
+                from pengajuan_tawqi pt where pt.keputusan_id = ? order by pt.putaran""").param(id).query(Pengajuan.class).list();
         List<DokumenTampil> dokumen = db.sql("""
                 select kd.id,
                        coalesce(d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul || ' (revisi)',

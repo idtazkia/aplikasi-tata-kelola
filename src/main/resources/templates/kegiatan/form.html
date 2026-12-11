@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The fields of an activity, shared by the register and edit pages (ACT-01, ACT-02). -->
+<th:block th:fragment="kolom">
+    <label for="unitId">Unit</label>
+    <select id="unitId" name="unitId">
+        <option value="">—</option>
+        <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}" th:selected="${u.id() == form.unitId()}"></option>
+    </select>
+    <label for="jenis">Jenis kegiatan</label>
+    <select id="jenis" name="jenis">
+        <option value="">—</option>
+        <option th:each="j : ${daftarJenis}" th:value="${j.kode()}" th:text="${j.nama()}" th:selected="${j.kode() == form.jenis()}"></option>
+    </select>
+    <label for="judul">Judul</label>
+    <input id="judul" type="text" name="judul" th:value="${form.judul()}">
+    <label for="mulai">Mulai</label>
+    <input id="mulai" type="date" name="mulai" th:value="${form.mulai()}">
+    <label for="selesai">Selesai</label>
+    <input id="selesai" type="date" name="selesai" th:value="${form.selesai()}">
+    <label for="tempat">Tempat</label>
+    <input id="tempat" type="text" name="tempat" th:value="${form.tempat()}">
+    <label for="moda">Moda</label>
+    <select id="moda" name="moda">
+        <option value="">—</option>
+        <option th:each="m : ${daftarModa}" th:value="${m}" th:text="${@label.moda(m)}" th:selected="${m == form.moda()}"></option>
+    </select>
+    <label for="uraian">Uraian</label>
+    <textarea id="uraian" name="uraian" rows="3" th:text="${form.uraian()}"></textarea>
+    <label for="penanggungJawab">Penanggung jawab</label>
+    <select id="penanggungJawab" name="penanggungJawab">
+        <option value="">—</option>
+        <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
+                th:selected="${o.id() == form.penanggungJawab()}"></option>
+    </select>
+    <label for="peserta">Peserta (pegawai)</label>
+    <select id="peserta" name="peserta" multiple size="6">
+        <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
+                th:selected="${form.peserta() != null and form.peserta().contains(o.id())}"></option>
+    </select>
+    <fieldset>
+        <legend>Dasar dari luar (bila ada)</legend>
+        <label for="dasarJenis">Jenis dasar</label>
+        <select id="dasarJenis" name="dasarJenis">
+            <option value="">Tidak ada</option>
+            <option th:each="d : ${daftarJenisLuar}" th:value="${d}" th:text="${@label.jenisLuar(d)}"
+                    th:selected="${d == form.dasarJenis()}"></option>
+        </select>
+        <label for="dasarKeterangan">Keterangan dasar</label>
+        <input id="dasarKeterangan" type="text" name="dasarKeterangan" th:value="${form.dasarKeterangan()}">
+        <!-- An agenda entry or a decree cited as the source stays when the activity is edited. -->
+        <input type="hidden" name="dasarNaskahMasuk" th:if="${form.dasarNaskahMasuk()}" th:value="${form.dasarNaskahMasuk()}">
+        <input type="hidden" name="dasarKeputusan" th:if="${form.dasarKeputusan()}" th:value="${form.dasarKeputusan()}">
+    </fieldset>
+    <label for="alasanTerlambat">Alasan terlambat didaftarkan (bila didaftarkan sesudah kegiatan dimulai)</label>
+    <input id="alasanTerlambat" type="text" name="alasanTerlambat" th:value="${form.alasanTerlambat()}">
+</th:block>
+</body>
+</html>

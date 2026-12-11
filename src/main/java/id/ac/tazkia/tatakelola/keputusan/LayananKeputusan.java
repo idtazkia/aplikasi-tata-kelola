@@ -5,6 +5,10 @@ import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
+import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
+import id.ac.tazkia.tatakelola.naskah.LayananPengajuan;
+import id.ac.tazkia.tatakelola.naskah.PemilikPengajuan;
+import id.ac.tazkia.tatakelola.naskah.PenyusunNaskah;
 import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
 import id.ac.tazkia.tatakelola.organisasi.Perubahan;
@@ -38,7 +42,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * section 2), so Tawqi never holds a document whose number was rolled back.
  */
 @Service
-public class LayananKeputusan {
+public class LayananKeputusan implements PemilikPengajuan {
 
     private static final Logger LOG = LoggerFactory.getLogger(LayananKeputusan.class);
 
@@ -82,14 +86,14 @@ public class LayananKeputusan {
     private final LayananPerubahan perubahan;
     private final LayananPersetujuan persetujuan;
     private final KlienTawqi tawqi;
+    private final LayananPengajuan pengajuan;
     private final PenyusunNaskah penyusun;
     private final FormatTanggal tgl;
-    private final PengaturanKeputusan.Tawqi pengaturanTawqi;
 
     LayananKeputusan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, PenyimpananBerkas berkas,
                      LayananRegister register, LayananAgenda agenda, LayananPerubahan perubahan,
-                     LayananPersetujuan persetujuan, KlienTawqi tawqi, PenyusunNaskah penyusun, FormatTanggal tgl,
-                     PengaturanKeputusan.Tawqi pengaturanTawqi) {
+                     LayananPersetujuan persetujuan, KlienTawqi tawqi, LayananPengajuan pengajuan,
+                     PenyusunNaskah penyusun, FormatTanggal tgl) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -100,9 +104,9 @@ public class LayananKeputusan {
         this.perubahan = perubahan;
         this.persetujuan = persetujuan;
         this.tawqi = tawqi;
+        this.pengajuan = pengajuan;
         this.penyusun = penyusun;
         this.tgl = tgl;
-        this.pengaturanTawqi = pengaturanTawqi;
     }
 
     private LocalDate hariIni() {
@@ -334,7 +338,8 @@ public class LayananKeputusan {
         Baris k = baris(id);
         LocalDate t = hariIni();
         Optional<Pelaksana> p = pelaksana(k.penerbit(), t).stream().findFirst();
-        return penyusun.susun(data(k, t, "…", "…", p.map(Pelaksana::sebutan).orElse(namaJabatanPenerbit(k.penerbit(), t)),
+        return penyusun.susun("keputusan", data(k, t, "…", "…",
+            p.map(Pelaksana::sebutan).orElse(namaJabatanPenerbit(k.penerbit(), t)),
             p.map(Pelaksana::namaLengkap).orElse("…")), true).pdf();
     }
 
@@ -345,7 +350,7 @@ public class LayananKeputusan {
      * transaction; the call to Tawqi after it commits.
      */
     public Kiriman ajukan(UUID id) {
-        UUID pengajuan = jalankan(() -> {
+        UUID round = jalankan(() -> {
             if (!baris(id).asal().equals("diterbitkan")) {
                 throw new PerubahanDitolak("keputusan_bukan_terbitan", "Keputusan pihak luar dicatat, tidak diajukan.");
             }
@@ -369,7 +374,7 @@ public class LayananKeputusan {
                 }
             }
             LocalDate t = hariIni();
-            Penandatangan ttd = periksaPenandatangan(k.penerbit(), t);
+            LayananPengajuan.Penandatangan ttd = periksaPenandatangan(k.penerbit(), t);
             UUID nomor = register.alokasi(new LayananRegister.Permintaan("SK", k.penerbit(), k.klas(), null, t,
                 k.tentang(), "keputusan:" + id, null));
             String teks = register.nomor(nomor).teks();
@@ -381,35 +386,30 @@ public class LayananKeputusan {
                     where id = ?""")
                 .params(nomor, teks, t, ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()), id)
                 .update();
-            UUID p = sisipkanPengajuan(id, ttd, h);
+            UUID p = pengajuan.siapkan("keputusan", id, List.of(ttd), LayananPengajuan.kotak(h, 1));
             jejak.catat("ajukan_keputusan", Peran.ADMIN_ORGANISASI, "keputusan", id,
                 "Menetapkan " + teks + " tentang " + k.tentang() + " untuk ditandatangani " + ttd.namaLengkap());
             return p;
         });
-        return kirim(pengajuan);
+        return kirim(round);
     }
 
     /** Sends a prepared or failed round again (DEC-15): the same external reference, so a repeat is safe. */
     public Kiriman kirimUlang(UUID id) {
-        UUID pengajuan = db.sql("""
-                select id from pengajuan_tawqi where keputusan_id = ? and status = 'gagal_kirim'
-                order by putaran desc limit 1""").param(id).query(UUID.class).optional()
+        UUID round = pengajuan.gagalTerakhir("keputusan", id)
             .orElseThrow(() -> new PerubahanDitolak("tidak_ada_kiriman_gagal", "Tidak ada pengiriman yang gagal."));
-        return kirim(pengajuan);
+        return kirim(round);
     }
 
     /** Withdraws a round Tawqi never accepted: the number is cancelled and the decree is a draft again (DEC-15). */
     public void tarik(UUID id) {
         jalankan(() -> {
             Baris k = baris(id);
-            UUID pengajuan = db.sql("""
-                    select id from pengajuan_tawqi where keputusan_id = ? and status = 'gagal_kirim'
-                    order by putaran desc limit 1""").param(id).query(UUID.class).optional()
+            UUID round = pengajuan.gagalTerakhir("keputusan", id)
                 .orElseThrow(() -> new PerubahanDitolak("tidak_ada_kiriman_gagal",
                     "Hanya pengiriman yang gagal yang dapat ditarik."));
             register.batalkan(k.nomorId(), "pengiriman ke Tawqi gagal");
-            db.sql("update pengajuan_tawqi set status = 'ditarik', selesai_pada = ? where id = ?")
-                .params(OffsetDateTime.now(jam), pengajuan).update();
+            pengajuan.selesai(round, "ditarik", null, null);
             kembaliKeDraf(id, null);
             jejak.catat("tarik_keputusan", Peran.ADMIN_ORGANISASI, "keputusan", id,
                 "Menarik " + k.nomorTeks() + " setelah pengiriman ke Tawqi gagal; nomor dibatalkan");
@@ -417,101 +417,41 @@ public class LayananKeputusan {
         });
     }
 
-    private record Pengajuan(UUID id, UUID keputusanId, int putaran, String referensi, String kodeJabatan,
-                             int kotakHalaman, double kotakX, double kotakY, double kotakLebar, double kotakTinggi,
-                             String status) {
-    }
-
-    private Kiriman kirim(UUID pengajuanId) {
-        Pengajuan p = db.sql("""
-                select id, keputusan_id, putaran, referensi, kode_jabatan, kotak_halaman, kotak_x, kotak_y,
-                       kotak_lebar, kotak_tinggi, status
-                from pengajuan_tawqi where id = ?""").param(pengajuanId).query(Pengajuan.class).single();
-        Baris k = baris(p.keputusanId());
-        if (!p.status().equals("disiapkan") && !p.status().equals("gagal_kirim")) {
-            throw new PerubahanDitolak("pengajuan_sudah_dikirim", "Pengajuan ini sudah dikirim.");
-        }
-        try {
-            KlienTawqi.Dokumen d = tawqi.ajukan(berkas.baca(k.drafSha256()), p.referensi(),
-                "Keputusan " + k.nomorTeks() + " tentang " + k.tentang(), k.tanggalDitetapkan(), p.kodeJabatan(),
-                new KlienTawqi.Kotak(p.kotakHalaman(), p.kotakX(), p.kotakY(), p.kotakLebar(), p.kotakTinggi()));
-            jalankan(() -> {
-                db.sql("""
-                        update pengajuan_tawqi set status = 'menunggu', dokumen_tawqi_id = ?, kode_dokumen = ?, galat = null,
-                            dikirim_pada = ? where id = ?""")
-                    .params(d.id(), d.documentCode(), OffsetDateTime.now(jam), p.id()).update();
-                jejak.catat("kirim_tawqi", Peran.ADMIN_ORGANISASI, "keputusan", k.id(),
-                    "Mengirim " + k.nomorTeks() + " ke Tawqi (" + d.documentCode() + ")");
-                return null;
-            });
-            return new Kiriman(k.nomorTeks(), true, null);
-        } catch (KlienTawqi.TawqiGagal e) {
-            LOG.error("Pengiriman {} ke Tawqi gagal: {}", k.nomorTeks(), e.getMessage());
-            jalankan(() -> {
-                db.sql("update pengajuan_tawqi set status = 'gagal_kirim', galat = ? where id = ?")
-                    .params(e.getMessage(), p.id()).update();
-                jejak.catat("kirim_tawqi_gagal", Peran.ADMIN_ORGANISASI, "keputusan", k.id(),
-                    "Pengiriman " + k.nomorTeks() + " ke Tawqi gagal: " + e.getMessage());
-                return null;
-            });
-            return new Kiriman(k.nomorTeks(), false, e.getMessage());
-        }
+    private Kiriman kirim(UUID round) {
+        UUID id = pengajuan.pengajuan(round).pemilikId();
+        Baris k = baris(id);
+        LayananPengajuan.Kiriman x = pengajuan.kirim(round, berkas.baca(k.drafSha256()),
+            "Keputusan " + k.nomorTeks() + " tentang " + k.tentang(), k.tanggalDitetapkan(), "keputusan",
+            new LayananPengajuan.Konteks("keputusan", k.id(), k.nomorTeks(), Peran.ADMIN_ORGANISASI));
+        return new Kiriman(k.nomorTeks(), x.terkirim(), x.galat());
     }
 
     /** The decree as it goes to its signer: number, date set, signer's name. */
-    private PenyusunNaskah.Hasil susun(Baris k, String nomor, LocalDate ditetapkan, Penandatangan ttd) {
-        return penyusun.susun(data(k, ditetapkan, nomor, tgl.hari(ditetapkan), ttd.sebutan(), ttd.namaLengkap()), false);
+    private PenyusunNaskah.Hasil susun(Baris k, String nomor, LocalDate ditetapkan, LayananPengajuan.Penandatangan ttd) {
+        return penyusun.susun("keputusan",
+            data(k, ditetapkan, nomor, tgl.hari(ditetapkan), ttd.sebutan(), ttd.namaLengkap()), false);
     }
 
-    /** A submission round (design section 2); a new round has a new external reference (Tawqi developer guide). */
-    private UUID sisipkanPengajuan(UUID id, Penandatangan ttd, PenyusunNaskah.Hasil h) {
-        int putaran = db.sql("select coalesce(max(putaran), 0) + 1 from pengajuan_tawqi where keputusan_id = ?")
-            .param(id).query(Integer.class).single();
-        UUID p = Uuid7.baru();
-        db.sql("""
-                insert into pengajuan_tawqi (id, keputusan_id, putaran, referensi, kode_jabatan, kotak_halaman, kotak_x,
-                    kotak_y, kotak_lebar, kotak_tinggi, status)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'disiapkan')""")
-            .params(p, id, putaran, "tatakelola:keputusan:" + id + ":" + putaran, ttd.kodeTawqi(), h.kotak().page(),
-                h.kotak().x(), h.kotak().y(), h.kotak().width(), h.kotak().height()).update();
-        return p;
+    @Override
+    public String pemilik() {
+        return "keputusan";
     }
 
-    /**
-     * Acts on Tawqi's status of a submitted document (DEC-14), from the webhook or the poll. The
-     * status is read from Tawqi, never taken from the webhook's body. Runs as the actor on this
-     * thread, the Tawqi system account. {@code sumber}: the webhook's delivery ID, or the poll, for
-     * the audit trail (TK-70).
-     */
-    public void tangani(String dokumenTawqiId, String sumber) {
-        Optional<Pengajuan> ada = db.sql("""
-                select id, keputusan_id, putaran, referensi, kode_jabatan, kotak_halaman, kotak_x, kotak_y,
-                       kotak_lebar, kotak_tinggi, status
-                from pengajuan_tawqi where dokumen_tawqi_id = ?""").param(dokumenTawqiId).query(Pengajuan.class).optional();
-        if (ada.isEmpty() || !ada.get().status().equals("menunggu")) {
-            return;
-        }
-        Pengajuan p = ada.get();
-        KlienTawqi.Dokumen d = tawqi.dokumen(dokumenTawqiId);
-        switch (d.status()) {
-            case "SIGNED" -> ditandatangani(p, d, tawqi.unduh(dokumenTawqiId), sumber);
-            case "REJECTED" -> ditolak(p, d, sumber);
-            default -> {
-                // PENDING: nothing yet. REVOKED: this application asked for it (DEC-16).
-            }
-        }
+    /** Submissions waiting longer than the configured time, checked with Tawqi (DEC-14). */
+    public void periksaTertunda() {
+        pengajuan.periksaTertunda();
     }
 
-    private void ditandatangani(Pengajuan p, KlienTawqi.Dokumen d, byte[] pdf, String sumber) {
+    @Override
+    public void ditandatangani(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, byte[] pdf, String sumber) {
         List<String> dicabut = jalankan(() -> {
-            Baris k = baris(p.keputusanId());
+            Baris k = baris(p.pemilikId());
             String nama = k.nomorTeks().replace('/', '-') + ".pdf";
             register.lampirkan(k.nomorId(), nama, pdf);
             db.sql("""
                     update keputusan set status = 'ditetapkan', berkas_sha256 = ?, berkas_nama = ? where id = ?""")
                 .params(berkas.simpan(pdf), nama, k.id()).update();
-            db.sql("update pengajuan_tawqi set status = 'ditandatangani', kode_dokumen = ?, selesai_pada = ? where id = ?")
-                .params(d.documentCode(), OffsetDateTime.now(jam), p.id()).update();
+            pengajuan.selesai(p.id(), "ditandatangani", d.documentCode(), null);
             if (k.perubahanId() != null) {
                 persetujuan.putuskanLewatTandaTangan(k.perubahanId(), k.penandatanganOrangId(), d.documentCode());
             }
@@ -533,7 +473,7 @@ public class LayananKeputusan {
                 .param(k.id()).query(String.class).list();
         });
         // DEC-16: the revoked decree's verify page says so. A failure is reported, not retried.
-        Baris k = baris(p.keputusanId());
+        Baris k = baris(p.pemilikId());
         for (String id : dicabut) {
             try {
                 tawqi.cabut(id, "Dicabut dengan Keputusan " + k.nomorTeks());
@@ -550,35 +490,34 @@ public class LayananKeputusan {
     private record DokumenDiberlakukan(UUID dokumenTerkendaliId, String jenisDokumen, String klas, String judul) {
     }
 
-    private void ditolak(Pengajuan p, KlienTawqi.Dokumen d, String sumber) {
-        KlienTawqi.Penanda s = d.signers().getFirst();
-        String jenis = s.rejectionKind();
-        String alasan = s.rejectionReason() == null || s.rejectionReason().isBlank() ? jenis : s.rejectionReason();
-        if ("HOLDER_ENDED".equals(jenis) || "TERM_ENDED".equals(jenis)) {
-            UUID baru = jalankan(() -> {
-                Baris k = baris(p.keputusanId());
-                db.sql("update pengajuan_tawqi set status = 'berakhir', alasan = ?, selesai_pada = ? where id = ?")
-                    .params(alasan, OffsetDateTime.now(jam), p.id()).update();
-                Penandatangan ttd = periksaPenandatangan(k.penerbit(), hariIni());
-                PenyusunNaskah.Hasil h = susun(k, k.nomorTeks(), k.tanggalDitetapkan(), ttd);
-                db.sql("""
-                        update keputusan set penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?,
-                            draf_sha256 = ?
-                        where id = ?""")
-                    .params(ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()), k.id()).update();
-                UUID x = sisipkanPengajuan(k.id(), ttd, h);
-                jejak.catat("ajukan_ulang_keputusan", "tawqi", "keputusan", k.id(),
-                    k.nomorTeks() + " diajukan ulang kepada " + ttd.namaLengkap() + ": masa jabatan penanda tangan berakhir (" + sumber + ")");
-                return x;
-            });
-            kirim(baru);
-            return;
-        }
+    /** The signer's term ended while it waited: a new round to the next holder, same number (DEC-14). */
+    @Override
+    public void berakhir(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber) {
+        UUID baru = jalankan(() -> {
+            Baris k = baris(p.pemilikId());
+            pengajuan.selesai(p.id(), "berakhir", null, alasan);
+            LayananPengajuan.Penandatangan ttd = periksaPenandatangan(k.penerbit(), hariIni());
+            PenyusunNaskah.Hasil h = susun(k, k.nomorTeks(), k.tanggalDitetapkan(), ttd);
+            db.sql("""
+                    update keputusan set penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?,
+                        draf_sha256 = ?
+                    where id = ?""")
+                .params(ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()), k.id()).update();
+            UUID x = pengajuan.siapkan("keputusan", k.id(), List.of(ttd), LayananPengajuan.kotak(h, 1));
+            jejak.catat("ajukan_ulang_keputusan", "tawqi", "keputusan", k.id(),
+                k.nomorTeks() + " diajukan ulang kepada " + ttd.namaLengkap() + ": masa jabatan penanda tangan berakhir (" + sumber + ")");
+            return x;
+        });
+        kirim(baru);
+    }
+
+    /** The signer rejected: the number is cancelled and the decree is a draft again (DEC-14, R2). */
+    @Override
+    public void ditolak(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber) {
         jalankan(() -> {
-            Baris k = baris(p.keputusanId());
+            Baris k = baris(p.pemilikId());
             register.batalkan(k.nomorId(), "Ditolak penanda tangan: " + alasan);
-            db.sql("update pengajuan_tawqi set status = 'ditolak', alasan = ?, selesai_pada = ? where id = ?")
-                .params(alasan, OffsetDateTime.now(jam), p.id()).update();
+            pengajuan.selesai(p.id(), "ditolak", null, alasan);
             if (k.perubahanId() != null) {
                 persetujuan.kembalikanLewatTandaTangan(k.perubahanId(), k.penandatanganOrangId(), alasan,
                     d.documentCode());
@@ -588,20 +527,6 @@ public class LayananKeputusan {
                 k.nomorTeks() + " ditolak " + k.penandatanganNama() + ": " + alasan + "; nomor dibatalkan (" + sumber + ")");
             return null;
         });
-    }
-
-    /** Submissions waiting longer than the configured time, checked with Tawqi (DEC-14). */
-    public void periksaTertunda() {
-        OffsetDateTime batas = OffsetDateTime.now(jam).minus(pengaturanTawqi.periksaSetelah());
-        for (String id : db.sql("""
-                select dokumen_tawqi_id from pengajuan_tawqi where status = 'menunggu' and dikirim_pada < ?""")
-                .param(batas).query(String.class).list()) {
-            try {
-                tangani(id, "pemeriksaan berkala");
-            } catch (RuntimeException e) {
-                LOG.error("Pemeriksaan dokumen Tawqi {} gagal: {}", id, e.getMessage(), e);
-            }
-        }
     }
 
     private void kembaliKeDraf(UUID id, String alasan) {
@@ -708,9 +633,6 @@ public class LayananKeputusan {
     record Pelaksana(UUID orangId, String status, String sebutan, String namaLengkap) {
     }
 
-    private record Penandatangan(UUID orangId, String sebutan, String namaLengkap, String kodeTawqi) {
-    }
-
     private List<Pelaksana> pelaksana(String penerbit, LocalDate t) {
         return db.sql("""
                 select x.orang_id, x.status, x.sebutan_jabatan as sebutan,
@@ -734,48 +656,9 @@ public class LayananKeputusan {
     }
 
     /** Whether the person exercising the issuing position may sign today, here and in Tawqi (DEC-11, DEC-12). */
-    private Penandatangan periksaPenandatangan(String penerbit, LocalDate t) {
-        UUID jabatan = jabatanPenerbit(penerbit, t);
-        String kode = db.sql("select kode_tawqi from jabatan where id = ?").param(jabatan)
-            .query((rs, i) -> rs.getString(1)).list().getFirst();
-        String namaJabatan = namaJabatanPenerbit(penerbit, t);
-        if (kode == null) {
-            throw new PerubahanDitolak("penerbit_tanpa_kode_tawqi",
-                "Jabatan " + namaJabatan + " belum memiliki kode Tawqi; keputusannya tidak dapat ditandatangani.");
-        }
-        List<Pelaksana> semua = pelaksana(penerbit, t);
-        if (semua.isEmpty()) {
-            throw new PerubahanDitolak("penerbit_tanpa_pelaksana", "Tidak ada yang menjalankan jabatan " + namaJabatan + " hari ini.");
-        }
-        Pelaksana x = semua.getFirst();
-        if (x.status().equals("plh")) {
-            String absen = db.sql("""
-                    select string_agg(o.nama || ' (tidak hadir sampai ' || upper(k.berlaku) - 1 || ')', ', ')
-                    from pemegang_jabatan p join orang o on o.id = p.orang_id
-                    join ketidakhadiran k on k.pemegang_jabatan_id = p.id and k.berlaku @> ?::date
-                    where p.jabatan_id = ? and p.status <> 'plh' and p.berlaku @> ?::date""")
-                .params(t, jabatan, t).query(String.class).single();
-            throw new PerubahanDitolak("plh_tidak_menandatangani_keputusan",
-                "%s menjalankan jabatan %s sebagai Plh; Plh tidak menandatangani keputusan. Tunggu %s."
-                    .formatted(x.namaLengkap(), namaJabatan, absen));
-        }
-        KlienTawqi.Posisi posisi;
-        try {
-            posisi = tawqi.posisi(kode).orElseThrow(() -> new PerubahanDitolak("tawqi_tanpa_pemegang",
-                "Tawqi tidak mencatat pemegang jabatan " + kode + " hari ini."));
-        } catch (KlienTawqi.TawqiGagal e) {
-            throw new PerubahanDitolak("tawqi_gagal", "Tawqi tidak dapat diperiksa: " + e.getMessage());
-        }
-        String email = db.sql("select email from orang where id = ?").param(x.orangId()).query(String.class).single();
-        if (!email.equalsIgnoreCase(posisi.holder().email())) {
-            throw new PerubahanDitolak("tawqi_pemegang_beda",
-                "Tawqi mencatat %s sebagai pemegang %s, di sini %s.".formatted(posisi.holder().name(), kode, x.namaLengkap()));
-        }
-        if (!posisi.holder().activated()) {
-            throw new PerubahanDitolak("tawqi_belum_aktivasi",
-                x.namaLengkap() + " belum mengaktifkan tanda tangan di Tawqi.");
-        }
-        return new Penandatangan(x.orangId(), x.sebutan(), x.namaLengkap(), kode);
+    private LayananPengajuan.Penandatangan periksaPenandatangan(String penerbit, LocalDate t) {
+        return pengajuan.periksaPenanda(jabatanPenerbit(penerbit, t), t, false, "plh_tidak_menandatangani_keputusan",
+            "keputusan");
     }
 
     // --- Rendering data (design section 3)

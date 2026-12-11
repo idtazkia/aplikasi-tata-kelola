@@ -33,6 +33,8 @@ import java.util.UUID;
     @JsonSubTypes.Type(value = ItemPerubahan.UbahGelar.class, name = "ubah_gelar"),
     @JsonSubTypes.Type(value = ItemPerubahan.UbahKebijakanPelaksana.class, name = "ubah_kebijakan_pelaksana"),
     @JsonSubTypes.Type(value = ItemPerubahan.TetapkanRute.class, name = "tetapkan_rute"),
+    @JsonSubTypes.Type(value = ItemPerubahan.TetapkanKepalaUnit.class, name = "tetapkan_kepala_unit"),
+    @JsonSubTypes.Type(value = ItemPerubahan.AkhiriKepalaUnit.class, name = "akhiri_kepala_unit"),
 })
 public sealed interface ItemPerubahan {
 
@@ -77,6 +79,12 @@ public sealed interface ItemPerubahan {
     record CatatKetidakhadiran(UUID jabatan, UUID orang, LocalDate sampai) implements ItemPerubahan {}
 
     record UbahGelar(UUID orang, String gelarDepan, String gelarBelakang) implements ItemPerubahan {}
+
+    /** Names {@code jabatan} the head of {@code unit} from the effective date, ending the previous head (ORG-07d). */
+    record TetapkanKepalaUnit(UUID unit, UUID jabatan) implements ItemPerubahan {}
+
+    /** The unit has no head recorded from the effective date (ORG-07d). */
+    record AkhiriKepalaUnit(UUID unit) implements ItemPerubahan {}
 
     record UbahKebijakanPelaksana(int batasHariPlh) implements ItemPerubahan {}
 

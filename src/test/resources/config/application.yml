@@ -30,6 +30,17 @@ tatakelola:
     kunci-api: kunci-uji
     rahasia-webhook: rahasia-uji
     url-callback: https://tatakelola.contoh.invalid/tawqi/webhook
-    jenis-dokumen: SK_TATA_KELOLA
+    jenis-dokumen:
+      keputusan: SK_TATA_KELOLA
+      undangan: UNDANGAN_TATA_KELOLA
+      surat_tugas: ST_TATA_KELOLA
+      berita_acara: BA_TATA_KELOLA
+      notulen: NOTULEN_TATA_KELOLA
     periksa-setelah: 30m
     jadwal-periksa: "-"
+  # Tests call the daily check themselves.
+  kegiatan:
+    media-diizinkan: [application/pdf, image/jpeg, image/png, audio/mpeg, video/mp4]
+    jadwal-periksa: "-"
+  api:
+    token-maks-hari: 90
