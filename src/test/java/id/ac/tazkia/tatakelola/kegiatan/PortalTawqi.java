@@ -215,7 +215,7 @@ final class PortalTawqi implements AutoCloseable {
         String metadata = JsonMapper.builder().build().writeValueAsString(java.util.Map.of(
             "position", kodeJabatan, "email", email, "displayName", namaTampil, "nip", nip,
             "skNumber", nomorSk, "skDate", hariIni.toString(), "termStart", hariIni.toString(),
-            "termEnd", hariIni.plusYears(4).toString(), "emailNamedInSk", false));
+            "termEnd", hariIni.plusYears(4).toString(), "emailNamedInSk", true));
         String batas = "batas" + java.util.UUID.randomUUID();
         java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
         o.writeBytes(("--" + batas + "\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n"

@@ -25,7 +25,7 @@ Activity documents (Module 5: undangan, surat tugas, berita acara, notulen) are 
 6. An application API key for this installation (`TAWQI_KUNCI_API`) allowed to: submit documents (`POST /documents`), read a document and its signed PDF, revoke a document (`POST /documents/{id}/revoke`), and read positions (`GET /positions`, `GET /positions/{code}`).
 7. A webhook to `TAWQI_URL_CALLBACK` (HTTPS, path `/tawqi/webhook`) for the signed, rejected and ended outcomes, signed with a secret shared as `TAWQI_RAHASIA_WEBHOOK`.
 
-Item 2 stays a manual task in Tawqi until the change request of review R13 (Module 1) lets this application push holders to Tawqi.
+Item 2 stays a manual task in Tawqi until the change request of review R13 (Module 1) lets this application push holders to Tawqi. Tawqi appoints a holder only with the appointment decree's PDF and only when the decree names the official's institutional email (`emailNamedInSk`, Tawqi admin API): appointment decrees of positions that sign must print the email of the person appointed.
 
 ## Required in this application
 
