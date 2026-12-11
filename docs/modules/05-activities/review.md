@@ -1,0 +1,43 @@
+# Module 5: Activities and evidence — requirements review
+
+Record of the product owner's review of the Activities and evidence requirements, in the form of the earlier modules' reviews: the challenge in the reviewer's words, the analyst's response, and what changed.
+
+## R1. Internal documents in Tawqi; documents for the government signed by hand
+
+Q1 proposed attaching every activity document as a file, with single-signer letters issued later through the integration phase's pipeline and multi-party documents signed on paper.
+
+> The app and tawqi only process internal document, because tawqi is not govt-certified PSRE. So, documents which need to be accepted legally by govt will use wet signature, which will be scanned and uploaded to this app. Multi-signer any-order feature should already in tawqi.
+
+**Response.** The dividing line is the document's audience, not its number of signers. Tawqi is not a certified electronic certificate provider (PSrE), so its signature is accepted inside the institution and not by the government. A document that must be legally accepted by the government (a report to the ministry, a statement letter for LAM, a berita acara signed with external assessors) is signed by hand, scanned, and attached. An internal document (undangan, surat tugas, notulen and berita acara of internal meetings) is issued here and signed in Tawqi, by one signer or by several in any order.
+
+Tawqi's contract for several signers (asked of the Tawqi session on 11 Dec 2026; deployed at Tawqi `8b3372e`, `docs/developer-guide/README.md`):
+
+- Workflow `ANY_ORDER` takes two or more signers, each named by position code with its own signature box, and asks all of them at once. `SINGLE` stays for one signer. Each signer is checked at submission (allowed for the document type, a holder in term with an activated certificate); one failure refuses the whole submission and names the signer.
+- Webhooks are final only: `SIGNED` after the last signature, `REJECTED`, `REVOKED`. Progress per signer is read from `GET /documents/{id}` (status and time per signer).
+- One rejection by any signer, including a holder leaving office (`HOLDER_ENDED`, `TERM_ENDED`), ends the whole document; signatures already applied do not keep it alive. Resubmission takes a new external reference.
+- The QR code is drawn in the box of the first signature applied, so every box is sized to hold it.
+- A document still waiting for signatures cannot be revoked by the application; only a signed one can.
+
+So this module issues internal documents, which Module 4 already does for decrees with one signer; the pipeline gains several signers. What this changes for a document with several signers: a rejection by one official returns the document to draft for everyone with its number cancelled, as for a decree (DEC-14); a signer leaving office makes every signer sign again under the same number; and the page shows who has signed while it waits.
+
+**Changed.** Q1 decided; ACT-70 to ACT-76 added; out-of-scope row on issuing removed.
+
+## R2. A recorder role per unit
+
+> Ok agreed.
+
+**Changed.** Q2 decided: the holding unit's officials and the units above it, the administrator, and a recorder of activities granted per unit by the system administrator with a reason.
+
+## R3. Evidence read by the unit, the administrator, and the participants
+
+> Yes.
+
+**Changed.** Q3 decided: every employee reads the activity record; evidence files are read by the holding unit's officials and recorders, the administrator, and the persons named as participants; assessors join in Module 10.
+
+## R4. Follow-ups kept here and tracked to closure
+
+> Yes, keep follow-ups here. Some items (e.g. AMI findings) need to be tracked to closure.
+
+**Response.** Tracked to closure means a follow-up is not closed by its owner's word alone. Its closing names what carried it out (ACT-41), and a follow-up of a kind that needs verification (an AMI finding, an assessor's recommendation) is closed only after someone other than its owner confirms that evidence. Who verifies is set by Module 9 for AMI findings and Module 10 for accreditation; this module stores the verification step.
+
+**Changed.** Q4 decided; ACT-43 added. Q5 accepted as proposed.

@@ -1,6 +1,6 @@
 # Module 5: Activities and evidence — requirements
 
-Status: **draft, awaiting the product owner's review.** Questions are at the end.
+Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md`: internal documents issued here and signed in Tawqi, documents for the government signed by hand (R1), a recorder role per unit (R2), evidence read by the unit and the participants (R3), follow-ups kept here and tracked to closure (R4).
 
 ## Sources
 
@@ -24,11 +24,13 @@ Status: **draft, awaiting the product owner's review.** Questions are at the end
 
 | Actor | Does |
 |---|---|
-| Recorder of a unit (Q2) | Registers the unit's activities, attaches evidence, records follow-ups |
+| Recorder of a unit (R2): the officials exercising a position in the holding unit or a unit above it, the administrator, and persons granted the recorder role for that unit | Registers the unit's activities, attaches evidence, records follow-ups |
 | Head of the holding unit (the official exercising the unit's head position, Module 1) | Is told when an activity of the unit is overdue; closes or reassigns follow-ups |
 | Administrator of organization data | Maintains activity types and artefact kinds; records on behalf of any unit; imports the archive |
-| Any employee | Reads activities (Q3) |
+| Any employee | Reads activity records; reads evidence where named as a participant (R3) |
 | Owner of a follow-up (the official exercising the named position) | Closes the follow-up with what was done |
+| Signers of an internal document (officials, by position) | Sign or reject in Tawqi, in any order |
+| Tawqi | Signs internal documents; reports the final outcome by webhook and each signer's status on request |
 
 ## Glossary
 
@@ -58,6 +60,7 @@ Status: **draft, awaiting the product owner's review.** Questions are at the end
 
 - **ACT-10** Activity types and artefact kinds are closed lists maintained by the administrator, with history: a code in use is never deleted or given another meaning; it is closed with an end date.
 - **ACT-11** An activity type lists its artefacts, each as required or optional, and the number of days after the end date by which the required ones must be final. Changing a type's list applies to activities registered afterwards; an activity keeps the list it was registered with.
+- **ACT-12** The lists start with (R4): rapat (undangan, daftar hadir, notulen); RTM (undangan, daftar hadir, notulen, berita acara; follow-ups expected); AMI (surat tugas, laporan; follow-ups expected); benchmarking (surat tugas, berita acara, laporan, foto); asesmen lapangan (surat masuk, berita acara; follow-ups expected); pelatihan and kuliah tamu (undangan, daftar hadir, laporan, foto). Seven days to complete; fourteen for AMI and external assessments.
 
 ### Evidence
 
@@ -75,17 +78,28 @@ Status: **draft, awaiting the product owner's review.** Questions are at the end
 
 - **ACT-40** A follow-up is recorded on the activity that produced it: what must be done, the owning position (Module 1), and a due date. The owner is whoever exercises that position on a given day, so a follow-up survives a change of holder.
 - **ACT-41** A follow-up is closed by its owner, or by the administrator on their behalf, with a note and a reference to the activity, decree, or controlled-document revision (REG-31) that carried it out. Past its due date and still open, it is reported, and its owner is notified.
-- **ACT-42** AMI findings and accreditation findings are follow-ups with more fields; Modules 9 and 10 extend this record instead of keeping their own (Q4).
+- **ACT-42** AMI findings and accreditation findings are follow-ups with more fields; Modules 9 and 10 extend this record instead of keeping their own (R4).
+- **ACT-43** A follow-up is tracked to closure (R4). Its kind states whether closing needs verification: a follow-up that does (an AMI finding, an assessor's recommendation) moves to `menunggu_verifikasi` when its owner closes it and is closed only when a verifier other than the owner accepts the evidence cited; a rejection reopens it with the reason. The verifier per kind is set by the module that owns the kind (9, 10). Every state change keeps who, when, and why.
 
 ### Reading and reports
 
 - **ACT-50** The application lists, per unit and period: activities without a source; activities registered late; overdue activities; evidence in draft; follow-ups past due; activities with no follow-up where their type expects one (RTM, AMI, external assessment).
-- **ACT-51** Who reads an activity and its evidence (Q3).
+- **ACT-51** Every employee reads an activity's record: title, unit, dates, sources, completeness, follow-ups. Evidence files are read by the holding unit's officials and recorders, the administrator, and the persons named as participants (R3); Module 10 adds assessors during an assessment.
 - **ACT-52** Every registration, correction, cancellation, attachment, change of state, and follow-up action is in the audit trail with its actor and capacity (ACC-21).
 
 ### The archive
 
 - **ACT-60** The activities in `kegiatan/` and the records in `mutu/siklus/` are imported once as activities with their files. Each file's state is read, not assumed: the 2024 benchmarking berita acara are imported as `draf`, since they still hold placeholders. A file whose activity cannot be told (a stand-alone report) is imported as an activity of its own, marked as reconstructed from the archive.
+
+### Internal documents (R1)
+
+- **ACT-70** A document of an activity is either internal or for the government. An internal document (undangan, surat tugas, notulen and berita acara of internal meetings) is issued here and signed in Tawqi. A document that must be legally accepted by the government or an external body (a report to the ministry, a statement for an accreditor, a berita acara signed with external parties) is signed by hand, scanned, and attached as evidence (ACT-20): Tawqi is not a certified electronic certificate provider (PSrE). The artefact kind states the default; the recorder chooses per document when drafting.
+- **ACT-71** An internal document is drafted from a template per artefact kind, rendered with the institution's letterhead as decrees are (DEC-17: generic template in this repository, letterhead in the installation repository). Names, titles, and positions come from Module 1 as of the date set, not typed (DEC-02).
+- **ACT-72** Signers are positions, one or more, each with its signature box. Each must have a Tawqi code, be exercised on the day of submission, and be ready in Tawqi (DEC-11); the acting policy applies (ORG-12d: a Plt signs, a Plh only routine documents). One signer is submitted as `SINGLE`, two or more as `ANY_ORDER`. Every box is sized to hold the QR code, since it is drawn in whichever box is signed first.
+- **ACT-73** A document whose kind is numbered takes its number from Module 3 when it is set (undangan, surat tugas, berita acara: `S`, `ST`, `BA`); notulen carry no number. The number is allocated when the document is submitted for signing, as for decrees (DEC-10).
+- **ACT-74** While a document waits, its page shows each signer's status and time, read from Tawqi. Signed by all, it becomes final evidence of the activity, with its number set (REG-20).
+- **ACT-75** A signer's rejection ends the document for all signers: its number is cancelled with the reason and the document returns to draft, as a decree does (DEC-14). A signer leaving office while the document waits (`HOLDER_ENDED`, `TERM_ENDED`) also ends it in Tawqi; the application then re-renders it for the new holder and resubmits it with the same number, and every signer signs again, since signatures already applied are lost. A document waiting for signatures cannot be withdrawn; it ends by signature or rejection.
+- **ACT-76** Revoking a signed internal document (issued in error) revokes it in Tawqi with a reason; it stays attached, marked revoked, and no longer counts as evidence.
 
 ## Out of scope for this module
 
@@ -96,15 +110,14 @@ Status: **draft, awaiting the product owner's review.** Questions are at the end
 | Accreditation instrument items, evidence packs per item, trace view to visi | Accreditation (10); the 78 hand mappings of `pemetaan-bukti.json` are converted there |
 | AMI findings, corrective actions, management review | Quality cycle (9), on the follow-up record of ACT-42 |
 | Teaching, research, and community service activities | SIAKAD and LPPM keep them and expose them by reference |
-| Issuing letters and minutes from templates and signing them in Tawqi | Q1 |
 | Reminders by email or calendar | In-app notifications only (Module 2); email once the group notification service (`aplikasi-notifikasi`) is connected |
 
 ## Questions for the product owner
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | Does this module issue the documents of an activity (undangan, surat tugas, berita acara, notulen) from templates and send them to Tawqi, or are they attached as files? | Issuing needs a template per document kind and Tawqi codes for every issuer. Tawqi signs with one signer (`SINGLE`); a berita acara signed by external assessors or several officials cannot be signed there | Attach in this module. Single-signer documents (undangan, surat tugas, surat) are issued through the content-in, signed-document-out pipeline of the integration phase (Register review R6), which other applications need anyway; an activity then attaches the issued document by reference (ACT-22). Multi-party documents stay signed on paper and scanned |
-| Q2 | Who may register and record a unit's activities? | Units have few officials; minutes and attendance lists are usually handled by tendik who hold no position. Roles of Module 2 are institution-wide | The officials exercising a position in the holding unit or a unit above it, and the administrator; plus a new role, recorder of activities, granted per unit by the system administrator with a reason, like other roles |
-| Q3 | Who reads activities and their evidence? | Attendance lists, photos, and recordings carry personal data (UU 27/2022), as decrees do | Every employee reads the activity record (title, unit, dates, source, completeness). Evidence files are read by the holding unit's officials and recorders, the administrator, and the persons named as participants; Module 10 adds assessors during an assessment |
-| Q4 | Are follow-ups kept here, or in the Quality cycle module? | RTM decisions and benchmarking outcomes need follow-ups now; AMI findings come with Module 9 | Here, as one record that Modules 9 and 10 extend (ACT-42) |
-| Q5 | Which activity types and artefacts come first? | The closed lists need a starting content | From the archive and the SPMI books: rapat (undangan, daftar hadir, notulen), RTM (undangan, daftar hadir, notulen, berita acara; follow-ups expected), AMI (surat tugas, laporan; follow-ups expected), benchmarking (surat tugas, berita acara, laporan, foto), asesmen lapangan (surat masuk, berita acara; follow-ups expected), pelatihan and kuliah tamu (undangan, daftar hadir, laporan, foto); 7 days to complete, 14 for AMI and external assessments |
+| Q1 | ~~Does this module issue the documents of an activity (undangan, surat tugas, berita acara, notulen) from templates and send them to Tawqi, or are they attached as files?~~ | | Decided in review (R1): internal documents issued here and signed in Tawqi, with several signers in any order; documents for the government signed by hand and attached (ACT-70 to ACT-76) |
+| Q2 | ~~Who may register and record a unit's activities?~~ | | Decided in review (R2): the unit's officials and those above it, the administrator, and a recorder role granted per unit |
+| Q3 | ~~Who reads activities and their evidence?~~ | | Decided in review (R3): activity records for every employee; evidence for the unit, the administrator, and participants (ACT-51) |
+| Q4 | ~~Are follow-ups kept here, or in the Quality cycle module?~~ | | Decided in review (R4): here, tracked to closure with verification where the kind needs it (ACT-42, ACT-43) |
+| Q5 | ~~Which activity types and artefacts come first?~~ | | Accepted in review (R4) as proposed |
