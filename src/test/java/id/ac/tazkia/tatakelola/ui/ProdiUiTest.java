@@ -100,7 +100,7 @@ class ProdiUiTest extends SejarahUiTestBase {
         page.locator("#tanggalAju").fill("2027-01-11");
         klik("Catat pengajuan");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Pengajuan dicatat.");
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat tahap"))).containsText("siaga 90001");
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat tahap"))).containsText("SIAGA 90001");
     }
 
     @Test

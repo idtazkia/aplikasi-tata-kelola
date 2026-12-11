@@ -152,6 +152,15 @@ public class Label {
         "penutupan", "Penutupan",
         "ditutup", "Ditutup");
 
+    static final Map<String, String> ASAL_PRODI = Map.of(
+        "usulan", "Usulan baru",
+        "terpasang", "Sudah beroperasi saat aplikasi dipasang",
+        "pindahan", "Pindahan dari perguruan tinggi lain");
+
+    public String asalProdi(String kode) {
+        return dari(ASAL_PRODI, kode, "asal program studi");
+    }
+
     public String tahapProdi(String kode) {
         return dari(TAHAP_PRODI, kode, "tahap program studi");
     }

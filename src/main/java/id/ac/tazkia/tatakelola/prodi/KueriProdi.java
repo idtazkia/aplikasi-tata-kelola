@@ -65,7 +65,8 @@ public class KueriProdi {
         select p.id, n.nama, p.jenjang, n.gelar, tahap_pada(p.id, :t) as tahap, p.unit_id,
                (select string_agg(o.nama, ', ') from pelaksana_jabatan(kepala_unit_pada(p.unit_id, :t), :t) x
                 join orang o on o.id = x.orang_id) as kepala,
-               a.lembaga, a.peringkat, upper(a.berlaku) - 1 as akreditasi_sampai
+               (select l.nama from lembaga_akreditasi l where l.kode = a.lembaga) as lembaga, a.peringkat,
+               upper(a.berlaku) - 1 as akreditasi_sampai
         from program_studi p
         join nama_program n on n.program_id = p.id and n.berlaku @> :t::date
         left join lateral akreditasi_pada(p.unit_id, :t) a on true
@@ -98,7 +99,7 @@ public class KueriProdi {
                 select t.tahap, t.mulai,
                        coalesce(kp.nomor_teks || ' tentang ' || kp.tentang,
                                 'Agenda ' || nm.urut || '/' || nm.tahun || ': ' || nm.pengirim || ', ' || nm.perihal,
-                                'Pengajuan ' || pp.portal || ' ' || pp.id_portal) as dokumen,
+                                'Pengajuan ' || upper(pp.portal) || ' ' || pp.id_portal) as dokumen,
                        t.keputusan_id, t.catatan
                 from tahap_program t
                 left join keputusan kp on kp.id = t.keputusan_id

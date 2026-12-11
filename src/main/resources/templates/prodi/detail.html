@@ -10,7 +10,7 @@
     <p><span class="status" th:classappend="${r.tahap()}" th:text="${@label.tahapProdi(r.tahap())}"></span></p>
     <dl>
         <dt>Jenjang dan gelar</dt><dd th:text="|${r.jenjang()}, ${r.gelar()}|"></dd>
-        <dt>Asal</dt><dd th:text="${d.asal()}"></dd>
+        <dt>Asal</dt><dd th:text="${@label.asalProdi(d.asal())}"></dd>
         <th:block th:if="${d.rencanaInduk()}"><dt>Rencana unit induk</dt><dd th:text="${d.rencanaInduk()}"></dd></th:block>
         <th:block th:if="${r.kepala()}"><dt>Koordinator</dt><dd th:text="${r.kepala()}"></dd></th:block>
         <th:block th:if="${d.kodePddikti()}"><dt>Kode PDDikti</dt><dd th:text="${d.kodePddikti()}"></dd></th:block>
@@ -45,7 +45,7 @@
 
     <section th:unless="${d.pengajuan().isEmpty()}" aria-labelledby="judul-pengajuan">
         <h2 id="judul-pengajuan">Pengajuan</h2>
-        <ul><li th:each="p : ${d.pengajuan()}" th:text="|${p.portal()} ${p.idPortal()}, ${@tgl.hari(p.diajukan())}|"></li></ul>
+        <ul><li th:each="p : ${d.pengajuan()}" th:text="|${#strings.toUpperCase(p.portal())} ${p.idPortal()}, ${@tgl.hari(p.diajukan())}|"></li></ul>
         <table th:unless="${d.revisi().isEmpty()}" aria-label="Permintaan revisi">
             <thead><tr><th>Diterima</th><th>Permintaan</th><th>Tenggat</th><th>Jawaban</th></tr></thead>
             <tbody>

@@ -10,6 +10,7 @@ import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananNaskahKegiatan;
 import id.ac.tazkia.tatakelola.akses.LayananToken;
+import id.ac.tazkia.tatakelola.prodi.LayananProdi;
 import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
 import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
 import id.ac.tazkia.tatakelola.register.ImporRegister;
@@ -86,6 +87,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananNaskahKegiatan naskahKegiatan;
     @Autowired
     LayananToken token;
+    @Autowired
+    LayananProdi prodi;
 
     ImporSejarah.Hasil h;
 
@@ -428,6 +431,69 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         tono.navigate(url("/akses/perekam"));
         manualScreenshot(tono, "kegiatan/perekam");
         TawqiUji.kosongkan();
+    }
+
+    @Test
+    void prodi() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        try (InputStream in = getClass().getResourceAsStream("/kegiatan/jenis-kegiatan.yaml")) {
+            jenisKegiatan.impor(in.readAllBytes());
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        // Signed in first: the account the sign-in creates is the one the data below is recorded by.
+        masuk("wati@contoh.invalid");
+        UUID wati = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("wati"));
+        byte[] pdf = "%PDF-1.4\n% contoh\n".getBytes(StandardCharsets.US_ASCII);
+        java.util.function.BiFunction<String, LocalDate[], UUID> sk = (nomor, tgl) -> keputusan.catatEksternal(
+            new LayananKeputusan.Eksternal("Badan Akreditasi Contoh", nomor, tgl[0], tgl[0], tgl[0], tgl[1], "Keputusan " + nomor,
+                null, List.of(new LayananKeputusan.Pembaca("semua_pegawai", null)), "sk.pdf", pdf));
+        UUID kb = Pelaku.sebagai(wati, () -> {
+            prodi.tambahLembaga("lam_contoh", "LAM Informatika Contoh", LocalDate.of(2003, 1, 1));
+            prodi.tambahLembaga("ban_contoh", "Badan Akreditasi Contoh", LocalDate.of(2003, 1, 1));
+            UUID si = prodi.catatTerpasang(new LayananProdi.Terpasang("S1", "Sistem Informasi", "S.Kom.", "Ilmu Komputer",
+                h.id("si"), sk.apply("002/IZIN/2023", new LocalDate[] {LocalDate.of(2023, 8, 1), null}), LocalDate.of(2023, 8, 1)));
+            prodi.catatTerpasang(new LayananProdi.Terpasang("S1", "Teknik Informatika", "S.Kom.", "Ilmu Komputer",
+                h.id("ti"), sk.apply("001/IZIN/2003", new LocalDate[] {LocalDate.of(2003, 6, 10), null}), LocalDate.of(2003, 6, 10)));
+            prodi.tetapkanPenanggung(si, "lam_contoh", LocalDate.of(2023, 8, 1));
+            LocalDate[] min = {LocalDate.of(2024, 7, 1), LocalDate.of(2029, 6, 30)};
+            UUID minimum = prodi.catatAkreditasi(new LayananProdi.Akreditasi(h.id("si"), "lam_contoh", "090/AKMIN/2024",
+                "Akreditasi Minimum", min[0], min[1], sk.apply("090/AKMIN/2024", min), null));
+            LocalDate[] baik = {LocalDate.of(2026, 6, 26), LocalDate.of(2027, 12, 31)};
+            prodi.catatAkreditasi(new LayananProdi.Akreditasi(h.id("si"), "lam_contoh", "296/AK/2026", "Baik", baik[0], baik[1],
+                sk.apply("296/AK/2026", baik), minimum));
+            LocalDate[] lama = {LocalDate.of(2024, 5, 15), LocalDate.of(2026, 5, 14)};
+            UUID inst = prodi.catatAkreditasi(new LayananProdi.Akreditasi(h.id("stmik"), "ban_contoh", "1034/BAK/2024", "Baik",
+                lama[0], lama[1], sk.apply("1034/BAK/2024", lama), null));
+            LocalDate[] baru = {LocalDate.of(2026, 4, 14), LocalDate.of(2027, 4, 14)};
+            prodi.catatAkreditasi(new LayananProdi.Akreditasi(h.id("stmik"), "ban_contoh", "184/BAK/2026", "Terakreditasi",
+                baru[0], baru[1], sk.apply("184/BAK/2026", baru), inst));
+            UUID usulan = prodi.usulkan(new LayananProdi.Usulan("S1", "Kecerdasan Buatan", "S.Kom.", "Ilmu Komputer",
+                "Fakultas Teknologi", h.id("stmik"), h.id("fajar"), List.of(h.id("agus"), h.id("nina")), LocalDate.of(2026, 10, 1)));
+            prodi.putuskanMengajukan(usulan, LocalDate.of(2026, 11, 10), "Pertimbangan Senat 10 November 2026");
+            UUID aju = prodi.ajukan(usulan, "siaga", "90001", LocalDate.of(2026, 11, 20));
+            UUID r = prodi.mintaRevisi(aju, LocalDate.of(2026, 12, 1), "Perbaiki rumusan capaian pembelajaran", LocalDate.of(2026, 12, 15));
+            prodi.jawabRevisi(r, LocalDate.of(2026, 12, 10), "Capaian pembelajaran dirumuskan ulang");
+            prodi.mintaRevisi(aju, LocalDate.of(2027, 1, 5), "Lengkapi surat pernyataan dosen", LocalDate.of(2027, 1, 20));
+            return usulan;
+        });
+
+        page.navigate(url("/prodi"));
+        manualScreenshot("prodi/daftar");
+
+        page.navigate(url("/prodi/" + kb));
+        manualScreenshot("prodi/detail");
+
+        page.navigate(url("/prodi/baru"));
+        manualScreenshot("prodi/baru");
+
+        page.navigate(url("/akreditasi-institusi"));
+        manualScreenshot("prodi/institusi");
+
+        page.navigate(url("/prodi/laporan?dari=2027-01-01&sampai=2027-12-31"));
+        manualScreenshot("prodi/laporan");
     }
 
     /** The holder approves their step through the service, as they would in their own browser. */

@@ -53,6 +53,21 @@ Pemegang jabatan yayasan, misalnya Ketua Yayasan, tidak masuk ke aplikasi. Bila 
 
 Perubahan yayasan (unit yayasan, jabatannya, pemegangnya, dan orang yang dicatat untuknya) sudah diputuskan yayasan sendiri. Perubahan seperti ini menggunakan rute **Catat saja** dan diberlakukan langsung dengan **Berlakukan**. Rute catat saja menolak butir di luar yayasan.
 
+## Badan dan fungsi
+
+Badan dan fungsi juga dicatat melalui perubahan, dengan SK pembentukan atau penugasannya sebagai dasar:
+
+| Butir | Isian |
+|---|---|
+| **Bentuk badan** | Jenis (senat, SPI, dewan penyantun, tim), kode, nama, unit lingkupnya, apakah wajib memiliki ketua dan sekretaris, jumlah anggota paling sedikit, serta jabatan yang tidak boleh menjadi ketua atau sekretaris |
+| **Tetapkan anggota badan** | Badan, peran, dan salah satu: jabatan (anggota karena jabatan) atau orang (anggota secara pribadi) |
+| **Akhiri anggota badan** | Badan dan jabatan atau orang yang keanggotaannya berakhir |
+| **Bubarkan badan** | Badan; keanggotaan dan fungsi yang dibawanya ikut berakhir |
+| **Tugaskan fungsi** | Fungsi, cakupan (unit dan unit di bawahnya), dan salah satu pembawa: unit, jabatan, atau badan |
+| **Akhiri penugasan fungsi** | Fungsi dan cakupannya |
+
+Pratinjau menolak perubahan yang membuat badan tanpa ketua atau sekretaris yang diwajibkan, menempatkan jabatan terlarang sebagai ketua atau sekretaris, atau membuat anggota kurang dari jumlah paling sedikit.
+
 ## Mengubah rute persetujuan
 
 Rute persetujuan juga diubah melalui perubahan, dengan butir **Tetapkan rute persetujuan**: jenis butir yang diatur, jabatan sasaran bila rute hanya berlaku untuk jabatan tertentu (misalnya pengangkatan Wakil Ketua), jabatan pengusul, jabatan Senat bila perlu pertimbangan Senat, dan jabatan pemutus. Rute untuk jabatan sasaran tertentu mendahului rute umum jenis butir yang sama.

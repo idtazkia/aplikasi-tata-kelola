@@ -12,6 +12,19 @@ Setiap unit menampilkan kode dan jenisnya, dan di bawahnya jabatan unit tersebut
 
 Bagian **Peringatan** muncul jika pada tanggal itu ada Plh yang menjabat lebih lama dari batas yang ditetapkan, atau pemegang jabatan yang menjalani periode melebihi jumlah periode maksimum jabatannya. Bagian **Jabatan kosong** mencantumkan jabatan tanpa pemegang.
 
+## Badan dan fungsi
+
+Di bawah pohon unit, halaman yang sama menampilkan dua hal yang bukan unit.
+
+**Badan** adalah kelompok beranggota: Senat, Satuan Pengawas Internal, Dewan Penyantun, serta tim, panitia, atau gugus tugas yang dibentuk dengan SK untuk masa tertentu. Setiap anggota tercantum dengan perannya (ketua, sekretaris, anggota) dan cara duduknya:
+
+| Cara duduk | Arti |
+|---|---|
+| Karena jabatan | Siapa pun yang menjalankan jabatan itu pada tanggal yang dipilih, misalnya Wakil Ketua I sebagai anggota Senat. Bila pemegang jabatan berganti, anggota badan ikut berganti |
+| Secara pribadi | Orang yang ditunjuk namanya, misalnya wakil dosen di Senat atau anggota dari luar institusi di Dewan Penyantun |
+
+**Fungsi** adalah tanggung jawab yang harus dijalankan institusi, misalnya penjaminan mutu. Tabel fungsi menunjukkan siapa yang membawanya untuk setiap cakupan: unit (pejabat unit itu), jabatan, atau badan. Cakupan yang lebih dekat berlaku lebih dahulu: penjaminan mutu untuk satu program studi dapat dibawa koordinatornya, sementara program studi lain tetap dibawa unit penjaminan mutu institusi. Aplikasi memakai fungsi ini untuk menentukan siapa yang membaca dokumen usulan program studi dan siapa yang diingatkan sebelum akreditasi berakhir.
+
 ## Unit
 
 Nama unit membuka halaman unit: riwayat nama dan induk unit sejak dibentuk, masing-masing dengan dasar penetapannya.
