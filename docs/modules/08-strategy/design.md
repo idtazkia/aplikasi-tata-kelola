@@ -1,6 +1,6 @@
 # Module 8: Strategy and indicators — design
 
-Status: **draft, 11 Dec 2026.** The requirements left choices open; they are marked **A1** to **A7**, for the product owner's review one by one.
+Status: **decided, 11 Dec 2026.** A1 to A7 reviewed with the product owner, one by one, and accepted: plans versioned as a whole (A1); targets in plan versions, realization apart (A2); computed measures in code (A3); computed values live until the period is closed (A4); similarity run when a draft is checked (A5); one-step approval of a unit's Renop (A6); rights as drafted (A7).
 
 Package `id.ac.tazkia.tatakelola.strategi`; migration `V2026.12.11.12__strategi.sql`.
 
