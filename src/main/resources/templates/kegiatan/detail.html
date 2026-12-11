@@ -61,7 +61,7 @@
                 <thead><tr><th>Artefak</th><th>Bukti</th><th>Isi</th><th>Keadaan</th><th>Dicatat</th></tr></thead>
                 <tbody>
                 <tr th:each="b : ${d.bukti()}">
-                    <td th:text="${b.jenisArtefak()}"></td>
+                    <td th:text="${b.artefakNama()}"></td>
                     <td>
                         <a th:if="${b.berkasSha256()}" th:href="@{/kegiatan/bukti/{id}(id=${b.id()})}" th:text="${b.namaAsli()}"></a>
                         <a th:if="${b.rujukan()}" th:href="@{${b.tautanRujukan()}}" th:text="${b.rujukanJudul()}"></a>
@@ -70,10 +70,11 @@
                               th:title="${b.berkasSha256()}"></span>
                     </td>
                     <td>
-                        <span th:if="${b.isiTanggal()}" th:text="${@tgl.hari(b.isiTanggal())}"></span>
-                        <span th:if="${b.isiNomor()}" th:text="${b.isiNomor()}"></span>
-                        <span th:if="${b.isiPenandatangan()}" th:text="|ditandatangani ${b.isiPenandatangan()}|"></span>
-                        <span th:if="${b.isiRingkasan()}" th:text="${b.isiRingkasan()}"></span>
+                        <div th:if="${b.isiTanggal() != null or b.isiNomor() != null}">
+                            <span th:if="${b.isiTanggal()}" th:text="${@tgl.hari(b.isiTanggal())}"></span><span
+                                th:if="${b.isiNomor()}" th:text="${b.isiTanggal() == null ? '' : ', '} + ${b.isiNomor()}"></span></div>
+                        <div th:if="${b.isiPenandatangan()}" th:text="|Ditandatangani ${b.isiPenandatangan()}|"></div>
+                        <div th:if="${b.isiRingkasan()}" th:text="${b.isiRingkasan()}"></div>
                     </td>
                     <td><span class="status" th:classappend="${b.keadaan()}" th:text="${@label.keadaanBukti(b.keadaan())}"></span></td>
                     <td th:text="|${b.dibuatOleh()}, ${@tgl.waktu(b.dibuatPada())}|"></td>
@@ -156,7 +157,7 @@
                 <select id="menggantikanBerkas" name="menggantikan">
                     <option value="">Tidak menggantikan</option>
                     <option th:each="b : ${d.bukti()}" th:if="${b.keadaan() != 'digantikan'}" th:value="${b.id()}"
-                            th:text="|${b.jenisArtefak()} ${b.namaAsli() ?: b.rujukanJudul()}|"></option>
+                            th:text="|${b.artefakNama()} ${b.namaAsli() ?: b.rujukanJudul()}|"></option>
                 </select>
                 <label class="centang"><input type="checkbox" name="akhir" value="true"> Dokumen ini sudah saya baca dan final</label>
                 <div th:replace="~{kegiatan/detail :: isi-dokumen}"></div>

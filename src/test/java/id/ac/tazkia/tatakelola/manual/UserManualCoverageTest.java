@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class UserManualCoverageTest {
 
-    private static final Pattern TAKEN = Pattern.compile("manualScreenshot\\(\"([^\"]+)\"");
+    private static final Pattern TAKEN = Pattern.compile("manualScreenshot\\((?:\\w+, )?\"([^\"]+)\"");
     private static final Path SCREENSHOT_TEST =
             Path.of("src", "test", "java", "id", "ac", "tazkia", "tatakelola", "manual", "ManualScreenshotTest.java");
 

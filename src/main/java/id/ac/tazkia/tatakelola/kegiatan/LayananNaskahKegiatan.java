@@ -44,7 +44,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     }
 
     /** One signer's progress, read from Tawqi when asked (ACT-74). */
-    public record Progres(String kode, String nama, String status, String waktu, String alasan) {
+    public record Progres(String kode, String nama, String status, java.time.OffsetDateTime waktu, String alasan) {
     }
 
     /** The outcome of sending to Tawqi. */
@@ -228,9 +228,14 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             nama.put((String) r.get("kode_tawqi"), (String) r.get("nama"));
         }
         return tawqi.dokumen(dok.get()).signers().stream()
-            .map(s -> new Progres(s.username(), nama.getOrDefault(s.username(), s.name()), s.status(), s.signedAt(),
-                s.rejectionReason()))
+            .map(s -> new Progres(s.username(), nama.getOrDefault(s.username(), s.name()), s.status(),
+                s.signedAt() == null ? null : java.time.OffsetDateTime.parse(s.signedAt()), s.rejectionReason()))
             .toList();
+    }
+
+    /** Whether the last send to Tawqi failed, so it can be sent again or withdrawn (DEC-15). */
+    public boolean kirimanGagal(UUID id) {
+        return pengajuan.gagalTerakhir("naskah", id).isPresent();
     }
 
     /** Revokes a signed document issued in error (ACT-76): in Tawqi, and as evidence. */

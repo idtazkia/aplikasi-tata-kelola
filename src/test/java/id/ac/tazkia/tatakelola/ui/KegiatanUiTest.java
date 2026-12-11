@@ -181,8 +181,8 @@ class KegiatanUiTest extends SejarahUiTestBase {
         page.reload();
         Locator progres = page.locator("section", new Page.LocatorOptions().setHas(page.locator("#judul-progres")));
         assertThat(progres.locator("tbody tr")).hasCount(3);
-        assertThat(progres.locator("tbody tr").nth(1)).containsText("SIGNED");
-        assertThat(progres.locator("tbody tr").nth(0)).containsText("PENDING");
+        assertThat(progres.locator("tbody tr").nth(1)).containsText("Sudah menandatangani");
+        assertThat(progres.locator("tbody tr").nth(0)).containsText("Belum menandatangani");
 
         TawqiUji.tandatanganiOleh(d, "ketua");
         org.assertj.core.api.Assertions.assertThat(kirim(TawqiUji.tandatanganiOleh(d, "lpm"))).isEqualTo(200);

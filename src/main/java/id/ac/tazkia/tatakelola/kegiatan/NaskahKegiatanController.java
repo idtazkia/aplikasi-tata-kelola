@@ -126,6 +126,7 @@ class NaskahKegiatanController {
             LocalDate.now(jam)));
         if (!n.status().equals("draf")) {
             model.addAttribute("progres", layanan.progres(id));
+            model.addAttribute("gagal", layanan.kirimanGagal(id));
         }
         pilihan(model);
         return "kegiatan/naskah";

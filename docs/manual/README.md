@@ -11,6 +11,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Persetujuan Perubahan](05-persetujuan.md) | Tugas persetujuan, menyetujui, mengembalikan, menolak, pemberitahuan | Pejabat pada rute persetujuan |
 | [Register Naskah](06-register.md) | Mencari nomor, mengalokasikan, melampirkan berkas, membatalkan, naskah masuk, dokumen terkendali, kode register | Semua pegawai (mencari); administrator data organisasi |
 | [Keputusan](07-keputusan.md) | Daftar SK, menyusun draf, menetapkan dan tanda tangan Tawqi, SK pihak luar, arsip 2024–2026, pemeriksaan Tawqi | Semua pegawai (membaca); administrator data organisasi |
+| [Kegiatan dan Bukti](08-kegiatan.md) | Mendaftarkan kegiatan, bukti dan kelengkapan, naskah internal bertanda tangan Tawqi, tindak lanjut, laporan, token API untuk agen AI | Semua pegawai (membaca); pejabat unit dan perekam kegiatan |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 
@@ -18,10 +19,12 @@ Bab impor sejarah dan koreksi salah input untuk administrator data organisasi be
 
 | Peran | Wewenang |
 |---|---|
-| Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Mencari nomor naskah dan dokumen terkendali. Membaca SK yang pembacanya mencakup dirinya. Melihat data pribadinya sendiri |
+| Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Mencari nomor naskah dan dokumen terkendali. Membaca SK yang pembacanya mencakup dirinya. Membaca catatan kegiatan. Membuat token API pribadi. Melihat data pribadinya sendiri |
+| Pejabat unit | Mencatat kegiatan unitnya dan unit di bawahnya. Menutup tindak lanjut milik jabatannya |
+| Perekam kegiatan | Mencatat kegiatan unit yang haknya diberikan administrator sistem |
 | Pejabat pada rute persetujuan | Mengusulkan, mempertimbangkan, atau memutuskan perubahan sesuai jabatan yang dijalankan hari ini. Bila perubahan dibawa SK, putusan pejabat penerbit adalah tanda tangannya di Tawqi. Wewenang ini mengikuti pemegang jabatan, tanpa pemberian peran |
-| Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Mengalokasikan nomor naskah, mengelola kode register. Menyusun, menetapkan, dan mencatat SK. Melihat data pribadi semua pegawai |
-| Administrator sistem | Memberi dan mencabut peran, memblokir akses, membaca jejak audit |
+| Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Mengalokasikan nomor naskah, mengelola kode register. Menyusun, menetapkan, dan mencatat SK. Mencatat kegiatan unit mana pun dan mengelola jenis kegiatan. Melihat data pribadi semua pegawai |
+| Administrator sistem | Memberi dan mencabut peran dan hak perekam kegiatan, memblokir akses, membaca jejak audit |
 
 Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi kiri dikelompokkan per bagian aplikasi; kelompok **Data organisasi** dan **Sistem** hanya tampil untuk pemegang peran administrator yang bersangkutan.
 

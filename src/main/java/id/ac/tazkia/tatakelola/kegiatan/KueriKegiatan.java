@@ -31,7 +31,7 @@ public class KueriKegiatan {
     public record Bukti(UUID id, String jenisArtefak, String sumber, String namaAsli, String media, Long ukuran,
                         String berkasSha256, String status, String keadaan, UUID menggantikanId, LocalDate isiTanggal,
                         String isiNomor, String isiPenandatangan, String isiRingkasan, String rujukanJudul,
-                        String rujukan, OffsetDateTime dibuatPada, String dibuatOleh) {
+                        String rujukan, OffsetDateTime dibuatPada, String dibuatOleh, String artefakNama) {
 
         public String tautanRujukan() {
             return rujukan == null ? null : Rujukan.halaman(rujukan);
@@ -220,8 +220,9 @@ public class KueriKegiatan {
                    when 'nomor' then 'nomor:' || b.nomor_id
                    when 'keputusan' then 'keputusan:' || b.keputusan_id
                end as rujukan,
-               b.dibuat_pada, %s as dibuat_oleh
+               b.dibuat_pada, %s as dibuat_oleh, ja.nama as artefak_nama
         from bukti b join akun a on a.id = b.dibuat_oleh left join orang o on o.id = a.orang_id
+        join jenis_artefak ja on ja.kode = b.jenis_artefak
         """.formatted(KueriAkses.namaPelaku("o", "a"));
 
     public Optional<Bukti> bukti(UUID id) {

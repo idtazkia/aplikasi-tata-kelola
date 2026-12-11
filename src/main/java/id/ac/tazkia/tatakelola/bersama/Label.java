@@ -134,6 +134,16 @@ public class Label {
         "terbuka", "Terbuka",
         "selesai", "Selesai");
 
+    /** A signer's status as Tawqi reports it. */
+    static final Map<String, String> STATUS_PENANDA = Map.of(
+        "PENDING", "Belum menandatangani",
+        "SIGNED", "Sudah menandatangani",
+        "REJECTED", "Menolak");
+
+    public String statusPenanda(String kode) {
+        return dari(STATUS_PENANDA, kode, "status penanda tangan");
+    }
+
     public String statusKegiatan(String kode) {
         return dari(STATUS_KEGIATAN, kode, "status kegiatan");
     }

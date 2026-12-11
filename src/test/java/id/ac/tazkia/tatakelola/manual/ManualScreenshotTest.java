@@ -6,6 +6,10 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
+import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
+import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
+import id.ac.tazkia.tatakelola.kegiatan.LayananNaskahKegiatan;
+import id.ac.tazkia.tatakelola.akses.LayananToken;
 import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
 import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
 import id.ac.tazkia.tatakelola.register.ImporRegister;
@@ -74,6 +78,14 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananAgenda agenda;
     @Autowired
     LayananKeputusan keputusan;
+    @Autowired
+    LayananJenisKegiatan jenisKegiatan;
+    @Autowired
+    LayananKegiatan kegiatan;
+    @Autowired
+    LayananNaskahKegiatan naskahKegiatan;
+    @Autowired
+    LayananToken token;
 
     ImporSejarah.Hasil h;
 
@@ -95,7 +107,12 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
     /** Screenshot for the manual, referenced from docs/manual as {@code screenshots/<nama>.png}. */
     private void manualScreenshot(String nama) {
-        page.screenshot(new Page.ScreenshotOptions().setPath(KELUARAN.resolve("screenshots").resolve(nama + ".png"))
+        manualScreenshot(page, nama);
+    }
+
+    /** The same, from another signed-in browser page (another person). */
+    private void manualScreenshot(Page p, String nama) {
+        p.screenshot(new Page.ScreenshotOptions().setPath(KELUARAN.resolve("screenshots").resolve(nama + ".png"))
             .setFullPage(true));
     }
 
@@ -316,6 +333,100 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/keputusan/tawqi"));
         manualScreenshot("keputusan/tawqi");
+        TawqiUji.kosongkan();
+    }
+
+    @Test
+    void kegiatan() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        try (InputStream in = getClass().getResourceAsStream("/kegiatan/jenis-kegiatan.yaml")) {
+            jenisKegiatan.impor(in.readAllBytes());
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        TawqiUji.kosongkan();
+        TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", "Sari Contoh", "sari@contoh.invalid", true);
+        TawqiUji.posisi("lpm", "Kepala LPM", "Fajar Contoh", "fajar@contoh.invalid", true);
+        akses.beriPeran(h.id("tono"), Peran.ADMIN_SISTEM, "Pengelola akses aplikasi");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        kegiatan.beriPerekam(h.id("eko"), h.id("lpm"), "Membantu administrasi LPM selama akreditasi");
+        // Signed in first: the account the sign-in creates is the one the data below is recorded by.
+        masuk("dewi@contoh.invalid");
+        PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
+        UUID dewi = uji.akun(h.id("dewi"));
+        byte[] pdf = "%PDF-1.4\n% contoh\n".getBytes(StandardCharsets.US_ASCII);
+        UUID[] id = Pelaku.sebagai(dewi, () -> {
+            UUID rtm = kegiatan.daftarkan(new LayananKegiatan.Daftar(h.id("lpm"), "rtm", "Rapat Tinjauan Manajemen 2027",
+                LocalDate.of(2027, 1, 8), LocalDate.of(2027, 1, 8), "Ruang Rapat 1", "luring",
+                "Tinjauan hasil AMI semester ganjil dan survei kepuasan.", h.id("fajar"),
+                List.of(h.id("rina"), h.id("budi"), h.id("sari")),
+                List.of(new LayananKegiatan.Dasar("undangan", "Undangan Ketua untuk RTM tahunan", null, null)),
+                "Dicatat sesudah rapat", "dicatat", false));
+            kegiatan.lampirkanBerkas(rtm, "undangan", new LayananKegiatan.Berkas("undangan-rtm.pdf", "application/pdf", pdf),
+                true, new LayananKegiatan.Isi(LocalDate.of(2027, 1, 4), "003/S-LPM/PM/STMIK-TZK/2027", "Fajar Contoh",
+                    "Undangan RTM 8 Januari 2027 kepada pimpinan"), null);
+            kegiatan.lampirkanBerkas(rtm, "daftar_hadir", new LayananKegiatan.Berkas("daftar-hadir-rtm.pdf",
+                "application/pdf", "%PDF-1.4\n% hadir\n".getBytes(StandardCharsets.US_ASCII)), true,
+                new LayananKegiatan.Isi(LocalDate.of(2027, 1, 8), null, "Peserta rapat", "Dua belas peserta hadir"), null);
+            kegiatan.lampirkanBerkas(rtm, "notulen", new LayananKegiatan.Berkas("notulen-rtm.pdf", "application/pdf",
+                "%PDF-1.4\n% notulen\n".getBytes(StandardCharsets.US_ASCII)), false, null, null);
+            kegiatan.catatTindakLanjut(rtm, "Survei kepuasan dosen semester genap", h.id("kepala_lpm"), LocalDate.of(2027, 2, 28));
+            kegiatan.catatTindakLanjut(rtm, "Revisi SOP layanan akademik", h.id("wk1"), LocalDate.of(2027, 3, 31));
+            java.util.Map<String, Object> isi = new java.util.LinkedHashMap<>();
+            isi.put("tempat", "Kota Contoh");
+            isi.put("uraian", "Pada hari ini telah dilaksanakan Rapat Tinjauan Manajemen yang membahas hasil audit mutu "
+                + "internal semester ganjil, hasil survei kepuasan mahasiswa, dan tindak lanjut RTM sebelumnya.");
+            UUID ba = naskahKegiatan.buatDraf(rtm, new LayananNaskahKegiatan.Draf("berita_acara", isi, "LPM", "PM",
+                List.of(h.id("kepala_lpm"), h.id("kps_si"), h.id("ketua"))));
+            naskahKegiatan.ajukan(ba);
+            kegiatan.daftarkan(new LayananKegiatan.Daftar(h.id("lpm"), "ami", "Audit Mutu Internal Semester Genap",
+                LocalDate.of(2027, 2, 15), LocalDate.of(2027, 2, 19), "Kampus", "luring", null, h.id("fajar"), List.of(),
+                List.of(), null, "dicatat", false));
+            kegiatan.daftarkan(new LayananKegiatan.Daftar(h.id("lpm"), "rapat", "Rapat koordinasi auditor",
+                LocalDate.of(2027, 1, 13), LocalDate.of(2027, 1, 13), "Ruang LPM", "daring", null, h.id("fajar"), List.of(),
+                List.of(), null, "dicatat", false));
+            return new UUID[] {rtm, ba};
+        });
+        TawqiUji.tandatanganiOleh(TawqiUji.satuDokumen(), "kaprodi.si");
+
+        page.navigate(url("/kegiatan"));
+        manualScreenshot("kegiatan/daftar");
+
+        page.navigate(url("/kegiatan/baru"));
+        manualScreenshot("kegiatan/baru");
+
+        page.navigate(url("/kegiatan/" + id[0]));
+        manualScreenshot("kegiatan/detail");
+
+        page.navigate(url("/kegiatan/naskah/" + id[1]));
+        manualScreenshot("kegiatan/naskah");
+
+        page.navigate(url("/kegiatan/laporan?unit=" + h.id("lpm") + "&dari=2027-01-01&sampai=2027-01-31"));
+        manualScreenshot("kegiatan/laporan");
+
+        page.navigate(url("/akun/token"));
+        page.getByLabel("Nama token").fill("Claude di laptop");
+        page.locator("#berakhir").fill("2027-02-10");
+        klik("Buat token");
+        page.reload();
+        manualScreenshot("kegiatan/token");
+
+        Page fajar = halamanLain();
+        masuk(fajar, "fajar@contoh.invalid");
+        fajar.navigate(url("/tindak-lanjut"));
+        manualScreenshot(fajar, "kegiatan/tindak-lanjut");
+
+        Page wati = halamanLain();
+        masuk(wati, "wati@contoh.invalid");
+        wati.navigate(url("/kegiatan/jenis"));
+        manualScreenshot(wati, "kegiatan/jenis");
+
+        Page tono = halamanLain();
+        masuk(tono, "tono@contoh.invalid");
+        tono.navigate(url("/akses/perekam"));
+        manualScreenshot(tono, "kegiatan/perekam");
         TawqiUji.kosongkan();
     }
 

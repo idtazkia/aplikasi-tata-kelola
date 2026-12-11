@@ -31,12 +31,12 @@
             <thead><tr><th>Penanda tangan</th><th>Status di Tawqi</th><th>Waktu</th><th>Alasan</th></tr></thead>
             <tbody>
             <tr th:each="p : ${progres}">
-                <td th:text="${p.nama()}"></td><td th:text="${p.status()}"></td>
-                <td th:text="${p.waktu()}"></td><td th:text="${p.alasan()}"></td>
+                <td th:text="${p.nama()}"></td><td th:text="${@label.statusPenanda(p.status())}"></td>
+                <td th:text="${p.waktu() == null} ? '' : ${@tgl.waktu(p.waktu())}"></td><td th:text="${p.alasan()}"></td>
             </tr>
             </tbody>
         </table>
-        <th:block th:if="${perekam and n.status() == 'menunggu_tanda_tangan'}">
+        <th:block th:if="${perekam and n.status() == 'menunggu_tanda_tangan' and gagal}">
             <form method="post" th:action="@{/kegiatan/naskah/{id}/kirim-ulang(id=${n.id()})}">
                 <div class="aksi"><button type="submit" class="tombol sekunder">Kirim ulang ke Tawqi</button></div>
             </form>
