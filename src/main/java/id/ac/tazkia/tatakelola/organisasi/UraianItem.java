@@ -30,6 +30,7 @@ public class UraianItem {
                 case ItemPerubahan.DirikanUnit d -> baru.put(d.id(), d.nama());
                 case ItemPerubahan.DirikanJabatan d -> baru.put(d.id(), d.nama());
                 case ItemPerubahan.CatatOrang d -> baru.put(d.id(), d.nama());
+                case ItemPerubahan.BentukBadan d -> baru.put(d.id(), d.nama());
                 default -> { }
             }
         }
@@ -81,6 +82,20 @@ public class UraianItem {
                 i.gelarDepan() == null ? "-" : i.gelarDepan(), i.gelarBelakang() == null ? "-" : i.gelarBelakang());
             case ItemPerubahan.TetapkanKepalaUnit i -> "%s menjadi kepala %s".formatted(n.dari(i.jabatan()), n.dari(i.unit()));
             case ItemPerubahan.AkhiriKepalaUnit i -> "Akhiri kepala " + n.dari(i.unit());
+            case ItemPerubahan.BentukBadan i -> "Bentuk %s %s [%s] lingkup %s%s%s%s".formatted(i.jenisBadan().replace('_', ' '),
+                i.nama(), i.kode(), n.dari(i.unit()), Boolean.TRUE.equals(i.wajibKetua()) ? ", wajib ketua" : "",
+                Boolean.TRUE.equals(i.wajibSekretaris()) ? ", wajib sekretaris" : "",
+                i.minAnggota() == null ? "" : ", paling sedikit " + i.minAnggota() + " anggota")
+                + (i.larangan() == null || i.larangan().isEmpty() ? ""
+                    : "; tidak boleh menjadi ketua atau sekretaris: " + i.larangan().stream().map(n::dari).collect(Collectors.joining(", ")));
+            case ItemPerubahan.BubarkanBadan i -> "Bubarkan " + n.dari(i.badan());
+            case ItemPerubahan.TetapkanAnggota i -> "%s menjadi %s %s".formatted(
+                i.jabatan() != null ? n.dari(i.jabatan()) + " (karena jabatan)" : n.dari(i.orang()), i.peran(), n.dari(i.badan()));
+            case ItemPerubahan.AkhiriAnggota i -> "Akhiri %s dari %s".formatted(
+                i.jabatan() != null ? n.dari(i.jabatan()) : n.dari(i.orang()), n.dari(i.badan()));
+            case ItemPerubahan.TugaskanFungsi i -> "Fungsi %s untuk %s dibawa %s".formatted(i.fungsi().replace('_', ' '),
+                n.dari(i.cakupan()), n.dari(i.unit() != null ? i.unit() : i.jabatan() != null ? i.jabatan() : i.badan()));
+            case ItemPerubahan.AkhiriFungsi i -> "Akhiri fungsi %s untuk %s".formatted(i.fungsi().replace('_', ' '), n.dari(i.cakupan()));
             case ItemPerubahan.UbahKebijakanPelaksana i -> "Batas hari Plh menjadi " + i.batasHariPlh();
             case ItemPerubahan.TetapkanRute i -> "Rute persetujuan %s%s: diusulkan %s%s, diputuskan %s".formatted(
                 i.jenisItem().stream().map(j -> FormulirItem.SEMUA.get(j) == null ? j : FormulirItem.SEMUA.get(j).judul())

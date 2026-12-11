@@ -33,6 +33,39 @@
             <li th:each="s : ${akar}"><th:block th:insert="~{organisasi/simpul :: simpul(${s}, ${tanggal})}"></th:block></li>
         </ul>
 
+        <section th:unless="${badan.isEmpty()}" aria-labelledby="judul-badan">
+            <h2 id="judul-badan">Badan</h2>
+            <th:block th:each="e : ${badan}" th:with="b=${e.key}">
+                <h3 th:text="|${b.nama()} [${b.kode()}]|">Senat</h3>
+                <p class="keterangan" th:text="|Lingkup ${b.unit()}, sejak ${@tgl.hari(b.mulai())}${b.sampai() == null ? '' : ' sampai ' + @tgl.hari(b.sampai())}|"></p>
+                <table th:attr="aria-label=|Anggota ${b.nama()}|">
+                    <thead><tr><th>Anggota</th><th>Peran</th><th>Duduk</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${e.value}">
+                        <td th:text="${a.nama()}"></td>
+                        <td th:text="${a.peran()}"></td>
+                        <td th:text="${a.jabatan() == null} ? 'Secara pribadi' : |Karena jabatan ${a.jabatan()}|"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </section>
+
+        <section th:unless="${penugasan.isEmpty()}" aria-labelledby="judul-fungsi">
+            <h2 id="judul-fungsi">Fungsi</h2>
+            <table aria-label="Penugasan fungsi">
+                <thead><tr><th>Fungsi</th><th>Cakupan</th><th>Dibawa</th><th>Sejak</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${penugasan}">
+                    <td th:text="${p.namaFungsi()}"></td>
+                    <td th:text="${p.cakupan()}"></td>
+                    <td th:text="|${p.pembawa()} (${p.jenisPembawa()})|"></td>
+                    <td th:text="${@tgl.hari(p.mulai())}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
         <section th:unless="${kosong.isEmpty()}">
             <h2>Jabatan kosong</h2>
             <ul class="jabatan-kosong">

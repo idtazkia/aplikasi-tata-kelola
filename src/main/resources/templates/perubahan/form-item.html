@@ -68,6 +68,34 @@
                             <option value="pegawai" th:selected="${nilai == 'pegawai'}">Pegawai</option>
                             <option value="eksternal" th:selected="${nilai == 'eksternal'}">Pihak luar</option>
                         </select>
+                        <select th:case="'BADAN'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option th:each="o : ${pilihan.badan()}" th:value="${o.id()}" th:text="${o.label()}"
+                                    th:selected="${nilai == o.id().toString()}"></option>
+                        </select>
+                        <select th:case="'JENIS_BADAN'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option value="senat" th:selected="${nilai == 'senat'}">Senat</option>
+                            <option value="spi" th:selected="${nilai == 'spi'}">Satuan Pengawas Internal</option>
+                            <option value="dewan_penyantun" th:selected="${nilai == 'dewan_penyantun'}">Dewan Penyantun</option>
+                            <option value="tim" th:selected="${nilai == 'tim'}">Tim, panitia, atau gugus tugas</option>
+                        </select>
+                        <select th:case="'PERAN_BADAN'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option value="ketua" th:selected="${nilai == 'ketua'}">Ketua</option>
+                            <option value="sekretaris" th:selected="${nilai == 'sekretaris'}">Sekretaris</option>
+                            <option value="anggota" th:selected="${nilai == 'anggota'}">Anggota</option>
+                        </select>
+                        <select th:case="'FUNGSI'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option th:each="f : ${daftarFungsi}" th:value="${f}" th:text="${#strings.replace(f, '_', ' ')}"
+                                    th:selected="${nilai == f}"></option>
+                        </select>
+                        <select th:case="'YA_TIDAK'" th:id="${m.nama()}" th:name="${m.nama()}">
+                            <option value="">— pilih —</option>
+                            <option value="true" th:selected="${nilai == 'true'}">Ya</option>
+                            <option value="false" th:selected="${nilai == 'false'}">Tidak</option>
+                        </select>
                         <input th:case="'TANGGAL'" type="date" th:id="${m.nama()}" th:name="${m.nama()}" th:value="${nilai}">
                         <input th:case="'ANGKA'" type="number" min="1" th:id="${m.nama()}" th:name="${m.nama()}" th:value="${nilai}">
                         <input th:case="*" type="text" th:id="${m.nama()}" th:name="${m.nama()}" th:value="${nilai}">

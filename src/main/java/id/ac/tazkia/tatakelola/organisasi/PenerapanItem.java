@@ -119,6 +119,60 @@ class PenerapanItem {
             case ItemPerubahan.TetapkanKepalaUnit i ->
                 buka("kepala_unit", "unit_id", i.unit(), d, null, cs, kolom("jabatan_id", i.jabatan()));
             case ItemPerubahan.AkhiriKepalaUnit i -> tutup("kepala_unit", "unit_id", i.unit(), d, cs);
+            case ItemPerubahan.BentukBadan i -> {
+                db.sql("""
+                    insert into badan (id, jenis, kode, nama, unit_id, berlaku, wajib_ketua, wajib_sekretaris, min_anggota,
+                                       perubahan_buka)
+                    values (?, ?, ?, ?, ?, daterange(?::date, null), ?, ?, ?, ?)""")
+                    .params(i.id(), i.jenisBadan(), i.kode(), i.nama(), i.unit(), d, Boolean.TRUE.equals(i.wajibKetua()),
+                        Boolean.TRUE.equals(i.wajibSekretaris()), i.minAnggota(), cs).update();
+                for (UUID j : i.larangan() == null ? List.<UUID>of() : i.larangan()) {
+                    db.sql("insert into larangan_peran_badan (badan_id, jabatan_id) values (?, ?)").params(i.id(), j).update();
+                }
+            }
+            case ItemPerubahan.BubarkanBadan i -> {
+                tutup("anggota_badan", "badan_id", i.badan(), d, cs);
+                tutup("penugasan_fungsi", "badan_id", i.badan(), d, cs);
+                db.sql("update badan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ? where id = ?")
+                    .params(d, cs, i.badan()).update();
+            }
+            case ItemPerubahan.TetapkanAnggota i -> {
+                if ((i.jabatan() == null) == (i.orang() == null)) {
+                    throw new PerubahanDitolak("anggota_satu_cara", "Anggota duduk karena jabatan atau secara pribadi, salah satu.");
+                }
+                buka("anggota_badan", "badan_id", i.badan(), d, null, cs,
+                    kolom("peran", i.peran(), "jabatan_id", i.jabatan(), "orang_id", i.orang()));
+            }
+            case ItemPerubahan.AkhiriAnggota i -> {
+                String kolomAnggota = i.jabatan() != null ? "jabatan_id" : "orang_id";
+                UUID anggota = i.jabatan() != null ? i.jabatan() : i.orang();
+                int n = db.sql("update anggota_badan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?"
+                        + " where badan_id = ? and " + kolomAnggota + " = ? and berlaku @> ?::date")
+                    .params(d, cs, i.badan(), anggota, d).update();
+                if (n == 0) {
+                    throw new PerubahanDitolak("anggota_tidak_ada", "%s bukan anggota badan %s pada %s".formatted(anggota, i.badan(), d));
+                }
+            }
+            case ItemPerubahan.TugaskanFungsi i -> {
+                if (java.util.stream.Stream.of(i.unit(), i.jabatan(), i.badan()).filter(java.util.Objects::nonNull).count() != 1) {
+                    throw new PerubahanDitolak("penugasan_satu_pembawa", "Fungsi ditugaskan kepada satu unit, jabatan, atau badan.");
+                }
+                db.sql("""
+                    insert into penugasan_fungsi (id, fungsi, cakupan_unit_id, unit_id, jabatan_id, badan_id, berlaku,
+                                                  perubahan_buka)
+                    values (?, ?, ?, ?, ?, ?, daterange(?::date, null), ?)""")
+                    .params(Uuid7.baru(), i.fungsi(), i.cakupan(), i.unit(), i.jabatan(), i.badan(), d, cs).update();
+            }
+            case ItemPerubahan.AkhiriFungsi i -> {
+                int n = db.sql("""
+                        update penugasan_fungsi set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
+                        where fungsi = ? and cakupan_unit_id = ? and berlaku @> ?::date""")
+                    .params(d, cs, i.fungsi(), i.cakupan(), d).update();
+                if (n == 0) {
+                    throw new PerubahanDitolak("penugasan_tidak_ada", "Fungsi %s tidak ditugaskan untuk cakupan %s pada %s"
+                        .formatted(i.fungsi(), i.cakupan(), d));
+                }
+            }
             case ItemPerubahan.UbahGelar i ->
                 ganti("orang_gelar", "orang_id", i.orang(), d, cs,
                     kolom("gelar_depan", i.gelarDepan(), "gelar_belakang", i.gelarBelakang()));

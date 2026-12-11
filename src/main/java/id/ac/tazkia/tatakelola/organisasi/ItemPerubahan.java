@@ -35,6 +35,12 @@ import java.util.UUID;
     @JsonSubTypes.Type(value = ItemPerubahan.TetapkanRute.class, name = "tetapkan_rute"),
     @JsonSubTypes.Type(value = ItemPerubahan.TetapkanKepalaUnit.class, name = "tetapkan_kepala_unit"),
     @JsonSubTypes.Type(value = ItemPerubahan.AkhiriKepalaUnit.class, name = "akhiri_kepala_unit"),
+    @JsonSubTypes.Type(value = ItemPerubahan.BentukBadan.class, name = "bentuk_badan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.BubarkanBadan.class, name = "bubarkan_badan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.TetapkanAnggota.class, name = "tetapkan_anggota"),
+    @JsonSubTypes.Type(value = ItemPerubahan.AkhiriAnggota.class, name = "akhiri_anggota"),
+    @JsonSubTypes.Type(value = ItemPerubahan.TugaskanFungsi.class, name = "tugaskan_fungsi"),
+    @JsonSubTypes.Type(value = ItemPerubahan.AkhiriFungsi.class, name = "akhiri_fungsi"),
 })
 public sealed interface ItemPerubahan {
 
@@ -85,6 +91,30 @@ public sealed interface ItemPerubahan {
 
     /** The unit has no head recorded from the effective date (ORG-07d). */
     record AkhiriKepalaUnit(UUID unit) implements ItemPerubahan {}
+
+    /**
+     * Forms a body (ORG-09a) in the scope of {@code unit}, with its rules (ORG-09c): whether it must
+     * have a ketua and a sekretaris throughout, its minimum number of members (null for none), and
+     * the positions that may not hold those two seats. {@code jenisBadan}: senat, spi,
+     * dewan_penyantun, tim.
+     */
+    record BentukBadan(UUID id, String jenisBadan, String kode, String nama, UUID unit, Boolean wajibKetua,
+                       Boolean wajibSekretaris, Integer minAnggota, List<UUID> larangan) implements ItemPerubahan {}
+
+    /** Ends a body with its seats and the functions it carries. */
+    record BubarkanBadan(UUID badan) implements ItemPerubahan {}
+
+    /** Seats a member (ORG-09b): ex officio by {@code jabatan}, or {@code orang} in person; exactly one. */
+    record TetapkanAnggota(UUID badan, String peran, UUID jabatan, UUID orang) implements ItemPerubahan {}
+
+    /** Ends the seat of {@code jabatan} or {@code orang} in the body. */
+    record AkhiriAnggota(UUID badan, UUID jabatan, UUID orang) implements ItemPerubahan {}
+
+    /** Assigns a function for a scope (ORG-09d) to a unit, a position, or a body; exactly one. */
+    record TugaskanFungsi(String fungsi, UUID cakupan, UUID unit, UUID jabatan, UUID badan) implements ItemPerubahan {}
+
+    /** Ends the assignment of a function for a scope. */
+    record AkhiriFungsi(String fungsi, UUID cakupan) implements ItemPerubahan {}
 
     record UbahKebijakanPelaksana(int batasHariPlh) implements ItemPerubahan {}
 

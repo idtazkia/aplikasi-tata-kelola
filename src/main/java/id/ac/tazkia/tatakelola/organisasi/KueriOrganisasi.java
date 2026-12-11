@@ -229,11 +229,66 @@ public class KueriOrganisasi {
     public record Orang(UUID id, String jenis, String nama, String email, String ponsel, String nip, String nidn) {}
 
     /** The name a unit, position or person had on a date: for messages that would otherwise show an id. */
+    // --- Bodies and functions (ORG-09a to ORG-09e)
+
+    public record Badan(UUID id, String jenis, String kode, String nama, UUID unitId, String unit, LocalDate mulai,
+                        LocalDate sampai) {
+    }
+
+    /** A seat on a date: the person sitting, their role, and the position they sit by (null in person). */
+    public record Anggota(UUID orangId, String nama, String peran, UUID jabatanId, String jabatan) {
+    }
+
+    public record Penugasan(String fungsi, String namaFungsi, UUID cakupanId, String cakupan, String jenisPembawa,
+                            UUID pembawaId, String pembawa, LocalDate mulai) {
+    }
+
+    /** Bodies existing on a date. */
+    public List<Badan> badan(LocalDate t) {
+        return db.sql("""
+                select b.id, b.jenis, b.kode, b.nama, b.unit_id, un.nama as unit, lower(b.berlaku) as mulai,
+                       upper(b.berlaku) - 1 as sampai
+                from badan b join unit_nama un on un.unit_id = b.unit_id and un.berlaku @> ?::date
+                where b.berlaku @> ?::date order by b.nama""").params(t, t).query(Badan.class).list();
+    }
+
+    /** The members of a body on a date, ketua and sekretaris first (ORG-09b). */
+    public List<Anggota> anggota(UUID badan, LocalDate t) {
+        return db.sql("""
+                select a.orang_id, o.nama, a.peran, a.jabatan_id, jn.nama as jabatan
+                from anggota_badan_pada(?, ?) a join orang o on o.id = a.orang_id
+                left join jabatan_nama jn on jn.jabatan_id = a.jabatan_id and jn.berlaku @> ?::date
+                order by case a.peran when 'ketua' then 0 when 'sekretaris' then 1 else 2 end, o.nama""")
+            .params(badan, t, t).query(Anggota.class).list();
+    }
+
+    /** Function assignments in force on a date (ORG-09d). */
+    public List<Penugasan> penugasan(LocalDate t) {
+        return db.sql("""
+                select p.fungsi, f.nama as nama_fungsi, p.cakupan_unit_id, cu.nama as cakupan,
+                       case when p.unit_id is not null then 'unit' when p.jabatan_id is not null then 'jabatan' else 'badan' end
+                           as jenis_pembawa,
+                       coalesce(p.unit_id, p.jabatan_id, p.badan_id) as pembawa_id,
+                       coalesce(un.nama, jn.nama, b.nama) as pembawa, lower(p.berlaku) as mulai
+                from penugasan_fungsi p join fungsi f on f.kode = p.fungsi
+                join unit_nama cu on cu.unit_id = p.cakupan_unit_id and cu.berlaku @> :t
+                left join unit_nama un on un.unit_id = p.unit_id and un.berlaku @> :t
+                left join jabatan_nama jn on jn.jabatan_id = p.jabatan_id and jn.berlaku @> :t
+                left join badan b on b.id = p.badan_id
+                where p.berlaku @> :t order by f.nama, cu.nama""").param("t", t).query(Penugasan.class).list();
+    }
+
+    public List<String> fungsi() {
+        return db.sql("select kode from fungsi order by kode").query(String.class).list();
+    }
+
     public Optional<String> namaPada(UUID id, LocalDate tanggal) {
         return db.sql("""
                 select nama from unit_nama where unit_id = :id and berlaku @> :t
                 union all
                 select nama from jabatan_nama where jabatan_id = :id and berlaku @> :t
+                union all
+                select nama from badan where id = :id and berlaku @> :t
                 union all
                 select nama from orang where id = :id""")
             .param("id", id).param("t", tanggal).query(String.class).optional();

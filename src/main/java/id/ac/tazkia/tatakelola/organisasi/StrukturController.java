@@ -72,6 +72,10 @@ class StrukturController {
         model.addAttribute("peringatan", kueri.peringatan(tanggal).stream()
             .map(p -> new PeringatanTampil(nama(p.jabatanId(), tanggal), nama(p.orangId(), tanggal), p.pesan())).toList());
         model.addAttribute("kosong", kueri.jabatanKosong(tanggal));
+        LocalDate t = tanggal;
+        model.addAttribute("badan", kueri.badan(t).stream()
+            .map(b -> java.util.Map.entry(b, kueri.anggota(b.id(), t))).toList());
+        model.addAttribute("penugasan", kueri.penugasan(t));
         return "organisasi/struktur";
     }
 

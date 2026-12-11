@@ -58,7 +58,7 @@ class PerubahanController {
     record Selisih(String sebelum, String sesudah) {}
 
     /** What dropdowns offer: things in effect the day before, plus those the draft creates. */
-    record Pilihan(List<Opsi> unit, List<Opsi> jabatan, List<Opsi> orang) {}
+    record Pilihan(List<Opsi> unit, List<Opsi> jabatan, List<Opsi> orang, List<Opsi> badan) {}
 
     record Opsi(UUID id, String label) {}
 
@@ -303,19 +303,21 @@ class PerubahanController {
         Pilihan sebelum = pilihanPada(d.minusDays(1));
         Pilihan gabung = sesudah.diterima()
             ? new Pilihan(gabung(sebelum.unit(), sesudah.hasil().unit()), gabung(sebelum.jabatan(), sesudah.hasil().jabatan()),
-                gabung(sebelum.orang(), sesudah.hasil().orang()))
+                gabung(sebelum.orang(), sesudah.hasil().orang()), gabung(sebelum.badan(), sesudah.hasil().badan()))
             : sebelum;
         model.addAttribute("pilihan", gabung);
         model.addAttribute("drafDitolak", !sesudah.diterima());
         model.addAttribute("jenisUnit", jenisUnit.findAllByOrderByKode());
         model.addAttribute("jenisItem", FormulirItem.SEMUA.values());
+        model.addAttribute("daftarFungsi", kueri.fungsi());
     }
 
     private Pilihan pilihanPada(LocalDate t) {
         return new Pilihan(
             kueri.struktur(t).stream().map(u -> new Opsi(u.unitId(), u.nama() + " [" + u.kode() + "]")).toList(),
             kueri.jabatan(t).stream().map(j -> new Opsi(j.jabatanId(), j.nama())).toList(),
-            kueri.orang().stream().map(o -> new Opsi(o.id(), o.nama())).toList());
+            kueri.orang().stream().map(o -> new Opsi(o.id(), o.nama())).toList(),
+            kueri.badan(t).stream().map(b -> new Opsi(b.id(), b.nama() + " [" + b.kode() + "]")).toList());
     }
 
     private static List<Opsi> gabung(List<Opsi> a, List<Opsi> b) {

@@ -170,6 +170,18 @@ public class ImporSejarah {
             case "tetapkan_kepala_unit" -> new ItemPerubahan.TetapkanKepalaUnit(refAda(i, "unit", ref),
                 refAda(i, "jabatan", ref));
             case "akhiri_kepala_unit" -> new ItemPerubahan.AkhiriKepalaUnit(refAda(i, "unit", ref));
+            case "bentuk_badan" -> new ItemPerubahan.BentukBadan(refBaru(i, ref), teks(i, "jenis_badan"), teks(i, "kode"),
+                teks(i, "nama"), refAda(i, "unit", ref), wajib(i, "wajib_ketua").asBoolean(),
+                wajib(i, "wajib_sekretaris").asBoolean(), i.has("min_anggota") ? i.get("min_anggota").asInt() : null,
+                daftarRef(i, "larangan", ref));
+            case "bubarkan_badan" -> new ItemPerubahan.BubarkanBadan(refAda(i, "badan", ref));
+            case "tetapkan_anggota" -> new ItemPerubahan.TetapkanAnggota(refAda(i, "badan", ref), teks(i, "peran"),
+                refBoleh(i, "jabatan", ref), refBoleh(i, "orang", ref));
+            case "akhiri_anggota" -> new ItemPerubahan.AkhiriAnggota(refAda(i, "badan", ref), refBoleh(i, "jabatan", ref),
+                refBoleh(i, "orang", ref));
+            case "tugaskan_fungsi" -> new ItemPerubahan.TugaskanFungsi(teks(i, "fungsi"), refAda(i, "cakupan", ref),
+                refBoleh(i, "unit", ref), refBoleh(i, "jabatan", ref), refBoleh(i, "badan", ref));
+            case "akhiri_fungsi" -> new ItemPerubahan.AkhiriFungsi(teks(i, "fungsi"), refAda(i, "cakupan", ref));
             case "ubah_kebijakan_pelaksana" -> new ItemPerubahan.UbahKebijakanPelaksana(wajib(i, "batas_hari_plh").asInt());
             default -> throw new IllegalArgumentException("jenis item tidak dikenal: " + jenis);
         };

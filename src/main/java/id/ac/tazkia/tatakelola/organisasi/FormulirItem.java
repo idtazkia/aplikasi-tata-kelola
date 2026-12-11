@@ -16,7 +16,8 @@ import tools.jackson.databind.node.ObjectNode;
  */
 final class FormulirItem {
 
-    enum Tipe { TEKS, ANGKA, TANGGAL, UNIT, JABATAN, ORANG, JENIS_UNIT, STATUS_PEMEGANG, JENIS_ORANG, DAFTAR_UNIT, DAFTAR_JABATAN, DAFTAR_JENIS_ITEM }
+    enum Tipe { TEKS, ANGKA, TANGGAL, UNIT, JABATAN, ORANG, JENIS_UNIT, STATUS_PEMEGANG, JENIS_ORANG, DAFTAR_UNIT, DAFTAR_JABATAN,
+        DAFTAR_JENIS_ITEM, BADAN, JENIS_BADAN, PERAN_BADAN, FUNGSI, YA_TIDAK }
 
     record Medan(String nama, String label, Tipe tipe, boolean wajib) {
 
@@ -76,6 +77,27 @@ final class FormulirItem {
         jenis("tetapkan_kepala_unit", "Tetapkan kepala unit", false,
             wajib("unit", "Unit", Tipe.UNIT), wajib("jabatan", "Jabatan kepala", Tipe.JABATAN));
         jenis("akhiri_kepala_unit", "Akhiri kepala unit", false, wajib("unit", "Unit", Tipe.UNIT));
+        jenis("bentuk_badan", "Bentuk badan (senat, SPI, dewan penyantun, tim)", true,
+            wajib("jenisBadan", "Jenis badan", Tipe.JENIS_BADAN), wajib("kode", "Kode", Tipe.TEKS),
+            wajib("nama", "Nama", Tipe.TEKS), wajib("unit", "Lingkup (unit)", Tipe.UNIT),
+            wajib("wajibKetua", "Wajib memiliki ketua", Tipe.YA_TIDAK),
+            wajib("wajibSekretaris", "Wajib memiliki sekretaris", Tipe.YA_TIDAK),
+            boleh("minAnggota", "Paling sedikit anggota", Tipe.ANGKA),
+            boleh("larangan", "Jabatan yang tidak boleh menjadi ketua atau sekretaris", Tipe.DAFTAR_JABATAN));
+        jenis("bubarkan_badan", "Bubarkan badan", false, wajib("badan", "Badan", Tipe.BADAN));
+        jenis("tetapkan_anggota", "Tetapkan anggota badan", false,
+            wajib("badan", "Badan", Tipe.BADAN), wajib("peran", "Peran", Tipe.PERAN_BADAN),
+            boleh("jabatan", "Karena jabatan (isi salah satu)", Tipe.JABATAN),
+            boleh("orang", "Secara pribadi (isi salah satu)", Tipe.ORANG));
+        jenis("akhiri_anggota", "Akhiri anggota badan", false,
+            wajib("badan", "Badan", Tipe.BADAN), boleh("jabatan", "Karena jabatan (isi salah satu)", Tipe.JABATAN),
+            boleh("orang", "Secara pribadi (isi salah satu)", Tipe.ORANG));
+        jenis("tugaskan_fungsi", "Tugaskan fungsi", false,
+            wajib("fungsi", "Fungsi", Tipe.FUNGSI), wajib("cakupan", "Cakupan (unit dan di bawahnya)", Tipe.UNIT),
+            boleh("unit", "Kepada unit (isi salah satu)", Tipe.UNIT), boleh("jabatan", "Kepada jabatan (isi salah satu)", Tipe.JABATAN),
+            boleh("badan", "Kepada badan (isi salah satu)", Tipe.BADAN));
+        jenis("akhiri_fungsi", "Akhiri penugasan fungsi", false,
+            wajib("fungsi", "Fungsi", Tipe.FUNGSI), wajib("cakupan", "Cakupan", Tipe.UNIT));
         jenis("catat_orang", "Catat orang", true,
             wajib("jenisOrang", "Jenis", Tipe.JENIS_ORANG), wajib("nama", "Nama tanpa gelar", Tipe.TEKS),
             boleh("gelarDepan", "Gelar depan", Tipe.TEKS), boleh("gelarBelakang", "Gelar belakang", Tipe.TEKS),
