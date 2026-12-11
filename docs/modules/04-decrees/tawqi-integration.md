@@ -21,7 +21,7 @@ Activity documents (Module 5: undangan, surat tugas, berita acara, notulen) are 
 2. The current holder of each position, with the same email as here, activated (consent, authenticator, key). The application refuses to submit otherwise (DEC-11) and lists mismatches under **Pemeriksaan Tawqi** (DEC-51).
 3. A Plt appointed in this application is also appointed in Tawqi as the position's holder, from the same date. A Plh is not (review R4).
 4. One document type per kind, mapped in `tatakelola.tawqi.jenis-dokumen`: `keputusan`, `undangan`, `surat_tugas`, `berita_acara`, `notulen`, `kalender_akademik` (Module 7; tests use `SK_TATA_KELOLA`, `UNDANGAN_TATA_KELOLA`, `ST_TATA_KELOLA`, `BA_TATA_KELOLA`, `NOTULEN_TATA_KELOLA`, `KALENDER_TATA_KELOLA`). Each type allows the positions that may sign it, and the API key is granted the types; otherwise Tawqi answers 403. Provisioned in the Tawqi deployment repository when this application goes live.
-5. Position codes as Tawqi has them: take them from `GET /positions`, not from the test data. STMIK's installation uses `ketua`, `waket1`, `waket2`, `kaak`, `kaprodi.si`; the tests use `wk1`, `wk2`.
+5. Position codes as Tawqi has them: take them from `GET /positions`, not from the test data. STMIK's installation uses `ketua`, `waket1`, `waket2`, `kaprodi.si`, and `kaak` for the Kabag AAK, which is replaced by `kabag.aak` (decided 12 Dec 2026: clearer). Tawqi never renames or reuses a code, so `kabag.aak` is a new position and `kaak` is retired: its holder, if any, is ended and appointed again under `kabag.aak`. The tests use `wk1`, `wk2`, `kabag.aak`.
 6. An application API key for this installation (`TAWQI_KUNCI_API`) allowed to: submit documents (`POST /documents`), read a document and its signed PDF, revoke a document (`POST /documents/{id}/revoke`), and read positions (`GET /positions`, `GET /positions/{code}`).
 7. A webhook to `TAWQI_URL_CALLBACK` (HTTPS, path `/tawqi/webhook`) for the signed, rejected and ended outcomes, signed with a secret shared as `TAWQI_RAHASIA_WEBHOOK`.
 
@@ -62,7 +62,7 @@ A Plh is not sent (review R4). A holding that ends on its own `termEnd` needs no
 Entries for the provisioning file in the Tawqi deployment repository (`ProvisionFile`), added when this application goes live:
 
 - `documentTypes`: `SK_TATA_KELOLA`, `UNDANGAN_TATA_KELOLA`, `ST_TATA_KELOLA`, `BA_TATA_KELOLA`, `NOTULEN_TATA_KELOLA`, `KALENDER_TATA_KELOLA`, with their names, and the same codes in `tatakelola.tawqi.jenis-dokumen`.
-- `positions`: every position that signs here with its Tawqi code (`ketua`, `ketua.senat`, `waket1`, `waket2`, `kaak`, `kaprodi.si`, `kaprodi.ti`; the Kabag AAK signs the academic calendar (Module 7): STMIK's installation has `kaak`, to be confirmed as this position before go-live), each with the document types it may sign and this application as API client. A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c).
+- `positions`: every position that signs here with its Tawqi code (`ketua`, `ketua.senat`, `waket1`, `waket2`, `kabag.aak` (the Kabag AAK, who signs the academic calendar, Module 7), `kaprodi.si`, `kaprodi.ti`), each with the document types it may sign and this application as API client. A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c).
 - `apiClients`: this application's client with the six document types.
 - `admins`: the Tawqi admins who issue the token used for pushing holders.
 
