@@ -59,7 +59,7 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
   - **Academic calendar**: relative to a date of each semester (RPS and lecture contracts one week before lectures start).
   - **Interval**: every N months after the last fulfilment (air conditioning maintained every 3 months).
   - **After another obligation**: N days or working days after the previous step is fulfilled (the survey report 30 days after data collection closes).
-- **OBL-11** The academic calendar (start and end of each semester, of lectures, and of mid-term and final exams) is recorded per academic year by the person exercising the position of Kepala Bagian Akademik, who prepares and signs it, with the signed calendar as its basis; until the academic system provides it (see Q1).
+- **OBL-11** The academic calendar (start and end of each semester, of lectures, and of mid-term and final exams) is issued per academic year in this application by the person exercising the position of Kepala Bagian Akademik and signed in Tawqi, through the signing pipeline of Modules 4 and 5 (Q1). Its dates count from its signature; a revised calendar is a new document that replaces it. The academic system provides it after the integration phase.
 - **OBL-12** Working days skip weekends and the holidays recorded for the year.
 
 ### Occurrences and fulfilment
@@ -100,7 +100,7 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 
 | # | Question | Proposed answer |
 |---|---|---|
-| Q1 | Where does the academic calendar come from? | Partly answered (11 Dec 2026): the Kabag Akademik prepares and signs it. Proposed: recorded here per academic year by the person exercising that position, with the signed calendar attached as its basis; read from the academic system once the integration phase connects it. Open: is the calendar document issued from this application and signed in Tawqi (an internal document, Module 5 R1), or signed outside and recorded? |
+| Q1 | ~~Where does the academic calendar come from?~~ | Decided (11 Dec 2026): issued in this application by the Kepala Bagian Akademik, who prepares it, and signed in Tawqi as an internal document (Module 5 R1); its dates are the calendar the schedules use. Read from the academic system once the integration phase connects it |
 | Q2 | Does the application register the fulfilling activity by itself ahead of the due date, or only remind the owner to register it? | Registers it, planned, 14 days before it is due (the number set per obligation), with the owner as person in charge: the owner then sees a concrete activity with its required evidence, and a missing activity cannot hide a missed duty |
 | Q3 | Is an obligation owned by a position, or may it be owned by a function (Module 1)? | Either. Quality assurance duties (AMI, survey, RTM preparation) are owned by the function, so they follow however the institution organizes quality assurance; others (BKD, RPS) by a position such as the program's head |
 | Q4 | Who maintains the list of obligations? | The administrator and whoever carries quality assurance for the institution, since most obligations come from the quality standards |
