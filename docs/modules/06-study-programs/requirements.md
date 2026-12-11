@@ -1,6 +1,6 @@
 # Module 6: Study programs — requirements
 
-Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are at the end.
+Status: **reviewed by the product owner, 11 Dec 2026.** Every proposed answer accepted; the review is in `review.md` (R1 to R6).
 
 ## Sources
 
@@ -27,7 +27,7 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 
 | Actor | Does |
 |---|---|
-| Administrator of organization data | Records programs, proposals, submissions, permits, accreditation decisions, and closures (see Q1) |
+| Administrator of organization data | Records programs, proposals, submissions, permits, accreditation decisions, and closures (R1) |
 | Proposal team (named per proposal) | Assembles the dossier: documents, curriculum reference, proposed lecturers |
 | Head of a program (the official exercising the program unit's head position, ORG-07d) | Reads the program's record; is told when its accreditation nears expiry |
 | Quality assurance unit (LPM) | Is told when an accreditation nears expiry; prepares re-accreditation (Module 10) |
@@ -59,9 +59,9 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 ### Proposal and dossier
 
 - **PRG-10** A proposal records the planned parent unit (which may not exist yet, such as a faculty of the future university), the rationale, the proposal team, and the decision to submit with its date and the decree or minutes that took it.
-- **PRG-11** The dossier is a set of documents, each of a kind from a list the administrator maintains per portal form (for SIAGA: feasibility study, curriculum forms 1.1 to 1.5, lecturer statements, and so on). A document is stored as evidence (Module 5, ACT-20): by hash, with its state, superseded by a newer version, never replaced.
+- **PRG-11** The dossier is a Module 5 activity of type *usulan prodi* held by the planned parent unit (R2): its artefact list is the portal form's required documents (for SIAGA: feasibility study, curriculum forms 1.1 to 1.5, lecturer statements, and so on), maintained by the administrator as artefact kinds. Each document is evidence (ACT-20): by hash, with its state, superseded by a newer version, never replaced. A revision answer attaches its documents to the same activity.
 - **PRG-12** The curriculum is referenced, not copied: the path of its source and the tag or commit of the document repository from which the submitted PDFs were built.
-- **PRG-13** Proposed lecturers are persons of Module 1 with the role they are proposed for. Their personal documents (identity card, diplomas) are not stored here; the dossier records that they were submitted (see Q4).
+- **PRG-13** Proposed lecturers are persons of Module 1 with the role they are proposed for. Their personal documents (identity card, diplomas) are not stored here; the dossier records that they were submitted (R4).
 
 ### Submission and revisions
 
@@ -73,8 +73,11 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 
 - **PRG-30** When the permit takes effect, a change set of Module 1 founds the program's unit (type *prodi*) under its parent from the permit date, with the permit decree as its basis. The program record links to that unit.
 - **PRG-31** Accreditation decisions are recorded in order: accreditor, decree number, rank, valid from, valid until, and the decision it replaces. Each is an external decree (Module 4). The program's accreditation on a date is the decision in force that day.
-- **PRG-32** An accreditation nearing its end is reported to the program's head and to LPM, once at each lead time the administrator sets (see Q3). An expired accreditation without a newer decision is reported to the administrator.
+- **PRG-32** An accreditation nearing its end is reported to the program's head and to LPM 18, 12, and 6 months before it ends, once at each (R3). An expired accreditation without a newer decision is reported to the administrator.
 - **PRG-33** The accreditor responsible for a program is recorded (LAM INFOKOM for SI and TI), with its validity, since a program may move between accreditors.
+- **PRG-34** The institution's own accreditation (BAN-PT) is held the same way: decisions of the institution unit, in order, with the same reminders to the head of the institution and LPM (R6).
+
+- **PRG-35** A program transferred from another institution records the previous institution, its permit, its accreditation in force at transfer, and the number of students transferred, entered by hand (R5).
 
 ### Closure
 
@@ -86,6 +89,7 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 - **PRG-50** Every employee reads the list of programs with stage, permit, accreditor, accreditation rank and validity, and head of program, on any date.
 - **PRG-51** A report lists, for a date range: accreditations ending, revision requests open, proposals without a decision, and programs in teach-out.
 - **PRG-52** The state of a program record can be cited by reference (`prodi:<id>`), as other records are (Module 5, ACT-53), for accreditation (Module 10).
+- **PRG-53** A dossier is read by the proposal team, the administrator, LPM, and the officials of the program's parent unit (R4); the list of programs stays open to every employee (PRG-50).
 
 ### The archive
 
@@ -99,15 +103,14 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 | Filling the ministry portal | The SIAGA scripts of the document repository; this module records what was submitted |
 | Student counts, intake quotas, enrollment | SIAKAD (SILINCAH); read in the integration phase |
 | Accreditation instruments, readiness, LED and LKPS | Module 10 (Accreditation) |
-| Accreditation of the institution itself (BAN-PT) | See Q6 |
 
 ## Questions for the product owner
 
-| # | Question | Proposed answer |
+| # | Question | Decided |
 |---|---|---|
-| Q1 | Who records program records, submissions, and accreditation decisions? | The administrator of organization data, as for decrees; the proposal team attaches dossier documents to its own proposal |
-| Q2 | Is a proposal's dossier kept as a Module 5 activity (one activity per proposal, the required documents as its artefact list), or in a dossier store of its own? | A Module 5 activity of a new type, so evidence, states, supersession, the agent API, and readers are reused; the submission and revisions are records of this module that point to it |
-| Q3 | How long before an accreditation ends should the head of program and LPM be told? | 18 and 12 months, then 6: a LAM process (submission, desk evaluation, field assessment) takes most of a year |
-| Q4 | Who reads a dossier? It names proposed lecturers and refers to their personal documents | The proposal team, the administrator, LPM, and the officials of the program's parent unit; personal documents stay in the HR records and are never uploaded here |
-| Q5 | For a program transferred from another institution (the planned absorption under the Ministry of Religious Affairs), what must the record hold beyond origin and transfer decree? | The previous institution, its permit, its accreditation in force at transfer, and the students transferred, entered by hand |
-| Q6 | Does this module also hold the institution's own accreditation (BAN-PT: 184/SK/BAN-PT/AK.S/2.0/PT/IV/2026, certificate until 14 April 2027)? | Yes, as an accreditation decision of the institution unit with the same reminders, since its expiry comes first |
+| Q1 | ~~Who records program records, submissions, and accreditation decisions?~~ | R1: the administrator; the proposal team attaches dossier documents |
+| Q2 | ~~Dossier as a Module 5 activity, or a store of its own?~~ | R2: a Module 5 activity of type *usulan prodi* |
+| Q3 | ~~Lead time of accreditation reminders?~~ | R3: 18, 12, and 6 months |
+| Q4 | ~~Who reads a dossier?~~ | R4: proposal team, administrator, LPM, officials of the parent unit; no personal documents uploaded |
+| Q5 | ~~What a transferred program holds~~ | R5: previous institution, permit, accreditation at transfer, students transferred |
+| Q6 | ~~The institution's own accreditation here?~~ | R6: yes, with the same reminders |
