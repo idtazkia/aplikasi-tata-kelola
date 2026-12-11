@@ -81,6 +81,14 @@
             <li><a th:href="@{/prodi/laporan}" th:attr="aria-current=${halaman == 'prodi-laporan'} ? 'page'">Laporan program studi</a></li>
             <li th:if="${admOrg}"><a th:href="@{/prodi/baru}" th:attr="aria-current=${halaman == 'prodi-baru'} ? 'page'">Catat usulan</a></li>
         </ul>
+        <p class="kelompok">Strategi</p>
+        <ul>
+            <li><a th:href="@{/strategi/vmts}" th:attr="aria-current=${halaman == 'strategi-vmts'} ? 'page'">Visi dan misi</a></li>
+            <li><a th:href="@{/strategi}" th:attr="aria-current=${halaman == 'strategi'} ? 'page'">Rencana</a></li>
+            <li><a th:href="@{/strategi/indikator}" th:attr="aria-current=${halaman == 'strategi-indikator'} ? 'page'">Indikator</a></li>
+            <li><a th:href="@{/strategi/capaian}" th:attr="aria-current=${halaman == 'strategi-capaian'} ? 'page'">Laporan capaian</a></li>
+            <li><a th:href="@{/strategi/temuan}" th:attr="aria-current=${halaman == 'strategi-temuan'} ? 'page'">Temuan</a></li>
+        </ul>
         <p class="kelompok">Kewajiban</p>
         <ul>
             <li><a th:href="@{/kewajiban/saya}" th:attr="aria-current=${halaman == 'kewajiban-saya'} ? 'page'">Kewajiban saya</a></li>

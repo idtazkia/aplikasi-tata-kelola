@@ -132,3 +132,17 @@ ul.pemberitahuan { list-style: none; padding: 0; }
 ul.pemberitahuan li { padding: 0.5rem 0; border-bottom: 1px solid var(--garis); }
 ul.pemberitahuan li.baru { font-weight: 600; }
 ul.pemberitahuan .waktu { display: block; font-size: 0.8rem; font-weight: 400; color: #6b6f7a; }
+
+/* Trace of a plan statement: indentation by depth. The level rules bound a chain to twelve levels. */
+ul.jejak > li.kedalaman-0 { margin-left: 0rem; }
+ul.jejak > li.kedalaman-1 { margin-left: 1.5rem; }
+ul.jejak > li.kedalaman-2 { margin-left: 3rem; }
+ul.jejak > li.kedalaman-3 { margin-left: 4.5rem; }
+ul.jejak > li.kedalaman-4 { margin-left: 6rem; }
+ul.jejak > li.kedalaman-5 { margin-left: 7.5rem; }
+ul.jejak > li.kedalaman-6 { margin-left: 9rem; }
+ul.jejak > li.kedalaman-7 { margin-left: 10.5rem; }
+ul.jejak > li.kedalaman-8 { margin-left: 12rem; }
+ul.jejak > li.kedalaman-9 { margin-left: 13.5rem; }
+ul.jejak > li.kedalaman-10 { margin-left: 15rem; }
+ul.jejak > li.kedalaman-11 { margin-left: 16.5rem; }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Indikator</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Indikator</h1>
+    <p th:if="${daftar.isEmpty()}">Belum ada indikator.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Indikator">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Satuan</th><th>Metode</th><th>Agregasi</th><th>Penanggung jawab</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${daftar}">
+            <td><a th:href="@{/strategi/indikator/{kode}(kode=${i.kode()})}" th:text="${i.kode()}"></a></td>
+            <td th:text="${i.nama()}"></td>
+            <td th:text="${@label.strategi(i.satuan())}"></td>
+            <td th:text="${i.metode() == null ? 'Belum ada' : @label.strategi(i.metode())}"></td>
+            <td th:text="${@label.strategi(i.agregasi())}"></td>
+            <td th:text="${i.penanggung()}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <th:block th:if="${pengelola}">
+        <h2>Tambah indikator</h2>
+        <form method="post" th:action="@{/strategi/indikator}">
+            <th:block th:replace="~{strategi/form-indikator :: medan(null)}"></th:block>
+            <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
+        </form>
+    </th:block>
+</div>
+</body>
+</html>

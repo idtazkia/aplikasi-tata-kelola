@@ -269,6 +269,41 @@ public class Label {
         return dari(PERAN, kode, "peran");
     }
 
+    /** Codes of the Strategy module (Module 8): plan and statement kinds, statuses, findings, methods. */
+    static final Map<String, String> STRATEGI = Map.ofEntries(
+        Map.entry("vmts", "VMTS"), Map.entry("rip", "Rencana Induk Pengembangan"), Map.entry("renstra", "Rencana Strategis"),
+        Map.entry("renop", "Rencana Operasional"),
+        Map.entry("draf", "Draf"), Map.entry("diajukan", "Diajukan"), Map.entry("berlaku", "Berlaku"),
+        Map.entry("digantikan", "Digantikan"), Map.entry("batal", "Batal"),
+        Map.entry("visi", "Visi"), Map.entry("misi", "Misi"), Map.entry("tujuan", "Tujuan"), Map.entry("nilai", "Tata nilai"),
+        Map.entry("fokus", "Fokus pengembangan"), Map.entry("fase", "Tahap"), Map.entry("sasaran", "Sasaran strategis"),
+        Map.entry("program", "Program"), Map.entry("butir", "Butir rencana operasional"),
+        Map.entry("tanpa_induk", "Tanpa induk"), Map.entry("turunan_basi", "Turunan perlu dikonfirmasi ulang"),
+        Map.entry("tanpa_turunan", "Belum diturunkan"), Map.entry("program_tanpa_butir", "Program tanpa butir"),
+        Map.entry("di_luar_periode", "Di luar periode"), Map.entry("target_bentrok", "Target bentrok"),
+        Map.entry("target_agregasi", "Target tidak tercapai dari unit di bawahnya"),
+        Map.entry("target_berlawanan_arah", "Target berlawanan arah"), Map.entry("indikator_tidak_ada", "Indikator tidak ada"),
+        Map.entry("indikator_tanpa_metode", "Indikator tanpa metode"), Map.entry("capaian_kosong", "Belum ada capaian"),
+        Map.entry("capaian_di_bawah_target", "Di bawah target"), Map.entry("butir_tanpa_kegiatan", "Butir tanpa kegiatan"),
+        Map.entry("duplikat", "Duplikat"), Map.entry("kontradiksi", "Kontradiksi"), Map.entry("tidak_sesuai", "Tidak sesuai"),
+        Map.entry("kontribusi_kosong", "Kontribusi kosong atau disalin"), Map.entry("teks_berbeda", "Teks berbeda"),
+        Map.entry("terbuka", "Terbuka"), Map.entry("diterima", "Diterima"), Map.entry("ditolak", "Ditolak"),
+        Map.entry("kemiripan", "Pemeriksaan kemiripan"), Map.entry("agen", "Agen"), Map.entry("orang", "Orang"),
+        Map.entry("hitung", "Dihitung aplikasi"), Map.entry("lapor", "Dilaporkan"), Map.entry("aplikasi_lain", "Dari aplikasi lain"),
+        Map.entry("baseline", "Nilai awal"), Map.entry("hitung_beku", "Dihitung, periode ditutup"),
+        Map.entry("agregasi", "Dari unit di bawahnya"),
+        Map.entry("jumlah", "Jumlah"), Map.entry("rata_tertimbang", "Rata-rata tertimbang"), Map.entry("minimum", "Minimum"),
+        Map.entry("tidak_ada", "Tidak diagregasi"),
+        Map.entry("persen", "Persen"), Map.entry("skor", "Skor"), Map.entry("peringkat", "Peringkat"),
+        Map.entry("naik", "Makin tinggi makin baik"), Map.entry("turun", "Makin rendah makin baik"),
+        Map.entry("tahun", "Tahun"), Map.entry("tahun_akademik", "Tahun akademik"), Map.entry("semester", "Semester"),
+        Map.entry("iku", "IKU"), Map.entry("ikt", "IKT"),
+        Map.entry("pddikti", "PDDikti"), Map.entry("sister", "SISTER"), Map.entry("silincah", "SILINCAH"), Map.entry("hris", "HRIS"));
+
+    public String strategi(String kode) {
+        return dari(STRATEGI, kode, "strategi");
+    }
+
     private static String dari(Map<String, String> label, String kode, String apa) {
         String s = label.get(kode);
         if (s == null) {

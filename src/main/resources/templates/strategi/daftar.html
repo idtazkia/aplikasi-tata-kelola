@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Rencana</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Rencana</h1>
+    <p th:if="${daftar.isEmpty()}">Belum ada rencana.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Rencana">
+        <thead><tr><th>Kode</th><th>Jenis</th><th>Judul</th><th>Unit</th><th>Periode</th><th>Berlaku hari ini</th><th>Draf</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${daftar}">
+            <td><a th:href="@{/strategi/rencana/{id}(id=${r.id()})}" th:text="${r.kode()}"></a></td>
+            <td th:text="${@label.strategi(r.jenis())}"></td>
+            <td th:text="${r.judul()}"></td>
+            <td th:text="${r.unit()}"></td>
+            <td th:text="${r.mulai() == null ? '' : r.mulai().year + '–' + r.sampai().year}"></td>
+            <td><a th:if="${r.versiBerlakuId()}" th:href="@{/strategi/versi/{id}(id=${r.versiBerlakuId()})}">Lihat</a>
+                <span th:unless="${r.versiBerlakuId()}">Belum ada</span></td>
+            <td><a th:if="${r.versiDrafId()}" th:href="@{/strategi/versi/{id}(id=${r.versiDrafId()})}">Draf</a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Buat rencana</h2>
+    <p class="keterangan">Rencana lembaga dibuat administrator data organisasi atau pembawa fungsi perencanaan; VMTS program
+        studi dan rencana operasional unit dibuat kepala unitnya.</p>
+    <form method="post" th:action="@{/strategi}">
+        <label for="jenis">Jenis</label>
+        <select id="jenis" name="jenis">
+            <option th:each="j : ${daftarJenis}" th:value="${j}" th:text="${@label.strategi(j)}"></option>
+        </select>
+        <label for="unitId">Unit</label>
+        <select id="unitId" name="unitId">
+            <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+        </select>
+        <label for="kode">Kode (huruf besar, angka, tanda hubung)</label>
+        <input id="kode" type="text" name="kode">
+        <label for="judul">Judul</label>
+        <input id="judul" type="text" name="judul">
+        <label for="mulai">Tahun awal (kosongkan untuk VMTS)</label>
+        <input id="mulai" type="number" name="mulai">
+        <label for="sampai">Tahun akhir</label>
+        <input id="sampai" type="number" name="sampai">
+        <label><input type="checkbox" name="arsip" value="true"> Dicatat dari dokumen arsip</label>
+        <div class="aksi"><button type="submit" class="tombol">Buat draf</button></div>
+    </form>
+</div>
+</body>
+</html>

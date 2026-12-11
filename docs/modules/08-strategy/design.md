@@ -61,7 +61,7 @@ A trigger refuses a link whose kinds and units do not match a rule (first tier o
 
 ## 5. Adoption (STR-03, STR-05, R5)
 
-**By decree.** `keputusan_dokumen` (Module 4) gains `versi_rencana_id`: a decree adopting the plan's controlled-document revision also names the version. On `SIGNED`, in the same transaction as the decree's enactment, the version becomes `berlaku` from the decree's effective date. An archive decree (Module 4, `asal = arsip`) adopts an `arsip` version when the current documents are recorded (STR-60).
+**By decree.** The draft names its decree: `versi_rencana.keputusan_id`, set while the decree is a draft. Module 4 calls an `AkibatKeputusan` hook implemented here, so it does not depend on this module: before the decree is sent to Tawqi the adoption gate runs (section 4) and refuses the submission; on `SIGNED`, in the same transaction as the decree's enactment, the version becomes `berlaku` from the decree's effective date and the version it replaces becomes `digantikan` the day before. A draft whose decree is out for signature is not edited. A decree that also carries the plan's controlled-document revision records it through Module 4 as before. An archive or external decree with status `dicatat` adopts an `arsip` version when the current documents are recorded (STR-60), from its effective date and without the gate.
 
 **A6. A unit's Renop is approved in one step, not through Module 1's change-set route.** The head of the unit submits; the head of the parent unit on that day (ORG-07d) approves or returns it with a note, recorded on `versi_rencana` and in the audit trail. The change-set route serves structural changes with several positions; a Renop has one approver fixed by R5. A unit without a head on the parent side is an error told to the administrator.
 
@@ -75,7 +75,7 @@ A trigger refuses a link whose kinds and units do not match a rule (first tier o
 
 ## 8. Agent API (STR-15, STR-16, STR-60)
 
-Under `/api/strategi`, with a person's token, guide `docs/api/strategi.md`:
+Under `/api/v1/strategi`, with a person's token, guide `docs/api/strategi.md`:
 
 | Endpoint | Who | Does |
 |---|---|---|
@@ -105,3 +105,19 @@ Under `/api/strategi`, with a person's token, guide `docs/api/strategi.md`:
 | `/strategi/indikator`, `/strategi/indikator/{kode}` | Employees; maintainers edit | Definitions; targets and realization per unit and period |
 | `/strategi/capaian` | Employees | Attainment report per period (STR-52) |
 | `/strategi/temuan` | Employees; judges | Findings per plan and unit; confirm or dismiss suspected ones |
+
+## Build notes
+
+- Second-tier findings are Java queries in `KueriStrategi.temuan`, computed on reading per version; none is stored, and there is no SQL function. `target_tak_tercapai_agregasi` is named `target_agregasi`. The findings page lists them per version in force or in draft.
+- `rencana` has no `dokumen_terkendali_id`: the controlled document is attached to the adopting decree (Module 4 `keputusan_dokumen`).
+- A weighted average is rounded half up to one decimal.
+- The similarity check files: indicators cited by the version whose names resemble another indicator's; statements of one kind in the version that resemble each other; a statement that resembles the higher statement it derives from; contributions of different statements that resemble each other (`kontribusi_kosong`). Each at or above the configured threshold.
+- The gate (STR-14) is blocked by `tanpa_induk`, `turunan_basi`, `di_luar_periode`, `target_bentrok`, `target_agregasi`, `target_berlawanan_arah`, `indikator_tidak_ada`, `indikator_tanpa_metode`, an open suspected finding on the version, and a suspected finding the similarity check would file but nobody has run it for. Downward gaps (`tanpa_turunan`, `program_tanpa_butir`) and realization findings (`capaian_kosong`, `capaian_di_bawah_target`, `butir_tanpa_kegiatan`) are reported but do not block: lower plans are adopted after the higher ones, and realization comes after adoption.
+- Exempt from `tanpa_induk`: the institution's vision, `nilai`, and `fase`.
+- `target_bentrok` is reported on the lower plan only, against plans of a higher kind (RIP, then Renstra, then Renop) in force or in draft; `target_agregasi` is reported on the version that sets the parent's target, against the children's targets in force or in draft.
+- `program_tanpa_butir` is checked for each year of the Renstra up to the current one, counting Renops in force or in draft.
+- An aggregate takes part from child units with a target, a stored value, or a measure that applies; one missing child leaves the parent without a value and lists the child.
+- A judged suspected finding stores an md5 of its subjects' texts. A dismissed one reads `terbuka` again when the hash on reading differs (TS-33); an accepted one stays accepted and is marked as changed (TS-35). An indicator subject resolves by its code to the version in force.
+- A Renop approved by the parent's head is in force from the approval date, open-ended. A parent with no head on the day refuses the submission and tells the administrators once per unit and day (`masalah_strategi`).
+- A realization is reported by the indicator's person in charge, the head of the unit reported, or the administrator. Evidence references are checked with Module 5's reference resolver; `versi` and `pernyataan` are added to its kinds.
+- Activities cite a plan line through `dasar_kegiatan` (`jenis = renop`); the activity form lists the plan lines of Renops in force.

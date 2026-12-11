@@ -44,19 +44,22 @@ class KegiatanController {
                 @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate selesai,
                 String tempat, String moda, String uraian, UUID penanggungJawab, List<UUID> peserta,
                 String dasarJenis, String dasarKeterangan, UUID dasarNaskahMasuk, UUID dasarKeputusan,
-                String alasanTerlambat) {
+                String alasanTerlambat, UUID dasarButir) {
 
         LayananKegiatan.Daftar daftar() {
             List<LayananKegiatan.Dasar> dasar = new ArrayList<>();
             if (dasarJenis != null && !dasarJenis.isBlank()) {
                 dasar.add(new LayananKegiatan.Dasar(dasarJenis, dasarKeterangan, dasarNaskahMasuk, dasarKeputusan));
             }
+            if (dasarButir != null) {
+                dasar.add(LayananKegiatan.Dasar.renop(dasarButir));
+            }
             return new LayananKegiatan.Daftar(unitId, jenis, judul, mulai, selesai, tempat, moda, uraian, penanggungJawab,
                 peserta == null ? List.of() : peserta, dasar, alasanTerlambat, "dicatat", false);
         }
 
         static Form kosong() {
-            return new Form(null, null, null, null, null, null, null, null, null, List.of(), null, null, null, null, null);
+            return new Form(null, null, null, null, null, null, null, null, null, List.of(), null, null, null, null, null, null);
         }
     }
 
@@ -157,12 +160,14 @@ class KegiatanController {
     @GetMapping("/kegiatan/{id}/ubah")
     String ubah(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriKegiatan.Detail d = ada(() -> kueri.detail(id));
-        KueriKegiatan.Dasar x = d.dasar().isEmpty() ? null : d.dasar().getFirst();
+        KueriKegiatan.Dasar x = d.dasar().stream().filter(a -> a.jenis().equals("eksternal")).findFirst().orElse(null);
+        UUID butir = d.dasar().stream().filter(a -> a.jenis().equals("renop")).map(KueriKegiatan.Dasar::pernyataanId).findFirst()
+            .orElse(null);
         model.addAttribute("id", id);
         model.addAttribute("form", new Form(d.ringkas().unitId(), d.ringkas().jenis(), d.ringkas().judul(),
             d.ringkas().mulai(), d.ringkas().selesai(), d.tempat(), d.moda(), d.uraian(), d.penanggungJawabId(),
             d.pesertaId(), x == null ? null : x.jenisLuar(), x == null ? null : x.keterangan(), x == null ? null : x.naskahMasukId(),
-            x == null ? null : x.keputusanId(), d.alasanTerlambat()));
+            x == null ? null : x.keputusanId(), d.alasanTerlambat(), butir));
         pilihan(pengguna, model);
         return "kegiatan/ubah";
     }
@@ -288,6 +293,7 @@ class KegiatanController {
         model.addAttribute("daftarJenis", kueri.jenisKegiatan(hariIni()));
         model.addAttribute("daftarPegawai", kueri.pegawai(""));
         model.addAttribute("daftarModa", List.of("luring", "daring", "hibrida"));
+        model.addAttribute("daftarButir", kueri.butirBerlaku(hariIni()));
         model.addAttribute("daftarJenisLuar",
             List.of("hibah", "regulasi", "undangan", "permintaan_mitra", "asesmen_eksternal"));
     }

@@ -89,11 +89,12 @@ public class LayananKeputusan implements PemilikPengajuan {
     private final LayananPengajuan pengajuan;
     private final PenyusunNaskah penyusun;
     private final FormatTanggal tgl;
+    private final java.util.List<AkibatKeputusan> akibat;
 
     LayananKeputusan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, PenyimpananBerkas berkas,
                      LayananRegister register, LayananAgenda agenda, LayananPerubahan perubahan,
                      LayananPersetujuan persetujuan, KlienTawqi tawqi, LayananPengajuan pengajuan,
-                     PenyusunNaskah penyusun, FormatTanggal tgl) {
+                     PenyusunNaskah penyusun, FormatTanggal tgl, java.util.List<AkibatKeputusan> akibat) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -107,6 +108,7 @@ public class LayananKeputusan implements PemilikPengajuan {
         this.pengajuan = pengajuan;
         this.penyusun = penyusun;
         this.tgl = tgl;
+        this.akibat = akibat;
     }
 
     private LocalDate hariIni() {
@@ -373,6 +375,9 @@ public class LayananKeputusan implements PemilikPengajuan {
                     throw tanggalBeda();
                 }
             }
+            for (AkibatKeputusan a : akibat) {
+                a.periksaSebelumAjukan(id);
+            }
             LocalDate t = hariIni();
             LayananPengajuan.Penandatangan ttd = periksaPenandatangan(k.penerbit(), t);
             UUID nomor = register.alokasi(new LayananRegister.Permintaan("SK", k.penerbit(), k.klas(), null, t,
@@ -463,6 +468,9 @@ public class LayananKeputusan implements PemilikPengajuan {
                 } else {
                     agenda.dokumenBaru(x.jenisDokumen(), x.klas(), x.judul(), k.nomorId());
                 }
+            }
+            for (AkibatKeputusan a : akibat) {
+                a.ditetapkan(k.id());
             }
             jejak.catat("keputusan_ditetapkan", "tawqi", "keputusan", k.id(),
                 k.nomorTeks() + " ditandatangani " + k.penandatanganNama() + " (" + d.documentCode() + "; " + sumber + ")");

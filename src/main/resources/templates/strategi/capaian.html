@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Laporan capaian</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Laporan capaian ${periode}|"></h1>
+    <form method="get" th:action="@{/strategi/capaian}" class="tanpa-cetak">
+        <label for="periode">Periode (tahun, tahun akademik, atau semester)</label>
+        <input id="periode" type="text" name="periode" th:value="${periode}">
+        <label for="tanggal">Rencana yang berlaku pada</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <p th:if="${baris.isEmpty()}">Tidak ada target untuk periode ini pada rencana yang berlaku.</p>
+    <table th:unless="${baris.isEmpty()}" aria-label="Capaian">
+        <thead><tr><th>Indikator</th><th>Rencana</th><th>Unit</th><th>Periode</th><th>Target</th><th>Capaian</th><th>Tercapai</th><th>Metode</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${baris}">
+            <td><a th:href="@{/strategi/indikator/{kode}(kode=${b.indikatorKode()})}" th:text="${b.indikatorKode()}"></a>
+                <span th:text="${b.indikatorNama()}"></span></td>
+            <td th:text="${b.rencanaKode()}"></td>
+            <td th:text="${b.unit()}"></td>
+            <td th:text="${b.periode()}"></td>
+            <td th:replace="~{strategi/simpul :: target(${b})}"></td>
+            <td th:replace="~{strategi/simpul :: nilai(${b})}"></td>
+            <td th:text="${b.tercapai() == null ? '' : (b.tercapai() ? 'Ya' : 'Tidak')}"></td>
+            <td th:text="${b.metode() == null ? 'Belum ada' : @label.strategi(b.metode())}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

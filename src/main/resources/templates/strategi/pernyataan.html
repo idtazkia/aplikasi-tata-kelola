@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jejak pernyataan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|${j.rencanaKode()} ${j.pernyataan().kode()}|"></h1>
+    <p th:text="${j.pernyataan().teks()}"></p>
+    <p><a th:href="@{/strategi/versi/{id}(id=${j.pernyataan().versiId()})}">Versi rencana</a></p>
+    <ul th:replace="~{strategi/simpul :: daftar(${ {j.diri()} })}"></ul>
+    <section aria-labelledby="judul-atas">
+        <h2 id="judul-atas">Ke atas</h2>
+        <p th:if="${j.atas().isEmpty()}">Tidak diturunkan dari pernyataan lain.</p>
+        <ul th:replace="~{strategi/simpul :: daftar(${j.atas()})}"></ul>
+    </section>
+    <section aria-labelledby="judul-bawah">
+        <h2 id="judul-bawah">Ke bawah</h2>
+        <p th:if="${j.bawah().isEmpty()}">Belum ada pernyataan berlaku yang diturunkan dari pernyataan ini.</p>
+        <ul th:replace="~{strategi/simpul :: daftar(${j.bawah()})}"></ul>
+    </section>
+</div>
+</body>
+</html>

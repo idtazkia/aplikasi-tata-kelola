@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Nodes of a trace: each indented by its depth, with its indicators and the activities carrying it out. -->
+<ul th:fragment="daftar(simpul)" class="jejak">
+    <li th:each="s : ${simpul}" th:class="|kedalaman-${s.kedalaman()}|">
+        <a th:href="@{/strategi/pernyataan/{id}(id=${s.pernyataanId()})}" th:text="|${s.rencanaKode()} ${s.kode()}|"></a>
+        <span th:text="|(${@label.strategi(s.jenis())}) ${s.teks()}|"></span>
+        <span th:if="${s.kontribusi()}" class="keterangan" th:text="|Kontribusi: ${s.kontribusi()}|"></span>
+        <table th:unless="${s.indikator().isEmpty()}" aria-label="Indikator">
+            <thead><tr><th>Indikator</th><th>Unit</th><th>Periode</th><th>Target</th><th>Capaian</th><th>Tercapai</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${s.indikator()}">
+                <td><a th:href="@{/strategi/indikator/{kode}(kode=${b.indikatorKode()})}" th:text="${b.indikatorKode()}"></a>
+                    <span th:text="|${b.indikatorNama()}${b.klasifikasi() == null ? '' : ' (' + @label.strategi(b.klasifikasi()) + ')'}|"></span></td>
+                <td th:text="${b.unit()}"></td>
+                <td th:text="${b.periode()}"></td>
+                <td th:replace="~{strategi/simpul :: target(${b})}"></td>
+                <td th:replace="~{strategi/simpul :: nilai(${b})}"></td>
+                <td th:text="${b.tercapai() == null ? '' : (b.tercapai() ? 'Ya' : 'Tidak')}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <ul th:unless="${s.kegiatan().isEmpty()}">
+            <li th:each="k : ${s.kegiatan()}">Kegiatan <a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a>,
+                <span th:text="|${@tgl.hari(k.mulai())}, ${@label.kelengkapan(k.kelengkapan())}|"></span></li>
+        </ul>
+    </li>
+</ul>
+
+<td th:fragment="target(b)" th:text="${b.target() != null ? b.target().stripTrailingZeros().toPlainString() : (b.targetPeringkat() != null ? @kueriStrategi.namaPeringkat(b.skalaKode(), b.targetPeringkat()) : '')}"></td>
+
+<td th:fragment="nilai(b)">
+    <th:block th:if="${b.nilai() != null}">
+        <span th:if="${b.nilai().nilai() != null}" th:text="${b.nilai().nilai().stripTrailingZeros().toPlainString()}"></span>
+        <span th:if="${b.nilai().peringkat() != null}" th:text="${@kueriStrategi.namaPeringkat(b.skalaKode(), b.nilai().peringkat())}"></span>
+        <span th:if="${b.nilai().asal() != null and b.nilai().ada()}" class="keterangan" th:text="|(${@label.strategi(b.nilai().asal())})|"></span>
+        <span th:unless="${b.nilai().ada()}" th:text="${b.nilai().catatan() != null ? b.nilai().catatan() : 'Belum ada capaian'}"></span>
+        <span th:unless="${b.nilai().kurang().isEmpty()}" class="keterangan" th:text="|Belum ada: ${#strings.listJoin(b.nilai().kurang(), ', ')}|"></span>
+        <ul th:unless="${b.nilai().rujukan().isEmpty()}" class="keterangan">
+            <li th:each="r : ${b.nilai().rujukan()}" th:text="${r}"></li>
+        </ul>
+    </th:block>
+    <span th:if="${b.nilai() == null}">Belum ada target</span>
+</td>
+</body>
+</html>

@@ -39,7 +39,7 @@ public class KueriKegiatan {
     }
 
     public record Dasar(String jenis, String jenisLuar, String keterangan, UUID naskahMasukId, String naskahMasuk,
-                        UUID keputusanId, String keputusan) {
+                        UUID keputusanId, String keputusan, UUID pernyataanId) {
     }
 
     public record Koreksi(String kolom, String lama, String baru, String alasan, OffsetDateTime pada, String oleh) {
@@ -93,6 +93,18 @@ public class KueriKegiatan {
     // --- Rights (R2, R3)
 
     /** The organization data administrator, or the installation account (Access design A1). */
+    /** A plan line of a Renop in force, as an activity's source (Module 8, STR-41). */
+    public record Butir(UUID id, String label) {
+    }
+
+    public List<Butir> butirBerlaku(LocalDate t) {
+        return db.sql("""
+                select p.id, r.kode || ' ' || p.kode || ' ' || p.teks as label
+                from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id join rencana r on r.id = v.rencana_id
+                where p.jenis = 'butir' and v.berlaku @> ?::date order by r.kode, p.urutan, p.kode""").param(t)
+            .query(Butir.class).list();
+    }
+
     public boolean adminOrganisasi(UUID akun) {
         return db.sql("""
                 select a.instalasi or exists (select 1 from peran_orang p where p.orang_id = a.orang_id
@@ -187,7 +199,7 @@ public class KueriKegiatan {
         List<Dasar> dasar = db.sql("""
                 select d.jenis, d.jenis_luar, d.keterangan, d.naskah_masuk_id,
                        case when nm.id is not null then nm.urut || '/' || nm.tahun || ' ' || nm.perihal end as naskah_masuk,
-                       d.keputusan_id, coalesce(kp.nomor_teks, kp.tentang) as keputusan
+                       d.keputusan_id, coalesce(kp.nomor_teks, kp.tentang) as keputusan, d.pernyataan_id
                 from dasar_kegiatan d
                 left join naskah_masuk nm on nm.id = d.naskah_masuk_id
                 left join keputusan kp on kp.id = d.keputusan_id
@@ -328,6 +340,15 @@ public class KueriKegiatan {
                     select w.judul || ' ' || j.periode || ' (' || (select nama from nama_unit_pada(j.unit_id, j.tanggal)) || ')',
                            status_jatuh_tempo(j.id, ?)
                     from jatuh_tempo j join kewajiban w on w.id = j.kewajiban_id where j.id = ?""").params(t, b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "versi" -> db.sql("""
+                    select r.kode || ' versi ' || v.nomor, v.status
+                    from versi_rencana v join rencana r on r.id = v.rencana_id where v.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "pernyataan" -> db.sql("""
+                    select r.kode || ' ' || p.kode || ' ' || p.teks, v.status
+                    from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id join rencana r on r.id = v.rencana_id
+                    where p.id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };

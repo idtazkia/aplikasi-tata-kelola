@@ -30,7 +30,10 @@
         <h2 id="judul-dasar">Dasar</h2>
         <p th:if="${d.dasar().isEmpty()}">Tidak ada dasar dari luar.</p>
         <ul th:unless="${d.dasar().isEmpty()}">
-            <li th:each="x : ${d.dasar()}">
+            <li th:each="x : ${d.dasar()}" th:if="${x.jenis() == 'renop'}">
+                Butir rencana operasional: <a th:href="@{/strategi/pernyataan/{id}(id=${x.pernyataanId()})}" th:text="${x.keterangan()}"></a>
+            </li>
+            <li th:each="x : ${d.dasar()}" th:unless="${x.jenis() == 'renop'}">
                 <span th:text="${@label.jenisLuar(x.jenisLuar())}"></span>: <span th:text="${x.keterangan()}"></span>
                 <span th:if="${x.naskahMasuk()}" th:text="|(agenda ${x.naskahMasuk()})|"></span>
                 <a th:if="${x.keputusanId()}" th:href="@{/keputusan/{id}(id=${x.keputusanId()})}" th:text="${x.keputusan()}"></a>

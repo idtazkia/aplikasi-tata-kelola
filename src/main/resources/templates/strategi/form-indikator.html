@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Fields of an indicator; a new one and a changed definition share them. -->
+<th:block th:fragment="medan(i)">
+    <label for="kode">Kode</label>
+    <input id="kode" type="text" name="kode" th:value="${i == null ? '' : i.kode()}" th:readonly="${i != null}">
+    <label for="nama">Nama</label>
+    <input id="nama" type="text" name="nama" th:value="${i == null ? '' : i.nama()}">
+    <label for="definisi">Definisi</label>
+    <textarea id="definisi" name="definisi" rows="3" th:text="${i == null ? '' : i.definisi()}"></textarea>
+    <label for="satuan">Satuan</label>
+    <select id="satuan" name="satuan">
+        <option th:each="x : ${ {'persen','jumlah','skor','peringkat'} }" th:value="${x}" th:text="${@label.strategi(x)}"
+                th:selected="${i != null and x == i.satuan()}"></option>
+    </select>
+    <label for="skalaKode">Skala (untuk peringkat)</label>
+    <input id="skalaKode" type="text" name="skalaKode" th:value="${i == null ? '' : i.skalaKode()}">
+    <label for="arah">Arah</label>
+    <select id="arah" name="arah">
+        <option th:each="x : ${ {'naik','turun'} }" th:value="${x}" th:text="${@label.strategi(x)}"
+                th:selected="${i != null and x == i.arah()}"></option>
+    </select>
+    <label for="metode">Metode</label>
+    <select id="metode" name="metode">
+        <option th:each="x : ${ {'lapor','hitung','aplikasi_lain'} }" th:value="${x}" th:text="${@label.strategi(x)}"
+                th:selected="${i != null and x == i.metode()}"></option>
+    </select>
+    <label for="pengukur">Pengukur (metode dihitung)</label>
+    <select id="pengukur" name="pengukur">
+        <option value="">Tidak ada</option>
+        <option th:each="x : ${daftarPengukur}" th:value="${x}" th:text="${x}" th:selected="${i != null and x == i.pengukur()}"></option>
+    </select>
+    <label for="parameter">Parameter pengukur (JSON)</label>
+    <input id="parameter" type="text" name="parameter" th:value="${i == null ? '' : i.parameter()}">
+    <label for="sumberLuar">Aplikasi sumber (metode dari aplikasi lain)</label>
+    <select id="sumberLuar" name="sumberLuar">
+        <option value="">Tidak ada</option>
+        <option th:each="x : ${ {'pddikti','sister','silincah','hris'} }" th:value="${x}" th:text="${@label.strategi(x)}"
+                th:selected="${i != null and x == i.sumberLuar()}"></option>
+    </select>
+    <label for="rujukanLuar">Rujukan di aplikasi sumber</label>
+    <input id="rujukanLuar" type="text" name="rujukanLuar" th:value="${i == null ? '' : i.rujukanLuar()}">
+    <label for="jenisPeriode">Periode</label>
+    <select id="jenisPeriode" name="jenisPeriode">
+        <option th:each="x : ${ {'tahun','tahun_akademik','semester'} }" th:value="${x}" th:text="${@label.strategi(x)}"
+                th:selected="${i != null and x == i.jenisPeriode()}"></option>
+    </select>
+    <label for="penanggung">Penanggung jawab</label>
+    <select id="penanggung" name="penanggung">
+        <option value="jabatan" th:selected="${i != null and i.jabatanId() != null}">Jabatan</option>
+        <option value="fungsi" th:selected="${i != null and i.fungsi() != null}">Fungsi</option>
+    </select>
+    <label for="jabatanId">Jabatan</label>
+    <select id="jabatanId" name="jabatanId">
+        <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"
+                th:selected="${i != null and j.jabatanId() == i.jabatanId()}"></option>
+    </select>
+    <label for="fungsi">Fungsi</label>
+    <select id="fungsi" name="fungsi">
+        <option th:each="f : ${daftarFungsi}" th:value="${f}" th:text="${f}" th:selected="${i != null and f == i.fungsi()}"></option>
+    </select>
+    <label for="agregasi">Agregasi ke unit induk</label>
+    <select id="agregasi" name="agregasi">
+        <option th:each="x : ${ {'jumlah','rata_tertimbang','minimum','tidak_ada'} }" th:value="${x}" th:text="${@label.strategi(x)}"
+                th:selected="${i != null and x == i.agregasi()}"></option>
+    </select>
+    <label for="bobotIndikator">Indikator bobot (rata-rata tertimbang)</label>
+    <select id="bobotIndikator" name="bobotIndikator">
+        <option value="">Tidak ada</option>
+        <option th:each="x : ${daftarIndikator}" th:value="${x.kode()}" th:text="${x.kode()}"
+                th:selected="${i != null and x.kode() == i.bobotIndikator()}"></option>
+    </select>
+    <label><input type="checkbox" name="arsip" value="true" th:checked="${i != null and i.arsip()}"> Dicatat dari dokumen arsip</label>
+    <label for="mulai">Berlaku mulai</label>
+    <input id="mulai" type="date" name="mulai">
+</th:block>
+</body>
+</html>

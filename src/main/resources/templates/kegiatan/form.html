@@ -53,6 +53,12 @@
         <input type="hidden" name="dasarNaskahMasuk" th:if="${form.dasarNaskahMasuk()}" th:value="${form.dasarNaskahMasuk()}">
         <input type="hidden" name="dasarKeputusan" th:if="${form.dasarKeputusan()}" th:value="${form.dasarKeputusan()}">
     </fieldset>
+    <label for="dasarButir">Butir rencana operasional yang dilaksanakan (bila ada)</label>
+    <select id="dasarButir" name="dasarButir">
+        <option value="">Tidak ada</option>
+        <option th:each="b : ${daftarButir}" th:value="${b.id()}" th:text="${b.label()}"
+                th:selected="${b.id() == form.dasarButir()}"></option>
+    </select>
     <label for="alasanTerlambat">Alasan terlambat didaftarkan (bila didaftarkan sesudah kegiatan dimulai)</label>
     <input id="alasanTerlambat" type="text" name="alasanTerlambat" th:value="${form.alasanTerlambat()}">
 </th:block>

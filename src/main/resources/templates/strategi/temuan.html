@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Temuan rantai rencana</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Temuan rantai rencana</h1>
+    <section aria-labelledby="judul-dugaan">
+        <h2 id="judul-dugaan">Dugaan</h2>
+        <p class="keterangan">Diajukan pemeriksaan kemiripan, agen, atau orang; dinilai pengelola rencana yang bersangkutan atau
+            pembawa fungsi penjaminan mutu. Putusan berlaku selama teks yang dinilai tidak berubah.</p>
+        <p th:if="${dugaan.isEmpty()}">Tidak ada dugaan.</p>
+        <table th:unless="${dugaan.isEmpty()}" aria-label="Dugaan">
+            <thead><tr><th>Jenis</th><th>Subjek</th><th>Alasan</th><th>Sumber</th><th>Status</th><th>Putusan</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${dugaan}">
+                <td th:text="${@label.strategi(d.jenis())}"></td>
+                <td><ul><li th:each="s : ${d.subjek()}" th:text="${label.get(s)}"></li></ul></td>
+                <td th:text="${d.alasan()}"></td>
+                <td th:text="${@label.strategi(d.sumber())}"></td>
+                <td><span th:text="${@label.strategi(d.status())}"></span>
+                    <span th:if="${d.teksBerubah()}" class="keterangan">Teks berubah sejak dinilai</span></td>
+                <td>
+                    <span th:if="${d.catatanPutusan()}"
+                          th:text="|${@label.strategi(d.statusTersimpan())} oleh ${d.diputuskanOleh()}, ${@tgl.hari(d.diputuskanPada())}: ${d.catatanPutusan()}|"></span>
+                    <form th:if="${d.terbuka() and penilai.contains(d.id())}" method="post" th:action="@{/strategi/dugaan/{id}/putuskan(id=${d.id()})}">
+                        <label th:for="|catatan-${d.id()}|">Catatan putusan</label>
+                        <input th:id="|catatan-${d.id()}|" type="text" name="catatan">
+                        <div class="aksi">
+                            <button type="submit" name="diterima" value="true" class="tombol sekunder">Terima</button>
+                            <button type="submit" name="diterima" value="false" class="tombol sekunder">Tolak</button>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section aria-labelledby="judul-temuan">
+        <h2 id="judul-temuan">Temuan per rencana</h2>
+        <p th:if="${versi.isEmpty()}">Tidak ada temuan.</p>
+        <th:block th:each="e : ${versi}">
+            <h3><a th:href="@{/strategi/versi/{id}(id=${e.key.id()})}"
+                   th:text="|${e.key.rencanaKode()} versi ${e.key.nomor()} (${@label.strategi(e.key.status())})|"></a></h3>
+            <ul>
+                <li th:each="t : ${e.value}" th:text="|${@label.strategi(t.jenis())}: ${t.pesan()}|"></li>
+            </ul>
+        </th:block>
+    </section>
+</div>
+</body>
+</html>

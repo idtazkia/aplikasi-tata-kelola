@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jejak kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Jejak: ${k.judul()}|"></h1>
+    <p><a th:href="@{/kegiatan/{id}(id=${k.id()})}">Kegiatan</a></p>
+    <p th:if="${atas.isEmpty()}">Kegiatan ini tidak melaksanakan butir rencana operasional.</p>
+    <ul th:replace="~{strategi/simpul :: daftar(${atas})}"></ul>
+</div>
+</body>
+</html>

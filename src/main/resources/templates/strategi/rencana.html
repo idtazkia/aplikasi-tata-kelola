@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Rencana</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|${r.kode()} ${r.judul()}|"></h1>
+    <dl>
+        <dt>Jenis</dt><dd th:text="${@label.strategi(r.jenis())}"></dd>
+        <dt>Unit</dt><dd th:text="${r.unit()}"></dd>
+        <dt th:if="${r.mulai()}">Periode</dt><dd th:if="${r.mulai()}" th:text="|${r.mulai().year}–${r.sampai().year}|"></dd>
+    </dl>
+    <h2>Versi</h2>
+    <table aria-label="Versi">
+        <thead><tr><th>Versi</th><th>Status</th><th>Berlaku</th><th>Ditetapkan dengan</th></tr></thead>
+        <tbody>
+        <tr th:each="v : ${versi}">
+            <td><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|Versi ${v.nomor()}${v.arsip() ? ' (arsip)' : ''}|"></a></td>
+            <td th:text="${@label.strategi(v.status())}"></td>
+            <td th:text="${v.berlakuMulai() == null ? '' : @tgl.hari(v.berlakuMulai()) + (v.berlakuSampai() == null ? ' –' : ' – ' + @tgl.hari(v.berlakuSampai()))}"></td>
+            <td th:text="${v.keputusan() != null ? v.keputusan() : (v.disetujuiOleh() != null ? 'Disetujui ' + v.disetujuiOleh() : '')}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <form th:if="${pengelola}" method="post" th:action="@{/strategi/rencana/{id}/revisi(id=${r.id()})}">
+        <div class="aksi"><button type="submit" class="tombol">Buka revisi</button></div>
+    </form>
+
+    <h2>Dokumen yang mengutip</h2>
+    <p class="keterangan">Dokumen di luar aplikasi yang menyalin teks pernyataan; terdaftar untuk diterbitkan ulang bila teksnya berubah.</p>
+    <p th:if="${kutipan.isEmpty()}">Belum ada.</p>
+    <ul th:unless="${kutipan.isEmpty()}">
+        <li th:each="k : ${kutipan}" th:text="|${k.kode()}: ${k.dokumen()}|"></li>
+    </ul>
+    <form th:if="${pengelola}" method="post" th:action="@{/strategi/rencana/{id}/kutipan(id=${r.id()})}">
+        <label for="kode">Kode pernyataan</label>
+        <input id="kode" type="text" name="kode">
+        <label for="dokumen">Dokumen</label>
+        <input id="dokumen" type="text" name="dokumen">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Catat</button></div>
+    </form>
+</div>
+</body>
+</html>

@@ -10,16 +10,18 @@ import java.util.UUID;
 public final class Rujukan {
 
     /** Kinds of record a reference may name, with the page that shows each. */
-    public static final Map<String, String> HALAMAN = Map.of(
-        "kegiatan", "/kegiatan/",
-        "naskah", "/kegiatan/naskah/",
-        "prodi", "/prodi/",
-        "kewajiban", "/kewajiban/jatuh-tempo/",
-        "bukti", "/kegiatan/bukti/",
-        "tindak_lanjut", "/tindak-lanjut/",
-        "keputusan", "/keputusan/",
-        "nomor", "/register/nomor/",
-        "dokumen", "/register/dokumen#");
+    public static final Map<String, String> HALAMAN = Map.ofEntries(
+        Map.entry("kegiatan", "/kegiatan/"),
+        Map.entry("naskah", "/kegiatan/naskah/"),
+        Map.entry("prodi", "/prodi/"),
+        Map.entry("kewajiban", "/kewajiban/jatuh-tempo/"),
+        Map.entry("bukti", "/kegiatan/bukti/"),
+        Map.entry("tindak_lanjut", "/tindak-lanjut/"),
+        Map.entry("keputusan", "/keputusan/"),
+        Map.entry("nomor", "/register/nomor/"),
+        Map.entry("dokumen", "/register/dokumen#"),
+        Map.entry("versi", "/strategi/versi/"),
+        Map.entry("pernyataan", "/strategi/pernyataan/"));
 
     public record Bagian(String jenis, UUID id) {
     }

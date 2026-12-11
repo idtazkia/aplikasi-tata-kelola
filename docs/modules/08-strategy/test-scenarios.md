@@ -83,7 +83,7 @@ The clock stands at 1 March 2027 09:00, Jakarta, and moves where a scenario says
 | ID | Scenario | Expected |
 |---|---|---|
 | TS-40 | A decree adopting the Renstra draft is sent to Tawqi while S2 is unlinked | Refused, listing the open findings |
-| TS-41 | S2 linked to T3, suspected findings judged, the decree sent and signed on 15 Mar 2027 | The Renstra in force from the decree's effective date; its controlled-document revision recorded |
+| TS-41 | S2 linked to T3; TI's 2028 accreditation target raised to Baik Sekali and the `IND-PKM` 2028 target set to 2; the similarity check run and its suspected findings judged; the decree sent and signed on 15 Mar 2027 | The Renstra in force from the decree's effective date; the version it names is the one adopted |
 | TS-42 | Dedi submits TI's Renop 2027; Sari (head of SI) tries to approve it; Rina (head of the parent, STMIK) returns it with "B-TI2 needs a partner"; Dedi submits again; Rina approves | Refused for Sari; returned with the note; then in force from the approval, without a decree |
 | TS-43 | SI's Renop submitted while the institution has no head recorded on that day | Refused; the administrator is told once |
 

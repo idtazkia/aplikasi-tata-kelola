@@ -32,8 +32,20 @@ public class LayananKegiatan {
                          String alasanTerlambat, String asal, boolean rekonstruksi) {
     }
 
-    /** An external source (ACT-02): {@code jenisLuar} hibah, regulasi, undangan, permintaan_mitra, asesmen_eksternal. */
-    public record Dasar(String jenisLuar, String keterangan, UUID naskahMasukId, UUID keputusanId) {
+    /**
+     * A source (ACT-02): an external one, {@code jenisLuar} hibah, regulasi, undangan, permintaan_mitra,
+     * asesmen_eksternal; or a plan line of a Renop in force ({@code pernyataanId}, Module 8 STR-41),
+     * whose text is the description when none is given.
+     */
+    public record Dasar(String jenisLuar, String keterangan, UUID naskahMasukId, UUID keputusanId, UUID pernyataanId) {
+
+        public Dasar(String jenisLuar, String keterangan, UUID naskahMasukId, UUID keputusanId) {
+            this(jenisLuar, keterangan, naskahMasukId, keputusanId, null);
+        }
+
+        public static Dasar renop(UUID pernyataanId) {
+            return new Dasar(null, null, null, null, pernyataanId);
+        }
     }
 
     /** What a document says, as read by the person marking it final (ACT-82). */
@@ -495,6 +507,18 @@ public class LayananKegiatan {
 
     private void simpanDasar(UUID id, List<Dasar> dasar) {
         for (Dasar x : dasar == null ? List.<Dasar>of() : dasar) {
+            if (x.pernyataanId() != null) {
+                db.sql("""
+                        insert into dasar_kegiatan (id, kegiatan_id, jenis, keterangan, pernyataan_id)
+                        select ?, ?, 'renop', coalesce(nullif(btrim(?), ''), p.kode || ' ' || p.teks), p.id
+                        from pernyataan p where p.id = ?""")
+                    .params(Uuid7.baru(), id, x.keterangan(), x.pernyataanId()).update();
+                if (!db.sql("select exists (select 1 from dasar_kegiatan where kegiatan_id = ? and pernyataan_id = ?)")
+                        .params(id, x.pernyataanId()).query(Boolean.class).single()) {
+                    throw new PerubahanDitolak("dasar_renop_tidak_ada", "Butir rencana " + x.pernyataanId() + " tidak ada.");
+                }
+                continue;
+            }
             db.sql("""
                     insert into dasar_kegiatan (id, kegiatan_id, jenis, jenis_luar, keterangan, naskah_masuk_id, keputusan_id)
                     values (?, ?, 'eksternal', ?, ?, ?, ?)""")
