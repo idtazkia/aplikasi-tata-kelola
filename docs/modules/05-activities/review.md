@@ -49,3 +49,15 @@ R4's first response read "tracked to closure" as closing only after someone othe
 > No need for now. It's simple, let's use it for now and see how it goes.
 
 **Changed.** ACT-43: the owner closes a follow-up citing what carried it out; no second person verifies. A follow-up closed in error is reopened with a reason. Modules 9 and 10 can add a verification step if practice shows the need.
+
+## R6. No text reading in the application; an API for agents instead
+
+The design draft checked uploaded files for template placeholders by matching the extracted text against configured patterns, with scanned PDFs exempt (A3).
+
+> I'd say skip it altogether. We don't want to maintain regex pattern for randomly formatted documents. Rather than incorporating pdf text reading in the app, better add API endpoint that can be called by claude code or other AI agent. When we receive pdf, we hand it over to AI agent, let it read the doc, then submit the content and the original via API.
+
+The reference is the product owner's vehicle maintenance application: an agent reads a receipt, resolves ids through lookups, shows its reading for confirmation, then posts the record and uploads the original photo through a token-protected API; it never touches the database, and the workflow is written in the repository for the agent to follow.
+
+**Response.** Patterns catch only the markers someone listed, raise false alarms on ordinary dotted lines, and cannot read a scan; an agent reads a scan as well as a typed document and can say whether it is filled in. What the check was for is kept by another rule: evidence is marked final only with what the document says (date, number, signatories, summary), so someone has read it. This API serves a person's agent, acting as that person with a personal token; the API for other applications remains in the integration phase.
+
+**Changed.** ACT-21 rewritten (no placeholder check); ACT-60 enters the archive through the API instead of a YAML import; ACT-80 to ACT-83 added; design A3 withdrawn.

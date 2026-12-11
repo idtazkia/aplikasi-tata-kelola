@@ -1,6 +1,6 @@
 # Module 5: Activities and evidence — requirements
 
-Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md`: internal documents issued here and signed in Tawqi, documents for the government signed by hand (R1), a recorder role per unit (R2), evidence read by the unit and the participants (R3), follow-ups kept here and tracked to closure (R4) by their owner without verification (R5).
+Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md`: internal documents issued here and signed in Tawqi, documents for the government signed by hand (R1), a recorder role per unit (R2), evidence read by the unit and the participants (R3), follow-ups kept here and tracked to closure (R4) by their owner without verification (R5), recording through an agent instead of reading files in the application (R6).
 
 ## Sources
 
@@ -26,7 +26,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 |---|---|
 | Recorder of a unit (R2): the officials exercising a position in the holding unit or a unit above it, the administrator, and persons granted the recorder role for that unit | Registers the unit's activities, attaches evidence, records follow-ups |
 | Head of the holding unit (the official exercising the unit's head position, Module 1) | Is told when an activity of the unit is overdue; closes or reassigns follow-ups |
-| Administrator of organization data | Maintains activity types and artefact kinds; records on behalf of any unit; imports the archive |
+| Administrator of organization data | Maintains activity types and artefact kinds; records on behalf of any unit; enters the archive through an agent (ACT-60) |
 | Any employee | Reads activity records; reads evidence where named as a participant (R3) |
 | Owner of a follow-up (the official exercising the named position) | Closes the follow-up with what was done |
 | Signers of an internal document (officials, by position) | Sign or reject in Tawqi, in any order |
@@ -65,7 +65,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 ### Evidence
 
 - **ACT-20** A file is stored once, under its SHA-256, in the storage of Module 3; the record keeps the hash, original name, media type, size, who attached it, and when. A file is never replaced: a newer version is a new evidence record that supersedes the earlier one, which stays visible as superseded.
-- **ACT-21** Evidence is `draf` or `final`. A PDF or document file whose text still contains a template placeholder (`<TANGGAL>`, `<Narasi …>`, `[TBD]`, `...`, patterns configured) cannot be marked final; the refusal lists the placeholders found. Photos and recordings are final when attached.
+- **ACT-21** Evidence is `draf` or `final`. A document file is marked final by a person who has read it, and marking it final records what the document says (ACT-82): its date, the number printed on it, who signed it, and a summary. The application does not read the file's text; no placeholder check (R6). Photos and recordings are final when attached.
 - **ACT-22** A numbered document issued or recorded in this application (a decree of Module 4, a number of Module 3 with its signed file) and an incoming document of the agenda (REG-30) are attached by reference, not uploaded again. Their state follows the source: a decree in force or a set number with its signed file is final; a draft or a cancelled number is not.
 - **ACT-23** Evidence belongs to exactly one activity. The same file needed by two activities (a joint report) is attached to each; the hash shows that both are the same file.
 
@@ -90,7 +90,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 
 ### The archive
 
-- **ACT-60** The activities in `kegiatan/` and the records in `mutu/siklus/` are imported once as activities with their files. Each file's state is read, not assumed: the 2024 benchmarking berita acara are imported as `draf`, since they still hold placeholders. A file whose activity cannot be told (a stand-alone report) is imported as an activity of its own, marked as reconstructed from the archive.
+- **ACT-60** The activities in `kegiatan/` and the records in `mutu/siklus/` are entered once through the agent API (ACT-80), by an agent that reads each folder and file and states each file's state and content (R6). The 2024 benchmarking berita acara are entered as `draf`, since they still hold placeholders. A file whose activity cannot be told (a stand-alone report) is entered as an activity of its own, marked as reconstructed from the archive.
 
 ### Internal documents (R1)
 
@@ -101,6 +101,13 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 - **ACT-74** While a document waits, its page shows each signer's status and time, read from Tawqi. Signed by all, it becomes final evidence of the activity, with its number set (REG-20).
 - **ACT-75** A signer's rejection ends the document for all signers: its number is cancelled with the reason and the document returns to draft, as a decree does (DEC-14). A signer leaving office while the document waits (`HOLDER_ENDED`, `TERM_ENDED`) also ends it in Tawqi; the application then re-renders it for the new holder and resubmits it with the same number, and every signer signs again, since signatures already applied are lost. A document waiting for signatures cannot be withdrawn; it ends by signature or rejection.
 - **ACT-76** Revoking a signed internal document (issued in error) revokes it in Tawqi with a reason; it stays attached, marked revoked, and no longer counts as evidence.
+
+### Recording through an agent (R6)
+
+- **ACT-80** Every recording action of this module is also offered as a JSON API: look up units, positions, persons, activity types, and activities; register, correct, and cancel an activity; attach evidence with its original file and its content; mark evidence final; record, close, and reopen follow-ups. The API applies the same rules and refusals as the pages, with the same rule codes.
+- **ACT-81** A request acts as a person, through a personal API token the person creates for themselves, named, with an end date, shown once, stored only as a hash, and revocable at any time. The token carries that person's rights on the day of each request (ACC-10), never more. The audit trail records the person and the token's name. There is no token shared by several people and no token without a person.
+- **ACT-82** Evidence of a document kind carries its content: the date and number printed on it, its signatories as printed, and a summary; it is required to mark the evidence final, through the pages and the API alike. The content is what a reader saw in the file, so a later search finds what the document says without opening it.
+- **ACT-83** The API is described for agents in this repository (`docs/api/`, and an OpenAPI description served by the application): the workflow (read the file, resolve ids by lookup, show the reading to the person and wait for confirmation, then submit the record and upload the original), each endpoint, and a worked example. An agent never writes to the database.
 
 ## Out of scope for this module
 

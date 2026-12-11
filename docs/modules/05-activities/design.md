@@ -1,6 +1,6 @@
 # Module 5: Activities and evidence — design
 
-Status: **draft, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A7**, for the product owner's decision.
+Status: **draft, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A7**, for the product owner's decision; A3 is withdrawn (review R6).
 
 Package `id.ac.tazkia.tatakelola.kegiatan`; migration `V2026.12.11.3__kegiatan.sql` and a second one for the shared signing pipeline (section 6).
 
@@ -49,18 +49,9 @@ Every write of the module checks it against the activity's unit and today.
 - **State of a reference (ACT-22)** is not stored on the row: `status_bukti(bukti)` reads the source (decree `ditetapkan`/`dicatat` and in force; number `ditetapkan` with a file; agenda entry with a file; internal document signed) every time, so a decree revoked next year stops counting without anyone touching the evidence. ACT-53 reads the same function.
 - **The same file twice (ACT-23)** is two rows with one hash; storage holds it once.
 
-### Placeholder check (ACT-21)
+### Content and marking final (ACT-21, ACT-82)
 
-`PemeriksaPlaceholder` extracts text and matches `tatakelola.kegiatan.pola-placeholder` (a list of regular expressions, required, no default; the installation lists `<TANGGAL>`, `<Narasi[^>]*>`, `\[TBD\]`, `\.{3,}`).
-
-| File | Text from |
-|---|---|
-| PDF | PDFBox (`pdfbox` moves from test to compile scope) |
-| DOCX | `word/document.xml` read from the zip, tags stripped; no Office library |
-| Photo, recording | Not checked (ACT-21) |
-| Other types | Refused at upload: `tatakelola.kegiatan.media-diizinkan` lists what is accepted |
-
-**A3. A PDF without a text layer (a scan) may be marked final.** Wet-signed documents arrive as scans (R1); requiring OCR would block every one of them, and a scan is a photograph of a paper someone signed, not a template left unfilled. The page shows "tanpa lapisan teks, tidak diperiksa" beside it, so the reader knows the check did not run.
+`bukti` has `isi_tanggal`, `isi_nomor` (as printed), `isi_penandatangan` (text, as printed), `isi_ringkasan`; a check requires the date and summary when `status = final` and the artefact kind's `berkas` is `dokumen`. A reference to a record of this application (decree, number, agenda entry, internal document) takes its content from that record and has none of its own. The application does not open the file: no PDF library in the main code, no placeholder patterns (R6). `tatakelola.kegiatan.media-diizinkan` lists the media types accepted.
 
 ## 5. Completeness, deadlines, notifications (ACT-30, ACT-31, ACT-41)
 
@@ -133,15 +124,25 @@ A reference is text `kegiatan:<uuid>`, `bukti:<uuid>`, `tindak_lanjut:<uuid>`, `
 
 ## 11. The archive (ACT-60)
 
-A zip of one YAML file and the files it names, as the decree import: per activity the unit, type, title, dates, sources, evidence (file, artefact kind), follow-ups. Each file goes through the placeholder check; one that fails is imported as `draf` and listed in the result, not refused (the import records what exists, ACT-60). Activities with `asal = arsip` and `rekonstruksi = true` when assembled from stand-alone files. One transaction.
+No importer. An agent works through `kegiatan/` and `mutu/siklus/` with the API of section 12, folder by folder, showing its reading to the administrator before each submission. Activities entered this way have `asal = arsip`, and `rekonstruksi = true` when assembled from stand-alone files; the API accepts `asal` and `rekonstruksi` only from the administrator, and with `asal = arsip` takes a start date in the past without a lateness reason, since the archive records what happened before the application.
+
+## 12. The agent API (ACT-80 to ACT-83)
+
+**Paths.** `/api/v1/...`, JSON, one endpoint per page action of this module, calling the same `Layanan*` methods. A refusal answers `422` with `{"aturan": "<rule code>", "pesan": "<message>"}`, a missing field `400`, a record the person may not read `404`. Lookups: `GET /api/v1/unit?cari=`, `/jabatan?cari=`, `/orang?cari=`, `/jenis-kegiatan`, `/kegiatan?unit=&dari=&sampai=&jenis=`. Files: `POST /api/v1/kegiatan/{id}/bukti`, multipart with the original as `berkas` and the record as `data` (JSON).
+
+**Tokens.** `token_api (id, orang_id, nama, hash, dibuat_pada, berakhir, dicabut_pada)`: the secret is 32 random bytes shown once, stored as SHA-256; `berakhir` is required and at most `tatakelola.api.token-maks-hari` days ahead. A separate security chain for `/api/**` reads `Authorization: Bearer`, finds the token by hash, and sets the actor to its person, with `catat_pelaku` recording the token's name; no session and no CSRF, since no cookie is involved. Rights are evaluated per request as for the pages (ACC-10). `/akun/token` lets a person create, list, and revoke their own tokens.
+
+**Description for agents.** `docs/api/kegiatan.md` (workflow, conventions, endpoints, a worked example of entering a berita acara) and `/api/v1/openapi.json`. A test fails when an endpoint is missing from the guide, as `UserManualCoverageTest` does for screenshots.
+
+**Not here.** The API other applications call (SILINCAH sending documents to issue, HRIS reading position holders) has its own authentication per application and is built in the integration phase; it reuses this section's error format.
 
 ## Configuration
 
 | Setting | Meaning |
 |---|---|
-| `tatakelola.kegiatan.pola-placeholder` | Placeholder patterns |
 | `tatakelola.kegiatan.media-diizinkan` | Accepted media types |
 | `tatakelola.kegiatan.jadwal-periksa` | Cron of the daily check; `-` off |
+| `tatakelola.api.token-maks-hari` | Longest validity of a personal API token |
 | `tatakelola.naskah.*`, `tatakelola.tawqi.*` | As Module 4; `tatakelola.tawqi.jenis-dokumen` becomes one value per kind (`keputusan`, `undangan`, …), each granted to the API key |
 
 All required, no defaults.
@@ -160,4 +161,5 @@ All required, no defaults.
 | `/kegiatan/laporan` | Recorders, administrator | ACT-50 |
 | `/kegiatan/jenis` | Administrator | Activity types and artefact kinds |
 | `/akses/perekam` | System administrator | Recorder grants |
-| `/kegiatan/impor` | Administrator | Archive import |
+| `/akun/token` | Anyone signed in | Personal API tokens |
+| `/api/v1/**` | A person's agent, by token | Section 12 |
