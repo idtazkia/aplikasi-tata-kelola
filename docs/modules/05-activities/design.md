@@ -1,6 +1,6 @@
 # Module 5: Activities and evidence — design
 
-Status: **draft, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A7**, for the product owner's decision; A3 is withdrawn (review R6).
+Status: **draft, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A7**: A1, A2, A6, A7 accepted and A4 decided otherwise (review R7), A3 withdrawn (R6), A5 open.
 
 Package `id.ac.tazkia.tatakelola.kegiatan`; migration `V2026.12.11.3__kegiatan.sql` and a second one for the shared signing pipeline (section 6).
 
@@ -57,7 +57,7 @@ Every write of the module checks it against the activity's unit and today.
 
 `kelengkapan_kegiatan` compares the copied required artefacts with the heads of the evidence chains whose `status_bukti` is `final`. It is a SQL function so that lists, reports, and Module 9's lookups use one definition.
 
-**A4. The head of a unit** is the position of the unit that reports (`garis_lapor`) to no position of the same unit; the person exercising it is notified. Module 1 has no "head" flag, and adding one would duplicate what the reporting lines already say. A unit with two such positions notifies both; a unit with none (only possible while being set up) notifies the administrator, and the daily job logs it as an error.
+**The head of a unit (A4, decided in review R7)** is the position recorded as the unit's head on that date (ORG-07d), read through Module 1's interface `KueriOrganisasi.kepalaUnit(unit, tanggal)`; the person exercising it that day (`pelaksana_jabatan`, so a Plt or Plh) is notified. Module 1 gains `kepala_unit (unit_id, jabatan_id, berlaku, perubahan_buka, perubahan_tutup)`, one head per unit per date (exclusion constraint), the position belonging to the unit for the whole period (checked in `periksa_unit`), and a change-set item `tetapkan_kepala_unit` / `akhiri_kepala_unit` on the record-only route of the SOTK. A unit with no head recorded, or a head position nobody exercises, cannot receive the notice: the job logs an error naming the unit and notifies the administrator of the missing head; nobody else receives the overdue notice in the head's place.
 
 A scheduled job (`tatakelola.kegiatan.jadwal-periksa`, cron, `-` turns it off) runs daily:
 

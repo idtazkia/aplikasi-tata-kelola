@@ -25,7 +25,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 | Actor | Does |
 |---|---|
 | Recorder of a unit (R2): the officials exercising a position in the holding unit or a unit above it, the administrator, and persons granted the recorder role for that unit | Registers the unit's activities, attaches evidence, records follow-ups |
-| Head of the holding unit (the official exercising the unit's head position, Module 1) | Is told when an activity of the unit is overdue; closes or reassigns follow-ups |
+| Head of the holding unit (the official exercising the unit's head position, ORG-07d) | Is told when an activity of the unit is overdue |
 | Administrator of organization data | Maintains activity types and artefact kinds; records on behalf of any unit; enters the archive through an agent (ACT-60) |
 | Any employee | Reads activity records; reads evidence where named as a participant (R3) |
 | Owner of a follow-up (the official exercising the named position) | Closes the follow-up with what was done |

@@ -61,3 +61,15 @@ The reference is the product owner's vehicle maintenance application: an agent r
 **Response.** Patterns catch only the markers someone listed, raise false alarms on ordinary dotted lines, and cannot read a scan; an agent reads a scan as well as a typed document and can say whether it is filled in. What the check was for is kept by another rule: evidence is marked final only with what the document says (date, number, signatories, summary), so someone has read it. This API serves a person's agent, acting as that person with a personal token; the API for other applications remains in the integration phase.
 
 **Changed.** ACT-21 rewritten (no placeholder check); ACT-60 enters the archive through the API instead of a YAML import; ACT-80 to ACT-83 added; design A3 withdrawn.
+
+## R7. Design choices: A1, A2, A6, A7 accepted; the head of a unit set explicitly
+
+> A1: yes. A2: yes. A4: explain. A5: explain. A6: yes. A7: ok
+
+A4 proposed deriving the head of a unit from reporting lines: the position of the unit that reports to no position of the same unit. Asked whether the head is needed only for the overdue notice: in this module, yes; the obligations, quality cycle, accreditation, and study program modules will need it too.
+
+> Set explicitly. Derivation can result on different resolution in different time of query
+
+**Response.** A derived head changes whenever a reporting line changes, and a query run before and after the change answers differently for the same date unless the history of every line is replayed. A recorded head is one dated fact, read the same way at any time. Since several modules need it, it belongs to Module 1.
+
+**Changed.** Module 1 requirement ORG-07d added (a dated head position per unit, set by change set); design section 5 reads it; a unit without a head is an error reported to the administrator, not a notice redirected to someone else. The actor row that let the head close or reassign follow-ups is removed: ACT-41 gives that to the owner and the administrator.
