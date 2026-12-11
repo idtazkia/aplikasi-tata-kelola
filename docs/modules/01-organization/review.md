@@ -178,6 +178,8 @@ It also exposes a gap here: Tawqi requires the holder's NIP, and ORG-10 stores n
 
 **Changed.** Q10's decision extended with the target state; Q11 added.
 
+**Follow-up (12 Dec 2026).** Tawqi has since built idempotent appointment, early end, and identifier correction in its admin API, still with a personal token of at most 24 hours. Pushing holders uses that API; configuration goes in Tawqi's provisioning file. Design: [Module 4, tawqi-integration.md](../04-decrees/tawqi-integration.md). Items 1 (application credential) to 4 remain open in Tawqi.
+
 **Lesson.** A late remark ("we can even lock the other UI") can be the most consequential one: it turns two systems that need reconciling into one source and one consumer. Following it through against the real behaviour of the other system produces concrete work for its owner, and a gap in this module's own data.
 
 ## R14. Acting holders are policy; a minimal employee record

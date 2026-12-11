@@ -25,7 +25,48 @@ Activity documents (Module 5: undangan, surat tugas, berita acara, notulen) are 
 6. An application API key for this installation (`TAWQI_KUNCI_API`) allowed to: submit documents (`POST /documents`), read a document and its signed PDF, revoke a document (`POST /documents/{id}/revoke`), and read positions (`GET /positions`, `GET /positions/{code}`).
 7. A webhook to `TAWQI_URL_CALLBACK` (HTTPS, path `/tawqi/webhook`) for the signed, rejected and ended outcomes, signed with a secret shared as `TAWQI_RAHASIA_WEBHOOK`.
 
-Item 2 stays a manual task in Tawqi until the change request of review R13 (Module 1) lets this application push holders to Tawqi. Tawqi appoints a holder only with the appointment decree's PDF and only when the decree names the official's institutional email (`emailNamedInSk`, Tawqi admin API): appointment decrees of positions that sign must print the email of the person appointed.
+Items 1 and 4 to 6 are configuration, set in the provisioning file of the Tawqi deployment repository (see "Go-live provisioning"). Item 2 and item 3 are data owned by this application and pushed through Tawqi's admin API (see "Pushing holders to Tawqi"). Tawqi appoints a holder only with the appointment decree's PDF and only when the decree names the official's institutional email (`emailNamedInSk`): appointment decrees of positions that sign must print the email of the person appointed.
+
+## Pushing holders to Tawqi (Module 1 review R13)
+
+Design decided 12 Dec 2026. Checked against Tawqi `cf86b64`, admin API (`/api/v1/admin`, developer guide "Admin API").
+
+**Split.** Configuration that changes about once a year (document types, positions, which types a position and an API client may sign) is set in Tawqi's provisioning file, kept in version control in the Tawqi deployment repository. This application does not create positions or document types in Tawqi, so it never holds rights over Tawqi's own setup. Who holds a signing position is data from this application's decrees, so this application sends it; nobody enters it again in Tawqi.
+
+**What is sent.** A holding of a position with a Tawqi code (ORG-07c) produces one push job when it takes effect, whether from a decree issued here (Module 4) or a recorded external decree (DEC-40):
+
+| Event here | Tawqi call | Payload |
+|---|---|---|
+| Definitive holder or Plt appointed | `POST /admin/appointments/check`, then `POST /admin/appointments` | `position` (Tawqi code), `email`, `displayName`, `nip`, `nidn`, `skNumber`, `skDate`, `termStart`, `termEnd`, `emailNamedInSk`; `skFile` = the appointment decree's signed PDF |
+| Holding ended early (dismissal, resignation, death, successor before term end) | `POST /admin/holders/{id}/end` | `reason` from the decree or record that ends it |
+| NIP or NIDN corrected on the employee record (ORG-10) while holding a signing position | `POST /admin/holders/{id}/identifiers` | `nip`, `nidn`, `reason` |
+
+A Plh is not sent (review R4). A holding that ends on its own `termEnd` needs no call: Tawqi ends it on that date.
+
+**Rules.**
+- Jobs for one position run in effective-date order, an end before the next appointment: Tawqi refuses overlapping terms.
+- The application stores Tawqi's holder `id` on the holding when the appointment succeeds; ending and correcting use it. A holding with no stored id cannot be ended through the API, and the job says so.
+- A retry is safe: `check` answers `ALREADY_APPOINTED` and `appointments` returns `200` with the existing holder for the same decree file (same SHA-256).
+- A missing required field (`nip`, `termEnd`, the decree PDF, `emailNamedInSk` false) refuses the job here, before any call, naming the field. Nothing is filled in.
+- A refusal from Tawqi (`400`, `409`) leaves the job failed with Tawqi's problem text, listed under **Pemeriksaan Tawqi** beside the mismatches of DEC-51 and logged. The job runs again only after the record here is corrected.
+- Activation stays in Tawqi: the official receives Tawqi's invitation and enrolls the authenticator and key there.
+
+**Credential.** Tawqi's admin token is personal, issued by a Tawqi admin, and valid for at most `tawqi.portal.admin-token-max-hours` (24 hours in Tawqi's defaults). It cannot be a deployment secret of this application. Until Tawqi offers an application credential (R13 item 1), pending jobs are sent from an admin page: the operator pastes a token issued in Tawqi, the application runs every pending job with it and keeps it only for that request. When Tawqi provides an application credential, the same jobs run in the background as soon as a holding takes effect.
+
+**First load at go-live.** The current holders of every signing position are pushed with the same jobs, each with its appointment decree's PDF. Decrees issued before this application exist only as scans, so they are recorded first as imported history (Module 1 review R17). No holder is entered by hand in Tawqi.
+
+**Still requested from Tawqi (R13).** Built in Tawqi since R13: idempotent appointment with the decree file, early end, identifier correction. Not yet built: an application credential that does not expire with a person's session (item 1); acting holders beside the definitive one (item 2); a per-installation lock of Tawqi's signer pages (item 3); an emergency path for Tawqi's admin, reconciled here afterwards (item 4).
+
+## Go-live provisioning
+
+Entries for the provisioning file in the Tawqi deployment repository (`ProvisionFile`), added when this application goes live:
+
+- `documentTypes`: `SK_TATA_KELOLA`, `UNDANGAN_TATA_KELOLA`, `ST_TATA_KELOLA`, `BA_TATA_KELOLA`, `NOTULEN_TATA_KELOLA`, `KALENDER_TATA_KELOLA`, with their names, and the same codes in `tatakelola.tawqi.jenis-dokumen`.
+- `positions`: every position that signs here with its Tawqi code (`ketua`, `ketua.senat`, `waket1`, `waket2`, `kaak`, `kaprodi.si`, `kaprodi.ti`; the Kabag AAK signs the academic calendar (Module 7): STMIK's installation has `kaak`, to be confirmed as this position before go-live), each with the document types it may sign and this application as API client. A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c).
+- `apiClients`: this application's client with the six document types.
+- `admins`: the Tawqi admins who issue the token used for pushing holders.
+
+Then the first load above, then DEC-51 must list no mismatch before the first document is submitted.
 
 ## Required in this application
 

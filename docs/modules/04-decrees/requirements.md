@@ -84,7 +84,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 
 - **DEC-50** A decree is issued with whatever the decision needs, personal data included. Who reads it is chosen for each decree when it is submitted, with no default: all employees, holders of named positions, members of named units, or named persons. The signer and the persons the decree names always read it; the administrator of organization data reads every decree (R3).
 - **DEC-53** The readers of a decree can be widened after it is set, never narrowed; each widening is recorded with its actor and reason. Lists and searches show only decrees the user may read, their existence included (R3).
-- **DEC-51** For each position with a Tawqi code, the application compares today's holder here with `GET /positions` in Tawqi and lists every mismatch, an early end not yet recorded in Tawqi first (Module 1 review R12). Pushing holders to Tawqi waits for the change request of review R13.
+- **DEC-51** For each position with a Tawqi code, the application compares today's holder here with `GET /positions` in Tawqi and lists every mismatch, an early end not yet recorded in Tawqi first (Module 1 review R12). Pushing holders to Tawqi: design in [tawqi-integration.md](tawqi-integration.md) ("Pushing holders to Tawqi"), decided 12 Dec 2026, not built.
 - **DEC-52** Every draft, submission, signing outcome, revocation, and import is in the audit trail with its actor and capacity (ACC-21); webhook calls are recorded with their delivery ID.
 
 ## Out of scope for this module
