@@ -23,11 +23,13 @@ One version in force per plan on a date (exclusion constraint on `berlaku`). Ado
 | Table | Columns |
 |---|---|
 | `aturan_turunan` | `jenis_bawah`, `jenis_atas`, `tingkat` (`sama`: same unit; `induk`: the unit's parent on the plan's date; `lembaga`: the institution's plan). Seeded by the migration from STR-10 |
-| `turunan` | `id`, `pernyataan_id` (lower), `atas_id` (a `pernyataan` row: a specific version of the higher statement), `kontribusi` (text, required), `dikonfirmasi_oleh`, `dikonfirmasi_pada` (set on re-confirmation), `menggantikan_id` (the link it re-confirms) |
+| `turunan` | `id`, `pernyataan_id` (lower), the higher statement by `atas_rencana_id` and `atas_kode`, `versi_dikonfirmasi_id` (the version of the higher plan the link was made or re-confirmed against), `kontribusi` (text, required), `dikonfirmasi_oleh`, `dikonfirmasi_pada` (set on re-confirmation), `menggantikan_id` (the link it re-confirms) |
 
 A trigger refuses a link whose kinds and units do not match a rule (first tier of STR-13); links point only to a higher kind, so no cycle can be stored.
 
-**Re-confirmation (STR-12).** A link points to the version of the higher statement it was made against. When that version is superseded, the link is stale. Whoever maintains the lower plan either re-confirms it, which adds a link to the same code in the new version with `menggantikan_id` and keeps the old row, or drafts a new version of the lower plan. Re-confirmation is the one change to a version in force; it changes no text, only the version pointed to, and is recorded with who and when.
+**Stale links (STR-12).** A link names the higher statement by plan and code, not by row, so a new version of the higher plan does not touch links to statements it left unchanged. A link is stale when, in the higher plan's version in force, the code is gone or its text differs from the version the link was confirmed against. Links inside one plan are copied with the plan's draft and edited there.
+
+**Re-confirmation.** Whoever maintains the lower plan either re-confirms it, which adds a link confirmed against the new version with `menggantikan_id` and keeps the old row, or drafts a new version of the lower plan. Re-confirmation is the one change to a version in force; it changes no text, only the version pointed to, and is recorded with who and when.
 
 ## 3. Indicators, targets, realization (STR-20 to STR-25, STR-46)
 
