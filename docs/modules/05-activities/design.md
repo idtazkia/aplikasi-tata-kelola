@@ -86,7 +86,7 @@ Module 4 built Tawqi submission for decrees with one signer: `pengajuan_tawqi` k
 
 **Templates.** `naskah/{undangan,surat-tugas,berita-acara,notulen}.typ` beside `keputusan.typ`, same letterhead mechanism (`tatakelola.naskah.kop`). Each signature block places `metadata` labelled `<ttd-1>`, `<ttd-2>`, … in signer order; the renderer reads all of them, and every box is sized for the QR code (ACT-72).
 
-**Submitting** follows the decree's `ajukan`: checks for every signer (Tawqi code, someone exercising it, the acting policy, `GET /positions/{code}` activated), then the number from `LayananRegister.alokasi` when the kind is numbered, render, submission row, and the send after commit. The acting policy for activity documents: a Plt signs all; a Plh signs undangan and notulen only (routine, ORG-12d) and is refused for surat tugas and berita acara (`plh_tidak_menandatangani`).
+**Submitting** follows the decree's `ajukan`: checks for every signer (Tawqi code, someone exercising it, the acting policy, `GET /positions/{code}` activated), then the number from `LayananRegister.alokasi` when the kind is numbered, render, submission row, and the send after commit. The acting policy for activity documents: a Plt signs all; a Plh signs none (`plh_tidak_menandatangani`), as for decrees. Tawqi binds a position code to one holder in term and has no acting holder beside the definitive one (Tawqi `8b3372e`), so a Plh could sign only if the Tawqi administrator ended the definitive holder, which rejects all their waiting documents (`HOLDER_ENDED`). The recorder waits for the holder to return or names another signer.
 
 **Outcomes.**
 

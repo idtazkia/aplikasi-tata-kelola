@@ -89,7 +89,7 @@ Activity types and artefact kinds are the ACT-12 list, loaded as an installation
 | TG-43 | Rina and Fajar sign; the webhook arrives | The document is signed; the number is set with the signed file; a final berita acara evidence of TG-10 appears with the document as its content |
 | TG-44 | A second berita acara is submitted; Fajar rejects it with reason "Peserta kurang" | Number cancelled with that reason; the document back to draft for all; Sari's earlier signature not kept |
 | TG-45 | A submitted document whose signer Sari's Plt holding ends before she signs (Tawqi reports `HOLDER_ENDED`); a new Kaprodi SI is appointed | Resubmitted to the new holder with the same number, re-rendered with the new name; every signer asked again |
-| TG-46 | Dewi drafts a surat tugas signed by a Plh of the Ketua; then an undangan signed by the same Plh | Refused: a Plh does not sign a surat tugas; the undangan allowed |
+| TG-46 | Dewi drafts a surat tugas signed by a Plh of the Ketua; then an undangan signed by the same Plh | Both refused at submission, naming the absent Ketua and the date of return: a Plh signs no activity document; no number taken |
 | TG-47 | A document is drafted with signer Sekretaris LPM, which has no Tawqi code | Refused at submission, naming the position |
 | TG-48 | A notulen is issued with two signers | Signed without a number: notulen are not numbered |
 | TG-49 | A signed surat tugas is revoked with reason "Salah nama petugas" | Revoked in Tawqi with that reason; its evidence marked revoked and no longer counted |

@@ -732,7 +732,6 @@ class SkenarioKegiatanTest {
         impor("Plh Ketua", "2027-01-11",
             new ItemPerubahan.CatatKetidakhadiran(h.id("ketua"), h.id("rina"), t("2027-01-20")),
             new ItemPerubahan.Angkat(h.id("ketua"), h.id("budi"), "plh", t("2027-01-20")));
-        TawqiUji.posisi("ketua", "Ketua", "Budi Contoh", "budi@contoh.invalid", true);
         UUID k = layanan.daftarkan(daftar("lpm", "ami", "AMI 2027", "2027-01-15", null));
         Map<String, Object> st = new LinkedHashMap<>();
         st.put("tempat", "Kota Contoh");
@@ -747,8 +746,12 @@ class SkenarioKegiatanTest {
         u.put("waktu", "15 Januari 2027");
         u.put("acara", "Pembukaan AMI");
         UUID n2 = naskah.buatDraf(k, new LayananNaskahKegiatan.Draf("undangan", u, "LPM", "PM", List.of(h.id("ketua"))));
-        assertThat(naskah.ajukan(n2).terkirim()).isTrue();
-        assertThat(dokumenTawqi(n2).alur()).isEqualTo("SINGLE");
+        assertThatThrownBy(() -> naskah.ajukan(n2)).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
+            assertThat(e.getAturan()).isEqualTo("plh_tidak_menandatangani");
+            assertThat(e.getMessage()).contains("Rina Contoh").contains("tidak hadir sampai");
+        });
+        assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
+        assertThat(TawqiUji.dokumen()).isEmpty();
     }
 
     @Test

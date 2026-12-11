@@ -66,8 +66,6 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         "berita_acara", List.of("tempat", "uraian"),
         "notulen", List.of("tempat", "pimpinan", "pembahasan", "keputusan"));
 
-    /** Kinds a Plh may sign (ORG-12d, design section 6): routine documents only. */
-    private static final List<String> PLH_BOLEH = List.of("undangan", "notulen");
 
     private final JdbcClient db;
     private final TransactionTemplate transaksi;
@@ -348,7 +346,8 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         }
         List<LayananPengajuan.Penandatangan> hasil = new ArrayList<>();
         for (UUID j : jabatan) {
-            hasil.add(pengajuan.periksaPenanda(j, t, PLH_BOLEH.contains(naskah), "plh_tidak_menandatangani",
+            // A Plh signs no activity document (design section 6): Tawqi has no acting holder.
+            hasil.add(pengajuan.periksaPenanda(j, t, false, "plh_tidak_menandatangani",
                 naskah.replace('_', ' ')));
         }
         return hasil;

@@ -287,7 +287,7 @@ public class PenjelasPenolakan {
         Map.entry("penanda_pengajuan_urutan_positif", "Urutan penanda tangan dimulai dari 1."),
         Map.entry("pengajuan_pemilik_tunggal", "Pengajuan ke Tawqi milik tepat satu keputusan atau naskah."),
         Map.entry("pengajuan_naskah_putaran_unik", "Putaran pengajuan naskah ini sudah ada."),
-        Map.entry("plh_tidak_menandatangani", "Plh hanya menandatangani undangan dan notulen; naskah ini ditandatangani pejabat definitif atau Plt."),
+        Map.entry("plh_tidak_menandatangani", "Plh tidak menandatangani naskah kegiatan; tunggu pejabat definitif kembali atau pilih penanda tangan lain."),
         Map.entry("peringatan_kegiatan_unik", "Peringatan ini sudah dikirim."),
         Map.entry("peringatan_tl_unik", "Peringatan ini sudah dikirim."),
         Map.entry("peringatan_sasaran", "Peringatan merujuk tepat satu kegiatan atau tindak lanjut."),
