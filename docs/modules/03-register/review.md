@@ -63,3 +63,13 @@ That removes the register managers (design A1), recording a number issued elsewh
 **Changed.** REG-05 and REG-51 restated; REG-41 withdrawn; Q1 and Q4 annotated; design A1 and section 3 withdrawn; TR-20 to TR-22 and TR-31 withdrawn. `docs/05-build-order.md`: the first production deployment is the governance core release, after the integration phase. Code: migration `V2026.12.11.2` drops `pengelola_register` and the `dicatat` origin; the pages *Catat nomor SILINCAH* and *Pemeriksaan* are removed.
 
 **Lesson.** A transition mechanism is tied to the deployment date that made it necessary. R2's rule was right for an early deployment, and it was built before that date was confirmed. When a requirement exists only to bridge a period, record the date it assumes next to it, so that moving the date shows what can be dropped.
+
+## R6. The interface: content in, signed document out, asynchronously
+
+R2 recorded the product owner's leaning toward the second option (send the content, receive the signed document) and left the choice to the integration phase.
+
+> I already told silincah claude session to abort PDF templating feature. Silincah will only send the document content to tata-kelola for letterhead templating and signing process, and receive signed docs in reply. Of course the process must be designed to be async, because signing is not instanteous
+
+**Response.** The leaning becomes the decision. Another application never asks for a bare number: it sends the content, and this application applies the letterhead, allocates the number, renders the PDF, and submits it to Tawqi, as Module 4 does for decrees. Signing waits on an official, so a request cannot be answered with the signed document. It is accepted at once with an identifier, and the outcome (signed PDF with its number, or a rejection with its reason) goes to the sender's callback, with a status endpoint for a sender that missed a callback. The endpoints, authentication, and callback security are designed in the integration phase (`docs/05-build-order.md`).
+
+**Changed.** REG-05 and the actors table state the interface; the build order describes the exchange.

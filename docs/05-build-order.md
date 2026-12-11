@@ -44,9 +44,11 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 Two directions of integration are planned differently:
 
 - **This application as a client** of another application's published API (Tawqi for signing, later SISTER for lecturer data) is built in the module that needs it. The contract is the other application's; Decrees calls Tawqi's API in Module 4.
-- **This application as a provider**: the API it offers to other applications (SILINCAH requesting numbers and reading units and position holders, HRIS, Tawqi, others) is built in one dedicated phase. The phase defines one API structure for all consumers: resource naming, identifiers, authentication between applications, versioning, errors. Built module by module, each endpoint would set its own conventions, and the consumers would face several styles from one system.
+- **This application as a provider**: the API it offers to other applications (SILINCAH sending documents to issue and reading units and position holders, HRIS, Tawqi, others) is built in one dedicated phase. The phase defines one API structure for all consumers: resource naming, identifiers, authentication between applications, versioning, errors. Built module by module, each endpoint would set its own conventions, and the consumers would face several styles from one system.
 
-Until the phase, modules serve their own pages only: the Register allocates numbers through this application's pages; requests from SILINCAH wait for the phase. The phase comes before the release of the governance core, since that release promises numbers requested from SILINCAH.
+Until the phase, modules serve their own pages only: the Register allocates numbers through this application's pages; requests from SILINCAH wait for the phase. The phase comes before the release of the governance core, since that release promises to issue SILINCAH's documents.
+
+**Issuing a document for another application** (Register review R6). The other application sends the document's content: type, issuer, classification, subject, body, attachments, its own reference. This application applies the letterhead, allocates the number, renders the PDF, and submits it to Tawqi. Signing takes as long as the official takes, so the exchange is asynchronous: the request is accepted at once with this application's identifier, and the outcome (signed PDF and number, or rejection with its reason) is delivered later to the sender's callback, with a status endpoint for polling. The other application keeps no letterhead, number format, or PDF template. Decrees already follow this path for their own documents (Module 4), so the phase reuses it.
 
 ## Deployment is not release
 

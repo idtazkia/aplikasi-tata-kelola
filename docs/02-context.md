@@ -41,7 +41,7 @@ flowchart LR
 |---|---|---|---|
 | Google Workspace | out | Login (OpenID Connect) | Before the first deployment |
 | Tawqi | both | Document to sign; signed PDF and signature status | Decrees module (client of Tawqi's API); setup required on both sides: [tawqi-integration.md](modules/04-decrees/tawqi-integration.md) |
-| SILINCAH | both | Document content or number requests in; numbered, signed documents, units, and position holders out. SILINCAH issues no documents of its own after go-live (Register review R5) | Integration phase (this application's API) |
+| SILINCAH | both | Document content in; numbered, signed documents (asynchronously), units, and position holders out. SILINCAH issues no documents of its own after go-live (Register review R5) | Integration phase (this application's API) |
 | HRIS | out | Decrees on employment and positions | When the institution joins HRIS |
 | SISTER / PDDikti | in | Lecturer data and outputs for indicators | Indicators and accreditation |
 | SIAGA | out | Study program proposals and their revisions; the outcome is entered from the permit decree | Study programs module. Submissions are recorded by hand first; the portal has no published API, and the form-filling scripts used for the conversion stay outside this application until reviewed |

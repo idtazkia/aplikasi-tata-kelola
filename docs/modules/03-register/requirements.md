@@ -27,7 +27,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 | Administrator of organization data (R3) | Until documents are issued through the application: allocates a number when a document is set, cancels a number that will not be signed, records the signed file |
 | Issuer (the position or organ that signs) | Named in the number; does not operate the register |
 | Any employee | Looks up a number: which document, which issuer, which date, which status |
-| Other applications (SILINCAH, later HRIS and others) | Request numbers, or send content and receive the numbered, signed document, through the API of the integration phase |
+| Other applications (SILINCAH, later HRIS and others) | Send document content and receive the numbered, signed document asynchronously, through the API of the integration phase (R6) |
 | Decrees module (4) | Allocates a decree's number when the decree is set, with no one allocating by hand; owns what a decree amends or revokes |
 
 ## Glossary
@@ -50,7 +50,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 - **REG-02** A register is identified by document type, issuer, and year. Classification does not select the register: the Ketua's decrees of 2027 form one sequence whatever their classification.
 - **REG-03** Document types, issuer codes, classifications, and which issuers may use which document type are closed lists maintained in the application, with history (from when to when a code is valid). A code that is retired is never reused for another issuer, since old numbers still refer to it.
 - **REG-04** An issuer code points at a position (or, for the Senate, at its unit) in Organization. On the document's date, the application shows who held that position, including a Plh (ORG-12b), and that person is the expected signer.
-- **REG-05** Every register is managed by this application (R2, R5). Other applications obtain numbers from it, or send the content and receive the numbered, signed document (the interface is settled in the integration phase). This application goes live with that interface in place, and SILINCAH issues no documents of its own from then on, so no register has another manager.
+- **REG-05** Every register is managed by this application (R2, R5). Other applications send the content and receive the numbered, signed document asynchronously (R6); they do not request bare numbers. This application goes live with that interface in place, and SILINCAH issues no documents of its own from then on, so no register has another manager.
 
 ### Allocation
 
