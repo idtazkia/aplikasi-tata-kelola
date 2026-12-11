@@ -38,6 +38,14 @@ So this module issues internal documents, which Module 4 already does for decree
 
 > Yes, keep follow-ups here. Some items (e.g. AMI findings) need to be tracked to closure.
 
-**Response.** Tracked to closure means a follow-up is not closed by its owner's word alone. Its closing names what carried it out (ACT-41), and a follow-up of a kind that needs verification (an AMI finding, an assessor's recommendation) is closed only after someone other than its owner confirms that evidence. Who verifies is set by Module 9 for AMI findings and Module 10 for accreditation; this module stores the verification step.
+**Response.** Tracked to closure: a follow-up stays open and listed until it is closed with a reference to what carried it out (ACT-41).
 
 **Changed.** Q4 decided; ACT-43 added. Q5 accepted as proposed.
+
+## R5. No verification step for closing a follow-up
+
+R4's first response read "tracked to closure" as closing only after someone other than the owner verified the evidence, for AMI findings and assessors' recommendations.
+
+> No need for now. It's simple, let's use it for now and see how it goes.
+
+**Changed.** ACT-43: the owner closes a follow-up citing what carried it out; no second person verifies. A follow-up closed in error is reopened with a reason. Modules 9 and 10 can add a verification step if practice shows the need.

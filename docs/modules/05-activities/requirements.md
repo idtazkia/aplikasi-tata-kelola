@@ -1,6 +1,6 @@
 # Module 5: Activities and evidence — requirements
 
-Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md`: internal documents issued here and signed in Tawqi, documents for the government signed by hand (R1), a recorder role per unit (R2), evidence read by the unit and the participants (R3), follow-ups kept here and tracked to closure (R4).
+Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md`: internal documents issued here and signed in Tawqi, documents for the government signed by hand (R1), a recorder role per unit (R2), evidence read by the unit and the participants (R3), follow-ups kept here and tracked to closure (R4) by their owner without verification (R5).
 
 ## Sources
 
@@ -79,7 +79,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 - **ACT-40** A follow-up is recorded on the activity that produced it: what must be done, the owning position (Module 1), and a due date. The owner is whoever exercises that position on a given day, so a follow-up survives a change of holder.
 - **ACT-41** A follow-up is closed by its owner, or by the administrator on their behalf, with a note and a reference to the activity, decree, or controlled-document revision (REG-31) that carried it out. Past its due date and still open, it is reported, and its owner is notified.
 - **ACT-42** AMI findings and accreditation findings are follow-ups with more fields; Modules 9 and 10 extend this record instead of keeping their own (R4).
-- **ACT-43** A follow-up is tracked to closure (R4). Its kind states whether closing needs verification: a follow-up that does (an AMI finding, an assessor's recommendation) moves to `menunggu_verifikasi` when its owner closes it and is closed only when a verifier other than the owner accepts the evidence cited; a rejection reopens it with the reason. The verifier per kind is set by the module that owns the kind (9, 10). Every state change keeps who, when, and why.
+- **ACT-43** A follow-up is tracked to closure (R4): it stays open, and listed, until its owner closes it citing what carried it out (ACT-41). Closing needs no verification by another person (R5). A follow-up closed in error is reopened by its owner or the administrator with a reason. Every state change keeps who, when, and why.
 
 ### Reading and reports
 
@@ -119,5 +119,5 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 | Q1 | ~~Does this module issue the documents of an activity (undangan, surat tugas, berita acara, notulen) from templates and send them to Tawqi, or are they attached as files?~~ | | Decided in review (R1): internal documents issued here and signed in Tawqi, with several signers in any order; documents for the government signed by hand and attached (ACT-70 to ACT-76) |
 | Q2 | ~~Who may register and record a unit's activities?~~ | | Decided in review (R2): the unit's officials and those above it, the administrator, and a recorder role granted per unit |
 | Q3 | ~~Who reads activities and their evidence?~~ | | Decided in review (R3): activity records for every employee; evidence for the unit, the administrator, and participants (ACT-51) |
-| Q4 | ~~Are follow-ups kept here, or in the Quality cycle module?~~ | | Decided in review (R4): here, tracked to closure with verification where the kind needs it (ACT-42, ACT-43) |
+| Q4 | ~~Are follow-ups kept here, or in the Quality cycle module?~~ | | Decided in review (R4, R5): here, tracked to closure by its owner, without verification (ACT-42, ACT-43) |
 | Q5 | ~~Which activity types and artefacts come first?~~ | | Accepted in review (R4) as proposed |
