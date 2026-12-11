@@ -1,0 +1,86 @@
+# Tawqi sandbox pack for TawqiTerpasangIT. The officials are the persons of the fabricated history
+# (src/test/resources/organisasi/sejarah-contoh.yaml): the same emails, since this application
+# checks that Tawqi's holder of a position is the person exercising it here. Invented people and
+# values; the keys, secrets and TOTP seeds are public on purpose and used only by this sandbox.
+seed:
+  document-types:
+    - {code: SK_TATA_KELOLA, name: Keputusan}
+    - {code: UNDANGAN_TATA_KELOLA, name: Undangan}
+    - {code: ST_TATA_KELOLA, name: Surat Tugas}
+    - {code: BA_TATA_KELOLA, name: Berita Acara}
+    - {code: NOTULEN_TATA_KELOLA, name: Notulen}
+
+  signers:
+    - username: ketua
+      type: PERSONAL
+      position: Ketua
+      document-types: [SK_TATA_KELOLA, UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Rina Contoh, M.Kom.", nip: "T-0002", email: rina@contoh.invalid,
+           appointment-sk-number: 001/SK/UJI/IV/2025, appointment-sk-date: 2025-04-01,
+           term-start: 2025-04-01, term-end: 2030-03-31, activated: true, totp-secret: 2GCQ672JIHXDGUN7SNW2L5E7LOG6C7BK}  # gitleaks:allow (sandbox-only seed)
+    - username: wk1
+      type: PERSONAL
+      position: Wakil Ketua I
+      document-types: [UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Budi Contoh, M.Kom.", nip: "T-0003", email: budi@contoh.invalid,
+           appointment-sk-number: 002/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
+           term-start: 2025-02-01, term-end: 2029-01-31, activated: true, totp-secret: SXPUFOSEGXBDNNWWV2AYG4QTUX52BXVO}  # gitleaks:allow (sandbox-only seed)
+    # Sari holds wk2 and, as Plt, kaprodi.si: one authenticator, so the same TOTP seed under both.
+    - username: wk2
+      type: PERSONAL
+      position: Wakil Ketua II
+      document-types: [UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Sari Contoh, M.Kom.", nip: "T-0004", email: sari@contoh.invalid,
+           appointment-sk-number: 003/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
+           term-start: 2025-02-01, term-end: 2029-01-31, activated: true, totp-secret: OFFLNWACKALFUSKQ6RLEHNXDJ2R26LLG}  # gitleaks:allow (sandbox-only seed)
+    - username: kaprodi.si
+      type: PERSONAL
+      position: Koordinator Program Studi Sistem Informasi
+      document-types: [UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Sari Contoh, M.Kom.", nip: "T-0004", email: sari@contoh.invalid,
+           appointment-sk-number: 004/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
+           term-start: 2025-02-01, term-end: 2029-01-31, activated: true, totp-secret: OFFLNWACKALFUSKQ6RLEHNXDJ2R26LLG}  # gitleaks:allow (sandbox-only seed)
+    # Holder has not activated: a submission naming it is refused.
+    - username: kaprodi.ti
+      type: PERSONAL
+      position: Koordinator Program Studi Teknik Informatika
+      document-types: [UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Dedi Contoh, M.Kom.", nip: "T-0005", email: dedi@contoh.invalid,
+           appointment-sk-number: 005/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
+           term-start: 2025-02-01, term-end: 2029-01-31, activated: false}
+    - username: lpm
+      type: PERSONAL
+      position: Kepala Lembaga Penjaminan Mutu
+      document-types: [UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Fajar Contoh, M.Kom.", nip: "T-0013", email: fajar@contoh.invalid,
+           appointment-sk-number: 006/SK/UJI/II/2025, appointment-sk-date: 2025-02-15,
+           term-start: 2025-02-15, term-end: 2029-02-14, activated: true, totp-secret: IS27EG2UH6VIJKFXSDJRJ3GSAYKG6A4Q}  # gitleaks:allow (sandbox-only seed)
+    - username: sekprodi.si
+      type: PERSONAL
+      position: Sekretaris Program Studi Sistem Informasi
+      document-types: [UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      holders:
+        - {display-name: "Lina Contoh, S.Kom.", nip: "T-0006", email: lina@contoh.invalid,
+           appointment-sk-number: 007/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
+           term-start: 2025-02-01, term-end: 2029-01-31, activated: true, totp-secret: 5HWQHR7FA4J26EMGYHI2M45SOGQH7Y5F}  # gitleaks:allow (sandbox-only seed)
+
+  admins: [admin@contoh.invalid]
+  admin-tokens:
+    - email: admin@contoh.invalid
+      label: Uji integrasi tata kelola
+      token: tqa_py_xV2TI-kmdVMfL_L0VXC-VIjRwekSeVyBrv2-cBt0  # gitleaks:allow (sandbox-only, public by design)
+
+  api-clients:
+    - name: tata-kelola-uji
+      document-types: [SK_TATA_KELOLA, UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA]
+      signers: [ketua, wk1, wk2, kaprodi.si, kaprodi.ti, lpm, sekprodi.si]
+      api-key: tq_2_FcC_glNH78PADIJRTqoY9aZWvdwTxBjGNOTegZ7so  # gitleaks:allow (sandbox-only, public by design)
+      webhook-secret: UPlGJsnvhR3xs1BdxO8I8PEWAt4V_2iqczqGlO4ynx4  # gitleaks:allow (sandbox-only, public by design)
+
+  documents: []

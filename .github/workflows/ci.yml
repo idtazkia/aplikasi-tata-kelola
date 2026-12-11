@@ -98,6 +98,57 @@ jobs:
           path: target/playwright-debug/
           if-no-files-found: ignore
 
+  # The signing scenarios against a real Tawqi: the sandbox of its published image, seeded from
+  # docker/tawqi-uji/pack.yml (invented officials, public test keys), signed through its portal.
+  tawqi-integration:
+    name: Integration with Tawqi
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    env:
+      # The Tawqi release these tests are checked against; raised deliberately, never "latest".
+      TAWQI_IMAGE_TAG: 2026.12.11.1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: temurin
+          cache: maven
+
+      - name: Install Playwright browser
+        run: ./mvnw -B -q test-compile exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps chromium"
+
+      - name: Install Typst
+        run: |
+          curl -sSfL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz | tar xJ
+          sudo install typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+
+      # Tawqi routes by Host; the Java client needs the names, Chromium resolves *.localhost itself.
+      - name: Sandbox host names
+        run: echo "127.0.0.1 sign.localhost verify.localhost oidc.localhost" | sudo tee -a /etc/hosts
+
+      - name: Start Tawqi sandbox
+        working-directory: docker/tawqi-uji
+        run: docker compose up -d --wait
+
+      - name: Integration tests
+        run: ./mvnw -B -Ptawqi-terpasang verify
+        timeout-minutes: 20
+
+      - name: Tawqi log
+        if: failure()
+        working-directory: docker/tawqi-uji
+        run: docker compose logs tawqi
+
+      - name: Test results
+        uses: dorny/test-reporter@v3
+        if: always()
+        with:
+          name: Integration with Tawqi
+          path: target/failsafe-reports/*.xml
+          reporter: java-junit
+          fail-on-error: false
+
   # The user manual (docs/manual, rendered with screenshots from this run) on GitHub Pages, from main only.
   publish-manual:
     name: Publish user manual

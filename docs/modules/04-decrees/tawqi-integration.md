@@ -31,6 +31,16 @@ Item 2 stays a manual task in Tawqi until the change request of review R13 (Modu
 
 The Tawqi code of a position can be set only when the position is founded (`DirikanJabatan`); no change-set item sets or corrects it later. Positions founded before the integration, Ketua Senat among them, need a new item, for example `tetapkan_kode_tawqi (jabatan, kode)`, before their decrees can be submitted. Until then the application refuses them with `penerbit_tanpa_kode_tawqi` (TK-03).
 
-## Testing against a real Tawqi in CI
+## Testing against a real Tawqi
 
-Tawqi is adding a sandbox for client CI (artivisi/tawqi#5): the published image seeded on first start from a mounted pack (document types, positions, holders with fixed TOTP secrets, an API client with a fixed key and webhook secret, an admin token), started with PostgreSQL, OpenBao in dev mode and a mock OIDC server by docker compose. A test signs or rejects as each holder through the Tawqi portal with Playwright (OIDC login, TOTP), ends an appointment through Tawqi's admin API to produce `HOLDER_ENDED`, and resets with `compose down -v`. Until it is published, CI runs on `TawqiUji`, which models the same contract: per-signer status, `ANY_ORDER`, one rejection ending the document, webhooks only on final outcomes.
+`TawqiTerpasangIT` runs the signing scenarios against the sandbox of Tawqi's published image (Tawqi developer guide, "Sandbox for client CI"; release pinned in CI as `TAWQI_IMAGE_TAG`). `docker/tawqi-uji/compose.yml` is Tawqi's compose file with this application's email domain; `docker/tawqi-uji/pack.yml` seeds the officials of the fabricated history with the same emails, the five document types, an API client and an admin token. Keys, secrets and TOTP seeds there are public on purpose and valid only in the sandbox.
+
+```bash
+cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.11.1 docker compose up -d --wait
+./mvnw -B -Ptawqi-terpasang verify          # only the *IT classes
+docker compose down -v                       # reset; the pack is loaded again on the next up
+```
+
+Officials sign and reject in Tawqi's portal through Playwright, with the code computed from their seed (one code per official per 30-second step); ending a holding goes through Tawqi's admin API. Tawqi's webhook reaches the application at `host.docker.internal`. CI runs this as its own job (`Integration with Tawqi`); the default build keeps the in-process stand-in `TawqiUji`, and these tests check that it behaves as Tawqi does.
+
+The image is published for `linux/amd64` only: on an arm64 machine, pull it with `docker pull --platform linux/amd64 ghcr.io/artivisi/tawqi:<tag>` before `compose up`.

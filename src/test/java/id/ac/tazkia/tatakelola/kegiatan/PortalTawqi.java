@@ -1,0 +1,203 @@
+package id.ac.tazkia.tatakelola.kegiatan;
+
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.WaitForSelectorState;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.ByteBuffer;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Acts as an official in the Tawqi sandbox (Tawqi developer guide, "Sandbox for client CI"):
+ * signs or rejects through the portal with the authenticator code computed from the holder's
+ * seed in docker/tawqi-uji/pack.yml, and ends a holding through the admin API. Each official
+ * signs in a browser context of their own.
+ */
+final class PortalTawqi implements AutoCloseable {
+
+    static final String PORTAL = "http://sign.localhost:8080";
+    static final String API = PORTAL + "/api/v1";
+    static final String KUNCI_API = "tq_2_FcC_glNH78PADIJRTqoY9aZWvdwTxBjGNOTegZ7so";  // gitleaks:allow (sandbox-only, public by design)
+    static final String RAHASIA_WEBHOOK = "UPlGJsnvhR3xs1BdxO8I8PEWAt4V_2iqczqGlO4ynx4";  // gitleaks:allow (sandbox-only, public by design)
+    static final String TOKEN_ADMIN = "tqa_py_xV2TI-kmdVMfL_L0VXC-VIjRwekSeVyBrv2-cBt0";  // gitleaks:allow (sandbox-only, public by design)
+
+    /** The officials of the pack: email to TOTP seed (base32). */
+    static final Map<String, String> BENIH = Map.of(
+        "rina@contoh.invalid", "2GCQ672JIHXDGUN7SNW2L5E7LOG6C7BK",  // gitleaks:allow
+        "budi@contoh.invalid", "SXPUFOSEGXBDNNWWV2AYG4QTUX52BXVO",  // gitleaks:allow
+        "sari@contoh.invalid", "OFFLNWACKALFUSKQ6RLEHNXDJ2R26LLG",  // gitleaks:allow
+        "fajar@contoh.invalid", "IS27EG2UH6VIJKFXSDJRJ3GSAYKG6A4Q",  // gitleaks:allow
+        "lina@contoh.invalid", "5HWQHR7FA4J26EMGYHI2M45SOGQH7Y5F");  // gitleaks:allow
+
+    /** The last time step used per official: Tawqi accepts a code once, and only for a later step. */
+    private static final Map<String, Long> LANGKAH_TERAKHIR = new ConcurrentHashMap<>();
+
+    private final Playwright playwright = Playwright.create();
+    private final Browser browser = playwright.chromium().launch();
+
+    /** Signs as the official, in their own session. */
+    void tandatangani(String dokumenId, String email) {
+        try (BrowserContext c = browser.newContext()) {
+            Page p = buka(c, dokumenId, email);
+            p.locator("[data-tawqi=sign-confirm]").check();
+            p.locator("[data-tawqi=sign-code]").fill(kode(email));
+            p.locator("[data-tawqi=sign-submit]").click();
+            tunggu(p, "signed");
+        }
+    }
+
+    void tolak(String dokumenId, String email, String alasan) {
+        try (BrowserContext c = browser.newContext()) {
+            Page p = buka(c, dokumenId, email);
+            p.locator("[data-tawqi=reject-reason]").fill(alasan);
+            p.locator("[data-tawqi=reject-submit]").click();
+            tunggu(p, "rejected");
+        }
+    }
+
+    private static Page buka(BrowserContext c, String dokumenId, String email) {
+        Page p = c.newPage();
+        p.navigate(PORTAL + "/dokumen/" + dokumenId);
+        p.locator("[data-tawqi=login]").click();
+        p.locator("input[name=username]").fill(email);
+        p.locator("textarea[name=claims]").fill("{\"email\":\"" + email + "\",\"email_verified\":true}");
+        p.locator("input[type=submit]").click();
+        p.waitForURL("**/dokumen/" + dokumenId);
+        return p;
+    }
+
+    private static void tunggu(Page p, String status) {
+        try {
+            p.locator("[data-status=" + status + "]").waitFor(new com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(WaitForSelectorState.VISIBLE));
+        } catch (RuntimeException e) {
+            String galat = p.locator("[data-error]").count() > 0 ? p.locator("[data-error]").first().getAttribute("data-error")
+                : "tanpa data-error";
+            throw new IllegalStateException("Tawqi tidak mencatat " + status + " (" + galat + ") di " + p.url(), e);
+        }
+    }
+
+    /**
+     * The code for the official's next usable step: the current step, or the next one when the
+     * current was already used (Tawqi accepts one step either way), waiting when both were.
+     */
+    static String kode(String email) {
+        String benih = BENIH.get(email);
+        if (benih == null) {
+            throw new IllegalArgumentException("Tidak ada benih TOTP untuk " + email + " di pack.yml");
+        }
+        long sekarang = Instant.now().getEpochSecond() / 30;
+        long langkah = Math.max(sekarang, LANGKAH_TERAKHIR.getOrDefault(email, Long.MIN_VALUE) + 1);
+        if (langkah > sekarang + 1) {
+            tidur((langkah - 1) * 30_000 - Instant.now().toEpochMilli() + 1_000);
+        }
+        LANGKAH_TERAKHIR.put(email, langkah);
+        return totp(base32(benih), langkah);
+    }
+
+    /** RFC 6238: HMAC-SHA1, 6 digits. */
+    static String totp(byte[] kunci, long langkah) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA1");
+            mac.init(new SecretKeySpec(kunci, "HmacSHA1"));
+            byte[] h = mac.doFinal(ByteBuffer.allocate(8).putLong(langkah).array());
+            int o = h[h.length - 1] & 0x0f;
+            int bin = ((h[o] & 0x7f) << 24) | ((h[o + 1] & 0xff) << 16) | ((h[o + 2] & 0xff) << 8) | (h[o + 3] & 0xff);
+            return String.format(Locale.ROOT, "%06d", bin % 1_000_000);
+        } catch (java.security.GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static byte[] base32(String s) {
+        String abjad = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        int buffer = 0;
+        int bit = 0;
+        for (char ch : s.replace("=", "").toUpperCase(Locale.ROOT).toCharArray()) {
+            int v = abjad.indexOf(ch);
+            if (v < 0) {
+                throw new IllegalArgumentException("Bukan base32: " + ch);
+            }
+            buffer = (buffer << 5) | v;
+            bit += 5;
+            if (bit >= 8) {
+                o.write((buffer >> (bit - 8)) & 0xff);
+                bit -= 8;
+            }
+        }
+        return o.toByteArray();
+    }
+
+    /** Ends the current holding of a position through the admin API, as an early end of term. */
+    static void akhiriPemegang(String kodeJabatan, String alasan) {
+        JsonNode posisi = JsonMapper.builder().build().readTree(kirim("GET", "/admin/positions", null));
+        for (JsonNode p : posisi) {
+            if (kodeJabatan.equals(teks(p, "username", "code"))) {
+                JsonNode pemegang = p.has("holder") ? p.get("holder") : p.get("holders").get(0);
+                kirim("POST", "/admin/holders/" + pemegang.get("id").asString() + "/end",
+                    "{\"reason\":\"" + alasan + "\"}");
+                return;
+            }
+        }
+        throw new IllegalStateException("Jabatan " + kodeJabatan + " tidak ada di /admin/positions: " + posisi);
+    }
+
+    private static String teks(JsonNode n, String... nama) {
+        for (String x : nama) {
+            if (n.hasNonNull(x)) {
+                return n.get(x).asString();
+            }
+        }
+        return null;
+    }
+
+    private static String kirim(String metode, String jalur, String isi) {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(API + jalur))
+            .header("Authorization", "Bearer " + TOKEN_ADMIN);
+        if (isi == null) {
+            b.method(metode, HttpRequest.BodyPublishers.noBody());
+        } else {
+            b.header("Content-Type", "application/json").method(metode, HttpRequest.BodyPublishers.ofString(isi));
+        }
+        try {
+            HttpResponse<String> r = HttpClient.newHttpClient().send(b.build(), HttpResponse.BodyHandlers.ofString());
+            if (r.statusCode() / 100 != 2) {
+                throw new IllegalStateException(metode + " " + jalur + " -> " + r.statusCode() + ": " + r.body());
+            }
+            return r.body();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void tidur(long ms) {
+        try {
+            Thread.sleep(Math.max(0, ms));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
+    public void close() {
+        browser.close();
+        playwright.close();
+    }
+}
