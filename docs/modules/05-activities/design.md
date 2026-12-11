@@ -164,3 +164,10 @@ All required, no defaults.
 | `/akses/perekam` | System administrator | Recorder grants |
 | `/akun/token` | Anyone signed in | Personal API tokens |
 | `/api/v1/**` | A person's agent, by token | Section 12 |
+
+## Changes made with Module 7 (11 Dec 2026)
+
+- **Date an evidence turned final**: `bukti.final_tanggal`, written by the application from its clock when the evidence becomes final; the date an activity became complete is derived from it (`tanggal_lengkap_kegiatan`, Module 7 design A4).
+- **The person in charge records the activity**, as a recorder of its unit does (`bolehCatatKegiatan`): an obligation's owner may sit outside the unit holding its planned activity.
+- **System registration**: `daftarkanSistem` and `jadwalUlangSistem`, for the scheduler's account only, register and move an obligation's planned activity.
+- **Templates owned by other modules**: the interface `IsiNaskah` adds a template's own draft checks, display fields, and what follows its signature; the academic calendar (`kalender_akademik`) is the first.

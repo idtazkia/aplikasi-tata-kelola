@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kalender akademik dan hari libur</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Kalender akademik dan hari libur</h1>
+    <h2>Kalender akademik</h2>
+    <p class="keterangan">Disusun pembawa fungsi penyusunan kalender akademik dalam kegiatan kewajibannya dan berlaku sejak ditandatangani.</p>
+    <p th:if="${kalender.isEmpty()}">Belum ada kalender akademik.</p>
+    <th:block th:each="k : ${kalender}">
+        <h3 th:text="|Tahun akademik ${k.tahunAkademik()}, berlaku sejak ${@tgl.hari(k.berlakuSejak())}|"></h3>
+        <p><a th:href="@{/kegiatan/{id}(id=${k.kegiatanId()})}">Kegiatan dan naskahnya</a></p>
+        <table th:aria-label="|Kalender ${k.tahunAkademik()}|">
+            <thead><tr><th>Semester</th><th>Acuan</th><th>Tanggal</th></tr></thead>
+            <tbody>
+            <th:block th:each="s : ${k.tanggal()}">
+                <tr th:each="a : ${s.value}">
+                    <td th:text="${s.key}"></td>
+                    <td th:text="${@label.acuanAkademik(a.key)}"></td>
+                    <td th:text="${@tgl.hari(a.value)}"></td>
+                </tr>
+            </th:block>
+            </tbody>
+        </table>
+    </th:block>
+    <h2>Hari libur</h2>
+    <p class="keterangan">Tenggat dalam hari kerja hanya dihitung untuk tahun yang hari liburnya sudah ditetapkan.</p>
+    <th:block th:each="y : ${tahun}">
+        <h3 th:text="|${y.tahun()} (${y.dasar()})|"></h3>
+        <ul><li th:each="h : ${y.hari()}" th:text="|${@tgl.hari(h.tanggal())}: ${h.keterangan()}|"></li></ul>
+    </th:block>
+    <th:block th:if="${pengguna.boleh('admin_organisasi')}">
+        <h3>Tetapkan hari libur satu tahun</h3>
+        <form method="post" th:action="@{/kewajiban/libur}">
+            <label for="tahun">Tahun</label>
+            <input id="tahun" type="number" name="tahun">
+            <label for="dasar">Dasar (keputusan bersama menteri, keputusan Ketua)</label>
+            <input id="dasar" type="text" name="dasar">
+            <label for="daftarLibur">Satu baris per hari: TTTT-BB-HH keterangan</label>
+            <textarea id="daftarLibur" name="daftar" rows="10"></textarea>
+            <div class="aksi"><button type="submit" class="tombol">Tetapkan</button></div>
+        </form>
+    </th:block>
+</div>
+</body>
+</html>

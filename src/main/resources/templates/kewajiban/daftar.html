@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kewajiban</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Kewajiban</h1>
+    <p th:if="${pengelola}" class="aksi"><a class="tombol" th:href="@{/kewajiban/baru}">Tambah kewajiban</a></p>
+    <form method="get" th:action="@{/kewajiban}">
+        <label for="tanggal">Pada tanggal</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Belum ada kewajiban pada tanggal ini.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Kewajiban">
+        <thead><tr><th>Kewajiban</th><th>Sumber</th><th>Pemilik</th><th>Berlaku untuk</th><th>Jadwal</th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${daftar}">
+            <td><a th:href="@{/kewajiban/v/{kode}(kode=${k.kode()})}" th:text="${k.judul()}"></a></td>
+            <td th:text="${k.sumber()}"></td>
+            <td th:text="${k.pemilik()}"></td>
+            <td th:text="${k.cakupan()}"></td>
+            <td th:text="${k.jadwal()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

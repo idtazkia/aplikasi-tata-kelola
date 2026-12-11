@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah kewajiban</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Tambah kewajiban</h1>
+    <p class="keterangan">Hanya tugas yang berulang. Sasaran yang diukur (persentase, jumlah) dicatat pada modul indikator.</p>
+    <form method="post" th:action="@{/kewajiban/baru}">
+        <th:block th:replace="~{kewajiban/form :: medan(null)}"></th:block>
+        <label for="mulai">Berlaku sejak</label>
+        <input id="mulai" type="date" name="mulai">
+        <div class="aksi"><button type="submit" class="tombol">Tambah kewajiban</button></div>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kewajiban</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${riwayat.getLast().judul()}"></h1>
+    <h2>Versi</h2>
+    <table aria-label="Versi kewajiban">
+        <thead><tr><th>Berlaku</th><th>Sumber</th><th>Pemilik</th><th>Berlaku untuk</th><th>Jadwal</th><th>Didaftarkan / diingatkan</th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${riwayat}">
+            <td th:text="|${@tgl.hari(k.mulai())} s.d. ${k.sampai() == null ? 'sekarang' : @tgl.hari(k.sampai().minusDays(1))}${k.alasanTutup() == null ? '' : ' (ditutup: ' + k.alasanTutup() + ')'}|"></td>
+            <td th:text="${k.sumber()}"></td>
+            <td th:text="${k.pemilik()}"></td>
+            <td th:text="${k.cakupan()}"></td>
+            <td th:text="${k.jadwal()}"></td>
+            <td th:text="|${k.hariSebelum()} / ${k.hariIngat()} hari sebelum|"></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2>Jatuh tempo</h2>
+    <p th:if="${jatuhTempo.isEmpty()}">Belum ada jatuh tempo.</p>
+    <table th:unless="${jatuhTempo.isEmpty()}" aria-label="Jatuh tempo">
+        <thead><tr><th>Periode</th><th>Unit</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="j : ${jatuhTempo}">
+            <td><a th:href="@{/kewajiban/jatuh-tempo/{id}(id=${j.id()})}" th:text="${j.periode()}"></a></td>
+            <td th:text="${j.unit()}"></td>
+            <td th:text="${@tgl.hari(j.tanggal())}"></td>
+            <td><span class="status" th:classappend="${j.status()}" th:text="${@label.statusJatuhTempo(j.status())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+    <th:block th:if="${pengelola}">
+        <h2>Ubah mulai tanggal</h2>
+        <form method="post" th:action="@{/kewajiban/v/{kode}/ubah(kode=${kode})}">
+            <th:block th:replace="~{kewajiban/form :: medan(${isian})}"></th:block>
+            <label for="mulai">Berlaku sejak</label>
+            <input id="mulai" type="date" name="mulai">
+            <div class="aksi"><button type="submit" class="tombol">Simpan versi baru</button></div>
+        </form>
+        <h2>Tutup kewajiban</h2>
+        <form method="post" th:action="@{/kewajiban/v/{kode}/tutup(kode=${kode})}">
+            <label for="tanggalTutup">Tidak berlaku sejak</label>
+            <input id="tanggalTutup" type="date" name="tanggal">
+            <label for="alasanTutup">Alasan</label>
+            <input id="alasanTutup" type="text" name="alasan">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tutup kewajiban</button></div>
+        </form>
+    </th:block>
+</div>
+</body>
+</html>

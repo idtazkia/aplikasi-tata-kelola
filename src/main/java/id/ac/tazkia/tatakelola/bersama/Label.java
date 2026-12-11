@@ -144,6 +144,14 @@ public class Label {
         return dari(STATUS_PENANDA, kode, "status penanda tangan");
     }
 
+    static final Map<String, String> STATUS_JATUH_TEMPO = Map.of(
+        "menunggu", "Menunggu", "berjalan", "Berjalan", "terpenuhi", "Terpenuhi", "terlambat", "Terpenuhi terlambat",
+        "terlewat", "Terlewat", "ditutup", "Ditutup");
+
+    static final Map<String, String> ACUAN_AKADEMIK = Map.of(
+        "mulai_semester", "awal semester", "mulai_kuliah", "awal perkuliahan", "uts", "ujian tengah semester",
+        "uas", "ujian akhir semester", "akhir_semester", "akhir semester");
+
     static final Map<String, String> TAHAP_PRODI = Map.of(
         "usulan", "Usulan",
         "diajukan", "Diajukan",
@@ -159,6 +167,14 @@ public class Label {
 
     public String asalProdi(String kode) {
         return dari(ASAL_PRODI, kode, "asal program studi");
+    }
+
+    public String statusJatuhTempo(String kode) {
+        return dari(STATUS_JATUH_TEMPO, kode, "status jatuh tempo");
+    }
+
+    public String acuanAkademik(String kode) {
+        return dari(ACUAN_AKADEMIK, kode, "acuan kalender akademik");
     }
 
     public String tahapProdi(String kode) {

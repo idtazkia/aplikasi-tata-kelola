@@ -122,7 +122,7 @@ class NaskahKegiatanController {
         model.addAttribute("kegiatan", ringkas(n.kegiatanId()));
         model.addAttribute("form", form(n));
         model.addAttribute("naskah", n.naskah());
-        model.addAttribute("perekam", kueri.bolehCatat(ringkas(n.kegiatanId()).unitId(), pengguna.akunId(),
+        model.addAttribute("perekam", kueri.bolehCatatKegiatan(n.kegiatanId(), pengguna.akunId(),
             LocalDate.now(jam)));
         if (!n.status().equals("draf")) {
             model.addAttribute("progres", layanan.progres(id));

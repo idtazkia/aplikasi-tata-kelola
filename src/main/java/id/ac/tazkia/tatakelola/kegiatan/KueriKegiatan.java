@@ -106,6 +106,15 @@ public class KueriKegiatan {
                 from akun a where a.id = ?""").params(unit, tanggal, akun).query(Boolean.class).single();
     }
 
+    /** A recorder of the activity's unit, or the activity's person in charge (Module 7 design section 4). */
+    public boolean bolehCatatKegiatan(UUID kegiatan, UUID akun, LocalDate tanggal) {
+        return db.sql("""
+                select a.instalasi or (a.orang_id is not null and (k.penanggung_jawab = a.orang_id
+                                                                   or boleh_catat_kegiatan(k.unit_id, a.orang_id, ?)))
+                from akun a, kegiatan k where a.id = ? and k.id = ?""").params(tanggal, akun, kegiatan)
+            .query(Boolean.class).single();
+    }
+
     public boolean bolehBacaBukti(UUID kegiatan, UUID akun, LocalDate tanggal) {
         return db.sql("""
                 select a.instalasi or (a.orang_id is not null and boleh_baca_bukti(?, a.orang_id, ?))
@@ -309,6 +318,16 @@ public class KueriKegiatan {
                     select d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul,
                            'rev ' || coalesce((select max(r.rev)::text from revisi_dokumen r where r.dokumen_id = d.id), '-')
                     from dokumen_terkendali d where d.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "prodi" -> db.sql("""
+                    select n.nama, tahap_pada(p.id, ?)
+                    from program_studi p join nama_program n on n.program_id = p.id
+                    where p.id = ? order by lower(n.berlaku) desc limit 1""").params(t, b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "kewajiban" -> db.sql("""
+                    select w.judul || ' ' || j.periode || ' (' || (select nama from nama_unit_pada(j.unit_id, j.tanggal)) || ')',
+                           status_jatuh_tempo(j.id, ?)
+                    from jatuh_tempo j join kewajiban w on w.id = j.kewajiban_id where j.id = ?""").params(t, b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };

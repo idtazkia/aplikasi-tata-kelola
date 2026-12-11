@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Laporan kewajiban</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Laporan kewajiban</h1>
+    <p class="keterangan">Jatuh tempo pada rentang ini, per kewajiban dan unit: bukti bahwa siklus berjalan setiap periode.</p>
+    <form method="get" th:action="@{/kewajiban/laporan}">
+        <label for="dari">Dari tanggal</label>
+        <input id="dari" type="date" name="dari" th:value="${dari}">
+        <label for="sampai">Sampai tanggal</label>
+        <input id="sampai" type="date" name="sampai" th:value="${sampai}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <th:block th:if="${baris}">
+        <p th:if="${baris.isEmpty()}">Tidak ada jatuh tempo pada rentang ini.</p>
+        <table th:unless="${baris.isEmpty()}" aria-label="Laporan kewajiban">
+            <thead><tr><th>Kewajiban</th><th>Unit</th><th>Tepat waktu</th><th>Terlambat</th><th>Terlewat</th><th>Ditutup</th><th>Berjalan</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${baris}">
+                <td><a th:href="@{/kewajiban/v/{kode}(kode=${b.kode()})}" th:text="${b.judul()}"></a></td>
+                <td th:text="${b.unit()}"></td>
+                <td th:text="${b.terpenuhi()}"></td>
+                <td th:text="${b.terlambat()}"></td>
+                <td th:text="${b.terlewat()}"></td>
+                <td th:text="${b.ditutup()}"></td>
+                <td th:text="${b.berjalan()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kewajiban saya</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Kewajiban saya</h1>
+    <p class="keterangan">Jatuh tempo yang Anda miliki hari ini lewat jabatan, fungsi, atau kepemimpinan unit: yang belum selesai, dan yang selesai dalam 90 hari terakhir.</p>
+    <p th:if="${daftar.isEmpty()}">Tidak ada jatuh tempo yang Anda miliki.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Kewajiban saya">
+        <thead><tr><th>Jatuh tempo</th><th>Kewajiban</th><th>Periode</th><th>Unit</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="j : ${daftar}">
+            <td th:text="${@tgl.hari(j.tanggal())}"></td>
+            <td><a th:href="@{/kewajiban/jatuh-tempo/{id}(id=${j.id()})}" th:text="${j.judul()}"></a></td>
+            <td th:text="${j.periode()}"></td>
+            <td th:text="${j.unit()}"></td>
+            <td><span class="status" th:classappend="${j.status()}" th:text="${@label.statusJatuhTempo(j.status())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -14,6 +14,7 @@ public final class Rujukan {
         "kegiatan", "/kegiatan/",
         "naskah", "/kegiatan/naskah/",
         "prodi", "/prodi/",
+        "kewajiban", "/kewajiban/jatuh-tempo/",
         "bukti", "/kegiatan/bukti/",
         "tindak_lanjut", "/tindak-lanjut/",
         "keputusan", "/keputusan/",

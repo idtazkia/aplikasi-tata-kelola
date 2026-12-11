@@ -58,3 +58,5 @@ tatakelola:
   prodi:
     pengingat-bulan: [18, 12, 6]
     jadwal-periksa: "0 30 6 * * *"
+  kewajiban:
+    jadwal-periksa: "0 0 7 * * *"

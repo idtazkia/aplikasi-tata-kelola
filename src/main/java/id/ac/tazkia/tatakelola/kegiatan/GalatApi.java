@@ -22,7 +22,8 @@ import tools.jackson.core.JacksonException;
  */
 // Ahead of Spring's problem-details handler, which would answer 400 in its own format.
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {ApiKegiatanController.class, id.ac.tazkia.tatakelola.prodi.ApiProdiController.class})
+@RestControllerAdvice(assignableTypes = {ApiKegiatanController.class, id.ac.tazkia.tatakelola.prodi.ApiProdiController.class,
+    id.ac.tazkia.tatakelola.kewajiban.ApiKewajibanController.class})
 class GalatApi {
 
     private static final Logger LOG = LoggerFactory.getLogger(GalatApi.class);

@@ -94,11 +94,61 @@ public class LayananKegiatan {
         });
     }
 
+    /**
+     * Registers an activity for an application account (Module 7 OBL-23): the daily job of
+     * obligations registers the planned activity of an occurrence; no person stands behind it.
+     */
+    public UUID daftarkanSistem(Daftar d) {
+        return jalankan(() -> {
+            boolean sistem = db.sql("select sistem is not null from akun where id = ?").param(Pelaku.wajib())
+                .query(Boolean.class).single();
+            if (!sistem) {
+                throw new PerubahanDitolak("bukan_akun_sistem", "Kegiatan terjadwal hanya didaftarkan akun sistem.");
+            }
+            periksaDaftar(d);
+            UUID id = Uuid7.baru();
+            db.sql("""
+                    insert into kegiatan (id, unit_id, jenis, judul, mulai, selesai, tempat, moda, uraian, penanggung_jawab,
+                        didaftarkan_tanggal, alasan_terlambat, asal, rekonstruksi)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+                .params(id, d.unitId(), d.jenis(), d.judul().strip(), d.mulai(), d.selesai(), d.tempat().strip(), d.moda(),
+                    kosong(d.uraian()), d.penanggungJawab(), hariIni(), kosong(d.alasanTerlambat()), d.asal(),
+                    d.rekonstruksi())
+                .update();
+            salinArtefak(id, d.jenis(), d.mulai());
+            simpanPeserta(id, d.peserta());
+            simpanDasar(id, d.dasar());
+            jejak.catat("daftarkan_kegiatan", "sistem", "kegiatan", id,
+                "Mendaftarkan kegiatan terjadwal " + d.judul().strip() + " (" + d.jenis() + ", " + d.mulai() + ")");
+            return id;
+        });
+    }
+
+    /**
+     * Moves a planned activity of an obligation to its recomputed due date (Module 7 design section
+     * 4), by the daily job. Not earlier than its registration: the activity then keeps its date.
+     */
+    public void jadwalUlangSistem(UUID id, LocalDate tanggal) {
+        jalankan(() -> {
+            boolean sistem = db.sql("select sistem is not null from akun where id = ?").param(Pelaku.wajib())
+                .query(Boolean.class).single();
+            if (!sistem) {
+                throw new PerubahanDitolak("bukan_akun_sistem", "Kegiatan terjadwal hanya dipindah akun sistem.");
+            }
+            int n = db.sql("update kegiatan set mulai = ?, selesai = ? where id = ? and didaftarkan_tanggal <= ?")
+                .params(tanggal, tanggal, id, tanggal).update();
+            if (n == 1) {
+                jejak.catat("jadwal_ulang_kegiatan", "sistem", "kegiatan", id, "Kegiatan terjadwal dipindah ke " + tanggal);
+            }
+            return null;
+        });
+    }
+
     /** Edits a planned activity (ACT-05): every field, the participants and the sources. */
     public void ubah(UUID id, Daftar d) {
         jalankan(() -> {
             Baris k = baris(id);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             wajibDirencanakan(k);
             wajibPerekam(d.unitId());
             periksaDaftar(d);
@@ -133,7 +183,7 @@ public class LayananKegiatan {
     public void koreksi(UUID id, String kolom, String baru, String alasan) {
         jalankan(() -> {
             Baris k = baris(id);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             wajib(alasan, "koreksi_alasan_wajib", "Alasan koreksi wajib diisi.");
             if (!k.dibatalkan() && k.mulai().isAfter(hariIni())) {
                 throw new PerubahanDitolak("kegiatan_belum_mulai",
@@ -171,7 +221,7 @@ public class LayananKegiatan {
     public void batalkan(UUID id, String alasan) {
         jalankan(() -> {
             Baris k = baris(id);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             wajib(alasan, "batal_alasan_wajib", "Alasan pembatalan wajib diisi.");
             if (k.dibatalkan()) {
                 throw new PerubahanDitolak("kegiatan_sudah_batal", "Kegiatan ini sudah dibatalkan.");
@@ -188,7 +238,7 @@ public class LayananKegiatan {
     public void tambahArtefak(UUID id, String jenisArtefak) {
         jalankan(() -> {
             Baris k = baris(id);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             db.sql("insert into artefak_kegiatan (kegiatan_id, jenis_artefak, wajib) values (?, ?, false)")
                 .params(id, jenisArtefak).update();
             jejak.catat("tambah_artefak", kapasitas(), "kegiatan", id, "Menambah artefak " + jenisArtefak + " pada " + k.judul());
@@ -213,17 +263,18 @@ public class LayananKegiatan {
         String hash = penyimpanan.simpan(b.isi());
         return jalankan(() -> {
             Baris k = baris(kegiatan);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             String berkasArtefak = artefak(jenisArtefak);
             String status = !berkasArtefak.equals("dokumen") || akhir ? "final" : "draf";
             Isi x = isi == null ? new Isi(null, null, null, null) : isi;
             UUID id = Uuid7.baru();
             db.sql("""
                     insert into bukti (id, kegiatan_id, jenis_artefak, sumber, berkas_sha256, nama_asli, media, ukuran, status,
-                        menggantikan_id, isi_tanggal, isi_nomor, isi_penandatangan, isi_ringkasan)
-                    values (?, ?, ?, 'berkas', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+                        menggantikan_id, isi_tanggal, isi_nomor, isi_penandatangan, isi_ringkasan, final_tanggal)
+                    values (?, ?, ?, 'berkas', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
                 .params(id, kegiatan, jenisArtefak, hash, b.nama(), b.media(), (long) b.isi().length, status, menggantikan,
-                    x.tanggal(), kosong(x.nomor()), kosong(x.penandatangan()), kosong(x.ringkasan()))
+                    x.tanggal(), kosong(x.nomor()), kosong(x.penandatangan()), kosong(x.ringkasan()),
+                    status.equals("final") ? hariIni() : null)
                 .update();
             jejak.catat("lampirkan_bukti", kapasitas(), "kegiatan", kegiatan,
                 "Melampirkan %s %s pada %s (%s)%s".formatted(jenisArtefak, b.nama(), k.judul(), status,
@@ -245,12 +296,12 @@ public class LayananKegiatan {
         };
         return jalankan(() -> {
             Baris k = baris(kegiatan);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             artefak(jenisArtefak);
             UUID id = Uuid7.baru();
-            db.sql("insert into bukti (id, kegiatan_id, jenis_artefak, sumber, " + kolom + ", status, menggantikan_id)"
-                    + " values (?, ?, ?, ?, ?, 'final', ?)")
-                .params(id, kegiatan, jenisArtefak, sumber, rujukan, menggantikan).update();
+            db.sql("insert into bukti (id, kegiatan_id, jenis_artefak, sumber, " + kolom + ", status, menggantikan_id, final_tanggal)"
+                    + " values (?, ?, ?, ?, ?, 'final', ?, ?)")
+                .params(id, kegiatan, jenisArtefak, sumber, rujukan, menggantikan, hariIni()).update();
             jejak.catat("lampirkan_bukti", kapasitas(), "kegiatan", kegiatan,
                 "Melampirkan %s pada %s dengan rujukan %s:%s".formatted(jenisArtefak, k.judul(), sumber, rujukan));
             return id;
@@ -263,14 +314,16 @@ public class LayananKegiatan {
             Map<String, Object> b = db.sql("select kegiatan_id, sumber, status, jenis_artefak from bukti where id = ?")
                 .param(bukti).query().singleRow();
             Baris k = baris((UUID) b.get("kegiatan_id"));
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             if (!b.get("sumber").equals("berkas") || !b.get("status").equals("draf")) {
                 throw new PerubahanDitolak("bukti_bukan_draf", "Hanya berkas berstatus draf yang ditandai final.");
             }
             db.sql("""
-                    update bukti set status = 'final', isi_tanggal = ?, isi_nomor = ?, isi_penandatangan = ?, isi_ringkasan = ?
+                    update bukti set status = 'final', isi_tanggal = ?, isi_nomor = ?, isi_penandatangan = ?, isi_ringkasan = ?,
+                        final_tanggal = ?
                     where id = ?""")
-                .params(isi.tanggal(), kosong(isi.nomor()), kosong(isi.penandatangan()), kosong(isi.ringkasan()), bukti)
+                .params(isi.tanggal(), kosong(isi.nomor()), kosong(isi.penandatangan()), kosong(isi.ringkasan()), hariIni(),
+                    bukti)
                 .update();
             jejak.catat("bukti_final", kapasitas(), "kegiatan", k.id(),
                 "Menandai final " + b.get("jenis_artefak") + " pada " + k.judul());
@@ -283,7 +336,7 @@ public class LayananKegiatan {
     public UUID catatTindakLanjut(UUID kegiatan, String uraian, UUID jabatan, LocalDate tenggat) {
         return jalankan(() -> {
             Baris k = baris(kegiatan);
-            wajibPerekam(k.unitId());
+            wajibPerekam(k);
             wajib(uraian, "tindak_lanjut_uraian_wajib", "Uraian tindak lanjut wajib diisi.");
             if (jabatan == null || tenggat == null) {
                 throw new PerubahanDitolak("tindak_lanjut_lengkap", "Pemilik dan tenggat tindak lanjut wajib diisi.");
@@ -458,6 +511,18 @@ public class LayananKegiatan {
     }
 
     /** Refuses a write by someone who may not record for the unit today (R2). */
+    /**
+     * Who records for an existing activity: a recorder of its unit, or its person in charge
+     * (Module 7 design section 4: an obligation's planned activity is held by the unit the duty
+     * applies to, while its owner may sit elsewhere, as quality assurance does).
+     */
+    void wajibPerekam(Baris k) {
+        if (!kueri.bolehCatatKegiatan(k.id(), Pelaku.wajib(), hariIni())) {
+            throw new PerubahanDitolak("bukan_perekam_unit",
+                "Anda tidak berhak mencatat kegiatan unit " + namaUnit(k.unitId()) + ".");
+        }
+    }
+
     void wajibPerekam(UUID unit) {
         if (!kueri.bolehCatat(unit, Pelaku.wajib(), hariIni())) {
             throw new PerubahanDitolak("bukan_perekam_unit",

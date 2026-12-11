@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The obligation's fields (OBL-01, OBL-10); `i` is the version to start from, or null. -->
+<th:block th:fragment="medan(i)">
+    <label for="kode">Kode (huruf kecil, angka, garis bawah; tetap antarversi)</label>
+    <input id="kode" type="text" name="kode" th:value="${i?.kode()}" th:readonly="${i != null}">
+    <label for="judul">Judul</label>
+    <input id="judul" type="text" name="judul" th:value="${i?.judul()}">
+    <label for="sumber">Sumber (dokumen, butir, dan versinya)</label>
+    <input id="sumber" type="text" name="sumber" th:value="${i?.sumber()}">
+    <label for="jenisKegiatan">Jenis kegiatan pemenuhnya</label>
+    <select id="jenisKegiatan" name="jenisKegiatan">
+        <option th:each="j : ${daftarJenisKegiatan}" th:value="${j.kode()}" th:text="${j.nama()}"
+                th:selected="${i != null and i.jenisKegiatan() == j.kode()}"></option>
+    </select>
+    <fieldset>
+        <legend>Pemilik</legend>
+        <label for="pemilik">Jenis pemilik</label>
+        <select id="pemilik" name="pemilik">
+            <option value="jabatan" th:selected="${i != null and i.pemilik() == 'jabatan'}">Jabatan</option>
+            <option value="fungsi" th:selected="${i != null and i.pemilik() == 'fungsi'}">Fungsi</option>
+            <option value="kepala_unit" th:selected="${i != null and i.pemilik() == 'kepala_unit'}">Kepala setiap unit yang dicakup</option>
+        </select>
+        <label for="jabatanId">Jabatan (bila pemiliknya jabatan)</label>
+        <select id="jabatanId" name="jabatanId">
+            <option value="">—</option>
+            <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"
+                    th:selected="${i != null and i.jabatanId() == j.jabatanId()}"></option>
+        </select>
+        <label for="fungsi">Fungsi (bila pemiliknya fungsi)</label>
+        <select id="fungsi" name="fungsi">
+            <option value="">—</option>
+            <option th:each="f : ${daftarFungsi}" th:value="${f}" th:text="${f}" th:selected="${i != null and i.fungsi() == f}"></option>
+        </select>
+    </fieldset>
+    <fieldset>
+        <legend>Berlaku untuk</legend>
+        <label for="unitId">Satu unit</label>
+        <select id="unitId" name="unitId">
+            <option value="">—</option>
+            <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"
+                    th:selected="${i != null and i.unitId() == u.unitId()}"></option>
+        </select>
+        <label for="jenisUnitId">atau setiap unit berjenis</label>
+        <select id="jenisUnitId" name="jenisUnitId">
+            <option value="">—</option>
+            <option th:each="j : ${daftarJenisUnit}" th:value="${j.id}" th:text="${j.nama}"
+                    th:selected="${i != null and i.jenisUnitId() == j.id}"></option>
+        </select>
+    </fieldset>
+    <fieldset>
+        <legend>Jadwal</legend>
+        <label for="jadwal">Jenis jadwal</label>
+        <select id="jadwal" name="jadwal">
+            <option value="kalender" th:selected="${i != null and i.jadwal() == 'kalender'}">Kalender: setiap periode pada hari tertentu</option>
+            <option value="akademik" th:selected="${i != null and i.jadwal() == 'akademik'}">Menurut kalender akademik</option>
+            <option value="interval" th:selected="${i != null and i.jadwal() == 'interval'}">Setiap N bulan sesudah terakhir dipenuhi</option>
+            <option value="sesudah" th:selected="${i != null and i.jadwal() == 'sesudah'}">Sesudah kewajiban lain dipenuhi</option>
+        </select>
+        <label for="periode">Kalender: periode</label>
+        <select id="periode" name="periode">
+            <option value="">—</option>
+            <option th:each="p : ${ {'tahun', 'semester', 'kuartal', 'bulan'} }" th:value="${p}" th:text="${p}"
+                    th:selected="${i != null and i.periode() == p}"></option>
+        </select>
+        <label for="bulanKe">Kalender: bulan ke- dalam periode (tidak untuk bulanan)</label>
+        <input id="bulanKe" type="number" name="bulanKe" th:value="${i?.bulanKe()}">
+        <label for="hariKe">Kalender: tanggal</label>
+        <input id="hariKe" type="number" name="hariKe" th:value="${i?.hariKe()}">
+        <label for="acuan">Kalender akademik: acuan</label>
+        <select id="acuan" name="acuan">
+            <option value="">—</option>
+            <option th:each="a : ${daftarAcuan}" th:value="${a}" th:text="${@label.acuanAkademik(a)}"
+                    th:selected="${i != null and i.acuan() == a}"></option>
+        </select>
+        <label for="geserHari">Kalender akademik atau sesudah kewajiban lain: geser hari (negatif = sebelum acuan)</label>
+        <input id="geserHari" type="number" name="geserHari" th:value="${i?.geserHari()}">
+        <label for="bulanInterval">Berselang: setiap berapa bulan</label>
+        <input id="bulanInterval" type="number" name="bulanInterval" th:value="${i?.bulanInterval()}">
+        <label for="tanggalPertama">Berselang: jatuh tempo pertama</label>
+        <input id="tanggalPertama" type="date" name="tanggalPertama" th:value="${i?.tanggalPertama()}">
+        <label for="kewajibanSebelum">Sesudah kewajiban</label>
+        <select id="kewajibanSebelum" name="kewajibanSebelum">
+            <option value="">—</option>
+            <option th:each="k : ${daftarKewajiban}" th:value="${k.kode()}" th:text="${k.judul()}"
+                    th:selected="${i != null and i.kewajibanSebelum() == k.kode()}"></option>
+        </select>
+        <label for="hariKerja">Sesudah kewajiban: dihitung dalam</label>
+        <select id="hariKerja" name="hariKerja">
+            <option value="">—</option>
+            <option value="false" th:selected="${i != null and i.hariKerja() == false}">hari kalender</option>
+            <option value="true" th:selected="${i != null and i.hariKerja() == true}">hari kerja</option>
+        </select>
+    </fieldset>
+    <label for="hariSebelum">Kegiatan didaftarkan berapa hari sebelum jatuh tempo</label>
+    <input id="hariSebelum" type="number" name="hariSebelum" th:value="${i?.hariSebelum()}">
+    <label for="hariIngat">Pemilik diingatkan berapa hari sebelum jatuh tempo</label>
+    <input id="hariIngat" type="number" name="hariIngat" th:value="${i?.hariIngat()}">
+    <label for="tempat">Tempat kegiatan yang didaftarkan</label>
+    <input id="tempat" type="text" name="tempat" th:value="${i?.tempat()}">
+    <label for="moda">Moda kegiatan</label>
+    <select id="moda" name="moda">
+        <option th:each="m : ${ {'luring', 'daring', 'hibrida'} }" th:value="${m}" th:text="${@label.moda(m)}"
+                th:selected="${i != null and i.moda() == m}"></option>
+    </select>
+    <label for="dijadwalkanSejak">Dijadwalkan aplikasi sejak (jatuh tempo pertama yang dibuat)</label>
+    <input id="dijadwalkanSejak" type="date" name="dijadwalkanSejak" th:value="${i?.dijadwalkanSejak()}">
+</th:block>
+</body>
+</html>

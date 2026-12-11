@@ -105,7 +105,7 @@ class KegiatanController {
         KueriKegiatan.Detail d = ada(() -> kueri.detail(id));
         model.addAttribute("d", d);
         model.addAttribute("bacaBukti", kueri.bolehBacaBukti(id, pengguna.akunId(), hariIni()));
-        model.addAttribute("perekam", kueri.bolehCatat(d.ringkas().unitId(), pengguna.akunId(), hariIni()));
+        model.addAttribute("perekam", kueri.bolehCatatKegiatan(d.ringkas().id(), pengguna.akunId(), hariIni()));
         model.addAttribute("naskah", kueri.naskahKegiatan(id));
         model.addAttribute("daftarJabatan", kueri.jabatan(""));
         model.addAttribute("daftarJenisArtefak", kueri.jenisArtefak(hariIni()));

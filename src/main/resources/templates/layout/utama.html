@@ -81,6 +81,14 @@
             <li><a th:href="@{/prodi/laporan}" th:attr="aria-current=${halaman == 'prodi-laporan'} ? 'page'">Laporan program studi</a></li>
             <li th:if="${admOrg}"><a th:href="@{/prodi/baru}" th:attr="aria-current=${halaman == 'prodi-baru'} ? 'page'">Catat usulan</a></li>
         </ul>
+        <p class="kelompok">Kewajiban</p>
+        <ul>
+            <li><a th:href="@{/kewajiban/saya}" th:attr="aria-current=${halaman == 'kewajiban-saya'} ? 'page'">Kewajiban saya</a></li>
+            <li><a th:href="@{/kewajiban/kalender}" th:attr="aria-current=${halaman == 'kewajiban-kalender'} ? 'page'">Jatuh tempo</a></li>
+            <li><a th:href="@{/kewajiban}" th:attr="aria-current=${halaman == 'kewajiban'} ? 'page'">Daftar kewajiban</a></li>
+            <li><a th:href="@{/kewajiban/laporan}" th:attr="aria-current=${halaman == 'kewajiban-laporan'} ? 'page'">Laporan kewajiban</a></li>
+            <li><a th:href="@{/kewajiban/libur}" th:attr="aria-current=${halaman == 'kewajiban-libur'} ? 'page'">Kalender dan hari libur</a></li>
+        </ul>
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>

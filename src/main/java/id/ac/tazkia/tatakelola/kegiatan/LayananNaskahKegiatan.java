@@ -64,7 +64,8 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         "undangan", List.of("tempat", "kepada", "waktu", "acara"),
         "surat_tugas", List.of("tempat", "petugas", "tugas", "waktu"),
         "berita_acara", List.of("tempat", "uraian"),
-        "notulen", List.of("tempat", "pimpinan", "pembahasan", "keputusan"));
+        "notulen", List.of("tempat", "pimpinan", "pembahasan", "keputusan"),
+        "kalender_akademik", List.of("tempat", "tahun_akademik", "semester"));
 
 
     private final JdbcClient db;
@@ -79,10 +80,12 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     private final FormatTanggal tgl;
     private final ObjectMapper json;
     private final LayananKegiatan kegiatan;
+    private final List<IsiNaskah> isiNaskah;
 
     LayananNaskahKegiatan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, PenyimpananBerkas berkas,
                           LayananRegister register, LayananPengajuan pengajuan, KlienTawqi tawqi, PenyusunNaskah penyusun,
-                          FormatTanggal tgl, ObjectMapper json, LayananKegiatan kegiatan) {
+                          FormatTanggal tgl, ObjectMapper json, LayananKegiatan kegiatan, List<IsiNaskah> isiNaskah) {
+        this.isiNaskah = isiNaskah;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -106,8 +109,8 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     public UUID buatDraf(UUID kegiatanId, Draf d) {
         return jalankan(() -> {
             LayananKegiatan.Baris k = kegiatan.baris(kegiatanId);
-            kegiatan.wajibPerekam(k.unitId());
-            periksaDraf(d);
+            kegiatan.wajibPerekam(k);
+            periksaDraf(kegiatanId, d);
             UUID id = Uuid7.baru();
             db.sql("""
                     insert into naskah_kegiatan (id, kegiatan_id, jenis_artefak, isi, penerbit, klas, status)
@@ -125,11 +128,11 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         jalankan(() -> {
             Baris n = wajibDraf(id);
             LayananKegiatan.Baris k = kegiatan.baris(n.kegiatanId());
-            kegiatan.wajibPerekam(k.unitId());
+            kegiatan.wajibPerekam(k);
             if (!n.jenisArtefak().equals(d.jenisArtefak())) {
                 throw new PerubahanDitolak("naskah_jenis_tetap", "Jenis naskah tidak dapat diubah; susun naskah baru.");
             }
-            periksaDraf(d);
+            periksaDraf(n.kegiatanId(), d);
             db.sql("update naskah_kegiatan set isi = ?::jsonb, penerbit = ?, klas = ? where id = ?")
                 .params(json.writeValueAsString(d.isi()), kosong(d.penerbit()), kosong(d.klas()), id).update();
             db.sql("delete from penanda_naskah where naskah_id = ?").param(id).update();
@@ -164,7 +167,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         UUID round = jalankan(() -> {
             Baris n = wajibDraf(id);
             LayananKegiatan.Baris k = kegiatan.baris(n.kegiatanId());
-            kegiatan.wajibPerekam(k.unitId());
+            kegiatan.wajibPerekam(k);
             Jenis j = jenis(n.jenisArtefak());
             LocalDate t = hariIni();
             List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(id, j.naskah(), t);
@@ -240,7 +243,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
 
     /** Resubmits now if every signer is ready; the recorder of the unit only. */
     public Optional<LayananPengajuan.Kiriman> cobaAjukanUlang(UUID id) {
-        kegiatan.wajibPerekam(kegiatan.baris(baris(id).kegiatanId()).unitId());
+        kegiatan.wajibPerekam(kegiatan.baris(baris(id).kegiatanId()));
         return pengajuan.coba("naskah", id);
     }
 
@@ -255,7 +258,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             throw new PerubahanDitolak("cabut_alasan_wajib", "Alasan pencabutan wajib diisi.");
         }
         Baris n = baris(id);
-        kegiatan.wajibPerekam(kegiatan.baris(n.kegiatanId()).unitId());
+        kegiatan.wajibPerekam(kegiatan.baris(n.kegiatanId()));
         if (!n.status().equals("ditandatangani")) {
             throw new PerubahanDitolak("naskah_belum_ditandatangani", "Hanya naskah yang sudah ditandatangani yang dicabut.");
         }
@@ -295,9 +298,16 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             db.sql("update naskah_kegiatan set status = 'ditandatangani', berkas_sha256 = ? where id = ?").params(hash, n.id()).update();
             pengajuan.selesai(p.id(), "ditandatangani", d.documentCode(), null);
             db.sql("""
-                    insert into bukti (id, kegiatan_id, jenis_artefak, sumber, naskah_id, status, isi_tanggal, isi_nomor)
-                    values (?, ?, ?, 'naskah', ?, 'final', ?, ?)""")
-                .params(Uuid7.baru(), n.kegiatanId(), n.jenisArtefak(), n.id(), n.tanggal(), n.nomorTeks()).update();
+                    insert into bukti (id, kegiatan_id, jenis_artefak, sumber, naskah_id, status, isi_tanggal, isi_nomor,
+                        final_tanggal)
+                    values (?, ?, ?, 'naskah', ?, 'final', ?, ?, ?)""")
+                .params(Uuid7.baru(), n.kegiatanId(), n.jenisArtefak(), n.id(), n.tanggal(), n.nomorTeks(), hariIni()).update();
+            String templat = j.naskah();
+            for (IsiNaskah x : isiNaskah) {
+                if (x.naskah().equals(templat)) {
+                    x.ditandatangani(n.id(), n.kegiatanId(), json.readValue(n.isi(), Map.class));
+                }
+            }
             jejak.catat("naskah_ditandatangani", "tawqi", "kegiatan", n.kegiatanId(),
                 j.nama() + " " + (n.nomorTeks() == null ? "" : n.nomorTeks() + " ") + "ditandatangani semua penanda tangan ("
                     + d.documentCode() + "; " + sumber + ")");
@@ -423,6 +433,12 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         if (isi.has("pimpinan")) {
             isiTampil.put("pimpinan", namaOrang(UUID.fromString(isi.get("pimpinan").asString()), pada));
         }
+        String templat = jenis(n.jenisArtefak()).naskah();
+        for (IsiNaskah x : isiNaskah) {
+            if (x.naskah().equals(templat)) {
+                isiTampil = new LinkedHashMap<>(x.tampilan(isiTampil));
+            }
+        }
         Map<String, Object> d = new LinkedHashMap<>();
         d.put("nomor", nomor);
         d.put("tempat", isi.get("tempat").asString());
@@ -446,7 +462,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         return jenis(n.jenisArtefak()).jenisNaskah() == null ? null : isian;
     }
 
-    private void periksaDraf(Draf d) {
+    private void periksaDraf(UUID kegiatanId, Draf d) {
         Jenis j = jenis(d.jenisArtefak());
         if (j.naskah() == null) {
             throw new PerubahanDitolak("artefak_tanpa_templat", j.nama() + " tidak disusun di aplikasi; unggah berkasnya.");
@@ -479,6 +495,11 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         }
         if (d.penanda() == null || d.penanda().isEmpty()) {
             throw new PerubahanDitolak("naskah_tanpa_penanda", "Pilih jabatan penanda tangan naskah ini.");
+        }
+        for (IsiNaskah x : isiNaskah) {
+            if (x.naskah().equals(j.naskah())) {
+                x.periksa(kegiatanId, d.isi());
+            }
         }
     }
 
