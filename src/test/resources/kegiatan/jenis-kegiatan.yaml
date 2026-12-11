@@ -1,0 +1,55 @@
+# The ACT-12 starting lists, as an installation loads them (Module 5 test scenarios, starting point).
+# Valid from 2024 so that archive activities (ACT-60) find their type.
+jenis_artefak:
+  - {kode: undangan, nama: Undangan, berkas: dokumen, naskah: undangan, jenis_naskah: S, subjenis: undangan, internal: true, mulai: 2024-01-01}
+  - {kode: surat_tugas, nama: Surat Tugas, berkas: dokumen, naskah: surat_tugas, jenis_naskah: ST, internal: true, mulai: 2024-01-01}
+  - {kode: berita_acara, nama: Berita Acara, berkas: dokumen, naskah: berita_acara, jenis_naskah: BA, internal: true, mulai: 2024-01-01}
+  - {kode: notulen, nama: Notulen, berkas: dokumen, naskah: notulen, internal: true, mulai: 2024-01-01}
+  - {kode: daftar_hadir, nama: Daftar Hadir, berkas: dokumen, internal: false, mulai: 2024-01-01}
+  - {kode: laporan, nama: Laporan, berkas: dokumen, internal: false, mulai: 2024-01-01}
+  - {kode: surat_masuk, nama: Surat Masuk, berkas: dokumen, internal: false, mulai: 2024-01-01}
+  - {kode: foto, nama: Foto, berkas: foto, internal: false, mulai: 2024-01-01}
+  - {kode: rekaman, nama: Rekaman, berkas: rekaman, internal: false, mulai: 2024-01-01}
+jenis_kegiatan:
+  - kode: rapat
+    nama: Rapat
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: undangan, wajib: true}, {kode: daftar_hadir, wajib: true}, {kode: notulen, wajib: true}]
+  - kode: rtm
+    nama: Rapat Tinjauan Manajemen
+    hari_lengkap: 7
+    butuh_tindak_lanjut: true
+    mulai: 2024-01-01
+    artefak: [{kode: undangan, wajib: true}, {kode: daftar_hadir, wajib: true}, {kode: notulen, wajib: true}, {kode: berita_acara, wajib: true}]
+  - kode: ami
+    nama: Audit Mutu Internal
+    hari_lengkap: 14
+    butuh_tindak_lanjut: true
+    mulai: 2024-01-01
+    artefak: [{kode: surat_tugas, wajib: true}, {kode: laporan, wajib: true}]
+  - kode: benchmarking
+    nama: Benchmarking
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: surat_tugas, wajib: true}, {kode: berita_acara, wajib: true}, {kode: laporan, wajib: true}, {kode: foto, wajib: true}]
+  - kode: asesmen_lapangan
+    nama: Asesmen Lapangan
+    hari_lengkap: 14
+    butuh_tindak_lanjut: true
+    mulai: 2024-01-01
+    artefak: [{kode: surat_masuk, wajib: true}, {kode: berita_acara, wajib: true}]
+  - kode: pelatihan
+    nama: Pelatihan
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: undangan, wajib: true}, {kode: daftar_hadir, wajib: true}, {kode: laporan, wajib: true}, {kode: foto, wajib: true}]
+  - kode: kuliah_tamu
+    nama: Kuliah Tamu
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: undangan, wajib: true}, {kode: daftar_hadir, wajib: true}, {kode: laporan, wajib: true}, {kode: foto, wajib: true}]

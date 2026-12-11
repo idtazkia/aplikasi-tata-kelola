@@ -16,7 +16,13 @@ import org.springframework.stereotype.Component;
 public class Pemberitahuan {
 
     public record Isi(UUID id, OffsetDateTime waktu, String teks, UUID perubahanId, OffsetDateTime dibacaPada,
-                      String rujukan) {}
+                      String rujukan) {
+
+        /** The page of the referenced record; null without a reference. */
+        public String tautan() {
+            return rujukan == null ? null : Rujukan.halaman(rujukan);
+        }
+    }
 
     private final JdbcClient db;
     private final Clock jam;

@@ -1,0 +1,279 @@
+package id.ac.tazkia.tatakelola.ui;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FilePayload;
+import id.ac.tazkia.tatakelola.JamUji;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
+import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
+import id.ac.tazkia.tatakelola.register.ImporRegister;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/**
+ * Activity pages (docs/modules/05-activities/test-scenarios.md): registering, attaching and
+ * marking final, the artefact checklist, an internal document with several signers through the
+ * stand-in Tawqi, follow-ups, recorder grants and personal tokens. Dewi Contoh (Sekretaris LPM)
+ * records; the clock stands at 11 January 2027 09:00 Jakarta.
+ */
+class KegiatanUiTest extends SejarahUiTestBase {
+
+    static final byte[] PDF = "%PDF-1.4\n% notulen contoh\n".getBytes(StandardCharsets.US_ASCII);
+    static final String DEWI = "dewi@contoh.invalid";
+
+    @Autowired
+    ImporRegister imporRegister;
+    @Autowired
+    LayananJenisKegiatan jenis;
+
+    @BeforeEach
+    void kegiatan() throws IOException {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        try (InputStream in = getClass().getResourceAsStream("/kegiatan/jenis-kegiatan.yaml")) {
+            jenis.impor(in.readAllBytes());
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        TawqiUji.kosongkan();
+        TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", true);
+        TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", "Sari Contoh", "sari@contoh.invalid", true);
+        TawqiUji.posisi("lpm", "Kepala LPM", "Fajar Contoh", "fajar@contoh.invalid", true);
+    }
+
+    @AfterEach
+    void tawqi() {
+        TawqiUji.kosongkan();
+    }
+
+    Locator status() {
+        return page.getByRole(AriaRole.STATUS);
+    }
+
+    Locator penolakan() {
+        return page.getByRole(AriaRole.ALERT);
+    }
+
+    void buka(String ringkasan) {
+        page.locator("summary", new Page.LocatorOptions().setHasText(ringkasan)).click();
+    }
+
+    /** TG-10 through the register page; returns the activity's page path. */
+    String daftarkanRtm() {
+        page.navigate(url("/kegiatan/baru"));
+        page.locator("#unitId").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Lembaga Penjaminan Mutu"));
+        page.locator("#jenis").selectOption("rtm");
+        page.locator("#judul").fill("Rapat Tinjauan Manajemen 2027");
+        page.locator("#mulai").fill("2027-01-20");
+        page.locator("#selesai").fill("2027-01-20");
+        page.getByLabel("Tempat", new Page.GetByLabelOptions().setExact(true)).fill("Ruang Rapat");
+        page.locator("#moda").selectOption("luring");
+        page.locator("#penanggungJawab").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Fajar Contoh"));
+        page.locator("#peserta").selectOption(new com.microsoft.playwright.options.SelectOption[] {
+            new com.microsoft.playwright.options.SelectOption().setLabel("Rina Contoh"),
+            new com.microsoft.playwright.options.SelectOption().setLabel("Budi Contoh")});
+        page.locator("#dasarJenis").selectOption("undangan");
+        page.getByLabel("Keterangan dasar").fill("Undangan Ketua");
+        klik("Daftarkan");
+        assertThat(status()).hasText("Kegiatan didaftarkan.");
+        return page.url();
+    }
+
+    @Test
+    void daftarkanLampirkanTandaiFinal() {
+        masuk(DEWI);
+        daftarkanRtm();
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
+            .hasText("Rapat Tinjauan Manajemen 2027");
+        Locator artefak = page.locator("section", new Page.LocatorOptions().setHas(page.locator("#judul-artefak")));
+        assertThat(artefak.locator("tbody tr")).hasCount(4);
+        assertThat(artefak.locator("tbody tr", new Locator.LocatorOptions().setHasText("Notulen"))).containsText("Belum");
+
+        // A draft upload, then marked final with its content (TG-20, TG-21).
+        buka("Lampirkan berkas");
+        Locator unggah = page.locator("form[action$='/bukti']");
+        unggah.locator("#artefakBerkas").selectOption("notulen");
+        unggah.locator("#berkas").setInputFiles(new FilePayload("notulen-rtm.pdf", "application/pdf", PDF));
+        unggah.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Lampirkan")).click();
+        assertThat(status()).hasText("Bukti dilampirkan.");
+        Locator bukti = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Bukti"));
+        assertThat(bukti).containsText("notulen-rtm.pdf");
+        assertThat(bukti).containsText("Draf");
+
+        buka("Tandai final: notulen-rtm.pdf");
+        Locator akhir = page.locator("form[action$='/final']");
+        akhir.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Tandai final")).click();
+        assertThat(penolakan()).isVisible();
+
+        buka("Tandai final: notulen-rtm.pdf");
+        akhir.getByLabel("Tanggal pada dokumen").fill("2027-01-20");
+        akhir.getByLabel("Penanda tangan seperti tertulis").fill("Fajar Contoh");
+        akhir.getByLabel("Ringkasan isi").fill("Tinjauan hasil AMI dan survei kepuasan");
+        akhir.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Tandai final")).click();
+        assertThat(status()).hasText("Bukti ditandai final.");
+        assertThat(bukti).containsText("Final");
+        assertThat(artefak.locator("tbody tr", new Locator.LocatorOptions().setHasText("Notulen"))).containsText("Ya");
+
+        // The file is served to the recorder.
+        String tautan = bukti.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("notulen-rtm.pdf")).getAttribute("href");
+        assertThat(page.request().get(url(tautan))).isOK();
+    }
+
+    @Test
+    void bukanPerekamDitolakDanBuktiTersembunyi() {
+        masuk(DEWI);
+        String alamat = daftarkanRtm();
+        buka("Lampirkan berkas");
+        Locator unggah = page.locator("form[action$='/bukti']");
+        unggah.locator("#berkas").setInputFiles(new FilePayload("notulen.pdf", "application/pdf", PDF));
+        unggah.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Lampirkan")).click();
+        String tautan = page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("notulen.pdf")).getAttribute("href");
+
+        Page eko = halamanLain();
+        masuk(eko, "eko@contoh.invalid");
+        eko.navigate(alamat);
+        assertThat(eko.getByText("Bukti kegiatan ini hanya dapat dibaca")).isVisible();
+        assertThat(eko.getByText("Catat", new Page.GetByTextOptions().setExact(true))).hasCount(0);
+        org.assertj.core.api.Assertions.assertThat(eko.navigate(url(tautan)).status()).isEqualTo(404);
+        eko.navigate(url("/kegiatan/baru"));
+        assertThat(eko.getByText("Anda tidak berhak mencatat kegiatan unit mana pun.")).isVisible();
+    }
+
+    @Test
+    void naskahDenganTigaPenandaTangan() {
+        masuk(DEWI);
+        daftarkanRtm();
+        page.locator("#jenisNaskah").selectOption("berita_acara");
+        klik("Susun");
+        page.locator("#penerbit").selectOption("LPM");
+        page.locator("#klas").selectOption("PM");
+        page.getByLabel("Tempat penerbitan").fill("Kota Contoh");
+        page.getByLabel("Uraian").fill("Rapat tinjauan manajemen membahas hasil AMI.");
+        page.locator("#penanda0").selectOption(new com.microsoft.playwright.options.SelectOption()
+            .setLabel("Kepala Lembaga Penjaminan Mutu [KEPALA-LPM]"));
+        page.locator("#penanda1").selectOption(new com.microsoft.playwright.options.SelectOption()
+            .setLabel("Koordinator Program Studi Sistem Informasi [KPS-SI]"));
+        page.locator("#penanda2").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Ketua [KETUA]"));
+        klik("Simpan draf");
+        assertThat(status()).hasText("Draf naskah disimpan.");
+
+        klik("Ajukan untuk ditandatangani");
+        assertThat(status()).hasText("Naskah 001/BA-LPM/PM/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
+        TawqiUji.Dokumen d = TawqiUji.satuDokumen();
+        TawqiUji.tandatanganiOleh(d, "kaprodi.si");
+        page.reload();
+        Locator progres = page.locator("section", new Page.LocatorOptions().setHas(page.locator("#judul-progres")));
+        assertThat(progres.locator("tbody tr")).hasCount(3);
+        assertThat(progres.locator("tbody tr").nth(1)).containsText("SIGNED");
+        assertThat(progres.locator("tbody tr").nth(0)).containsText("PENDING");
+
+        TawqiUji.tandatanganiOleh(d, "ketua");
+        org.assertj.core.api.Assertions.assertThat(kirim(TawqiUji.tandatanganiOleh(d, "lpm"))).isEqualTo(200);
+        page.reload();
+        assertThat(page.locator(".status.ditandatangani")).hasText("Ditandatangani");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Rapat Tinjauan Manajemen 2027")).click();
+        Locator bukti = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Bukti"));
+        assertThat(bukti).containsText("001/BA-LPM/PM/STMIK-TZK/2027");
+        assertThat(bukti).containsText("Final");
+    }
+
+    int kirim(TawqiUji.Webhook w) {
+        try {
+            HttpRequest r = HttpRequest.newBuilder(URI.create(url("/tawqi/webhook")))
+                .header("Content-Type", "application/json").header("X-Tawqi-Signature", w.tanda())
+                .header("X-Tawqi-Delivery", w.kiriman()).POST(HttpRequest.BodyPublishers.ofString(w.isi())).build();
+            return HttpClient.newHttpClient().send(r, HttpResponse.BodyHandlers.discarding()).statusCode();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
+    void tindakLanjutDitutupPemilik() {
+        masuk(DEWI);
+        String alamat = daftarkanRtm();
+        UUID kegiatan = UUID.fromString(alamat.substring(alamat.lastIndexOf('/') + 1));
+        buka("Catat tindak lanjut");
+        page.getByLabel("Uraian", new Page.GetByLabelOptions().setExact(true)).fill("Survei kepuasan dosen");
+        page.locator("#jabatanTl").selectOption(new com.microsoft.playwright.options.SelectOption()
+            .setLabel("Kepala Lembaga Penjaminan Mutu [KEPALA-LPM]"));
+        page.getByLabel("Tenggat").fill("2027-02-28");
+        klik("Catat");
+        assertThat(status()).hasText("Tindak lanjut dicatat.");
+
+        Page fajar = halamanLain();
+        masuk(fajar, "fajar@contoh.invalid");
+        fajar.navigate(url("/tindak-lanjut"));
+        fajar.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Survei kepuasan dosen")).click();
+        fajar.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Tutup")).click();
+        assertThat(fajar.getByRole(AriaRole.ALERT)).isVisible();
+        fajar.getByLabel("Catatan penutupan").fill("Survei dijalankan");
+        fajar.locator("#rujukan").fill("kegiatan:" + kegiatan);
+        fajar.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Tutup")).click();
+        assertThat(fajar.getByRole(AriaRole.STATUS)).hasText("Tindak lanjut ditutup.");
+        assertThat(fajar.locator(".status.selesai")).hasText("Selesai");
+        assertThat(fajar.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("kegiatan:" + kegiatan))).isVisible();
+    }
+
+    @Test
+    void perekamDanToken() {
+        masukSebagaiPemasang();
+        page.navigate(url("/akses/perekam"));
+        page.locator("#orang").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Tono Contoh"));
+        page.locator("#unit").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Lembaga Penjaminan Mutu [LPM]"));
+        page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Staf administrasi LPM");
+        klik("Beri hak");
+        assertThat(status()).hasText("Hak perekam diberikan.");
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Perekam"))).containsText("Tono Contoh");
+
+        Page tono = halamanLain();
+        masuk(tono, "tono@contoh.invalid");
+        tono.navigate(url("/akun/token"));
+        tono.getByLabel("Nama token").fill("Claude di laptop");
+        tono.locator("#berakhir").fill("2027-02-10");
+        tono.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Buat token")).click();
+        assertThat(tono.locator(".peringatan code")).containsText("tk_");
+        tono.reload();
+        assertThat(tono.locator(".peringatan code")).hasCount(0);
+        assertThat(tono.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Token"))).containsText("Aktif");
+        tono.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Cabut")).click();
+        assertThat(tono.getByRole(AriaRole.STATUS)).hasText("Token dicabut.");
+    }
+
+    @Test
+    void jenisKegiatanAdmin() {
+        masukSebagaiAdmin();
+        page.navigate(url("/kegiatan/jenis"));
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Jenis kegiatan"))).containsText("Rapat Tinjauan Manajemen");
+        buka("Tutup kode");
+        page.locator("form[action$='/tutup'] select[name=daftar]").selectOption("jenis_artefak");
+        page.locator("form[action$='/tutup'] input[name=kode]").fill("rekaman");
+        page.locator("form[action$='/tutup'] input[name=mulai]").fill("2027-01-31");
+        klik("Tutup");
+        assertThat(status()).hasText("Kode rekaman ditutup.");
+
+        Page dewi = halamanLain();
+        masuk(dewi, DEWI);
+        org.assertj.core.api.Assertions.assertThat(dewi.navigate(url("/kegiatan/jenis")).status()).isEqualTo(403);
+    }
+}

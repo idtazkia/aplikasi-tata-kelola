@@ -2,14 +2,12 @@ package id.ac.tazkia.tatakelola.bersama;
 
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.stereotype.Component;
 
 /**
  * References between modules (Module 5 design A7, section 9): text {@code <kind>:<uuid>}, read
  * and shown here so that pages link to the record a reference names.
  */
-@Component("rujukan")
-public class Rujukan {
+public final class Rujukan {
 
     /** Kinds of record a reference may name, with the page that shows each. */
     public static final Map<String, String> HALAMAN = Map.of(
@@ -21,6 +19,9 @@ public class Rujukan {
         "dokumen", "/register/dokumen#");
 
     public record Bagian(String jenis, UUID id) {
+    }
+
+    private Rujukan() {
     }
 
     /** The kind and id of a reference; a malformed one is an error, not an empty answer. */
@@ -43,8 +44,11 @@ public class Rujukan {
         return jenis + ":" + id;
     }
 
-    /** The page of the record a reference names, for links. */
-    public String tautan(String rujukan) {
+    /**
+     * The page of the record a reference names, for links. Static, and called from the records that
+     * carry a reference: Thymeleaf's restricted mode refuses bean calls inside {@code @{...}}.
+     */
+    public static String halaman(String rujukan) {
         Bagian b = urai(rujukan);
         return HALAMAN.get(b.jenis()) + b.id();
     }

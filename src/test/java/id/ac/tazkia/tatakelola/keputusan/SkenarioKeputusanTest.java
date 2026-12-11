@@ -108,6 +108,8 @@ class SkenarioKeputusanTest {
         TawqiUji.posisi("wk2", "Wakil Ketua II", "Sari Contoh", "sari@contoh.invalid", true);
         TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", "Sari Contoh", "sari@contoh.invalid", true);
         TawqiUji.posisi("kaprodi.ti", "Koordinator Program Studi TI", "Dedi Contoh", "dedi@contoh.invalid", true);
+        TawqiUji.posisi("lpm", "Kepala LPM", "Fajar Contoh, M.Kom.", "fajar@contoh.invalid", true);
+        TawqiUji.posisi("sekprodi.si", "Sekretaris Program Studi SI", "Lina Contoh, S.Kom.", "lina@contoh.invalid", true);
     }
 
     @AfterEach

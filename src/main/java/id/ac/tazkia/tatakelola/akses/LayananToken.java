@@ -99,7 +99,7 @@ public class LayananToken {
             return Optional.empty();
         }
         return db.sql("""
-                select a.id, t.nama from token_api t join akun a on a.orang_id = t.orang_id
+                select a.id as akun_id, t.nama from token_api t join akun a on a.orang_id = t.orang_id
                 where t.hash = ? and t.dicabut_pada is null and t.berakhir >= ?""")
             .params(hash(rahasia), LocalDate.now(jam)).query(Pemakai.class).optional();
     }

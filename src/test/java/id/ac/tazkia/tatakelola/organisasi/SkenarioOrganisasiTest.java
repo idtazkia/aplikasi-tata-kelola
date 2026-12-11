@@ -120,7 +120,7 @@ class SkenarioOrganisasiTest {
 
         @Test
         void ts01SejarahDiimporPadaRuteImpor() {
-            assertThat(h.perubahan()).hasSize(18);
+            assertThat(h.perubahan()).hasSize(19);
             assertThat(db.sql("select distinct rute from perubahan").query(String.class).list()).containsExactly("impor");
             assertThat(db.sql("select distinct status from perubahan").query(String.class).list()).containsExactly("diberlakukan");
             Perubahan sotk = perubahan.baca(berjudul("Struktur Organisasi dan Tata Kerja STMIK Tazkia"));

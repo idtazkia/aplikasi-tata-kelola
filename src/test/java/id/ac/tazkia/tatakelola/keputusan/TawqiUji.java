@@ -47,20 +47,51 @@ public final class TawqiUji {
         public volatile String alasan;
         public volatile String alasanCabut;
         public volatile byte[] ditandatangani;
+        /** Each signer's status by position code, in the submitted order. */
+        public final Map<String, String> statusPenanda = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+        final Map<String, String> waktuPenanda = new ConcurrentHashMap<>();
+        volatile String penolak;
 
         Dokumen(String kode, String referensi, JsonNode metadata, byte[] pdf) {
             this.kode = kode;
             this.referensi = referensi;
             this.metadata = metadata;
             this.pdf = pdf;
+            for (JsonNode s : metadata.get("signers")) {
+                statusPenanda.put(s.get("username").asString(), "PENDING");
+            }
         }
 
+        /** The first signer's position code. */
         public String kodeJabatan() {
             return metadata.get("signers").get(0).get("username").asString();
         }
 
+        public List<String> kodePenanda() {
+            List<String> k = new ArrayList<>();
+            metadata.get("signers").forEach(s -> k.add(s.get("username").asString()));
+            return k;
+        }
+
         public JsonNode kotak() {
             return metadata.get("signers").get(0).get("signaturePlacement");
+        }
+
+        public JsonNode kotak(String kode) {
+            for (JsonNode s : metadata.get("signers")) {
+                if (s.get("username").asString().equals(kode)) {
+                    return s.get("signaturePlacement");
+                }
+            }
+            throw new IllegalArgumentException("bukan penanda tangan: " + kode);
+        }
+
+        public String alur() {
+            return metadata.get("workflow").asString();
+        }
+
+        public String jenisDokumen() {
+            return metadata.get("documentType").asString();
         }
     }
 
@@ -129,15 +160,46 @@ public final class TawqiUji {
         return semua.getFirst();
     }
 
-    /** Signs: the signed PDF is the submitted one with a marker appended, still a PDF. */
+    /** Every signer signs: the signed PDF is the submitted one with a marker appended, still a PDF. */
     public static Webhook tandatangani(Dokumen d) {
-        d.ditandatangani = gabung(d.pdf, ("\n%% ditandatangani " + d.kode + "\n").getBytes(StandardCharsets.US_ASCII));
-        d.status = "SIGNED";
-        return webhook(d, null);
+        Webhook w = null;
+        for (String k : d.kodePenanda()) {
+            if (d.statusPenanda.get(k).equals("PENDING")) {
+                w = tandatanganiOleh(d, k);
+            }
+        }
+        return w;
     }
 
-    /** {@code jenis}: SIGNER_REJECTED, HOLDER_ENDED, TERM_ENDED. */
+    /**
+     * One signer signs, in any order (ANY_ORDER). Returns the webhook when this was the last
+     * signature, null otherwise: Tawqi sends no webhook per signer.
+     */
+    public static Webhook tandatanganiOleh(Dokumen d, String kode) {
+        if (!"PENDING".equals(d.statusPenanda.get(kode)) || !d.status.equals("PENDING")) {
+            throw new IllegalStateException("penanda " + kode + " tidak menunggu pada " + d.kode);
+        }
+        d.statusPenanda.put(kode, "SIGNED");
+        d.waktuPenanda.put(kode, "2027-01-11T02:%02d:00Z".formatted(d.waktuPenanda.size()));
+        if (d.statusPenanda.values().stream().allMatch("SIGNED"::equals)) {
+            d.ditandatangani = gabung(d.pdf, ("\n%% ditandatangani " + d.kode + "\n").getBytes(StandardCharsets.US_ASCII));
+            d.status = "SIGNED";
+            return webhook(d, null);
+        }
+        return null;
+    }
+
+    /** The first signer still waiting rejects. {@code jenis}: SIGNER_REJECTED, HOLDER_ENDED, TERM_ENDED. */
     public static Webhook tolak(Dokumen d, String jenis, String alasan) {
+        String kode = d.kodePenanda().stream().filter(k -> d.statusPenanda.get(k).equals("PENDING")).findFirst()
+            .orElseThrow(() -> new IllegalStateException("tidak ada penanda yang menunggu pada " + d.kode));
+        return tolakOleh(d, kode, jenis, alasan);
+    }
+
+    /** One rejection ends the whole document. */
+    public static Webhook tolakOleh(Dokumen d, String kode, String jenis, String alasan) {
+        d.statusPenanda.put(kode, "REJECTED");
+        d.penolak = kode;
         d.status = "REJECTED";
         d.jenisTolak = jenis;
         d.alasan = alasan;
@@ -247,11 +309,22 @@ public final class TawqiUji {
                 return;
             }
         }
-        String kode = metadata.get("signers").get(0).get("username").asString();
-        Posisi p = POSISI.get(kode);
-        if (p == null || p.email() == null || !p.aktif()) {
-            masalah(x, 403, "Signer without an active certificate or outside the term of office");
+        JsonNode penanda = metadata.get("signers");
+        String alur = metadata.get("workflow").asString();
+        if (!(penanda.size() == 1 ? "SINGLE" : "ANY_ORDER").equals(alur) && !(penanda.size() > 1 && alur.equals("SEQUENTIAL"))) {
+            masalah(x, 400, "Workflow " + alur + " does not fit " + penanda.size() + " signers");
             return;
+        }
+        if (!metadata.hasNonNull("documentType")) {
+            masalah(x, 400, "documentType is required");
+            return;
+        }
+        for (JsonNode s : penanda) {
+            Posisi p = POSISI.get(s.get("username").asString());
+            if (p == null || p.email() == null || !p.aktif()) {
+                masalah(x, 403, "Signer without an active certificate or outside the term of office");
+                return;
+            }
         }
         Dokumen d = new Dokumen("UJI-2027-%05d".formatted(++urutKode), referensi, metadata, pdf);
         DOKUMEN.put(d.id, d);
@@ -275,17 +348,24 @@ public final class TawqiUji {
     }
 
     private static Map<String, Object> dokumenJson(Dokumen d) {
-        Map<String, Object> penanda = new LinkedHashMap<>();
-        penanda.put("username", d.kodeJabatan());
-        penanda.put("status", d.status);
-        penanda.put("rejectionKind", d.jenisTolak);
-        penanda.put("rejectionReason", d.alasan);
+        List<Map<String, Object>> daftar = new ArrayList<>();
+        for (String k : d.kodePenanda()) {
+            Map<String, Object> penanda = new LinkedHashMap<>();
+            Posisi p = POSISI.get(k);
+            penanda.put("username", k);
+            penanda.put("name", p == null ? null : p.nama());
+            penanda.put("status", d.statusPenanda.get(k));
+            penanda.put("signedAt", d.waktuPenanda.get(k));
+            penanda.put("rejectionKind", k.equals(d.penolak) ? d.jenisTolak : null);
+            penanda.put("rejectionReason", k.equals(d.penolak) ? d.alasan : null);
+            daftar.add(penanda);
+        }
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", d.id);
         m.put("documentCode", d.kode);
         m.put("externalReference", d.referensi);
         m.put("status", d.status);
-        m.put("signers", List.of(penanda));
+        m.put("signers", daftar);
         return m;
     }
 

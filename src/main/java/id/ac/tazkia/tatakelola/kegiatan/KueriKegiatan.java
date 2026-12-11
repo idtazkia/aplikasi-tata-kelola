@@ -32,6 +32,10 @@ public class KueriKegiatan {
                         String berkasSha256, String status, String keadaan, UUID menggantikanId, LocalDate isiTanggal,
                         String isiNomor, String isiPenandatangan, String isiRingkasan, String rujukanJudul,
                         String rujukan, OffsetDateTime dibuatPada, String dibuatOleh) {
+
+        public String tautanRujukan() {
+            return rujukan == null ? null : Rujukan.halaman(rujukan);
+        }
     }
 
     public record Dasar(String jenis, String jenisLuar, String keterangan, UUID naskahMasukId, String naskahMasuk,
@@ -44,6 +48,10 @@ public class KueriKegiatan {
     public record TindakLanjut(UUID id, UUID kegiatanId, String kegiatan, String uraian, UUID jabatanId, String jabatan,
                                LocalDate tenggat, String status, String catatanTutup, String ditutupDengan,
                                OffsetDateTime ditutupPada) {
+
+        public String tautanTutup() {
+            return ditutupDengan == null ? null : Rujukan.halaman(ditutupDengan);
+        }
     }
 
     public record Riwayat(String aksi, String catatan, String rujukan, OffsetDateTime waktu, String oleh) {
@@ -263,7 +271,7 @@ public class KueriKegiatan {
         return db.sql("""
                 select r.aksi, r.catatan, r.rujukan, r.waktu, %s as oleh
                 from riwayat_tindak_lanjut r join akun a on a.id = r.dibuat_oleh left join orang o on o.id = a.orang_id
-                where r.tindak_lanjut_id = ? order by r.waktu""".formatted(KueriAkses.namaPelaku("o", "a")))
+                where r.tindak_lanjut_id = ? order by r.waktu, r.id""".formatted(KueriAkses.namaPelaku("o", "a")))
             .param(id).query(Riwayat.class).list();
     }
 
@@ -324,7 +332,7 @@ public class KueriKegiatan {
                  where k.unit_id = :unit and k.selesai >= :dari and k.mulai <= :sampai
                    and tl.status = 'terbuka' and tl.tenggat < :t order by tl.tenggat""")
             .params(q).query(TindakLanjut.class).list();
-        List<Ringkas> tanpaTl = db.sql(dasar + """
+        List<Ringkas> tanpaTl = db.sql(dasar + " " + """
                  and jk.butuh_tindak_lanjut and status_kegiatan(k.id, :t) = 'terlaksana'
                  and not exists (select 1 from tindak_lanjut tl where tl.kegiatan_id = k.id) order by k.mulai""")
             .params(q).query(Ringkas.class).list();

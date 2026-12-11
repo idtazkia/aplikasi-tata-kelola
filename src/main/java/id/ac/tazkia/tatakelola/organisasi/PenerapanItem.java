@@ -115,8 +115,9 @@ class PenerapanItem {
                     insert into ketidakhadiran (id, pemegang_jabatan_id, berlaku, perubahan_buka)
                     values (?, ?, daterange(?::date, ?::date), ?)""")
                     .params(Uuid7.baru(), pemegangPada(i.jabatan(), i.orang(), d), d, hariSesudah(i.sampai()), cs).update();
+            // Opens a period, never replaces: a unit with a head gets another only after AkhiriKepalaUnit (TG-02).
             case ItemPerubahan.TetapkanKepalaUnit i ->
-                ganti("kepala_unit", "unit_id", i.unit(), d, cs, kolom("jabatan_id", i.jabatan()));
+                buka("kepala_unit", "unit_id", i.unit(), d, null, cs, kolom("jabatan_id", i.jabatan()));
             case ItemPerubahan.AkhiriKepalaUnit i -> tutup("kepala_unit", "unit_id", i.unit(), d, cs);
             case ItemPerubahan.UbahGelar i ->
                 ganti("orang_gelar", "orang_id", i.orang(), d, cs,

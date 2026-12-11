@@ -64,7 +64,7 @@
                     <td th:text="${b.jenisArtefak()}"></td>
                     <td>
                         <a th:if="${b.berkasSha256()}" th:href="@{/kegiatan/bukti/{id}(id=${b.id()})}" th:text="${b.namaAsli()}"></a>
-                        <a th:if="${b.rujukan()}" th:href="@{${@rujukan.tautan(b.rujukan())}}" th:text="${b.rujukanJudul()}"></a>
+                        <a th:if="${b.rujukan()}" th:href="@{${b.tautanRujukan()}}" th:text="${b.rujukanJudul()}"></a>
                         <span th:if="${b.berkasSha256() == null and b.rujukan() == null}" th:text="${b.rujukanJudul()}"></span>
                         <span th:if="${b.berkasSha256()}" class="kode" th:text="${#strings.substring(b.berkasSha256(), 0, 12)}"
                               th:title="${b.berkasSha256()}"></span>

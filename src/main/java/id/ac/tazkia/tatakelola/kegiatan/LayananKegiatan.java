@@ -99,8 +99,8 @@ public class LayananKegiatan {
         jalankan(() -> {
             Baris k = baris(id);
             wajibPerekam(k.unitId());
-            wajibPerekam(d.unitId());
             wajibDirencanakan(k);
+            wajibPerekam(d.unitId());
             periksaDaftar(d);
             db.sql("""
                     update kegiatan set unit_id = ?, jenis = ?, judul = ?, mulai = ?, selesai = ?, tempat = ?, moda = ?,

@@ -13,7 +13,7 @@
         <dt>Tenggat</dt><dd th:text="${@tgl.hari(t.tenggat())}"></dd>
         <dt>Status</dt><dd><span class="status" th:classappend="${t.status()}" th:text="${@label.statusTindakLanjut(t.status())}"></span></dd>
         <th:block th:if="${t.ditutupDengan()}"><dt>Dijalankan dengan</dt>
-            <dd><a th:href="@{${@rujukan.tautan(t.ditutupDengan())}}" th:text="${t.ditutupDengan()}"></a></dd></th:block>
+            <dd><a th:href="@{${t.tautanTutup()}}" th:text="${t.ditutupDengan()}"></a></dd></th:block>
     </dl>
     <form th:if="${t.status() == 'terbuka'}" method="post" th:action="@{/tindak-lanjut/{id}/tutup(id=${t.id()})}">
         <label for="catatan">Catatan penutupan</label>

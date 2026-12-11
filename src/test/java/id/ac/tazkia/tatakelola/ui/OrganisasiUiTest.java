@@ -218,8 +218,8 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/impor"));
         page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
         klik("Impor");
-        assertThat(page.getByRole(AriaRole.STATUS)).containsText("18 perubahan diimpor");
-        assertThat(page.locator("table tbody tr")).hasCount(18);
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("19 perubahan diimpor");
+        assertThat(page.locator("table tbody tr")).hasCount(19);
     }
 
     private void buatDraf(String judul, String tanggal) {

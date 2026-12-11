@@ -4,6 +4,8 @@ import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -18,6 +20,8 @@ import tools.jackson.core.JacksonException;
  * malformed or missing field 400, a record that does not exist 404. Always
  * {@code {"aturan", "pesan"}}.
  */
+// Ahead of Spring's problem-details handler, which would answer 400 in its own format.
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = ApiKegiatanController.class)
 class GalatApi {
 
@@ -33,7 +37,19 @@ class GalatApi {
     @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
         MissingServletRequestPartException.class, MethodArgumentTypeMismatchException.class, JacksonException.class})
     ResponseEntity<Map<String, String>> salahBentuk(Exception e) {
-        return ResponseEntity.badRequest().body(ApiKegiatanController.galat("permintaan_tidak_sah", e.getMessage()));
+        return ResponseEntity.badRequest().body(ApiKegiatanController.galat("permintaan_tidak_sah", pesan(e)));
+    }
+
+    /** Names the field for a body that does not parse, so the agent knows what to correct. */
+    private static String pesan(Exception e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof JacksonException j && !j.getPath().isEmpty()) {
+                String medan = j.getPath().stream().map(r -> r.getPropertyName() != null ? r.getPropertyName()
+                    : "[" + r.getIndex() + "]").collect(java.util.stream.Collectors.joining("."));
+                return "Medan " + medan + " tidak sah: " + j.getOriginalMessage();
+            }
+        }
+        return e.getMessage();
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -155,7 +155,7 @@ perubahan:
       - {jenis: catat_orang, ref: fajar, jenis_orang: pegawai, nama: Fajar Contoh, gelar_belakang: M.Kom., nip: T-0013, email: fajar@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: catat_orang, ref: dewi, jenis_orang: pegawai, nama: Dewi Contoh, gelar_belakang: M.Kom., nip: T-0014, email: dewi@contoh.invalid, ponsel: "000-0000-0000"}
       - {jenis: dirikan_unit, ref: lpm, jenis_unit: lembaga, kode: LPM, nama: Lembaga Penjaminan Mutu, induk: stmik}
-      - {jenis: dirikan_jabatan, ref: kepala_lpm, unit: lpm, kode: KEPALA-LPM, nama: Kepala Lembaga Penjaminan Mutu, atasan: ketua}
+      - {jenis: dirikan_jabatan, ref: kepala_lpm, unit: lpm, kode: KEPALA-LPM, nama: Kepala Lembaga Penjaminan Mutu, atasan: ketua, kode_tawqi: lpm}
       - {jenis: dirikan_jabatan, ref: sekretaris_lpm, unit: lpm, kode: SEKRETARIS-LPM, nama: Sekretaris Lembaga Penjaminan Mutu, atasan: kepala_lpm}
       - {jenis: dirikan_jabatan, ref: operator_pddikti, unit: lpm, kode: OPERATOR-PDDIKTI, nama: Operator PDDikti, atasan: kepala_lpm}
       - {jenis: angkat, jabatan: kepala_lpm, orang: fajar, status: definitif, sampai: 2029-02-14}
@@ -216,7 +216,7 @@ perubahan:
     dasar: {jenis: bukti_lain, keterangan: "SK tanpa nomor; tanggal tidak tercantum"}
     rute: impor
     item:
-      - {jenis: dirikan_jabatan, ref: sekprodi_si, unit: si, kode: SEKPRODI-SI, nama: Sekretaris Program Studi Sistem Informasi, atasan: kps_si}
+      - {jenis: dirikan_jabatan, ref: sekprodi_si, unit: si, kode: SEKPRODI-SI, nama: Sekretaris Program Studi Sistem Informasi, atasan: kps_si, kode_tawqi: sekprodi.si}
       - {jenis: dirikan_jabatan, ref: sekprodi_ti, unit: ti, kode: SEKPRODI-TI, nama: Sekretaris Program Studi Teknik Informatika, atasan: kps_ti}
       - {jenis: angkat, jabatan: sekprodi_si, orang: lina, status: definitif}
       - {jenis: angkat, jabatan: sekprodi_ti, orang: agus, status: definitif}
@@ -272,3 +272,15 @@ perubahan:
     rute: impor
     item:
       - {jenis: ubah_gelar, orang: budi, gelar_depan: Dr., gelar_belakang: M.Kom.}
+
+  # Heads of units (ORG-07d), recorded at go-live. The library has none recorded (Module 5 TG-33).
+  - judul: Kepala unit
+    tanggal: 2027-01-01
+    presisi: hari
+    dasar: {jenis: bukti_lain, keterangan: "SOTK"}
+    rute: impor
+    item:
+      - {jenis: tetapkan_kepala_unit, unit: lpm, jabatan: kepala_lpm}
+      - {jenis: tetapkan_kepala_unit, unit: si, jabatan: kps_si}
+      - {jenis: tetapkan_kepala_unit, unit: lab, jabatan: kabag_lab}
+      - {jenis: tetapkan_kepala_unit, unit: sdm, jabatan: kabag_sdm}
