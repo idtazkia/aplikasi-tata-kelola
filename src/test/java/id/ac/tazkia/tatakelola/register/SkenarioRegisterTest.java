@@ -280,41 +280,6 @@ class SkenarioRegisterTest {
         assertThat(kueri.dirujukOleh(satu)).extracting(KueriRegister.Baris::id).containsExactly(ralat);
     }
 
-    // --- Managers
-
-    @Test
-    void tr20RegisterSilincahDicatat() {
-        ditolak("register_dikelola_silincah", () -> register.alokasi(new LayananRegister.Permintaan("MEMO", "SI", "AK", null,
-            t("2027-01-10"), "Memo dosen", null, null)));
-        LayananRegister.Catatan memo = new LayananRegister.Catatan("MEMO", "SI", "AK", null, 1, null, t("2027-01-10"),
-            "Memo jadwal UTS", null);
-        assertThat(teks(register.catat(memo))).isEqualTo("001/MEMO-SI/AK/STMIK-TZK/2027");
-        ditolak("nomor_unik", () -> register.catat(memo));
-        ditolak("register_dikelola_aplikasi", () -> register.catat(new LayananRegister.Catatan("SK", "KET", "AK", null, 1,
-            null, t("2027-01-10"), "SK dicatat", null)));
-    }
-
-    @Test
-    void tr21TanpaPengelolaDitolak() {
-        db.sql("delete from pengelola_register where jenis = 'ND'").update();
-        ditolak("pengelola_tidak_ditetapkan", () -> register.alokasi(new LayananRegister.Permintaan("ND", "SDM", "KP", null,
-            t("2027-01-10"), "Nota dinas", null, null)));
-    }
-
-    @Test
-    void tr22PengelolaBerpindah() {
-        register.catat(new LayananRegister.Catatan("MEMO", "SI", "AK", null, 1, null, t("2027-01-10"), "Memo jadwal UTS", null));
-        kode.tetapkanPengelola("MEMO", null, "aplikasi", t("2027-02-01"), "SILINCAH memanggil API");
-        JamUji.pada(LocalDateTime.of(2027, 2, 1, 9, 0));
-        UUID memo = register.alokasi(new LayananRegister.Permintaan("MEMO", "SI", "AK", null, t("2027-02-01"),
-            "Memo jadwal UAS", null, null));
-        assertThat(teks(memo)).isEqualTo("002/MEMO-SI/AK/STMIK-TZK/2027");
-        assertThat(kueri.riwayatPengelola()).filteredOn(p -> p.jenis().equals("MEMO"))
-            .extracting(KueriRegister.PengelolaRiwayat::pengelola, KueriRegister.PengelolaRiwayat::sampai)
-            .containsExactly(org.assertj.core.groups.Tuple.tuple("silincah", t("2027-01-31")),
-                org.assertj.core.groups.Tuple.tuple("aplikasi", null));
-    }
-
     // --- Looking up
 
     @Test
@@ -327,18 +292,6 @@ class SkenarioRegisterTest {
             assertThat(b.status()).isEqualTo("dicadangkan");
         });
         assertThat(kueri.cari(new KueriRegister.Filter(null, "SK", "KET", "KP", null, null, null))).isEmpty();
-    }
-
-    @Test
-    void tr31LaporanCelah() {
-        kurikulum();
-        register.catat(new LayananRegister.Catatan("MEMO", "SI", "AK", null, 1, null, t("2027-01-10"), "Memo satu", null));
-        register.catat(new LayananRegister.Catatan("MEMO", "SI", "AK", null, 3, null, t("2027-01-10"), "Memo tiga", null));
-        List<KueriRegister.Laporan> laporan = kueri.laporan();
-        assertThat(laporan).filteredOn(l -> l.register().equals("MEMO-SI 2027")).singleElement()
-            .satisfies(l -> assertThat(l.celah()).containsExactly("002"));
-        assertThat(laporan).filteredOn(l -> l.register().equals("SK-KET 2027")).singleElement()
-            .satisfies(l -> assertThat(l.bersih()).isTrue());
     }
 
     // --- Old numbers

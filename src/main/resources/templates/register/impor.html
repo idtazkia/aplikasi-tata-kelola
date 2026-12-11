@@ -7,8 +7,8 @@
 <body>
 <div layout:fragment="isi">
     <h1>Impor Register</h1>
-    <p class="keterangan">Berkas YAML berisi daftar kode, penerbit, pengelola, arsip nomor lama, dan register yang
-        dicatat di luar aplikasi. Seluruh isi berkas diimpor dalam satu transaksi: satu kesalahan membatalkan semuanya.</p>
+    <p class="keterangan">Berkas YAML berisi daftar kode, penerbit, arsip nomor lama, dan nomor yang
+        diberikan sebelum aplikasi berjalan, secara manual atau oleh SILINCAH. Seluruh isi berkas diimpor dalam satu transaksi: satu kesalahan membatalkan semuanya.</p>
     <form method="post" th:action="@{/register/impor}" enctype="multipart/form-data">
         <label for="berkas">Berkas YAML</label>
         <input id="berkas" type="file" name="berkas" accept=".yaml,.yml" required>

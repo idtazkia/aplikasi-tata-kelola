@@ -43,7 +43,6 @@ class AksesController {
         Map.entry("kembalikan", "Mengembalikan"),
         Map.entry("tolak", "Menolak"),
         Map.entry("alokasi_nomor", "Mengalokasikan nomor"),
-        Map.entry("catat_nomor", "Mencatat nomor SILINCAH"),
         Map.entry("lampirkan_berkas", "Melampirkan berkas"),
         Map.entry("batalkan_nomor", "Membatalkan nomor"),
         Map.entry("impor_register", "Mengimpor register"),

@@ -24,7 +24,7 @@ public final class DataUji {
         db.sql("""
             truncate tautan_ditolak, kiriman_tawqi, pengajuan_tawqi, pembaca_keputusan, keputusan_dokumen,
                      relasi_keputusan, lampiran_keputusan, diktum, keputusan_bagian, keputusan, revisi_dokumen, dokumen_terkendali, naskah_masuk, nomor_arsip, nomor, register,
-                     pengelola_register, izin_penerbit, penerbit, jenis_dokumen, subjenis_surat, klasifikasi,
+                     izin_penerbit, penerbit, jenis_dokumen, subjenis_surat, klasifikasi,
                      jenis_naskah, pemberitahuan, langkah_persetujuan, rute_persetujuan, jejak, blokir_masuk, peran_orang, koreksi, kebijakan_pelaksana, ketidakhadiran,
                      pemegang_jabatan, urutan_plh, garis_lapor, jabatan_unit, jabatan_nama, jabatan, orang_gelar,
                      unit_pendahulu, unit_induk, unit_nama, unit, aturan_induk, jenis_unit, item_perubahan,

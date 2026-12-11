@@ -99,28 +99,6 @@ public class LayananKode {
         });
     }
 
-    /**
-     * Sets the manager of a type's registers (one issuer, or every issuer when {@code penerbit}
-     * is null) from {@code mulai}; the row in force for the same scope closes the day before.
-     */
-    public void tetapkanPengelola(String jenis, String penerbit, String pengelola, LocalDate mulai, String keterangan) {
-        wajibTanggal(mulai);
-        jalankan(() -> {
-            db.sql("""
-                    update pengelola_register set berlaku = daterange(lower(berlaku), ?)
-                    where jenis = ? and penerbit is not distinct from ? and berlaku @> ?::date""")
-                .params(mulai, jenis, penerbit, mulai).update();
-            db.sql("""
-                    insert into pengelola_register (id, jenis, penerbit, pengelola, berlaku, keterangan)
-                    values (?, ?, ?, ?, daterange(?, null), ?)""")
-                .params(Uuid7.baru(), jenis, penerbit, pengelola, mulai,
-                    keterangan == null || keterangan.isBlank() ? null : keterangan.strip())
-                .update();
-            jejak.catat("ubah_kode_register", Peran.ADMIN_ORGANISASI, "pengelola_register", null,
-                "Register %s-%s dikelola %s mulai %s".formatted(jenis, penerbit == null ? "*" : penerbit, pengelola, mulai));
-        });
-    }
-
     private static void wajib(String nilai, String nama) {
         if (nilai == null || nilai.isBlank()) {
             throw new PerubahanDitolak("kode_wajib", nama + " wajib diisi.");

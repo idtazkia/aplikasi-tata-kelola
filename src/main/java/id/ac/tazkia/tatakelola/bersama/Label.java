@@ -54,7 +54,6 @@ public class Label {
 
     static final Map<String, String> ASAL_NOMOR = Map.of(
         "dialokasikan", "Dialokasikan di aplikasi ini",
-        "dicatat", "Diterbitkan SILINCAH, dicatat di sini",
         "impor", "Diimpor dari catatan di luar aplikasi");
 
     static final Map<String, String> DAFTAR_KODE = Map.of(
@@ -62,10 +61,6 @@ public class Label {
         "klasifikasi", "Klasifikasi",
         "subjenis_surat", "Subjenis surat",
         "jenis_dokumen", "Jenis dokumen terkendali");
-
-    static final Map<String, String> PENGELOLA = Map.of(
-        "aplikasi", "Aplikasi Tata Kelola",
-        "silincah", "SILINCAH");
 
     private static final Map<String, String> STATUS_KEPUTUSAN = Map.of(
         "draf", "Draf",
@@ -127,10 +122,6 @@ public class Label {
 
     public String daftarKode(String kode) {
         return dari(DAFTAR_KODE, kode, "daftar kode");
-    }
-
-    public String pengelola(String kode) {
-        return dari(PENGELOLA, kode, "pengelola register");
     }
 
     public String dasar(String kode) {

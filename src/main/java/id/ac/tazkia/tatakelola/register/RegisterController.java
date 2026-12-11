@@ -46,10 +46,6 @@ class RegisterController {
                        String perihal, String rujukanDokumen, String alasan) {
     }
 
-    record FormCatat(String jenis, String penerbit, String klas, String subjenis, Integer urut, String sisipan,
-                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal, String perihal,
-                     String rujukanDokumen) {
-    }
 
     private final LayananRegister layanan;
     private final KueriRegister kueri;
@@ -163,37 +159,6 @@ class RegisterController {
             redirect.addFlashAttribute("galat", jelaskan(e, form.tanggal()));
             return "redirect:/register/nomor/" + id;
         }
-    }
-
-    @GetMapping("/catat")
-    String formCatat(Model model) {
-        model.addAttribute("form", new FormCatat(null, null, null, null, null, null, null, null, null));
-        pilihan(model);
-        return "register/catat";
-    }
-
-    @PostMapping("/catat")
-    String catat(@ModelAttribute("form") FormCatat form, Model model, RedirectAttributes redirect) {
-        try {
-            if (form.urut() == null) {
-                throw new PerubahanDitolak("urut_wajib", "Isi nomor urut yang diterbitkan SILINCAH.");
-            }
-            UUID id = layanan.catat(new LayananRegister.Catatan(kosong(form.jenis()), kosong(form.penerbit()),
-                kosong(form.klas()), kosong(form.subjenis()), form.urut(), kosong(form.sisipan()), form.tanggal(),
-                form.perihal(), form.rujukanDokumen()));
-            redirect.addFlashAttribute("pesan", "Nomor " + layanan.nomor(id).teks() + " dicatat.");
-            return "redirect:/register/nomor/" + id;
-        } catch (PerubahanDitolak e) {
-            model.addAttribute("galat", jelaskan(e, form.tanggal()));
-        }
-        pilihan(model);
-        return "register/catat";
-    }
-
-    @GetMapping("/laporan")
-    String laporan(Model model) {
-        model.addAttribute("laporan", kueri.laporan());
-        return "register/laporan";
     }
 
     @GetMapping("/impor")

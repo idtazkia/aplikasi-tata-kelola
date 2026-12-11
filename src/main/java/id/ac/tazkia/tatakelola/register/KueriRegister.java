@@ -29,21 +29,11 @@ public class KueriRegister {
     public record PenerbitRiwayat(String kode, String jabatan, LocalDate mulai, LocalDate sampai) {
     }
 
-    public record PengelolaRiwayat(UUID id, String jenis, String penerbit, String pengelola, LocalDate mulai,
-                                   LocalDate sampai, String keterangan) {
-    }
-
     public record Koreksi(String kolom, String nilaiLama, String nilaiBaru, String alasan, java.time.OffsetDateTime waktu,
                           String oleh) {
     }
 
     /** One register's anomalies (REG-41). */
-    public record Laporan(String register, int jumlah, List<String> celah, List<String> tanggalMundur) {
-        public boolean bersih() {
-            return celah.isEmpty() && tanggalMundur.isEmpty();
-        }
-    }
-
     public record Filter(String teks, String jenis, String penerbit, String klas, String status, LocalDate dari,
                          LocalDate sampai) {
     }
@@ -128,40 +118,6 @@ public class KueriRegister {
             .param(nomor).query(Koreksi.class).list();
     }
 
-    /**
-     * Gaps without a cancelled number, and ordinary numbers dated before the one before them
-     * (REG-41). Duplicates and unknown codes cannot be stored, so they are not searched for.
-     */
-    public List<Laporan> laporan() {
-        record R(UUID id, String jenis, String penerbit, int tahun) {}
-        record N(int urut, String sisipan, LocalDate tanggal, String teks) {}
-        List<Laporan> hasil = new ArrayList<>();
-        for (R r : db.sql("select id, jenis, penerbit, tahun from register order by tahun desc, jenis, penerbit")
-                .query(R.class).list()) {
-            List<N> semua = db.sql("select urut, sisipan, tanggal, teks from nomor where register_id = ? order by urut, sisipan nulls first")
-                .param(r.id()).query(N.class).list();
-            List<String> celah = new ArrayList<>();
-            List<String> mundur = new ArrayList<>();
-            int harap = 1;
-            N sebelum = null;
-            for (N n : semua) {
-                if (n.sisipan() != null) {
-                    continue;
-                }
-                for (int u = harap; u < n.urut(); u++) {
-                    celah.add("%03d".formatted(u));
-                }
-                harap = n.urut() + 1;
-                if (sebelum != null && n.tanggal().isBefore(sebelum.tanggal())) {
-                    mundur.add("%s (%s) sesudah %s (%s)".formatted(n.teks(), n.tanggal(), sebelum.teks(), sebelum.tanggal()));
-                }
-                sebelum = n;
-            }
-            hasil.add(new Laporan("%s-%s %d".formatted(r.jenis(), r.penerbit(), r.tahun()), semua.size(), celah, mundur));
-        }
-        return hasil;
-    }
-
     // --- lists in force today, for the forms
 
     public List<Kode> jenis() {
@@ -210,12 +166,5 @@ public class KueriRegister {
                 join lateral (select nama from jabatan_nama where jabatan_id = p.jabatan_id
                               order by lower(berlaku) desc limit 1) jn on true
                 order by p.kode""").query(PenerbitRiwayat.class).list();
-    }
-
-    public List<PengelolaRiwayat> riwayatPengelola() {
-        return db.sql("""
-                select id, jenis, penerbit, pengelola, lower(berlaku) as mulai, upper(berlaku) - 1 as sampai, keterangan
-                from pengelola_register order by jenis, penerbit nulls first, lower(berlaku)""")
-            .query(PengelolaRiwayat.class).list();
     }
 }

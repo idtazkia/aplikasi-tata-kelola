@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 
 /**
- * Imports a register file in one transaction: code lists, issuers, managers, the read-back archive
+ * Imports a register file in one transaction: code lists, issuers, the read-back archive
  * (REG-50), and registers kept elsewhere (REG-51, REG-52). Every section is optional; every field a
  * section uses is required, without defaults. Format: {@code register-contoh.yaml} in the tests.
  */
@@ -27,10 +27,10 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 public class ImporRegister {
 
     /** What was imported, per section. */
-    public record Hasil(int kode, int penerbit, int pengelola, int arsip, int nomor) {
+    public record Hasil(int kode, int penerbit, int arsip, int nomor) {
         public String uraian() {
-            return "%d kode, %d penerbit, %d pengelola, %d nomor arsip, %d nomor register".formatted(
-                kode, penerbit, pengelola, arsip, nomor);
+            return "%d kode, %d penerbit, %d nomor arsip, %d nomor register".formatted(
+                kode, penerbit, arsip, nomor);
         }
     }
 
@@ -75,18 +75,12 @@ public class ImporRegister {
                         kode.izinkan(teks(i, "jenis"), p.asString());
                     }
                 }
-                int nPengelola = 0;
-                for (JsonNode p : daftar(akar, "pengelola")) {
-                    kode.tetapkanPengelola(teks(p, "jenis"), opsional(p, "penerbit"), teks(p, "pengelola"),
-                        tanggal(p, "mulai"), opsional(p, "keterangan"));
-                    nPengelola++;
-                }
                 int nArsip = arsip(daftar(akar, "arsip"));
                 int nNomor = 0;
                 for (JsonNode r : daftar(akar, "register")) {
                     nNomor += registerLama(r);
                 }
-                Hasil h = new Hasil(nKode, nPenerbit, nPengelola, nArsip, nNomor);
+                Hasil h = new Hasil(nKode, nPenerbit, nArsip, nNomor);
                 jejak.catat("impor_register", Peran.ADMIN_ORGANISASI, null, null, "Impor register: " + h.uraian());
                 return h;
             });

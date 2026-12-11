@@ -26,7 +26,6 @@ Pengalokasian ditolak bila:
 | Tanggal belum tiba | Alokasikan pada hari penandatanganan |
 | Penerbit tidak berwenang atas jenis naskah itu, misalnya SK oleh Wakil Ketua | Pilih penerbit yang berwenang |
 | Tidak ada yang menjalankan jabatan penerbit pada tanggal itu | Catat pengangkatan atau Plh di modul struktur lebih dahulu |
-| Register dikelola SILINCAH | Catat nomornya dari menu **Catat nomor SILINCAH** |
 
 ## Halaman nomor
 
@@ -43,10 +42,6 @@ Halaman nomor menampilkan status, penandatangan, asal nomor, rujukan, dan koreks
 
 Nomor tidak dapat dihapus, dan perihal, tanggal, serta penandatangannya tidak dapat diubah.
 
-## Nomor dari SILINCAH
-
-Selama masa peralihan, register memo dinomori SILINCAH. Menu **Catat nomor SILINCAH** mencatat nomor yang sudah diterbitkan agar register institusi lengkap. Menu **Pemeriksaan** mencantumkan celah nomor dan tanggal yang mundur pada register yang dicatat atau diimpor.
-
 ## Naskah masuk
 
 Menu **Naskah masuk** mencatat naskah dari pihak luar dengan nomor agenda `M-{TAHUN}-{URUT}`. Nomor naskah dari pengirim tetap dicatat apa adanya.
@@ -61,10 +56,10 @@ SOP, formulir, standar, pedoman, kebijakan, manual, dan instruksi kerja memiliki
 
 ## Kode register
 
-Menu **Kode register** memuat jenis naskah, klasifikasi, subjenis surat, jenis dokumen terkendali, penerbit beserta jabatannya, izin penerbit, dan pengelola setiap register. Kode yang sudah dipakai tidak dihapus dan tidak diberikan ke arti lain; kode yang tidak dipakai lagi ditutup dengan tanggal akhir. Pengelola baru untuk suatu register menutup pengelola sebelumnya sehari sebelum tanggal mulai.
+Menu **Kode register** memuat jenis naskah, klasifikasi, subjenis surat, jenis dokumen terkendali, penerbit beserta jabatannya, dan izin penerbit. Kode yang sudah dipakai tidak dihapus dan tidak diberikan ke arti lain; kode yang tidak dipakai lagi ditutup dengan tanggal akhir.
 
 ![Kode register](screenshots/register/kode.png)
 
 ## Impor
 
-Menu **Impor register** membaca berkas YAML berisi daftar kode, arsip nomor 2024–2026, register format lama Desember 2026, dan nomor yang diberikan secara manual sebelum aplikasi berjalan. Seluruh isi berkas diimpor dalam satu transaksi; satu kesalahan, misalnya celah nomor, membatalkan semuanya.
+Menu **Impor register** membaca berkas YAML berisi daftar kode, arsip nomor 2024–2026, register format lama Desember 2026, dan nomor yang diberikan sebelum aplikasi berjalan, secara manual atau oleh SILINCAH. Setiap register yang diimpor harus berurutan tanpa celah dan tanpa tanggal mundur. Seluruh isi berkas diimpor dalam satu transaksi; satu kesalahan, misalnya celah nomor, membatalkan semuanya.

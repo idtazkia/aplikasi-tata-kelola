@@ -47,7 +47,6 @@ class KodeRegisterController {
         }
         model.addAttribute("daftarKode", daftarKode);
         model.addAttribute("penerbit", kueri.riwayatPenerbit());
-        model.addAttribute("pengelola", kueri.riwayatPengelola());
         model.addAttribute("daftarJenis", kueri.jenis());
         model.addAttribute("daftarPenerbit", kueri.penerbit());
         return "register/kode";
@@ -79,15 +78,6 @@ class KodeRegisterController {
     @PostMapping("/izin")
     String izinkan(@RequestParam String jenis, @RequestParam String penerbit, RedirectAttributes redirect) {
         return jalankan(redirect, "Izin ditambahkan.", () -> this.kode.izinkan(jenis, penerbit));
-    }
-
-    @PostMapping("/pengelola")
-    String pengelola(@RequestParam String jenis, @RequestParam(required = false) String penerbit,
-                     @RequestParam String pengelola,
-                     @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate mulai,
-                     @RequestParam(required = false) String keterangan, RedirectAttributes redirect) {
-        String p = penerbit == null || penerbit.isBlank() ? null : penerbit;
-        return jalankan(redirect, "Pengelola ditetapkan.", () -> kode.tetapkanPengelola(jenis, p, pengelola, mulai, keterangan));
     }
 
     @GetMapping("/masuk")

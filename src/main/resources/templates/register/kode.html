@@ -100,42 +100,6 @@
         </form>
     </section>
 
-    <section aria-label="Pengelola register">
-        <h2>Pengelola register</h2>
-        <table>
-            <thead><tr><th>Jenis</th><th>Penerbit</th><th>Pengelola</th><th>Berlaku</th><th>Keterangan</th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${pengelola}">
-                <td th:text="${p.jenis()}"></td>
-                <td th:text="${p.penerbit() ?: 'semua'}"></td>
-                <td th:text="${@label.pengelola(p.pengelola())}"></td>
-                <td th:text="|${@tgl.hari(p.mulai())} – ${p.sampai() == null ? 'sekarang' : @tgl.hari(p.sampai())}|"></td>
-                <td th:text="${p.keterangan()}"></td>
-            </tr>
-            </tbody>
-        </table>
-        <form method="post" th:action="@{/register/pengelola}">
-            <label for="gJenis">Jenis naskah</label>
-            <select id="gJenis" name="jenis">
-                <option th:each="k : ${daftarJenis}" th:value="${k.kode()}" th:text="${k.kode()}"></option>
-            </select>
-            <label for="gPenerbit">Penerbit</label>
-            <select id="gPenerbit" name="penerbit">
-                <option value="">Semua penerbit</option>
-                <option th:each="k : ${daftarPenerbit}" th:value="${k.kode()}" th:text="${k.kode()}"></option>
-            </select>
-            <label for="gPengelola">Pengelola</label>
-            <select id="gPengelola" name="pengelola">
-                <option value="aplikasi">Aplikasi Tata Kelola</option>
-                <option value="silincah">SILINCAH</option>
-            </select>
-            <label for="gMulai">Berlaku mulai</label>
-            <input id="gMulai" type="date" name="mulai">
-            <label for="gKeterangan">Keterangan</label>
-            <input id="gKeterangan" type="text" name="keterangan">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tetapkan</button></div>
-        </form>
-    </section>
 </div>
 </body>
 </html>

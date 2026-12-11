@@ -75,7 +75,7 @@
             <div class="aksi"><button type="submit" class="tombol sekunder">Koreksi</button></div>
         </form>
     </section>
-    <section th:if="${admin and n.sisipan() == null and n.asal() != 'dicatat'}" aria-label="Nomor sisipan">
+    <section th:if="${admin and n.sisipan() == null}" aria-label="Nomor sisipan">
         <h2>Nomor sisipan sesudah nomor ini</h2>
         <p class="keterangan">Untuk naskah yang harus bertanggal di antara nomor ini dan nomor sesudahnya.</p>
         <form method="post" th:action="@{/register/nomor/{id}/sisipan(id=${n.id()})}">

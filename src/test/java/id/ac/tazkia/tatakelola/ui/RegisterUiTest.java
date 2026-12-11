@@ -17,8 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * Register pages (docs/modules/03-register/test-scenarios.md): allocation with its preview,
- * refusals in words, attaching a file, cancelling, searching as an employee, and recording a
- * SILINCAH number. The clock stands at 10 January 2027 09:00 Jakarta.
+ * refusals in words, attaching a file, cancelling, and searching as an employee. The clock stands at
+ * 10 January 2027 09:00 Jakarta.
  */
 class RegisterUiTest extends SejarahUiTestBase {
 
@@ -124,25 +124,5 @@ class RegisterUiTest extends SejarahUiTestBase {
 
         pegawai.navigate(url("/register/alokasi"));
         assertThat(pegawai.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Alokasikan Nomor"))).hasCount(0);
-    }
-
-    @Test
-    void catatNomorSilincah() {
-        masukSebagaiAdmin();
-        page.navigate(url("/register/catat"));
-        page.getByLabel("Jenis naskah").selectOption("MEMO");
-        page.getByLabel("Penerbit").selectOption("SI");
-        page.getByLabel("Klasifikasi").selectOption("AK");
-        page.getByLabel("Nomor urut").fill("1");
-        page.getByLabel("Tanggal naskah").fill("2027-01-10");
-        page.getByLabel("Perihal").fill("Memo jadwal UTS");
-        klik("Catat");
-        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Nomor 001/MEMO-SI/AK/STMIK-TZK/2027 dicatat.");
-        assertThat(page.locator("dl.data")).containsText("Diterbitkan SILINCAH, dicatat di sini");
-
-        isiAlokasi("MEMO", "SI", "AK", "Memo dialokasikan");
-        klik("Alokasikan");
-        assertThat(page.getByRole(AriaRole.ALERT))
-            .containsText("Register ini masih dikelola SILINCAH: nomornya dicatat, tidak dialokasikan di sini.");
     }
 }

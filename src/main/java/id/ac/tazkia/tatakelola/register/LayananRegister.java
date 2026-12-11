@@ -39,10 +39,6 @@ public class LayananRegister {
     }
 
     /** A number another manager issued, recorded here (REG-05, design section 3). */
-    public record Catatan(String jenis, String penerbit, String klas, String subjenis, int urut, String sisipan,
-                          LocalDate tanggal, String perihal, String rujukanDokumen) {
-    }
-
     /** What an allocation would give, without giving it. */
     public record Pratinjau(String teks, String penandatangan, String sebagai) {
     }
@@ -98,10 +94,6 @@ public class LayananRegister {
     private UUID alokasiDalam(Permintaan p) {
         wajibIsi(p.perihal(), "perihal_wajib", "Isi perihal naskah.");
         periksaKode(p.jenis(), p.penerbit(), p.klas(), p.subjenis(), p.tanggal());
-        if (!pengelola(p.jenis(), p.penerbit(), p.tanggal()).equals("aplikasi")) {
-            throw new PerubahanDitolak("register_dikelola_silincah",
-                "Register %s-%s dikelola SILINCAH; nomornya dicatat, tidak dialokasikan di sini.".formatted(p.jenis(), p.penerbit()));
-        }
         if (p.tanggal().isAfter(LocalDate.now(jam))) {
             throw new PerubahanDitolak("tanggal_masa_depan",
                 "Tanggal %s belum tiba; nomor diberikan pada hari penandatanganan.".formatted(p.tanggal()));
@@ -130,9 +122,6 @@ public class LayananRegister {
             wajibIsi(s.perihal(), "perihal_wajib", "Isi perihal naskah.");
             wajibIsi(s.alasan(), "sisipan_tanpa_alasan", "Nomor sisipan wajib disertai alasan.");
             periksaKode(r.jenis(), r.penerbit(), s.klas(), s.subjenis(), s.tanggal());
-            if (!pengelola(r.jenis(), r.penerbit(), s.tanggal()).equals("aplikasi")) {
-                throw new PerubahanDitolak("register_dikelola_silincah", "Register ini dikelola SILINCAH.");
-            }
             wajibKlas(r, s.klas());
             if (setelah.sisipan() != null) {
                 throw new PerubahanDitolak("sisipan_setelah_sisipan", "Nomor sisipan diberikan sesudah nomor biasa, bukan sesudah " + setelah.teks() + ".");
@@ -159,25 +148,6 @@ public class LayananRegister {
             Nomor n = nomor(id);
             jejak.catat("alokasi_nomor", Peran.ADMIN_ORGANISASI, "nomor", id,
                 n.teks() + " — " + n.perihal() + ". Sisipan: " + s.alasan());
-            return id;
-        });
-    }
-
-    public UUID catat(Catatan c) {
-        return jalankan(() -> {
-            wajibIsi(c.perihal(), "perihal_wajib", "Isi perihal naskah.");
-            periksaKode(c.jenis(), c.penerbit(), c.klas(), c.subjenis(), c.tanggal());
-            if (!pengelola(c.jenis(), c.penerbit(), c.tanggal()).equals("silincah")) {
-                throw new PerubahanDitolak("register_dikelola_aplikasi",
-                    "Register %s-%s dikelola aplikasi ini; nomornya dialokasikan, bukan dicatat.".formatted(c.jenis(), c.penerbit()));
-            }
-            Register r = kunciRegister(c.jenis(), c.penerbit(), c.tanggal().getYear(), true);
-            wajibKlas(r, c.klas());
-            UUID id = sisipkanBaris(r, c.urut(), c.sisipan(), c.klas(), c.subjenis(), c.tanggal(), c.perihal(),
-                penandatangan(r.penerbit(), c.tanggal()).orElse(null), "dicadangkan", c.rujukanDokumen(), null,
-                "dicatat", null);
-            Nomor n = nomor(id);
-            jejak.catat("catat_nomor", Peran.ADMIN_ORGANISASI, "nomor", id, n.teks() + " (SILINCAH) — " + n.perihal());
             return id;
         });
     }
@@ -295,17 +265,6 @@ public class LayananRegister {
         if (!ada) {
             throw new PerubahanDitolak("kode_tidak_berlaku", "%s %s tidak berlaku pada %s.".formatted(nama, kode, tanggal));
         }
-    }
-
-    /** The manager in force: a row naming the issuer before the row for every issuer (design A1). */
-    String pengelola(String jenis, String penerbit, LocalDate tanggal) {
-        return db.sql("""
-                select pengelola from pengelola_register
-                where jenis = ? and berlaku @> ?::date and (penerbit = ? or penerbit is null)
-                order by penerbit nulls last limit 1""").params(jenis, tanggal, penerbit)
-            .query(String.class).optional()
-            .orElseThrow(() -> new PerubahanDitolak("pengelola_tidak_ditetapkan",
-                "Pengelola register %s-%s belum ditetapkan.".formatted(jenis, penerbit)));
     }
 
     /** Whoever exercises the issuer's position on the date (REG-04): one person, Plh included. */
