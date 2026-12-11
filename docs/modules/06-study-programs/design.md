@@ -1,6 +1,6 @@
 # Module 6: Study programs — design
 
-Status: **draft, 11 Dec 2026**, for review. Decisions marked A*n* are open to the reviewer; the rest follows from the reviewed requirements and from Modules 1 to 5.
+Status: **decided, 11 Dec 2026.** A1 to A5 reviewed with the product owner: the stage stored as dated changes with their documents (A1), the unit founded on the permit's effective date (A2), dossier readers through the quality assurance function of Module 1 (A3), outcomes as stage changes (A4), accreditation on the unit (A5).
 
 ## 1. The program (PRG-01 to PRG-04)
 
@@ -72,7 +72,7 @@ A revision answered is also a set of evidence on the dossier activity (`menggant
 | `penanggung_akreditasi` | `program_id`, `lembaga`, `berlaku`: which accreditor is responsible for a program over time (PRG-33) |
 | `pengingat_akreditasi` | `akreditasi_id`, `bulan` (18, 12, 6), `dikirim_pada`; unique (`akreditasi_id`, `bulan`) |
 
-**A5. Accreditation belongs to the unit, not the program record.** The institution has a unit and no program record, and R6 puts its accreditation here; a program's accreditation exists only once it operates, which is when it has a unit. `akreditasi_pada(unit, tanggal)` gives the decision in force that day: the latest by start date whose period contains the date and which no later decision replaces.
+**A5. Accreditation belongs to the unit, not the program record** (decided in review, 11 Dec 2026, with replacement recorded explicitly as the decrees state it, and the rank kept as printed text since accreditors rename their ranks). The institution has a unit and no program record, and R6 puts its accreditation here; a program's accreditation exists only once it operates, which is when it has a unit. `akreditasi_pada(unit, tanggal)` gives the decision in force that day: the latest by start date whose period contains the date and which no later decision replaces.
 
 **Reminders (PRG-32).** A daily check, like Module 5's (`PemeriksaKegiatan`), sends each lead time once. The recipients are the person exercising the head position of the accredited unit (Module 1, ORG-07d) and the persons carrying `penjaminan_mutu` for that unit (ORG-09e). For a program that is the program's head; for the institution, the head of the institution. A unit without a head is reported to the administrator and logged as an error, as in Module 5. An accreditation past its end with no newer decision is reported to the administrator, once.
 
