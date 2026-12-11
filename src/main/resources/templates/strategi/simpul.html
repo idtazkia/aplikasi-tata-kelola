@@ -38,7 +38,7 @@
         <span th:unless="${b.nilai().ada()}" th:text="${b.nilai().catatan() != null ? b.nilai().catatan() : 'Belum ada capaian'}"></span>
         <span th:unless="${b.nilai().kurang().isEmpty()}" class="keterangan" th:text="|Belum ada: ${#strings.listJoin(b.nilai().kurang(), ', ')}|"></span>
         <ul th:unless="${b.nilai().rujukan().isEmpty()}" class="keterangan">
-            <li th:each="r : ${b.nilai().rujukan()}" th:text="${r}"></li>
+            <li th:each="r : ${@buktiCapaian.daftar(b.nilai().rujukan())}"><a th:href="@{${r.halaman()}}" th:text="${r.judul()}"></a></li>
         </ul>
     </th:block>
     <span th:if="${b.nilai() == null}">Belum ada target</span>

@@ -871,6 +871,19 @@ public class KueriStrategi {
         return teks.orElseThrow(() -> new PerubahanDitolak("dugaan_subjek_sah", "Subjek " + rujukan + " tidak ada."));
     }
 
+    String kodeIndikator(UUID id) {
+        return db.sql("select kode from indikator where id = ?").param(id).query(String.class).optional()
+            .orElseThrow(() -> new PerubahanDitolak("indikator_tidak_ada", "Indikator " + id + " tidak ada."));
+    }
+
+    /** The scale name of a rating target of an indicator, for pages. */
+    public String namaPeringkatIndikator(String kode, int peringkat) {
+        String skala = db.sql("select skala_kode from indikator where kode = ? and skala_kode is not null limit 1").param(kode)
+            .query(String.class).optional()
+            .orElseThrow(() -> new PerubahanDitolak("indikator_skala_peringkat", "Indikator " + kode + " tidak berskala peringkat."));
+        return namaPeringkat(skala, peringkat);
+    }
+
     /** A plain label for a subject, for pages. */
     public String labelSubjek(String rujukan) {
         try {

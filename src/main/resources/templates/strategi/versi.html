@@ -154,7 +154,7 @@
                 <td th:text="${t.indikatorKode()}"></td>
                 <td th:text="${t.unit()}"></td>
                 <td th:text="${t.periode()}"></td>
-                <td th:text="${t.nilai() != null ? t.nilai().stripTrailingZeros().toPlainString() : 'Peringkat ' + t.nilaiPeringkat()}"></td>
+                <td th:text="${t.nilai() != null ? t.nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkatIndikator(t.indikatorKode(), t.nilaiPeringkat())}"></td>
                 <td th:if="${ubah}">
                     <form method="post" th:action="@{/strategi/target/{id}/hapus(id=${t.id()})}">
                         <input type="hidden" name="versi" th:value="${v.id()}">
