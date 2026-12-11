@@ -1,6 +1,6 @@
 # Module 8: Strategy and indicators — requirements
 
-Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md` (R1 to R8).
+Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md` (R1 to R9).
 
 ## Sources
 
@@ -62,8 +62,15 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 - **STR-10** A statement below the vision derives from one or more statements of the level above, each link with a contribution statement. The allowed levels: mission → vision; a unit's vision → the parent's vision; a unit's mission → a mission or goal of the parent; goal → mission; RIP focus → goal; objective → goal or RIP focus; program → objective; plan line → program, or a plan line of the parent unit's Renop for the same year; indicator → objective, program, or standard (Module 9).
 - **STR-11** A link is part of the lower statement's version: it is adopted with the lower plan and is not changed outside a new version.
 - **STR-12** A new version of a higher statement marks every link to it for re-confirmation by whoever maintains the lower plan, and lists the documents that quote it (STR-30).
-- **STR-13** Alignment checks are queries, listed on one page per plan and per unit: statement without a link upward; statement with nothing derived from it; link to a version no longer in force; indicator without a method of measurement; target without realization after its period ended; plan line without an activity in its year; activity without a plan line or other source (Module 5, ACT-50). Each gap shows what is missing, never a guessed link.
-- **STR-14** The whole chain can be revised at once (R1): a new set of plans (statute appendix, RIP, Renstra, Renop) is prepared as drafts beside the set in force, the checks of STR-13 run on the drafts before adoption, and each plan takes effect from its adoption. The set it replaces stays readable with its gaps, for periods it covered.
+- **STR-13** Inconsistencies in the chain are handled in three tiers (R9):
+  - **Refused at entry**: a link that breaks the levels of STR-10; a code used twice in a plan; two versions of a statement in force on one date; a reference to a statement, indicator, or plan that does not exist. Links point only one level up, so a cycle cannot be entered.
+  - **Found by query**, computed on reading, never stored, listed per plan and per unit: a statement with no link upward; a statement with nothing derived from it (for a program, no plan line in any Renop of a year, counted at the institution only, R3); a link to a superseded version or waiting for re-confirmation (STR-12); a plan line or target dated outside its plan's period; two plans setting different targets for one indicator, scope, and period; unit targets that cannot reach the parent's target under the indicator's aggregation rule; a target that moves against the indicator's direction from one period to the next; an indicator without a method; a target without realization after its period; a realization short of its target; a plan line without an activity in its year; an activity without a source (Module 5, ACT-50).
+  - **Suspected, judged by a person**: indicators or statements whose text is near another's (text similarity in the database), duplicates to merge; a contribution statement that is empty, very short, or copied from another link; and findings filed through the agent API (STR-15). A person confirms or dismisses each with a reason; a dismissal is kept and holds until one of the texts changes. The application never decides whether a link fits.
+
+  Each finding shows what is missing or conflicting, never a guessed link.
+- **STR-14** The whole chain can be revised at once (R1): a new set of plans (statute appendix, RIP, Renstra, Renop) is prepared as drafts beside the set in force, the checks of STR-13 run on the drafts before adoption, and each plan takes effect from its adoption. The set it replaces stays readable with its gaps, for periods it covered. A draft set with any finding of the second tier, or an unjudged finding of the third, cannot be adopted (R9); the current documents recorded under STR-60 are exempt, since they are recorded as they were in force.
+- **STR-15** The application has no AI service of its own (R9). An agent with a person's token reads the whole chain through the agent API (statements with codes, versions, and texts; links with their contribution statements; indicators, targets, realizations; plans and their adoption; the findings of STR-13) and files suspected findings (STR-13): the subjects, the kind (duplicate, contradiction, poor fit, text of a document differing from the record), and the reason. They enter the third tier of STR-13 for a person to judge.
+- **STR-16** Copies of statements in documents outside this application (controlled documents, curriculum files, the website) are checked by such an agent against the canonical text (STR-30), not by this application.
 
 ### Indicators, targets, realization
 

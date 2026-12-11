@@ -57,3 +57,11 @@ The product owner asked for common practice, then for a check of the SI and TI c
 **Decided.** A program's vision and missions are statements of the unit in this application, each deriving from institution statements by code, so a wrong or paraphrased mapping shows as a gap (STR-05, STR-10). Profiles, CPL, CPMK, and RPS stay in the curriculum source and cite the program's statements by code (STR-45). CPL attainment reaches this application as an indicator measured in SILINCAH, cited by program, curriculum version, and CPL code (STR-46).
 
 **Changed.** STR-05 (new), STR-10, STR-45 and STR-46 (new).
+
+## R9. Finding inconsistencies in the chain
+
+> Ok add. And about the one limit, as long as the app provide API endpoint for query, I can give AI access so it can analyze, right?
+
+**Decided.** Three tiers (STR-13): rules refused at entry; gaps and numeric conflicts found by query; suspected duplicates, contradictions, and poor fits judged by a person, who confirms or dismisses each with a reason. A draft set with an open finding cannot be adopted; the current documents are exempt (STR-14). The application calls no AI service: an agent with a person's token reads the chain through the agent API and files suspected findings for a person to judge (STR-15), and checks copies of statements in documents held outside against the canonical text (STR-16).
+
+**Changed.** STR-13, STR-14, STR-15 and STR-16 (new).
