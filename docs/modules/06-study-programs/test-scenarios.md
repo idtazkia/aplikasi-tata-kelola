@@ -44,9 +44,9 @@ The clock stands at 11 January 2027 09:00, Jakarta. Wati Contoh is the administr
 |---|---|---|
 | TP-20 | SI's accreditation is asked on 1 Jan 2025 and on 1 Jul 2026 | 1 Jan 2025: the minimum accreditation of 2024; 1 Jul 2026: *Baik*, valid until 31 Dec 2027. On 1 Jul 2026 the 2024 decision is not in force, although its own period has not ended, because the 2026 decision replaces it |
 | TP-21 | An accreditation decision is recorded for DKV, which has no unit | Refused: only a program with a unit, or the institution, is accredited |
-| TP-22 | The clock is set to 30 Jun 2026 (18 months before 31 Dec 2027) and the daily check runs twice | Sari (head of SI) and the LPM officials are told once, with a link to SI; the replaced 2024 decision triggers nothing |
-| TP-23 | The institution's decision ends 14 Apr 2027: the check runs on 14 Oct 2025 (18 months before), then on 15 Apr 2027 with no newer decision | Rina (Ketua) and the LPM officials are told on 14 Oct 2025; on 15 Apr 2027 Wati is told once that the accreditation has expired with no newer decision |
-| TP-24 | TI has no head recorded (Module 1, ORG-07d); its reminder falls due | Nobody receives it as head; an error naming TI is logged and Wati is told TI has no head; the LPM officials still receive it |
+| TP-22 | The clock is set to 1 Jul 2027 (6 months before SI's accreditation ends on 31 Dec 2027; the 18 and 12-month marks passed before unit heads were recorded) and the daily check runs twice | Sari (head of SI) and the LPM officials are told once, with a link to SI; the passed 18 and 12-month reminders are not sent late; the replaced 2024 decision triggers nothing |
+| TP-23 | The institution's decision ends 14 Apr 2027: the check runs on 11 Jan 2027, then on 15 Apr 2027 with no newer decision | 11 Jan: Rina (Ketua, head of the institution) and the LPM officials are told once; 15 Apr: Wati is told once that the accreditation has expired with no newer decision |
+| TP-24 | TI has no head recorded (Module 1, ORG-07d); its reminder falls due on 1 Jul 2027 | Nobody receives it as head; an error naming TI is logged and Wati is told TI has no head; the LPM officials still receive it |
 | TP-25 | SI's responsible accreditor changes to "Badan Akreditasi Contoh" from 1 Jan 2028 | 31 Dec 2027: LAM Informatika Contoh; 1 Jan 2028: Badan Akreditasi Contoh |
 
 ## Transfer and closure (PRG-35, PRG-40, PRG-41)

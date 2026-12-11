@@ -10,6 +10,9 @@ jenis_artefak:
   - {kode: surat_masuk, nama: Surat Masuk, berkas: dokumen, internal: false, mulai: 2024-01-01}
   - {kode: foto, nama: Foto, berkas: foto, internal: false, mulai: 2024-01-01}
   - {kode: rekaman, nama: Rekaman, berkas: rekaman, internal: false, mulai: 2024-01-01}
+  - {kode: siaga_studi_kelayakan, nama: SIAGA Studi Kelayakan, berkas: dokumen, internal: false, mulai: 2024-01-01}
+  - {kode: siaga_kurikulum, nama: SIAGA Kurikulum (1.1 sampai 1.5), berkas: dokumen, internal: false, mulai: 2024-01-01}
+  - {kode: siaga_pernyataan_dosen, nama: SIAGA Pernyataan Dosen, berkas: dokumen, internal: false, mulai: 2024-01-01}
 jenis_kegiatan:
   - kode: rapat
     nama: Rapat
@@ -53,3 +56,9 @@ jenis_kegiatan:
     butuh_tindak_lanjut: false
     mulai: 2024-01-01
     artefak: [{kode: undangan, wajib: true}, {kode: daftar_hadir, wajib: true}, {kode: laporan, wajib: true}, {kode: foto, wajib: true}]
+  - kode: usulan_prodi
+    nama: Usulan Program Studi
+    hari_lengkap: 365
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: siaga_studi_kelayakan, wajib: true}, {kode: siaga_kurikulum, wajib: true}, {kode: siaga_pernyataan_dosen, wajib: true}]

@@ -90,10 +90,11 @@ class ProdiController {
     String usulkan(@RequestParam String jenjang, @RequestParam String nama, @RequestParam String gelar,
                    @RequestParam String rumpun, @RequestParam(required = false) String rencanaInduk,
                    @RequestParam UUID unitInduk, @RequestParam UUID penanggungJawab,
-                   @RequestParam(required = false) List<UUID> tim, RedirectAttributes redirect) {
+                   @RequestParam(required = false) List<UUID> tim,
+                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal, RedirectAttributes redirect) {
         try {
             UUID id = layanan.usulkan(new LayananProdi.Usulan(jenjang, nama, gelar, rumpun, rencanaInduk, unitInduk,
-                penanggungJawab, tim == null ? List.of() : tim));
+                penanggungJawab, tim == null ? List.of() : tim, tanggal));
             redirect.addFlashAttribute("pesan", "Usulan program studi dicatat.");
             return "redirect:/prodi/" + id;
         } catch (PerubahanDitolak e) {

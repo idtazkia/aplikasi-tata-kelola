@@ -117,7 +117,7 @@ Unless a scenario says otherwise, the application starts empty except for the un
 
 ## Bodies and functions (ORG-09a to ORG-09f, added 11 Dec 2026)
 
-Starting point: the history above, plus one change set dated 1 Jan 2027 (in the history file) that records quality assurance as the function of the Lembaga Penjaminan Mutu for the whole institution, and the Senate's members: the Ketua, both Wakil Ketua, and the heads of SI and TI ex officio; Agus Contoh and Nina Contoh as elected lecturer representatives; Ketua Senat (Gita Contoh) as `ketua` ex officio and Dedi Contoh as `sekretaris` in person.
+Starting point: the history above, with quality assurance recorded as the function of the Lembaga Penjaminan Mutu for the whole institution from its founding (15 Feb 2024), and the Senate's members: the Ketua, both Wakil Ketua, and the heads of SI and TI ex officio; Agus Contoh and Nina Contoh as elected lecturer representatives; Ketua Senat (Gita Contoh) as `ketua` ex officio and Dedi Contoh as `sekretaris` in person.
 
 | ID | Requirement | Given | Scenario | Expected |
 |---|---|---|---|---|

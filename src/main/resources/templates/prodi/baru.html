@@ -23,6 +23,8 @@
         <select id="unitInduk" name="unitInduk"><option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option></select>
         <label for="penanggungJawab">Penanggung jawab</label>
         <select id="penanggungJawab" name="penanggungJawab"><option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
+        <label for="tanggalUsulan">Usulan dimulai</label>
+        <input id="tanggalUsulan" type="date" name="tanggal">
         <label for="tim">Tim penyusun</label>
         <select id="tim" name="tim" multiple size="6"><option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
         <div class="aksi"><button type="submit" class="tombol">Catat usulan</button></div>

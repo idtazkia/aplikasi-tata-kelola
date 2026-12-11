@@ -26,9 +26,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class LayananProdi {
 
-    /** A proposal (PRG-01, PRG-10). {@code unitInduk}: the planned parent if it exists, else the institution. */
+    /**
+     * A proposal (PRG-01, PRG-10). {@code unitInduk}: the planned parent if it exists, else the
+     * institution. {@code tanggal}: the date the proposal began; earlier than today for one entered
+     * from the archive.
+     */
     public record Usulan(String jenjang, String nama, String gelar, String rumpun, String rencanaInduk, UUID unitInduk,
-                         UUID penanggungJawab, List<UUID> tim) {
+                         UUID penanggungJawab, List<UUID> tim, LocalDate tanggal) {
     }
 
     /** A program already operating at installation (PRG-60), or transferred (PRG-35). */
@@ -74,10 +78,13 @@ public class LayananProdi {
         return jalankan(() -> {
             wajibAdmin();
             wajib(u.nama(), "program_nama_wajib", "Nama program studi wajib diisi.");
-            LocalDate t = hariIni();
+            if (u.tanggal() == null || u.tanggal().isAfter(hariIni())) {
+                throw new PerubahanDitolak("usulan_tanggal", "Tanggal usulan wajib diisi dan tidak sesudah hari ini.");
+            }
+            LocalDate t = u.tanggal();
             UUID kegiatanId = kegiatan.daftarkan(new LayananKegiatan.Daftar(u.unitInduk(), "usulan_prodi",
                 "Usulan program studi " + u.nama().strip(), t, t, "Dokumen usulan", "daring", null, u.penanggungJawab(),
-                u.tim(), List.of(), null, "dicatat", false));
+                u.tim(), List.of(), t.isBefore(hariIni()) ? "Usulan dicatat sesudah dimulai" : null, "dicatat", false));
             UUID id = Uuid7.baru();
             db.sql("""
                     insert into program_studi (id, jenjang, asal, rencana_induk, kegiatan_usulan_id)
@@ -273,6 +280,17 @@ public class LayananProdi {
             db.sql("insert into penanggung_akreditasi (id, program_id, lembaga, berlaku) values (?, ?, ?, daterange(?::date, null))")
                 .params(Uuid7.baru(), program, lembaga, mulai).update();
             jejak.catat("penanggung_akreditasi", "admin_organisasi", "program_studi", program, "Lembaga akreditasi " + lembaga + " sejak " + mulai);
+            return null;
+        });
+    }
+
+    /** An accreditor of the closed list (A5), with history like Module 5's type lists. */
+    public void tambahLembaga(String kode, String nama, LocalDate mulai) {
+        jalankan(() -> {
+            wajibAdmin();
+            db.sql("insert into lembaga_akreditasi (kode, nama, berlaku) values (?, ?, daterange(?::date, null))")
+                .params(kode.strip(), nama.strip(), mulai).update();
+            jejak.catat("lembaga_akreditasi", "admin_organisasi", null, null, "Lembaga akreditasi " + kode + " " + nama);
             return null;
         });
     }

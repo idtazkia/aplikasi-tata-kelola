@@ -82,7 +82,14 @@ public class KueriProdi {
     }
 
     public Detail detail(UUID id) {
-        LocalDate t = LocalDate.now(jam);
+        LocalDate hariIni = LocalDate.now(jam);
+        // A program whose first stage starts later (a permit or transfer taking effect) is shown as of that date.
+        LocalDate awal = db.sql("select min(mulai) from tahap_program where program_id = ?").param(id)
+            .query((rs, i) -> rs.getObject(1, LocalDate.class)).single();
+        if (awal == null) {
+            throw new IllegalArgumentException("program studi tidak ada: " + id);
+        }
+        LocalDate t = awal.isAfter(hariIni) ? awal : hariIni;
         Ringkas r = ringkas(id, t).orElseThrow(() -> new IllegalArgumentException("program studi tidak ada: " + id));
         var p = db.sql("""
                 select asal, rencana_induk, kegiatan_usulan_id, diputuskan, dasar_keputusan, kode_pddikti
@@ -132,7 +139,7 @@ public class KueriProdi {
         return db.sql("""
                 select a.id, l.nama as lembaga, a.nomor, a.peringkat, lower(a.berlaku) as mulai, upper(a.berlaku) - 1 as sampai,
                        a.keputusan_id, a.menggantikan_id,
-                       a.id = (select x.id from akreditasi_pada(a.unit_id, ?) x) as berlaku
+                       coalesce(a.id = (select x.id from akreditasi_pada(a.unit_id, ?) x), false) as berlaku
                 from akreditasi a join lembaga_akreditasi l on l.kode = a.lembaga
                 where a.unit_id = ? order by lower(a.berlaku)""").params(t, unit).query(Akreditasi.class).list();
     }
