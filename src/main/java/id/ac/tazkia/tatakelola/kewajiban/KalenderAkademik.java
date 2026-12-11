@@ -98,8 +98,8 @@ class KalenderAkademik implements IsiNaskah {
             throw new PerubahanDitolak("kalender_dua_semester", "Kalender memuat semester ganjil lalu genap.");
         }
         for (LayananKewajiban.Semester s : semester) {
-            List<LocalDate> d = List.of(s.mulaiSemester(), s.mulaiKuliah(), s.uts(), s.uas(), s.akhirSemester());
-            if (d.contains(null)) {
+            List<LocalDate> d = java.util.Arrays.asList(s.mulaiSemester(), s.mulaiKuliah(), s.uts(), s.uas(), s.akhirSemester());
+            if (d.stream().anyMatch(java.util.Objects::isNull)) {
                 throw new PerubahanDitolak("kalender_tanggal_wajib", "Semua tanggal semester " + s.semester() + " wajib diisi.");
             }
             if (s.mulaiKuliah().isBefore(s.mulaiSemester())) {

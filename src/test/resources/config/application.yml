@@ -36,6 +36,7 @@ tatakelola:
       surat_tugas: ST_TATA_KELOLA
       berita_acara: BA_TATA_KELOLA
       notulen: NOTULEN_TATA_KELOLA
+      kalender_akademik: KALENDER_TATA_KELOLA
     periksa-setelah: 30m
     jadwal-periksa: "-"
   # Tests call the daily check themselves.

@@ -29,7 +29,8 @@ public class PenyusunNaskah {
     }
 
     /** The templates in resources/naskah: a decree and the internal documents of activities. */
-    public static final List<String> TEMPLAT = List.of("keputusan", "undangan", "surat_tugas", "berita_acara", "notulen");
+    public static final List<String> TEMPLAT = List.of("keputusan", "undangan", "surat_tugas", "berita_acara", "notulen",
+        "kalender_akademik");
     private static final long BATAS_DETIK = 60;
 
     private final Path kop;

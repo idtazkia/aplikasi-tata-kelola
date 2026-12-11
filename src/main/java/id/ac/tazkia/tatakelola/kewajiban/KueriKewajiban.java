@@ -148,10 +148,10 @@ public class KueriKewajiban {
             .query(Baris.class).list();
     }
 
-    /** The calendars of every academic year, the version in force of each. */
+    /** Every calendar of every academic year, the version in force of each year first (TK-25). */
     public List<Kalender> kalenderAkademik() {
         return db.sql("""
-                select distinct on (tahun_akademik) id, tahun_akademik, berlaku_sejak, naskah_id, kegiatan_id
+                select id, tahun_akademik, berlaku_sejak, naskah_id, kegiatan_id
                 from kalender_akademik order by tahun_akademik desc, berlaku_sejak desc, id desc""")
             .query((rs, i) -> {
                 UUID id = rs.getObject("id", UUID.class);
