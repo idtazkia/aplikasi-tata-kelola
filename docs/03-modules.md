@@ -46,3 +46,10 @@ Access is drawn as a module, but every other module is affected when it arrives:
 ## Decisions recorded ahead of their module
 
 **Quality cycle: self-assessment before the audit (product owner, 11 Dec 2026).** Each auditee answers the audit checklist before the visit, and auditors review the answers before the onsite session, so the session covers only the gaps. Evidence for an answer is cited by reference to a record this application already holds (an activity with its evidence, a decree, a controlled document, a numbered document); the auditor opens the record itself and sees its current state. Uploading a file is only for evidence held outside the application, never a screenshot or export of a page of this application. Shortfalls become follow-ups (Activities and evidence, ACT-42). Reason: the university's SPMI application has a self-assessment step, but its answers are text without evidence (none of 883 checklist items had a document attached), so auditors judged claims; citing records that already exist removes the re-upload work that kept evidence out.
+
+**Quality cycle: the checklist states its evidence (product owner's proposal, 11 Dec 2026; detailed in the Module 9 requirements).** The author of an audit checklist (LPM) states for each item what evidence answers it, as one of two kinds:
+
+- *From the application*: a kind of record and its conditions, for example an activity of type RTM held by the auditee's unit in the audit period with its required artefacts final, a decree on a given subject in force, a controlled document of a given code at its current revision, follow-ups of the previous audit closed. The auditee's form lists the matching records for the auditee to pick; none matching is itself shown to the auditor before the visit.
+- *Uploaded*: a description of a document held outside the application (a ministry report, a partner's letter); only these items take a file.
+
+The auditee cannot upload a file for an item of the first kind. The same item structure serves accreditation instrument items (Module 10), which state their evidence the same way.
