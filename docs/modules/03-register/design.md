@@ -73,7 +73,7 @@ Changes `klas` and recomposes `teks`, with a row in `koreksi` (who, when, why, b
 
 ## 3. Numbers issued elsewhere (REG-05)
 
-Withdrawn in review R5: numbers SILINCAH issued before go-live are imported with the hand-kept ones (section 5), not recorded one by one.
+Withdrawn in review R5: no other system issues numbers, before go-live or after.
 
 ## 4. The signed file (REG-20)
 
@@ -87,7 +87,7 @@ The read-back archive cannot be forced into registers: it has numbers in five fo
 
 ### December 2026 and hand-numbered documents
 
-December 2026 decrees continue the old format. They form a real register `SK-KET` 2026 with format `{URUT}/SK-KET/STMIK-TZK/{BULAN}/{TAHUN}` (`{BULAN}` in Roman numerals), imported with the numbers already issued, so the application could continue it if needed. The documents numbered before go-live, by hand or by SILINCAH (REG-51, R1, R5), are imported as numbers with `asal = impor` into the ordinary registers; the next allocation continues after them. The import refuses a gap or a duplicate in what it imports, since these are registers the institution now manages.
+December 2026 decrees continue the old format. They form a real register `SK-KET` 2026 with format `{URUT}/SK-KET/STMIK-TZK/{BULAN}/{TAHUN}` (`{BULAN}` in Roman numerals), imported with the numbers already issued, so the application could continue it if needed. The documents numbered by hand before go-live (REG-51, R1, R5) are imported as numbers with `asal = impor` into the ordinary registers; the next allocation continues after them. The import refuses a gap or a duplicate in what it imports, since these are registers the institution now manages.
 
 ## 6. Who may do what (R3)
 

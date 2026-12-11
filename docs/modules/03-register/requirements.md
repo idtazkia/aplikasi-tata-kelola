@@ -82,7 +82,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 ### Transition and import
 
 - **REG-50** The numbers of 2024–2026 are imported as recorded history in their original text, which is never changed. Duplicates are imported as conflicts, each with its subject, so a reference to such a number can be told apart. Unreadable numbers are imported as unreadable with their cause, not guessed.
-- **REG-51** A document set before go-live is numbered in sequence, by hand or by SILINCAH in the registers it numbers until then, and written down with the fields of REG-12; the application imports those lists, so each sequence continues without a gap or a duplicate (R1, R5).
+- **REG-51** A document set before go-live is numbered in sequence by hand and written down with the fields of REG-12; the application imports that list, so each sequence continues without a gap or a duplicate (R1, R5).
 - **REG-52** December 2026 decrees use the old format `NNN/SK-KET/STMIK-TZK/<Roman month>/2026`, numbered from a register of the old format filled from the archive (PENOMORAN-NASKAH §9.1). The application imports it like REG-50.
 
 ## Out of scope for this module
@@ -90,7 +90,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 | Item | Where |
 |---|---|
 | Content of decrees, their decisions, amends/revokes relations, validity, signing through Tawqi | Decrees module (4) |
-| Requests for numbers from SILINCAH, HRIS, and other applications | Integration phase (`docs/05-build-order.md`) |
+| Documents sent for issuing by SILINCAH, HRIS, and other applications | Integration phase (`docs/05-build-order.md`, R6) |
 | Evidence files and activities that carry a number | Activities and evidence module (5) |
 | Drafting and rendering documents | The document repository until the Decrees module; afterwards Decrees |
 
@@ -101,6 +101,6 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 | Q1 | ~~Which register runs on 1 January 2027?~~ | | Decided in review (R1): this application, deployed with this module; the few documents set before that are numbered by hand in sequence and imported (REG-51). No separate allocation tool. *Revised in R5: go-live follows the integration phase; the hand-kept list covers the period until then* |
 | Q2 | ~~Who allocates numbers: one central clerk, or a clerk in each issuer's office?~~ | | Decided in review (R3): no clerks; the application allocates when a document is issued through it; until then the administrator of organization data. Sequences stay per issuer |
 | Q3 | ~~Does an allocation need the issuer's confirmation?~~ | | Moot after R3: allocation is part of issuing a document, whose approval belongs to the document (Decrees module); the manual path records the expected signer, and the signed file is the evidence |
-| Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027. *Revised in R5: SILINCAH issues no documents by go-live; numbers it issued before are imported (REG-51)* |
+| Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027. *Revised in R5: SILINCAH issues no documents of its own; it has issued none, its document feature being an unannounced trial* |
 | Q5 | ~~Is "amends/revokes" needed for documents other than decrees?~~ | | Decided in review (R4): a reference to another number only; amend and revoke relations belong to decrees (Decrees module) |
 | Q6 | ~~Are the incoming-document agenda and controlled document codes in this module?~~ | | Decided in review (R4): yes, with the same allocation mechanics |

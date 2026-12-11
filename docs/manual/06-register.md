@@ -62,4 +62,4 @@ Menu **Kode register** memuat jenis naskah, klasifikasi, subjenis surat, jenis d
 
 ## Impor
 
-Menu **Impor register** membaca berkas YAML berisi daftar kode, arsip nomor 2024–2026, register format lama Desember 2026, dan nomor yang diberikan sebelum aplikasi berjalan, secara manual atau oleh SILINCAH. Setiap register yang diimpor harus berurutan tanpa celah dan tanpa tanggal mundur. Seluruh isi berkas diimpor dalam satu transaksi; satu kesalahan, misalnya celah nomor, membatalkan semuanya.
+Menu **Impor register** membaca berkas YAML berisi daftar kode, arsip nomor 2024–2026, register format lama Desember 2026, dan nomor yang diberikan secara manual sebelum aplikasi berjalan. Setiap register yang diimpor harus berurutan tanpa celah dan tanpa tanggal mundur. Seluruh isi berkas diimpor dalam satu transaksi; satu kesalahan, misalnya celah nomor, membatalkan semuanya.

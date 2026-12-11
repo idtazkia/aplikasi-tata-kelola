@@ -56,7 +56,9 @@ Raised after Module 4, when the registers SILINCAH numbers in production were ch
 
 > This app will go live with integrations completed. Therefore, this app can safely assume that it holds all numbering register. By the time this app go live, silincah will not issue documents anymore.
 
-**Response.** R1 brought the first production deployment forward to this module, and R2's transition rule followed from it: while this application ran without its API, SILINCAH kept the registers it numbered and the administrator recorded those numbers here. With go-live after the integration phase, that period does not exist in production. SILINCAH has stopped issuing documents by go-live, so no register has a second manager and none needs recording. What SILINCAH and the hand-kept list numbered before go-live is history, imported once (REG-51) with the gap and date checks every import applies.
+> No silincah documents issued. The feature is new, and still in trial phase. I haven't announced it to users
+
+**Response.** R1 brought the first production deployment forward to this module, and R2's transition rule followed from it: while this application ran without its API, SILINCAH kept the registers it numbered and the administrator recorded those numbers here. With go-live after the integration phase, that period does not exist in production. SILINCAH has stopped issuing documents by go-live, so no register has a second manager and none needs recording. SILINCAH has issued no numbered document either: its document feature is a trial, not announced to users. The only numbers set before go-live are the hand-kept list, imported once (REG-51) with the gap and date checks every import applies.
 
 That removes the register managers (design A1), recording a number issued elsewhere (design section 3), the `dicatat` origin, and the anomaly report (REG-41): the report was for recorded registers, and an import already refuses the gaps and out-of-order dates it would show.
 

@@ -10,7 +10,7 @@ The order comes from three inputs: the module dependency graph (`docs/03-modules
 
 | Date | Event | Module that needs to be ready |
 |---|---|---|
-| 1 Jan 2027 | New document numbering format takes effect | None before go-live. Documents set until then are numbered in sequence by hand, or by SILINCAH in the registers it numbers, and imported at go-live (Register reviews R1, R5) |
+| 1 Jan 2027 | New document numbering format takes effect | None before go-live. Documents set until then are numbered in sequence by hand and imported at go-live (Register reviews R1, R5) |
 | Jan–Mar 2027 | Even-semester monitoring | Organization, Activities and evidence |
 | Jun–Jul 2027 | First internal audit | Quality cycle |
 | 2027–2028 | Re-accreditation of both study programs | Accreditation |
@@ -55,7 +55,7 @@ Until the phase, modules serve their own pages only: the Register allocates numb
 *Deployment* is a technical event: the application runs on a server reachable by others. *Release* is an organizational one: a group of users starts working with a module. They are planned separately.
 
 - **Development** proceeds module by module on a developer machine, with invented data.
-- **First production deployment**: the governance core release, after the integration phase (Register review R5). Every register is held here from that day, SILINCAH issues no documents of its own, and the numbers issued before it are imported. Access is in place, so no deployment happens without authentication, which the personal data requires.
+- **First production deployment**: the governance core release, after the integration phase (Register review R5). Every register is held here from that day, SILINCAH issues no documents of its own, and the hand-kept numbers issued before it are imported. Access is in place, so no deployment happens without authentication, which the personal data requires.
 - **Releases to users** follow the deployment in groups, one at a time.
 
 | Release | Modules | Users affected |
