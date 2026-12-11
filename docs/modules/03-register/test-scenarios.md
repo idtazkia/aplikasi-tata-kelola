@@ -4,7 +4,7 @@ Written after the design and before the code. Each scenario states what a user d
 
 ## Starting point
 
-Module 1's fabricated history (`src/test/resources/organisasi/sejarah-contoh.yaml`) and a sample of the code lists (`src/test/resources/register/register-contoh.yaml`) are imported. The sample holds the codes of PENOMORAN-NASKAH §3, issuers mapped to the history's positions (KET → Ketua, SEN → Ketua Senat, WK1, WK2, SI, TI, SDM, LPM, and the other heads), and the managers of design A1 (`MEMO` with SILINCAH, everything else here). Number format: `{URUT}/{JENIS}-{PENERBIT}/{KLAS}/STMIK-TZK/{TAHUN}`. The clock stands at 10 January 2027 09:00, Jakarta, unless a scenario moves it.
+Module 1's fabricated history (`src/test/resources/organisasi/sejarah-contoh.yaml`) and a sample of the code lists (`src/test/resources/register/register-contoh.yaml`) are imported. The sample holds the codes of PENOMORAN-NASKAH §3, issuers mapped to the history's positions (KET → Ketua, SEN → Ketua Senat, WK1, WK2, SI, TI, SDM, LPM, and the other heads). Number format: `{URUT}/{JENIS}-{PENERBIT}/{KLAS}/STMIK-TZK/{TAHUN}`. The clock stands at 10 January 2027 09:00, Jakarta, unless a scenario moves it.
 
 Persons used below, all invented:
 
@@ -42,18 +42,15 @@ Persons used below, all invented:
 
 ## Managers
 
-| ID | Scenario | Expected |
-|---|---|---|
-| TR-20 | A memo of the head of SI is allocated; then Wati records `001/MEMO-SI/AK/STMIK-TZK/2027` issued by SILINCAH; then records it again | Refused: the memo register is managed by SILINCAH; recorded; refused (the number exists) |
-| TR-21 | The manager rows are removed for type `ND`; an ND is allocated | Refused: no manager is set for the register |
-| TR-22 | SILINCAH's memo row is closed on 1 Feb 2027 and the application's row opened; on 1 Feb a memo of the head of SI is allocated | `002/MEMO-SI/AK/STMIK-TZK/2027`, continuing after the recorded number |
+TR-20 to TR-22 withdrawn in review R5: every register is managed here.
 
 ## Looking up
+
+TR-31 withdrawn in review R5.
 
 | ID | Scenario | Expected |
 |---|---|---|
 | TR-30 | Eko searches "kurikulum"; then opens the allocation page | Finds `001/SK-KET/AK/STMIK-TZK/2027` with its subject, date, status, and expected signer; refused on the allocation page (not an administrator) |
-| TR-31 | Wati records `003/MEMO-SI` after `001` and opens the report | The memo register shows the gap at `002`; the Ketua's SK register shows no anomaly |
 
 ## Old numbers
 
@@ -83,7 +80,7 @@ Persons used below, all invented:
 | REG-01, REG-02 | TR-01, TR-02, TR-41 |
 | REG-03 | TR-06 |
 | REG-04 | TR-01, TR-07, TR-08, TR-09 |
-| REG-05 | TR-20 to TR-22 |
+| REG-05 | Withdrawn scenarios (R5); allocation in every register is TR-10 and following |
 | REG-10, REG-11 | TR-01 to TR-03, TR-11 |
 | REG-12 | TR-01, TR-30 |
 | REG-13 | TR-04 |
@@ -95,5 +92,5 @@ Persons used below, all invented:
 | REG-23 | TR-60 |
 | REG-30, REG-31 | TR-50, TR-51 |
 | REG-40 | TR-30, TR-40 |
-| REG-41 | TR-31 |
+| REG-41 | Withdrawn (R5) |
 | REG-50 to REG-52 | TR-40 to TR-42 |

@@ -9,7 +9,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 | `registri/PENOMORAN-NASKAH.md` in the institution's document repository (adopted 7 Dec 2026, effective for documents signed from 1 Jan 2027) | Number format, closed code lists, one sequence per register, issuing rules, incoming documents, controlled document codes, transition period |
 | `registri/arsip-sk-lama.json` and its corrections | Numbers of 2024–2026 read back from the signed archive: 62 entries, 47 numbered, duplicates recorded as conflicts, unreadable numbers left empty |
 | Architecture notes of the institution (§3.3, §5, §10 H1, rollout plan) | One register per institution, called by every issuing application; register managers decided 8 Dec 2026 (`MEMO-*` in SILINCAH, `SK-*` here); signer and issuer resolved on the document date; numbering rules as configuration, not code |
-| `docs/05-build-order.md` | Deadline 1 Jan 2027; until this module goes live, the register is kept by hand in the same structure, so it can be imported; requests from SILINCAH wait for the integration phase |
+| `docs/05-build-order.md` | Deadline 1 Jan 2027; until go-live, which follows the integration phase (R5), the register is kept by hand in the same structure, so it can be imported |
 | Module 1 (positions, holders on a date, Plh), Module 2 (roles, audit trail) | Issuers are positions; who may allocate; every allocation recorded with its actor |
 
 ## Problem in the current records
@@ -24,10 +24,10 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 
 | Actor | Does |
 |---|---|
-| Administrator of organization data (R3) | Until documents are issued through the application: allocates a number when a document is set, cancels a number that will not be signed, records the signed file, records numbers SILINCAH issued during the transition |
+| Administrator of organization data (R3) | Until documents are issued through the application: allocates a number when a document is set, cancels a number that will not be signed, records the signed file |
 | Issuer (the position or organ that signs) | Named in the number; does not operate the register |
 | Any employee | Looks up a number: which document, which issuer, which date, which status |
-| Other applications (SILINCAH, later HRIS and others) | Request numbers and report numbers they issued, through the API of the integration phase |
+| Other applications (SILINCAH, later HRIS and others) | Request numbers, or send content and receive the numbered, signed document, through the API of the integration phase |
 | Decrees module (4) | Allocates a decree's number when the decree is set, with no one allocating by hand; owns what a decree amends or revokes |
 
 ## Glossary
@@ -50,7 +50,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 - **REG-02** A register is identified by document type, issuer, and year. Classification does not select the register: the Ketua's decrees of 2027 form one sequence whatever their classification.
 - **REG-03** Document types, issuer codes, classifications, and which issuers may use which document type are closed lists maintained in the application, with history (from when to when a code is valid). A code that is retired is never reused for another issuer, since old numbers still refer to it.
 - **REG-04** An issuer code points at a position (or, for the Senate, at its unit) in Organization. On the document's date, the application shows who held that position, including a Plh (ORG-12b), and that person is the expected signer.
-- **REG-05** Every register is managed by this application (R2). Other applications obtain numbers from it, or send the content and receive the numbered, signed document (the interface is settled in the integration phase). Until an application calls this one, the registers it numbers today (SILINCAH: `MEMO-*` and the others it numbers in production) stay with it and are recorded here; the application allocates nothing in them. Each register has one manager at any moment.
+- **REG-05** Every register is managed by this application (R2, R5). Other applications obtain numbers from it, or send the content and receive the numbered, signed document (the interface is settled in the integration phase). This application goes live with that interface in place, and SILINCAH issues no documents of its own from then on, so no register has another manager.
 
 ### Allocation
 
@@ -77,12 +77,12 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 ### Looking up and checking
 
 - **REG-40** Any employee can find a number by its text, register, issuer, classification, date range, subject, or status, and see the document it belongs to.
-- **REG-41** For each register the application reports gaps without a cancelled entry, duplicates, dates out of order outside inserted numbers, and codes outside the lists. In registers it manages these cannot arise; the report is for imported and recorded registers.
+- **REG-41** ~~For each register the application reports gaps, duplicates, and dates out of order.~~ Withdrawn in review (R5): allocation cannot produce them, and an import refuses them.
 
 ### Transition and import
 
 - **REG-50** The numbers of 2024–2026 are imported as recorded history in their original text, which is never changed. Duplicates are imported as conflicts, each with its subject, so a reference to such a number can be told apart. Unreadable numbers are imported as unreadable with their cause, not guessed.
-- **REG-51** A document set before this module is in production is numbered in sequence by hand and written down at once with the fields of REG-12; the application imports that list, so the sequence continues without a gap or a duplicate (R1).
+- **REG-51** A document set before go-live is numbered in sequence, by hand or by SILINCAH in the registers it numbers until then, and written down with the fields of REG-12; the application imports those lists, so each sequence continues without a gap or a duplicate (R1, R5).
 - **REG-52** December 2026 decrees use the old format `NNN/SK-KET/STMIK-TZK/<Roman month>/2026`, numbered from a register of the old format filled from the archive (PENOMORAN-NASKAH §9.1). The application imports it like REG-50.
 
 ## Out of scope for this module
@@ -98,9 +98,9 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | ~~Which register runs on 1 January 2027?~~ | | Decided in review (R1): this application, deployed with this module; the few documents set before that are numbered by hand in sequence and imported (REG-51). No separate allocation tool |
+| Q1 | ~~Which register runs on 1 January 2027?~~ | | Decided in review (R1): this application, deployed with this module; the few documents set before that are numbered by hand in sequence and imported (REG-51). No separate allocation tool. *Revised in R5: go-live follows the integration phase; the hand-kept list covers the period until then* |
 | Q2 | ~~Who allocates numbers: one central clerk, or a clerk in each issuer's office?~~ | | Decided in review (R3): no clerks; the application allocates when a document is issued through it; until then the administrator of organization data. Sequences stay per issuer |
 | Q3 | ~~Does an allocation need the issuer's confirmation?~~ | | Moot after R3: allocation is part of issuing a document, whose approval belongs to the document (Decrees module); the manual path records the expected signer, and the signed file is the evidence |
-| Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027 |
+| Q4 | ~~Who manages `SK-KET` for the academic calendar, `ST`, and `S` for student letters?~~ | | Decided in review (R2): every register is managed here, `MEMO-*` included; SILINCAH keeps the registers it numbers today until it calls this application through the integration phase's API, and `SK-KET` is allocated here from 1 Jan 2027. *Revised in R5: SILINCAH issues no documents by go-live; numbers it issued before are imported (REG-51)* |
 | Q5 | ~~Is "amends/revokes" needed for documents other than decrees?~~ | | Decided in review (R4): a reference to another number only; amend and revoke relations belong to decrees (Decrees module) |
 | Q6 | ~~Are the incoming-document agenda and controlled document codes in this module?~~ | | Decided in review (R4): yes, with the same allocation mechanics |

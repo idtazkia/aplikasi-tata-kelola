@@ -49,3 +49,17 @@ The same argument was put to the per-issuer sequences of PENOMORAN-NASKAH §2.1,
 > Q5 and Q6, go as you suggest
 
 **Changed.** Q5: documents other than decrees carry a reference to another number (an erratum to its original); amend and revoke relations belong to decrees, in the Decrees module. Q6: the incoming-document agenda and the controlled document codes are built in this module. The requirements are marked reviewed.
+
+## R5. Go-live with the integrations
+
+Raised after Module 4, when the registers SILINCAH numbers in production were checked (memos `MEMO` and `MEMO-SI`, `SK-KET` for the academic calendar, `ST` for teaching assignments, student letters).
+
+> This app will go live with integrations completed. Therefore, this app can safely assume that it holds all numbering register. By the time this app go live, silincah will not issue documents anymore.
+
+**Response.** R1 brought the first production deployment forward to this module, and R2's transition rule followed from it: while this application ran without its API, SILINCAH kept the registers it numbered and the administrator recorded those numbers here. With go-live after the integration phase, that period does not exist in production. SILINCAH has stopped issuing documents by go-live, so no register has a second manager and none needs recording. What SILINCAH and the hand-kept list numbered before go-live is history, imported once (REG-51) with the gap and date checks every import applies.
+
+That removes the register managers (design A1), recording a number issued elsewhere (design section 3), the `dicatat` origin, and the anomaly report (REG-41): the report was for recorded registers, and an import already refuses the gaps and out-of-order dates it would show.
+
+**Changed.** REG-05 and REG-51 restated; REG-41 withdrawn; Q1 and Q4 annotated; design A1 and section 3 withdrawn; TR-20 to TR-22 and TR-31 withdrawn. `docs/05-build-order.md`: the first production deployment is the governance core release, after the integration phase. Code: migration `V2026.12.11.2` drops `pengelola_register` and the `dicatat` origin; the pages *Catat nomor SILINCAH* and *Pemeriksaan* are removed.
+
+**Lesson.** A transition mechanism is tied to the deployment date that made it necessary. R2's rule was right for an early deployment, and it was built before that date was confirmed. When a requirement exists only to bridge a period, record the date it assumes next to it, so that moving the date shows what can be dropped.
