@@ -94,7 +94,7 @@ Module 4 built Tawqi submission for decrees with one signer: `pengajuan_tawqi` k
 |---|---|
 | `SIGNED` | Signed PDF stored; number `ditetapkan` with it; document `ditandatangani`; an evidence row `sumber = naskah` created as final (ACT-74) |
 | `REJECTED`, `SIGNER_REJECTED` | Number cancelled with the reason; document back to `draf` |
-| `REJECTED`, `HOLDER_ENDED` / `TERM_ENDED` | New round, same number, re-rendered with the new holder, all signers again (ACT-75) |
+| `REJECTED`, `HOLDER_ENDED` / `TERM_ENDED` | Waits for the new signer, number kept; resubmitted when every signer is ready, re-rendered with the new holder, all signers again (ACT-75; as for decrees). A change set ending a holding lists the documents it affects (`DampakPerubahan`) |
 
 **Progress (ACT-74).** The document page reads `GET /documents/{id}` when opened and shows each signer's status; nothing is stored per signature, since Tawqi sends no per-signature event and a stored copy would go stale.
 

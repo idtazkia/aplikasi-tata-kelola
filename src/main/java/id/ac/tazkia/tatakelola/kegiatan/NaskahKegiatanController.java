@@ -127,6 +127,7 @@ class NaskahKegiatanController {
         if (!n.status().equals("draf")) {
             model.addAttribute("progres", layanan.progres(id));
             model.addAttribute("gagal", layanan.kirimanGagal(id));
+            model.addAttribute("tertunda", layanan.tertunda(id).orElse(null));
         }
         pilihan(model);
         return "kegiatan/naskah";
@@ -184,6 +185,16 @@ class NaskahKegiatanController {
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
         }
+        return "redirect:/kegiatan/naskah/" + id;
+    }
+
+    /** After a signer's holding ended: resubmits when the new signers are ready, or says why not (ACT-75). */
+    @PostMapping("/kegiatan/naskah/{id}/ajukan-ulang")
+    String ajukanUlang(@PathVariable UUID id, RedirectAttributes redirect) {
+        layanan.cobaAjukanUlang(id).ifPresentOrElse(k -> redirect.addFlashAttribute(k.terkirim() ? "pesan" : "galat",
+                k.terkirim() ? "Naskah dikirim ulang kepada pemegang jabatan yang baru." : "Pengiriman ke Tawqi gagal: " + k.galat()),
+            () -> redirect.addFlashAttribute("galat", "Belum dapat dikirim ulang: "
+                + layanan.tertunda(id).map(x -> x.tertundaKarena()).orElse("tidak menunggu penanda tangan baru")));
         return "redirect:/kegiatan/naskah/" + id;
     }
 

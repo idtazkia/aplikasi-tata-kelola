@@ -17,6 +17,23 @@ public interface PemilikPengajuan {
     /** A signer rejected the document ({@code SIGNER_REJECTED}). */
     void ditolak(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber);
 
-    /** A signer's term or holding ended while it waited ({@code HOLDER_ENDED}, {@code TERM_ENDED}). */
+    /**
+     * A signer's term or holding ended while it waited ({@code HOLDER_ENDED}, {@code TERM_ENDED}):
+     * closes the round as {@code berakhir} and records it. The document keeps its number and waits
+     * for the new signer; nothing is resubmitted here.
+     */
     void berakhir(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber);
+
+    /**
+     * Resubmits a document whose round ended: the signers checked again for today, the document
+     * re-rendered with the same number, a new round sent. Refused with {@code PerubahanDitolak}
+     * while a signer is not ready (nobody exercises the position, Tawqi has another or no holder,
+     * the holder has not activated).
+     */
+    LayananPengajuan.Kiriman ajukanUlang(java.util.UUID pemilikId);
+
+    /** How the record is named in notifications, and its reference for the link (Module 5 design A7). */
+    String label(java.util.UUID pemilikId);
+
+    String rujukan(java.util.UUID pemilikId);
 }

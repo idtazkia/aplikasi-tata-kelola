@@ -493,9 +493,23 @@ public class LayananKeputusan implements PemilikPengajuan {
     /** The signer's term ended while it waited: a new round to the next holder, same number (DEC-14). */
     @Override
     public void berakhir(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber) {
-        UUID baru = jalankan(() -> {
+        jalankan(() -> {
             Baris k = baris(p.pemilikId());
             pengajuan.selesai(p.id(), "berakhir", null, alasan);
+            jejak.catat("keputusan_menunggu_penanda", "tawqi", "keputusan", k.id(),
+                k.nomorTeks() + " menunggu penanda tangan baru: " + alasan + " (" + sumber + ")");
+            return null;
+        });
+    }
+
+    /** Resubmits after the signer's holding ended (DEC-14): checked again, same number, re-rendered. */
+    @Override
+    public LayananPengajuan.Kiriman ajukanUlang(UUID id) {
+        UUID baru = jalankan(() -> {
+            Baris k = baris(id);
+            if (!k.status().equals("menunggu_tanda_tangan")) {
+                throw new IllegalStateException("keputusan " + id + " tidak menunggu tanda tangan");
+            }
             LayananPengajuan.Penandatangan ttd = periksaPenandatangan(k.penerbit(), hariIni());
             PenyusunNaskah.Hasil h = susun(k, k.nomorTeks(), k.tanggalDitetapkan(), ttd);
             db.sql("""
@@ -505,10 +519,22 @@ public class LayananKeputusan implements PemilikPengajuan {
                 .params(ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()), k.id()).update();
             UUID x = pengajuan.siapkan("keputusan", k.id(), List.of(ttd), LayananPengajuan.kotak(h, 1));
             jejak.catat("ajukan_ulang_keputusan", "tawqi", "keputusan", k.id(),
-                k.nomorTeks() + " diajukan ulang kepada " + ttd.namaLengkap() + ": masa jabatan penanda tangan berakhir (" + sumber + ")");
+                k.nomorTeks() + " diajukan ulang kepada " + ttd.namaLengkap() + " sesudah masa jabatan penanda tangan berakhir");
             return x;
         });
-        kirim(baru);
+        Kiriman k = kirim(baru);
+        return new LayananPengajuan.Kiriman(k.terkirim(), k.galat());
+    }
+
+    @Override
+    public String label(UUID id) {
+        Baris k = baris(id);
+        return "Keputusan " + k.nomorTeks() + " tentang " + k.tentang();
+    }
+
+    @Override
+    public String rujukan(UUID id) {
+        return "keputusan:" + id;
     }
 
     /** The signer rejected: the number is cancelled and the decree is a draft again (DEC-14, R2). */

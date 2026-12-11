@@ -69,9 +69,12 @@ class PerubahanController {
     private final PenjelasPenolakan penjelas;
     private final JenisUnitRepository jenisUnit;
     private final JsonMapper json;
+    private final org.springframework.beans.factory.ObjectProvider<DampakPerubahan> dampak;
 
     PerubahanController(LayananPerubahan layanan, LayananPersetujuan persetujuan, KueriOrganisasi kueri,
-                        UraianItem uraian, PenjelasPenolakan penjelas, JenisUnitRepository jenisUnit, JsonMapper json) {
+                        UraianItem uraian, PenjelasPenolakan penjelas, JenisUnitRepository jenisUnit, JsonMapper json,
+                        org.springframework.beans.factory.ObjectProvider<DampakPerubahan> dampak) {
+        this.dampak = dampak;
         this.layanan = layanan;
         this.persetujuan = persetujuan;
         this.kueri = kueri;
@@ -131,6 +134,10 @@ class PerubahanController {
         model.addAttribute("id", id);
         model.addAttribute("status", status);
         model.addAttribute("uraian", uraian.uraikan(p, layanan.item(id)));
+        if (!status.equals("diberlakukan")) {
+            List<ItemPerubahan> item = layanan.item(id);
+            model.addAttribute("dampak", dampak.stream().flatMap(x -> x.dampak(item).stream()).toList());
+        }
         model.addAttribute("jenisItem", FormulirItem.SEMUA.values());
         if (status.equals("draf")) {
             LayananPerubahan.Pratinjau pratinjau = layanan.pratinjau(id);

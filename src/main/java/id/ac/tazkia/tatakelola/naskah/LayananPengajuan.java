@@ -47,6 +47,10 @@ public class LayananPengajuan {
     public record Kiriman(boolean terkirim, String galat) {
     }
 
+    /** A record waiting for a new signer: why its round ended, and why it has not been resubmitted yet. */
+    public record Tertunda(String alasan, String tertundaKarena, OffsetDateTime diperiksaPada) {
+    }
+
     /** What the audit trail says a round belongs to. */
     public record Konteks(String objek, UUID objekId, String label, String kapasitas) {
     }
@@ -61,9 +65,11 @@ public class LayananPengajuan {
     private final KlienTawqi tawqi;
     private final PengaturanNaskah.Tawqi pengaturan;
     private final ObjectProvider<PemilikPengajuan> pemilik;
+    private final id.ac.tazkia.tatakelola.bersama.Pemberitahuan pemberitahuan;
 
     LayananPengajuan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, KlienTawqi tawqi,
-                     PengaturanNaskah.Tawqi pengaturan, ObjectProvider<PemilikPengajuan> pemilik) {
+                     PengaturanNaskah.Tawqi pengaturan, ObjectProvider<PemilikPengajuan> pemilik,
+                     id.ac.tazkia.tatakelola.bersama.Pemberitahuan pemberitahuan) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -71,6 +77,7 @@ public class LayananPengajuan {
         this.tawqi = tawqi;
         this.pengaturan = pengaturan;
         this.pemilik = pemilik;
+        this.pemberitahuan = pemberitahuan;
     }
 
     // --- The signer (DEC-11, DEC-12, ACT-72)
@@ -242,8 +249,7 @@ public class LayananPengajuan {
             return;
         }
         Pengajuan p = ada.get();
-        PemilikPengajuan owner = pemilik.stream().filter(o -> o.pemilik().equals(p.pemilik())).findFirst()
-            .orElseThrow(() -> new IllegalStateException("tidak ada pemilik pengajuan " + p.pemilik()));
+        PemilikPengajuan owner = owner(p.pemilik());
         KlienTawqi.Dokumen d = tawqi.dokumen(dokumenTawqiId);
         switch (d.status()) {
             case "SIGNED" -> owner.ditandatangani(p, d, tawqi.unduh(dokumenTawqiId), sumber);
@@ -254,6 +260,11 @@ public class LayananPengajuan {
                 String alasan = s.rejectionReason() == null || s.rejectionReason().isBlank() ? jenis : s.rejectionReason();
                 if ("HOLDER_ENDED".equals(jenis) || "TERM_ENDED".equals(jenis)) {
                     owner.berakhir(p, d, alasan, sumber);
+                    beriTahu(p.id(), "Masa jabatan penanda tangan %s berakhir (%s). Naskah dikirim ulang dengan nomor yang sama "
+                        .formatted(owner.label(p.pemilikId()), alasan)
+                        + "setelah pemegang jabatan yang baru tercatat di aplikasi ini dan aktif di Tawqi.",
+                        owner.rujukan(p.pemilikId()));
+                    coba(owner, p.pemilikId());
                 } else {
                     owner.ditolak(p, d, alasan, sumber);
                 }
@@ -262,6 +273,95 @@ public class LayananPengajuan {
                 // PENDING: nothing yet. REVOKED: this application asked for it.
             }
         }
+    }
+
+    // --- Waiting for a new signer (HOLDER_ENDED, TERM_ENDED)
+
+    /**
+     * Resubmits, as {@link PemilikPengajuan#ajukanUlang}, a record whose latest round ended; when a
+     * signer is not ready yet, keeps the reason on that round. Returns the outcome, or empty when
+     * it is still waiting.
+     */
+    public Optional<Kiriman> coba(PemilikPengajuan owner, UUID pemilikId) {
+        UUID berakhir = db.sql("select id from pengajuan_tawqi where " + kolomPemilik(owner.pemilik())
+                + " = ? order by putaran desc limit 1").param(pemilikId).query(UUID.class).single();
+        if (!pengajuan(berakhir).status().equals("berakhir")) {
+            return Optional.empty();
+        }
+        try {
+            Kiriman k = owner.ajukanUlang(pemilikId);
+            beriTahu(berakhir, (k.terkirim() ? "%s dikirim ulang ke Tawqi kepada pemegang jabatan yang baru."
+                : "%s disusun ulang, tetapi pengiriman ke Tawqi gagal: kirim ulang dari halamannya.")
+                .formatted(owner.label(pemilikId)), owner.rujukan(pemilikId));
+            return Optional.of(k);
+        } catch (id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak e) {
+            db.sql("update pengajuan_tawqi set tertunda_karena = ?, diperiksa_pada = ? where id = ?")
+                .params(e.getMessage(), OffsetDateTime.now(jam), berakhir).update();
+            LOG.info("{} menunggu penanda tangan baru: {}", owner.label(pemilikId), e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    /** {@link #coba} for one record, from its page. */
+    public Optional<Kiriman> coba(String jenisPemilik, UUID pemilikId) {
+        return coba(owner(jenisPemilik), pemilikId);
+    }
+
+    /** Every record waiting for a new signer, tried in turn; by the scheduled check. */
+    public void cobaSemua() {
+        List<Pengajuan> menunggu = db.sql(SELECT + " p " + """
+                 where status = 'berakhir' and not exists (
+                    select 1 from pengajuan_tawqi q
+                    where coalesce(q.keputusan_id, q.naskah_id) = coalesce(p.keputusan_id, p.naskah_id)
+                      and q.putaran > p.putaran)""").query(Pengajuan.class).list();
+        for (Pengajuan p : menunggu) {
+            try {
+                coba(owner(p.pemilik()), p.pemilikId());
+            } catch (RuntimeException e) {
+                LOG.error("Pengiriman ulang {} {} gagal: {}", p.pemilik(), p.pemilikId(), e.getMessage(), e);
+            }
+        }
+    }
+
+    /** Why a record waits for a new signer, if it does. */
+    public Optional<Tertunda> tertunda(String jenisPemilik, UUID pemilikId) {
+        return db.sql("select status, alasan, tertunda_karena, diperiksa_pada from pengajuan_tawqi where "
+                + kolomPemilik(jenisPemilik) + " = ? order by putaran desc limit 1").param(pemilikId)
+            .query((rs, i) -> rs.getString(1).equals("berakhir")
+                ? Optional.of(new Tertunda(rs.getString(2), rs.getString(3), rs.getObject(4, OffsetDateTime.class)))
+                : Optional.<Tertunda>empty())
+            .optional().flatMap(x -> x);
+    }
+
+    /** Records waiting for a signature of a position: what ending its holding would send again. */
+    public List<String> menungguJabatan(String kodeTawqi) {
+        List<String> hasil = new java.util.ArrayList<>();
+        for (Pengajuan p : db.sql(SELECT + " p " + """
+                 where status = 'menunggu'
+                   and exists (select 1 from penanda_pengajuan x where x.pengajuan_id = p.id and x.kode_jabatan = ?)""")
+                .param(kodeTawqi).query(Pengajuan.class).list()) {
+            hasil.add(owner(p.pemilik()).label(p.pemilikId()));
+        }
+        return hasil;
+    }
+
+    /** The person who submitted the round is told; for the installation account, the administrators. */
+    private void beriTahu(UUID round, String teks, String rujukan) {
+        List<UUID> orang = db.sql("""
+                select a.orang_id from pengajuan_tawqi p join akun a on a.id = p.dibuat_oleh
+                where p.id = ? and a.orang_id is not null""").param(round).query(UUID.class).list();
+        if (orang.isEmpty()) {
+            orang = db.sql("select orang_id from peran_orang where peran = 'admin_organisasi' and dicabut_pada is null")
+                .query(UUID.class).list();
+        }
+        for (UUID o : orang) {
+            pemberitahuan.kirimRujukan(o, teks, rujukan);
+        }
+    }
+
+    private PemilikPengajuan owner(String jenis) {
+        return pemilik.stream().filter(o -> o.pemilik().equals(jenis)).findFirst()
+            .orElseThrow(() -> new IllegalStateException("tidak ada pemilik pengajuan " + jenis));
     }
 
     /** Rounds waiting longer than the configured time, checked with Tawqi (DEC-14). */

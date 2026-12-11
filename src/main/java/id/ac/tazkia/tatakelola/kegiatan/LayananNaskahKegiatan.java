@@ -233,6 +233,17 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             .toList();
     }
 
+    /** Why the document waits for a new signer, if it does (ACT-75). */
+    public Optional<LayananPengajuan.Tertunda> tertunda(UUID id) {
+        return pengajuan.tertunda("naskah", id);
+    }
+
+    /** Resubmits now if every signer is ready; the recorder of the unit only. */
+    public Optional<LayananPengajuan.Kiriman> cobaAjukanUlang(UUID id) {
+        kegiatan.wajibPerekam(kegiatan.baris(baris(id).kegiatanId()).unitId());
+        return pengajuan.coba("naskah", id);
+    }
+
     /** Whether the last send to Tawqi failed, so it can be sent again or withdrawn (DEC-15). */
     public boolean kirimanGagal(UUID id) {
         return pengajuan.gagalTerakhir("naskah", id).isPresent();
@@ -310,12 +321,27 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         });
     }
 
-    /** A signer left office while it waited: re-rendered for the new holder, same number, every signer again (ACT-75). */
+    /** A signer left office while it waited: the document keeps its number and waits for the new signer (ACT-75). */
     @Override
     public void berakhir(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber) {
-        UUID baru = jalankan(() -> {
+        jalankan(() -> {
             Baris n = baris(p.pemilikId());
             pengajuan.selesai(p.id(), "berakhir", null, alasan);
+            jejak.catat("naskah_menunggu_penanda", "tawqi", "kegiatan", n.kegiatanId(),
+                jenis(n.jenisArtefak()).nama() + " " + (n.nomorTeks() == null ? "" : n.nomorTeks() + " ")
+                    + "menunggu penanda tangan baru: " + alasan + " (" + sumber + ")");
+            return null;
+        });
+    }
+
+    /** Resubmits for the new holders: every signer checked again, re-rendered with the same number. */
+    @Override
+    public LayananPengajuan.Kiriman ajukanUlang(UUID id) {
+        UUID baru = jalankan(() -> {
+            Baris n = baris(id);
+            if (!n.status().equals("menunggu_tanda_tangan")) {
+                throw new IllegalStateException("naskah " + id + " tidak menunggu tanda tangan");
+            }
             Jenis j = jenis(n.jenisArtefak());
             List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(n.id(), j.naskah(), hariIni());
             PenyusunNaskah.Hasil h = susun(n, n.nomorTeks(), n.tanggal(), ttd);
@@ -323,10 +349,23 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             tulisPenanda(n.id(), ttd);
             UUID x = pengajuan.siapkan("naskah", n.id(), ttd, LayananPengajuan.kotak(h, ttd.size()));
             jejak.catat("ajukan_ulang_naskah", "tawqi", "kegiatan", n.kegiatanId(),
-                j.nama() + " diajukan ulang: masa jabatan penanda tangan berakhir (" + sumber + ")");
+                j.nama() + " diajukan ulang kepada pemegang jabatan yang baru");
             return x;
         });
-        kirim(baru);
+        Kiriman k = kirim(baru);
+        return new LayananPengajuan.Kiriman(k.terkirim(), k.galat());
+    }
+
+    @Override
+    public String label(UUID id) {
+        Baris n = baris(id);
+        return jenis(n.jenisArtefak()).nama() + (n.nomorTeks() == null ? "" : " " + n.nomorTeks()) + " — "
+            + kegiatan.baris(n.kegiatanId()).judul();
+    }
+
+    @Override
+    public String rujukan(UUID id) {
+        return "naskah:" + id;
     }
 
     // --- Helpers

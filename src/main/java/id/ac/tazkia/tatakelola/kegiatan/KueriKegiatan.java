@@ -290,6 +290,10 @@ public class KueriKegiatan {
                 r.status().equals("batal") ? "batal" : r.kelengkapan()));
             case "bukti" -> bukti(b.id()).map(x -> new Status(rujukan, b.jenis(),
                 x.jenisArtefak() + (x.namaAsli() == null ? "" : " " + x.namaAsli()), x.keadaan()));
+            case "naskah" -> db.sql("""
+                    select ja.nama || coalesce(' ' || n.nomor_teks, ''), n.status
+                    from naskah_kegiatan n join jenis_artefak ja on ja.kode = n.jenis_artefak where n.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "tindak_lanjut" -> db.sql("select uraian, status from tindak_lanjut where id = ?").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "keputusan" -> db.sql("""

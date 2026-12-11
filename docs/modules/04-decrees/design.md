@@ -60,7 +60,7 @@ The body is only a trigger. The handler reads `GET /documents/{id}` and acts on 
 |---|---|
 | `SIGNED` | Download `signed.pdf`; `LayananRegister.lampirkan` (number `ditetapkan`); decree `ditetapkan`; enact the change set and adopt the controlled-document revisions (section 4) |
 | `REJECTED`, `SIGNER_REJECTED` | Number cancelled with the signer's reason (R2); decree back to `draf` with the reason shown; the change set's signature step recorded as returned (A2) |
-| `REJECTED`, `HOLDER_ENDED` or `TERM_ENDED` | New submission round to the next holder: the decree keeps its number (the document did not change), re-rendered with the new signer's name, new external reference |
+| `REJECTED`, `HOLDER_ENDED` or `TERM_ENDED` | The round ends as `berakhir`; the decree keeps its number and status and waits for the new signer. `LayananPengajuan.coba` resubmits it (re-rendered with the new signer's name, new external reference) when the signer check passes; otherwise the reason is kept on the ended round (`tertunda_karena`). Tried at once, by the scheduled check (`cobaSemua`), and from the decree's page |
 | `PENDING` | Nothing |
 
 Everything after the download runs in one transaction, so the decree is never `ditetapkan` with its change set unenacted.

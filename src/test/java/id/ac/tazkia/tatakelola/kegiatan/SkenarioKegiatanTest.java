@@ -97,6 +97,8 @@ class SkenarioKegiatanTest {
     LayananAgenda agenda;
     @Autowired
     LayananPengajuan pengajuan;
+    @Autowired
+    id.ac.tazkia.tatakelola.organisasi.DampakPerubahan dampak;
 
     ImporSejarah.Hasil h;
     PersetujuanUji uji;
@@ -725,6 +727,55 @@ class SkenarioKegiatanTest {
         assertThat(naskah.baris(n).nomorTeks()).isEqualTo(nomor);
         assertThat(naskah.baris(n).status()).isEqualTo("menunggu_tanda_tangan");
         assertThat(teksPdf(baru.pdf)).contains("Eko Contoh").doesNotContain("Sari Contoh");
+    }
+
+    /**
+     * TG-45b: the holding ends in Tawqi before anyone is appointed (the usual order: Tawqi's admin ends
+     * the old holding, then appoints). The outcome is accepted; the document waits with its number,
+     * the submitter is told, and the reason it has not gone again is kept. Once the successor holds
+     * the position here and in Tawqi, the scheduled check sends it again.
+     */
+    @Test
+    void tg45bMenungguPenandaBaru() {
+        UUID k = rtm();
+        UUID n = ajukanBa(k);
+        String nomor = naskah.baris(n).nomorTeks();
+        TawqiUji.Dokumen d = dokumenTawqi(n);
+        TawqiUji.hapusPosisi("kaprodi.si");
+        TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", null, null, false);
+        assertThat(kirim(TawqiUji.tolakOleh(d, "kaprodi.si", "HOLDER_ENDED", "Masa Plt berakhir"))).isEqualTo(200);
+        assertThat(dokumenTawqi(n).referensi).isEqualTo(d.referensi);
+        assertThat(naskah.baris(n).status()).isEqualTo("menunggu_tanda_tangan");
+        assertThat(naskah.baris(n).nomorTeks()).isEqualTo(nomor);
+        assertThat(naskah.tertunda(n)).hasValueSatisfying(x -> {
+            assertThat(x.alasan()).isEqualTo("Masa Plt berakhir");
+            assertThat(x.tertundaKarena()).isNotBlank();
+        });
+        assertThat(rujukanPemberitahuan("dewi")).contains("naskah:" + n);
+
+        // The successor is appointed here and in Tawqi; the scheduled check sends it again.
+        impor("Kaprodi SI definitif", "2027-01-15",
+            new ItemPerubahan.Akhiri(h.id("kps_si"), h.id("sari")),
+            new ItemPerubahan.Angkat(h.id("kps_si"), h.id("eko"), "definitif", null));
+        TawqiUji.posisi("kaprodi.si", "Koordinator Program Studi SI", "Eko Contoh", "eko@contoh.invalid", true);
+        pada("2027-01-15");
+        pengajuan.cobaSemua();
+        TawqiUji.Dokumen baru = dokumenTawqi(n);
+        assertThat(baru.referensi).isNotEqualTo(d.referensi);
+        assertThat(naskah.tertunda(n)).isEmpty();
+        assertThat(naskah.baris(n).nomorTeks()).isEqualTo(nomor);
+        assertThat(teksPdf(baru.pdf)).contains("Eko Contoh");
+    }
+
+    /** Before the change set is enacted, its page lists the documents that ending the holding sends again. */
+    @Test
+    void tg45cDampakPerubahan() {
+        UUID k = rtm();
+        UUID n = ajukanBa(k);
+        assertThat(dampak.dampak(List.of(new ItemPerubahan.Akhiri(h.id("kps_si"), h.id("sari")))))
+            .singleElement().asString().contains("001/BA-LPM/PM/STMIK-TZK/2027").contains("nomor yang sama");
+        assertThat(dampak.dampak(List.of(new ItemPerubahan.Akhiri(h.id("wk1"), h.id("budi"))))).isEmpty();
+        assertThat(naskah.baris(n).status()).isEqualTo("menunggu_tanda_tangan");
     }
 
     @Test

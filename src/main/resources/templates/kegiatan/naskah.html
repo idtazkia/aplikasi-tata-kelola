@@ -24,6 +24,14 @@
         </form>
     </th:block>
 
+    <th:block th:if="${tertunda}">
+        <p class="peringatan" th:text="|Menunggu penanda tangan baru: ${tertunda.alasan()}. Nomor tetap; naskah dikirim ulang otomatis setelah pemegang jabatan yang baru tercatat di sini dan aktif di Tawqi.|"></p>
+        <p th:if="${tertunda.tertundaKarena()}" class="keterangan"
+           th:text="|Belum dikirim ulang (diperiksa ${@tgl.waktu(tertunda.diperiksaPada())}): ${tertunda.tertundaKarena()}|"></p>
+        <form th:if="${perekam}" method="post" th:action="@{/kegiatan/naskah/{id}/ajukan-ulang(id=${n.id()})}">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Periksa dan kirim ulang</button></div></form>
+    </th:block>
+
     <section th:if="${n.status() != 'draf'}" aria-labelledby="judul-progres">
         <h2 id="judul-progres">Penanda tangan</h2>
         <p><a th:href="@{/kegiatan/naskah/{id}/berkas(id=${n.id()})}">Unduh naskah</a></p>

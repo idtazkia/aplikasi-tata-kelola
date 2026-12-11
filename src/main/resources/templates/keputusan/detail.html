@@ -131,6 +131,13 @@
                 </tr>
                 </tbody>
             </table>
+            <th:block th:if="${tertunda}">
+                <p class="peringatan" th:text="|Menunggu penanda tangan baru: ${tertunda.alasan()}. Nomor tetap; naskah dikirim ulang otomatis setelah pemegang jabatan yang baru tercatat di sini dan aktif di Tawqi.|"></p>
+                <p th:if="${tertunda.tertundaKarena()}" class="keterangan"
+                   th:text="|Belum dikirim ulang (diperiksa ${@tgl.waktu(tertunda.diperiksaPada())}): ${tertunda.tertundaKarena()}|"></p>
+                <form th:if="${admin}" method="post" th:action="@{/keputusan/{id}/ajukan-ulang(id=${k.id()})}">
+                    <div class="aksi"><button type="submit" class="tombol sekunder">Periksa dan kirim ulang</button></div></form>
+            </th:block>
             <div class="aksi" th:if="${d.pengajuan().get(d.pengajuan().size() - 1).status() == 'gagal_kirim'}">
                 <form method="post" th:action="@{/keputusan/{id}/kirim-ulang(id=${k.id()})}">
                     <button type="submit" class="tombol">Kirim ulang</button></form>

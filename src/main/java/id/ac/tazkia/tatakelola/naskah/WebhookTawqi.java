@@ -89,6 +89,7 @@ public class WebhookTawqi {
     void periksa() {
         Pelaku.sebagai(akun.tawqi(), () -> {
             layanan.periksaTertunda();
+            layanan.cobaSemua();
             return null;
         });
     }

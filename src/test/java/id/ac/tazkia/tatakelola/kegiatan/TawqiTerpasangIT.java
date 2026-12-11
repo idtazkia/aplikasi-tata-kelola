@@ -327,19 +327,25 @@ class TawqiTerpasangIT {
     }
 
     /**
-     * TG-45: the Plt's holding of kaprodi.si is ended in Tawqi while a document waits. Last, since
-     * it changes the sandbox for the rest of the run (until compose down -v).
+     * TG-45b: the Plt's holding of kaprodi.si is ended in Tawqi while a document waits, before a
+     * successor is appointed. The outcome is accepted and the document waits with its number. Last,
+     * since it changes the sandbox for the rest of the run (until compose down -v). Appointing and
+     * activating the successor through the portal follows when Tawqi releases its activation hooks.
      */
     @Test
     @Order(6)
     void pemegangBerakhir() {
         UUID k = rtm();
         UUID n = beritaAcara(k, "kepala_lpm", "kps_si");
+        String nomor = naskah.baris(n).nomorTeks();
         String dok = dokumenTawqi("naskah", n);
         portal.tandatangani(dok, "fajar@contoh.invalid");
         PortalTawqi.akhiriPemegang("kaprodi.si", "Masa Plt berakhir");
-        String akhir = tunggu("naskah bereaksi pada HOLDER_ENDED", () -> statusNaskah(n) + "|" + dokumenTawqi("naskah", n),
-            s -> !s.equals("menunggu_tanda_tangan|" + dok));
-        assertThat(akhir).as("hasil sesudah HOLDER_ENDED tanpa pemegang baru di Tawqi").isNotNull();
+        tunggu("naskah menunggu penanda tangan baru", () -> naskah.tertunda(n), java.util.Optional::isPresent);
+        assertThat(statusNaskah(n)).isEqualTo("menunggu_tanda_tangan");
+        assertThat(naskah.baris(n).nomorTeks()).isEqualTo(nomor);
+        assertThat(naskah.tertunda(n).orElseThrow().tertundaKarena()).isNotBlank();
+        assertThat(db.sql("select status from nomor where id = ?").param(naskah.baris(n).nomorId()).query(String.class)
+            .single()).isEqualTo("dicadangkan");
     }
 }

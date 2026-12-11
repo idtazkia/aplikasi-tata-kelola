@@ -71,10 +71,13 @@ class KeputusanController {
     private final LayananAgenda agenda;
     private final PenjelasPenolakan penjelas;
     private final Clock jam;
+    private final id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan;
 
     KeputusanController(LayananKeputusan layanan, KueriKeputusan kueri, ImporKeputusan impor, KueriRegister register,
                         KueriOrganisasi organisasi, LayananPerubahan perubahan, LayananAgenda agenda,
-                        PenjelasPenolakan penjelas, Clock jam) {
+                        PenjelasPenolakan penjelas, Clock jam,
+                        id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan) {
+        this.pengajuan = pengajuan;
         this.layanan = layanan;
         this.kueri = kueri;
         this.impor = impor;
@@ -108,6 +111,7 @@ class KeputusanController {
     String detail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         wajibBaca(pengguna, id);
         model.addAttribute("d", kueri.detail(id));
+        model.addAttribute("tertunda", pengajuan.tertunda("keputusan", id).orElse(null));
         model.addAttribute("jenisPertimbangan", List.of("menimbang", "mengingat", "memperhatikan"));
         model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
         pilihanPembaca(model);
@@ -287,6 +291,16 @@ class KeputusanController {
             redirect.addFlashAttribute("galat", jelaskan(e));
             return "redirect:/keputusan/" + id + "/ubah";
         }
+    }
+
+    /** After a signer's holding ended: resubmits when the new signer is ready, or says why not (DEC-14). */
+    @PostMapping("/{id}/ajukan-ulang")
+    String ajukanUlang(@PathVariable UUID id, RedirectAttributes redirect) {
+        pengajuan.coba("keputusan", id).ifPresentOrElse(k -> redirect.addFlashAttribute(k.terkirim() ? "pesan" : "galat",
+                k.terkirim() ? "Keputusan dikirim ulang kepada pemegang jabatan yang baru." : "Pengiriman ke Tawqi gagal: " + k.galat()),
+            () -> redirect.addFlashAttribute("galat", "Belum dapat dikirim ulang: "
+                + pengajuan.tertunda("keputusan", id).map(x -> x.tertundaKarena()).orElse("tidak menunggu penanda tangan baru")));
+        return "redirect:/keputusan/" + id;
     }
 
     @PostMapping("/{id}/kirim-ulang")

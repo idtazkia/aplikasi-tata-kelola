@@ -26,6 +26,11 @@
         </li>
     </ol>
 
+    <section th:if="${dampak != null and !dampak.isEmpty()}" aria-labelledby="judul-dampak">
+        <h2 id="judul-dampak">Dampak pada naskah yang menunggu tanda tangan</h2>
+        <ul><li th:each="x : ${dampak}" th:text="${x}"></li></ul>
+    </section>
+
     <th:block th:if="${status == 'draf' and admin}">
         <form class="sebaris" method="get" th:action="@{/perubahan/{id}/item/baru(id=${id})}">
             <label for="jenis">Tambah butir</label>

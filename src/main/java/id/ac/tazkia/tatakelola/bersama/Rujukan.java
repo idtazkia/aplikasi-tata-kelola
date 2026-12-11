@@ -12,6 +12,7 @@ public final class Rujukan {
     /** Kinds of record a reference may name, with the page that shows each. */
     public static final Map<String, String> HALAMAN = Map.of(
         "kegiatan", "/kegiatan/",
+        "naskah", "/kegiatan/naskah/",
         "bukti", "/kegiatan/bukti/",
         "tindak_lanjut", "/tindak-lanjut/",
         "keputusan", "/keputusan/",
