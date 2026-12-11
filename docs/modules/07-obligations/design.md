@@ -1,6 +1,6 @@
 # Module 7: Obligations — design
 
-Status: **draft, 11 Dec 2026**, for review. Decisions marked A*n* are open to the reviewer.
+Status: **decided, 11 Dec 2026.** A1 to A4 reviewed with the product owner, one by one, and accepted: four structured schedule kinds (A1); the academic calendar as the signed document of a yearly obligation of the function `kalender_akademik` (A2); occurrences stored and generated ahead (A3); their state computed from the fulfilling activity (A4).
 
 ## 1. Obligations (OBL-01 to OBL-04)
 
