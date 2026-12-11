@@ -156,7 +156,7 @@ public class KueriKewajiban {
             .query((rs, i) -> {
                 UUID id = rs.getObject("id", UUID.class);
                 Map<String, Map<String, LocalDate>> tanggal = new LinkedHashMap<>();
-                db.sql("select semester, acuan, tanggal from tanggal_kalender where kalender_id = ? order by semester desc, tanggal")
+                db.sql("select semester, acuan, tanggal from tanggal_kalender where kalender_id = ? order by tanggal")
                     .param(id).query((r, j) -> {
                         tanggal.computeIfAbsent(r.getString(1), x -> new LinkedHashMap<>())
                             .put(r.getString(2), r.getObject(3, LocalDate.class));
@@ -198,12 +198,22 @@ public class KueriKewajiban {
                                                      order by lower(n.berlaku) desc limit 1)
                     else 'Setiap ' || (select nama from jenis_unit j where j.id = w.jenis_unit_id) end as cakupan,
                case w.jadwal
-                   when 'kalender' then 'Setiap ' || w.periode || ', hari ke-' || w.hari_ke
-                                        || coalesce(' bulan ke-' || w.bulan_ke, '')
-                   when 'akademik' then w.geser_hari || ' hari dari ' || replace(w.acuan, '_', ' ') || ' tiap semester'
+                   when 'kalender' then case w.periode
+                       when 'tahun' then 'Setiap tahun, ' || w.hari_ke || ' ' || (array['Januari', 'Februari', 'Maret', 'April',
+                           'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'])[w.bulan_ke]
+                       when 'bulan' then 'Setiap bulan, tanggal ' || w.hari_ke
+                       else 'Setiap ' || w.periode || ', tanggal ' || w.hari_ke || ' bulan ke-' || w.bulan_ke || ' ' || w.periode end
+                   when 'akademik' then
+                       (case when w.geser_hari = 0 then 'Pada '
+                             else abs(w.geser_hari) || ' hari ' || (case when w.geser_hari < 0 then 'sebelum ' else 'sesudah ' end) end)
+                       || (case w.acuan when 'mulai_semester' then 'awal semester' when 'mulai_kuliah' then 'awal perkuliahan'
+                                        when 'uts' then 'ujian tengah semester' when 'uas' then 'ujian akhir semester'
+                                        else 'akhir semester' end)
+                       || ', setiap semester'
                    when 'interval' then 'Setiap ' || w.bulan_interval || ' bulan sesudah terakhir dipenuhi'
-                   else w.geser_hari || (case when w.hari_kerja then ' hari kerja' else ' hari' end)
-                        || ' sesudah ' || w.kewajiban_sebelum || ' dipenuhi' end as jadwal,
+                   else w.geser_hari || (case when w.hari_kerja then ' hari kerja' else ' hari' end) || ' sesudah '
+                        || (select p.judul from kewajiban p where p.kode = w.kewajiban_sebelum order by lower(p.berlaku) desc limit 1)
+                        || ' dipenuhi' end as jadwal,
                w.hari_sebelum, w.hari_ingat, lower(w.berlaku) as mulai, upper(w.berlaku) as sampai, w.alasan_tutup
         from kewajiban w
         """;

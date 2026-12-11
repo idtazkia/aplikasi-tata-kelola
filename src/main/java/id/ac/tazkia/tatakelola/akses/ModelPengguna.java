@@ -97,6 +97,7 @@ class ModelPengguna {
         Map.entry("/akun/token", "token"),
         Map.entry("/kewajiban/baru", "kewajiban-baru"),
         Map.entry("/kewajiban/kalender", "kewajiban-kalender"),
+        Map.entry("/kewajiban/jatuh-tempo", "kewajiban-kalender"),
         Map.entry("/kewajiban/saya", "kewajiban-saya"),
         Map.entry("/kewajiban/laporan", "kewajiban-laporan"),
         Map.entry("/kewajiban/libur", "kewajiban-libur"),

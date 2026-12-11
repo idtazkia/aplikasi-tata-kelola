@@ -11,6 +11,8 @@ import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananNaskahKegiatan;
 import id.ac.tazkia.tatakelola.akses.LayananToken;
 import id.ac.tazkia.tatakelola.prodi.LayananProdi;
+import id.ac.tazkia.tatakelola.kewajiban.LayananKewajiban;
+import id.ac.tazkia.tatakelola.kewajiban.PemeriksaKewajiban;
 import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
 import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
 import id.ac.tazkia.tatakelola.register.ImporRegister;
@@ -89,6 +91,10 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananToken token;
     @Autowired
     LayananProdi prodi;
+    @Autowired
+    LayananKewajiban kewajiban;
+    @Autowired
+    PemeriksaKewajiban pemeriksaKewajiban;
 
     ImporSejarah.Hasil h;
 
@@ -505,5 +511,68 @@ class ManualScreenshotTest extends PlaywrightTestBase {
             persetujuan.putuskan(id, "setuju", null, null, p);
             return null;
         });
+    }
+
+    @Test
+    void kewajiban() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        for (String berkas : List.of("/kegiatan/jenis-kegiatan.yaml", "/kewajiban/jenis-kegiatan-kewajiban.yaml")) {
+            try (InputStream in = getClass().getResourceAsStream(berkas)) {
+                jenisKegiatan.impor(in.readAllBytes());
+            }
+        }
+        perubahan.berlakukanLangsung(new Perubahan(null, "Kepala TI", LocalDate.of(2027, 1, 1), "hari", "sk", "SOTK", "impor"),
+            List.of(new ItemPerubahan.TetapkanKepalaUnit(h.id("ti"), h.id("kps_ti"))));
+        JamUji.pada(LocalDateTime.of(2027, 2, 1, 9, 0));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        // Signed in first: the account the sign-in creates is the one the data below is recorded by.
+        masuk("wati@contoh.invalid");
+        UUID wati = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("wati"));
+        Pelaku.sebagai(wati, () -> {
+            UUID arsip = kegiatan.daftarkan(new LayananKegiatan.Daftar(h.id("stmik"), "penyusunan_kalender",
+                "Penyusunan kalender akademik 2026/2027", LocalDate.of(2026, 7, 20), LocalDate.of(2026, 7, 20), "Ruang Bagian Akademik",
+                "luring", null, h.id("lina"), List.of(), List.of(), null, "arsip", false));
+            kewajiban.catatKalenderArsip("2026/2027", List.of(
+                new LayananKewajiban.Semester("ganjil", LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 14),
+                    LocalDate.of(2026, 11, 2), LocalDate.of(2027, 1, 4), LocalDate.of(2027, 1, 31)),
+                new LayananKewajiban.Semester("genap", LocalDate.of(2027, 2, 15), LocalDate.of(2027, 3, 1),
+                    LocalDate.of(2027, 4, 19), LocalDate.of(2027, 6, 14), LocalDate.of(2027, 6, 30))), arsip,
+                LocalDate.of(2026, 7, 25));
+            try (InputStream in = getClass().getResourceAsStream("/kewajiban/kewajiban-contoh.yaml")) {
+                return kewajiban.impor(in.readAllBytes());
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        pemeriksaKewajiban.periksa();
+
+        page.navigate(url("/kewajiban"));
+        manualScreenshot("kewajiban/daftar");
+
+        page.navigate(url("/kewajiban/baru"));
+        manualScreenshot("kewajiban/baru");
+
+        page.navigate(url("/kewajiban/v/rps"));
+        manualScreenshot("kewajiban/detail");
+
+        page.navigate(url("/kewajiban/kalender?dari=2027-01-01&sampai=2027-06-30"));
+        manualScreenshot("kewajiban/kalender");
+
+        page.getByRole(com.microsoft.playwright.options.AriaRole.LINK,
+            new com.microsoft.playwright.Page.GetByRoleOptions().setName("Pengumpulan RPS dan kontrak kuliah").setExact(true))
+            .first().click();
+        manualScreenshot("kewajiban/jatuh-tempo");
+
+        page.navigate(url("/kewajiban/laporan?dari=2027-01-01&sampai=2027-06-30"));
+        manualScreenshot("kewajiban/laporan");
+
+        page.navigate(url("/kewajiban/libur"));
+        manualScreenshot("kewajiban/libur");
+
+        masuk("sari@contoh.invalid");
+        page.navigate(url("/kewajiban/saya"));
+        manualScreenshot("kewajiban/saya");
     }
 }

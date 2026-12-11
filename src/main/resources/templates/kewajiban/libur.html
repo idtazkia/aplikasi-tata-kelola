@@ -18,7 +18,7 @@
             <tbody>
             <th:block th:each="s : ${k.tanggal()}">
                 <tr th:each="a : ${s.value}">
-                    <td th:text="${s.key}"></td>
+                    <td th:text="${#strings.capitalize(s.key)}"></td>
                     <td th:text="${@label.acuanAkademik(a.key)}"></td>
                     <td th:text="${@tgl.hari(a.value)}"></td>
                 </tr>

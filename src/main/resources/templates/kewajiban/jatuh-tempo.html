@@ -9,7 +9,7 @@
     <h1 th:text="|${j.judul()} ${j.periode()}|"></h1>
     <p><span class="status" th:classappend="${j.status()}" th:text="${@label.statusJatuhTempo(j.status())}"></span></p>
     <dl>
-        <dt>Kewajiban</dt><dd><a th:href="@{/kewajiban/v/{kode}(kode=${j.kode()})}" th:text="${j.kode()}"></a></dd>
+        <dt>Kewajiban</dt><dd><a th:href="@{/kewajiban/v/{kode}(kode=${j.kode()})}" th:text="${j.judul()}"></a></dd>
         <dt>Unit</dt><dd th:text="${j.unit()}"></dd>
         <dt>Jatuh tempo</dt><dd th:text="${@tgl.hari(j.tanggal())}"></dd>
         <dt>Pemilik hari ini</dt><dd th:text="${pemilik.isEmpty() ? 'Tidak ada pemilik yang tercatat' : #strings.listJoin(pemilik, ', ')}"></dd>
