@@ -14,6 +14,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Kegiatan dan Bukti](08-kegiatan.md) | Mendaftarkan kegiatan, bukti dan kelengkapan, naskah internal bertanda tangan Tawqi, tindak lanjut, laporan, token API untuk agen AI | Semua pegawai (membaca); pejabat unit dan perekam kegiatan |
 | [Program Studi](09-program-studi.md) | Usulan dan dosirnya, pengajuan dan revisi, izin, akreditasi program studi dan institusi, penutupan, laporan | Semua pegawai (membaca); administrator data organisasi |
 | [Kewajiban](10-kewajiban.md) | Tugas berulang dari dokumen mutu, jadwal dan kalender akademik, hari libur, jatuh tempo dan kegiatannya, pengingat, laporan | Semua pegawai (membaca); pemilik kewajiban; administrator data organisasi dan pembawa fungsi penjaminan mutu |
+| [Strategi dan Indikator](11-strategi.md) | VMTS, RIP, Renstra, dan Renop beserta tautannya, indikator dan target, capaian, temuan dan dugaan, penetapan, jejak sampai kegiatan, laporan capaian | Semua pegawai (membaca); pengelola rencana institusi dan unit; pembawa fungsi penjaminan mutu |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 

@@ -40,6 +40,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import id.ac.tazkia.tatakelola.ui.PlaywrightTestBase;
+import id.ac.tazkia.tatakelola.strategi.KueriStrategi;
+import id.ac.tazkia.tatakelola.strategi.LayananStrategi;
+import id.ac.tazkia.tatakelola.strategi.RantaiUji;
+import java.math.BigDecimal;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
@@ -93,6 +97,10 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananProdi prodi;
     @Autowired
     LayananKewajiban kewajiban;
+    @Autowired
+    LayananStrategi strategi;
+    @Autowired
+    KueriStrategi kueriStrategi;
     @Autowired
     PemeriksaKewajiban pemeriksaKewajiban;
 
@@ -574,5 +582,61 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         masuk("sari@contoh.invalid");
         page.navigate(url("/kewajiban/saya"));
         manualScreenshot("kewajiban/saya");
+    }
+
+    @Test
+    void strategi() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        for (String berkas : List.of("/kegiatan/jenis-kegiatan.yaml", "/strategi/jenis-kegiatan-strategi.yaml")) {
+            try (InputStream in = getClass().getResourceAsStream(berkas)) {
+                jenisKegiatan.impor(in.readAllBytes());
+            }
+        }
+        perubahan.berlakukanLangsung(new Perubahan(null, "Fungsi perencanaan dan kepala TI", LocalDate.of(2027, 1, 1), "hari", "sk",
+            "SOTK", "impor"), List.of(
+                new ItemPerubahan.TugaskanFungsi("perencanaan", h.id("stmik"), null, h.id("wk1"), null),
+                new ItemPerubahan.TetapkanKepalaUnit(h.id("ti"), h.id("kps_ti"))));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        JamUji.pada(LocalDateTime.of(2027, 3, 1, 9, 0));
+        // Signed in first: the account the sign-in creates is the one the chain below is entered by.
+        masuk("budi@contoh.invalid");
+        PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
+        RantaiUji r = new RantaiUji(strategi, kueriStrategi, h, ref -> uji.akun(h.id(ref)))
+            .muat("/strategi/rantai-contoh.yaml", LocalDate.of(2027, 1, 1));
+        Pelaku.sebagai(uji.akun(h.id("budi")), () -> strategi.periksaKemiripan(r.versi.get("RENSTRA-2027")));
+
+        page.navigate(url("/strategi"));
+        manualScreenshot("strategi/daftar");
+
+        page.navigate(url("/strategi/versi/" + r.versi.get("RENSTRA-2027")));
+        manualScreenshot("strategi/versi");
+
+        page.navigate(url("/strategi/temuan"));
+        manualScreenshot("strategi/temuan");
+
+        // The other pages show plans in force; their adoption by decree is described, not pictured.
+        DataUji.pasangPelaku(db);
+        db.sql("""
+                update versi_rencana set status = 'berlaku', berlaku = daterange('2027-01-01', null), disetujui_oleh = ?,
+                       disetujui_pada = '2027-01-01' where status = 'draf'""").param(h.id("rina")).update();
+        Pelaku.sebagai(uji.akun(h.id("wati")), () -> strategi.laporCapaian(new LayananStrategi.IsianCapaian("IND-MOU", h.id("stmik"),
+            "2027", new BigDecimal("1"), null, List.of("pernyataan:" + r.p("RENSTRA-2027", "S2")), null, null, false)));
+
+        page.navigate(url("/strategi/pernyataan/" + r.p("RENSTRA-2027", "S1")));
+        manualScreenshot("strategi/pernyataan");
+
+        page.navigate(url("/strategi/vmts?unit=" + h.id("stmik") + "&tanggal=2027-03-01"));
+        manualScreenshot("strategi/vmts");
+
+        page.navigate(url("/strategi/indikator"));
+        manualScreenshot("strategi/indikator");
+
+        page.navigate(url("/strategi/indikator/IND-MOU"));
+        manualScreenshot("strategi/indikator-detail");
+
+        page.navigate(url("/strategi/capaian?periode=2027&tanggal=2027-03-01"));
+        manualScreenshot("strategi/capaian");
     }
 }
