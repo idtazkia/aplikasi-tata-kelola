@@ -1,6 +1,6 @@
 # Module 5: Activities and evidence — design
 
-Status: **draft, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A7**: A1, A2, A6, A7 accepted and A4 decided otherwise (review R7), A3 withdrawn (R6), A5 open.
+Status: **decided, 11 Dec 2026**, from the reviewed requirements (`requirements.md`, `review.md`). Choices the requirements left open are marked **A1** to **A7**: A1, A2, A5, A6, A7 accepted and A4 decided otherwise (reviews R7, R8), A3 withdrawn (R6).
 
 Package `id.ac.tazkia.tatakelola.kegiatan`; migration `V2026.12.11.3__kegiatan.sql` and a second one for the shared signing pipeline (section 6).
 
@@ -68,7 +68,7 @@ A scheduled job (`tatakelola.kegiatan.jadwal-periksa`, cron, `-` turns it off) r
 
 ## 6. Internal documents (ACT-70 to ACT-76)
 
-### A5. One signing pipeline for decrees and activity documents
+### A5. One signing pipeline for decrees and activity documents (accepted, review R8)
 
 Module 4 built Tawqi submission for decrees with one signer: `pengajuan_tawqi` keyed on `keputusan_id`, one `kode_jabatan` and one box. Activity documents need several signers. Two copies of submission, webhook, polling, and reconciliation code would drift, so the pipeline moves to a shared package `id.ac.tazkia.tatakelola.naskah` that both modules use:
 
@@ -76,6 +76,7 @@ Module 4 built Tawqi submission for decrees with one signer: `pengajuan_tawqi` k
 - signers move to `penanda_pengajuan (pengajuan_id, urutan, kode_jabatan, kotak_*, status, ditandatangani_pada, alasan)`; the migration copies each decree submission's signer into it and drops the columns from `pengajuan_tawqi` (a new migration; `V2026.12.11.1` is not edited);
 - `KlienTawqi.ajukan` takes a list of signers and sends `SINGLE` for one, `ANY_ORDER` for more;
 - the webhook dispatches on the external-reference prefix (`tatakelola:keputusan:`, `tatakelola:naskah:`) to the owning module's handler, through an interface `PemilikPengajuan` each module implements, so `naskah` does not depend on either.
+- Module 4's tests pass unchanged against the shared package; that is the evidence decree behaviour did not change.
 
 ### The document
 

@@ -73,3 +73,11 @@ A4 proposed deriving the head of a unit from reporting lines: the position of th
 **Response.** A derived head changes whenever a reporting line changes, and a query run before and after the change answers differently for the same date unless the history of every line is replayed. A recorded head is one dated fact, read the same way at any time. Since several modules need it, it belongs to Module 1.
 
 **Changed.** Module 1 requirement ORG-07d added (a dated head position per unit, set by change set); design section 5 reads it; a unit without a head is an error reported to the administrator, not a notice redirected to someone else. The actor row that let the head close or reassign follow-ups is removed: ACT-41 gives that to the owner and the administrator.
+
+## R8. One signing pipeline
+
+A5 proposed moving Module 4's Tawqi submission, webhook, and polling into a package shared by decrees and activity documents, with signers in their own table; the alternative was a second copy for activities.
+
+> A5 : shared pipeline
+
+**Changed.** A5 accepted. The design is decided; next are the test scenarios.
