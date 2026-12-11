@@ -36,11 +36,11 @@ The Tawqi code of a position can be set only when the position is founded (`Diri
 `TawqiTerpasangIT` runs the signing scenarios against the sandbox of Tawqi's published image (Tawqi developer guide, "Sandbox for client CI"; release pinned in CI as `TAWQI_IMAGE_TAG`). `docker/tawqi-uji/compose.yml` is Tawqi's compose file with this application's email domain; `docker/tawqi-uji/pack.yml` seeds the officials of the fabricated history with the same emails, the five document types, an API client and an admin token. Keys, secrets and TOTP seeds there are public on purpose and valid only in the sandbox.
 
 ```bash
-cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.11.1 docker compose up -d --wait
+cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.11.3 docker compose up -d --wait
 ./mvnw -B -Ptawqi-terpasang verify          # only the *IT classes
 docker compose down -v                       # reset; the pack is loaded again on the next up
 ```
 
-Officials sign and reject in Tawqi's portal through Playwright, with the code computed from their seed (one code per official per 30-second step); ending a holding goes through Tawqi's admin API. Tawqi's webhook reaches the application at `host.docker.internal`. CI runs this as its own job (`Integration with Tawqi`); the default build keeps the in-process stand-in `TawqiUji`, and these tests check that it behaves as Tawqi does.
+Officials sign and reject in Tawqi's portal through Playwright, with the code computed from their seed (one code per official per 30-second step); ending a holding and appointing a successor (with the decree's PDF) go through Tawqi's admin API, and the successor activates through the portal's activation page, its authenticator key read from the page. Tawqi's webhook reaches the application at `host.docker.internal`. CI runs this as its own job (`Integration with Tawqi`); the default build keeps the in-process stand-in `TawqiUji`, and these tests check that it behaves as Tawqi does.
 
 The image is published for `linux/amd64` only: on an arm64 machine, pull it with `docker pull --platform linux/amd64 ghcr.io/artivisi/tawqi:<tag>` before `compose up`.

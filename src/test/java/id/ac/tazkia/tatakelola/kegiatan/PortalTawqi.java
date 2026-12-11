@@ -33,13 +33,13 @@ final class PortalTawqi implements AutoCloseable {
     static final String RAHASIA_WEBHOOK = "UPlGJsnvhR3xs1BdxO8I8PEWAt4V_2iqczqGlO4ynx4";  // gitleaks:allow (sandbox-only, public by design)
     static final String TOKEN_ADMIN = "tqa_py_xV2TI-kmdVMfL_L0VXC-VIjRwekSeVyBrv2-cBt0";  // gitleaks:allow (sandbox-only, public by design)
 
-    /** The officials of the pack: email to TOTP seed (base32). */
-    static final Map<String, String> BENIH = Map.of(
+    /** The officials of the pack: email to TOTP seed (base32); a successor's is added when activated. */
+    static final Map<String, String> BENIH = new ConcurrentHashMap<>(Map.of(
         "rina@contoh.invalid", "2GCQ672JIHXDGUN7SNW2L5E7LOG6C7BK",  // gitleaks:allow
         "budi@contoh.invalid", "SXPUFOSEGXBDNNWWV2AYG4QTUX52BXVO",  // gitleaks:allow
         "sari@contoh.invalid", "OFFLNWACKALFUSKQ6RLEHNXDJ2R26LLG",  // gitleaks:allow
         "fajar@contoh.invalid", "IS27EG2UH6VIJKFXSDJRJ3GSAYKG6A4Q",  // gitleaks:allow
-        "lina@contoh.invalid", "5HWQHR7FA4J26EMGYHI2M45SOGQH7Y5F");  // gitleaks:allow
+        "lina@contoh.invalid", "5HWQHR7FA4J26EMGYHI2M45SOGQH7Y5F"));  // gitleaks:allow
 
     /** The last time step used per official: Tawqi accepts a code once, and only for a later step. */
     private static final Map<String, Long> LANGKAH_TERAKHIR = new ConcurrentHashMap<>();
@@ -68,13 +68,44 @@ final class PortalTawqi implements AutoCloseable {
     }
 
     /**
+     * Activates an appointed holder through the portal, as the official does (Tawqi developer guide,
+     * "Sandbox for client CI"): signs in, reads the authenticator key shown for enrollment, confirms
+     * with its current code. The key is kept for signing; the code's step is used up.
+     */
+    void aktivasi(String email) {
+        try (BrowserContext c = browser.newContext()) {
+            Page p = c.newPage();
+            masuk(p, PORTAL + "/aktivasi", email);
+            langkah(p, "halaman aktivasi", () -> {
+                p.navigate(PORTAL + "/aktivasi");
+                p.locator("[data-tawqi=activate-form]").waitFor();
+            });
+            String benih = p.locator("[data-tawqi=totp-secret]").innerText().replaceAll("\\s+", "");
+            BENIH.put(email, benih);
+            p.locator("[data-tawqi=activate-code]").fill(kode(email));
+            p.locator("[data-tawqi=activate-consent]").check();
+            p.locator("[data-tawqi=activate-submit]").click();
+            tunggu(p, "activated");
+        }
+    }
+
+    /**
      * Signs in through the mock provider, then opens the document. Where the login returns to is
      * Tawqi's choice, so the document is opened explicitly once the session exists.
      */
     private static Page buka(BrowserContext c, String dokumenId, String email) {
         Page p = c.newPage();
-        langkah(p, "halaman masuk", () -> {
+        masuk(p, PORTAL + "/dokumen/" + dokumenId, email);
+        langkah(p, "halaman dokumen " + dokumenId, () -> {
             p.navigate(PORTAL + "/dokumen/" + dokumenId);
+            p.locator("[data-tawqi=sign-form], [data-tawqi=reject-form]").first().waitFor();
+        });
+        return p;
+    }
+
+    private static void masuk(Page p, String tujuan, String email) {
+        langkah(p, "halaman masuk", () -> {
+            p.navigate(tujuan);
             p.locator("[data-tawqi=login]").click();
         });
         langkah(p, "formulir penyedia OIDC tiruan", () -> {
@@ -83,11 +114,6 @@ final class PortalTawqi implements AutoCloseable {
             p.locator("input[type=submit]").click();
             p.waitForURL(u -> u.startsWith(PORTAL) && !u.contains("/masuk"));
         });
-        langkah(p, "halaman dokumen " + dokumenId, () -> {
-            p.navigate(PORTAL + "/dokumen/" + dokumenId);
-            p.locator("[data-tawqi=sign-form], [data-tawqi=reject-form]").first().waitFor();
-        });
-        return p;
     }
 
     /** Runs one step of the portal; on failure, the URL, the page's text and a screenshot. */
@@ -163,36 +189,51 @@ final class PortalTawqi implements AutoCloseable {
         return o.toByteArray();
     }
 
-    /** Ends the current holding of a position through the admin API, as an early end of term. */
+    /** Ends the active holding of a position through the admin API, as an early end of term. */
     static void akhiriPemegang(String kodeJabatan, String alasan) {
-        JsonNode posisi = JsonMapper.builder().build().readTree(kirim("GET", "/admin/positions", null));
+        JsonNode posisi = JsonMapper.builder().build().readTree(kirim("GET", "/admin/positions", null, null));
         for (JsonNode p : posisi) {
-            if (kodeJabatan.equals(teks(p, "username", "code"))) {
-                JsonNode pemegang = p.has("holder") ? p.get("holder") : p.get("holders").get(0);
-                kirim("POST", "/admin/holders/" + pemegang.get("id").asString() + "/end",
-                    "{\"reason\":\"" + alasan + "\"}");
-                return;
+            if (kodeJabatan.equals(p.get("code").asString())) {
+                for (JsonNode h : p.get("holders")) {
+                    if ("ACTIVE".equals(h.get("status").asString())) {
+                        kirim("POST", "/admin/holders/" + h.get("id").asString() + "/end",
+                            HttpRequest.BodyPublishers.ofString("{\"reason\":\"" + alasan + "\"}"), "application/json");
+                        return;
+                    }
+                }
             }
         }
-        throw new IllegalStateException("Jabatan " + kodeJabatan + " tidak ada di /admin/positions: " + posisi);
+        throw new IllegalStateException("Jabatan " + kodeJabatan + " tanpa pemegang aktif di /admin/positions: " + posisi);
     }
 
-    private static String teks(JsonNode n, String... nama) {
-        for (String x : nama) {
-            if (n.hasNonNull(x)) {
-                return n.get(x).asString();
-            }
-        }
-        return null;
+    /**
+     * Appoints a holder through the admin API with the appointment decree's PDF, as tata-kelola will
+     * push appointments made by decree (review R13). Today in real time: Tawqi's clock is real.
+     */
+    static void angkat(String kodeJabatan, String email, String namaTampil, String nip, String nomorSk, byte[] pdf) {
+        java.time.LocalDate hariIni = java.time.LocalDate.now();
+        String metadata = JsonMapper.builder().build().writeValueAsString(java.util.Map.of(
+            "position", kodeJabatan, "email", email, "displayName", namaTampil, "nip", nip,
+            "skNumber", nomorSk, "skDate", hariIni.toString(), "termStart", hariIni.toString(),
+            "termEnd", hariIni.plusYears(4).toString(), "emailNamedInSk", false));
+        String batas = "batas" + java.util.UUID.randomUUID();
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        o.writeBytes(("--" + batas + "\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n"
+            + metadata + "\r\n--" + batas + "\r\nContent-Disposition: form-data; name=\"skFile\"; filename=\"sk.pdf\"\r\n"
+            + "Content-Type: application/pdf\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        o.writeBytes(pdf);
+        o.writeBytes(("\r\n--" + batas + "--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        kirim("POST", "/admin/appointments", HttpRequest.BodyPublishers.ofByteArray(o.toByteArray()),
+            "multipart/form-data; boundary=" + batas);
     }
 
-    private static String kirim(String metode, String jalur, String isi) {
+    private static String kirim(String metode, String jalur, HttpRequest.BodyPublisher isi, String jenis) {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(API + jalur))
             .header("Authorization", "Bearer " + TOKEN_ADMIN);
         if (isi == null) {
             b.method(metode, HttpRequest.BodyPublishers.noBody());
         } else {
-            b.header("Content-Type", "application/json").method(metode, HttpRequest.BodyPublishers.ofString(isi));
+            b.header("Content-Type", jenis).method(metode, isi);
         }
         try {
             HttpResponse<String> r = HttpClient.newHttpClient().send(b.build(), HttpResponse.BodyHandlers.ofString());

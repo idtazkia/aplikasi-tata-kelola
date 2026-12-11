@@ -106,7 +106,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # The Tawqi release these tests are checked against; raised deliberately, never "latest".
-      TAWQI_IMAGE_TAG: 2026.12.11.1
+      TAWQI_IMAGE_TAG: 2026.12.11.3
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

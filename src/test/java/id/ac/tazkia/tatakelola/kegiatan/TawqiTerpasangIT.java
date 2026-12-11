@@ -56,7 +56,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * (docker/tawqi-uji, Tawqi developer guide "Sandbox for client CI"), started before the run:
  *
  * <pre>
- * cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.11.1 docker compose up -d --wait
+ * cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.11.3 docker compose up -d --wait
  * ./mvnw -B -Ptawqi-terpasang verify
  * docker compose down -v
  * </pre>
@@ -127,6 +127,8 @@ class TawqiTerpasangIT {
     KueriKegiatan kueri;
     @Autowired
     LayananKeputusan keputusan;
+    @Autowired
+    id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan;
 
     static PortalTawqi portal;
     ImporSejarah.Hasil h;
@@ -327,10 +329,11 @@ class TawqiTerpasangIT {
     }
 
     /**
-     * TG-45b: the Plt's holding of kaprodi.si is ended in Tawqi while a document waits, before a
-     * successor is appointed. The outcome is accepted and the document waits with its number. Last,
-     * since it changes the sandbox for the rest of the run (until compose down -v). Appointing and
-     * activating the successor through the portal follows when Tawqi releases its activation hooks.
+     * TG-45 and TG-45b against Tawqi: the Plt's holding of kaprodi.si is ended in Tawqi while a
+     * document waits; the document waits with its number. The successor (Eko) is appointed here by
+     * change set and in Tawqi by its admin API, activates through the portal, and the waiting
+     * document is sent again with the same number and signed. Last, since it changes the sandbox
+     * for the rest of the run (until compose down -v).
      */
     @Test
     @Order(6)
@@ -344,8 +347,35 @@ class TawqiTerpasangIT {
         tunggu("naskah menunggu penanda tangan baru", () -> naskah.tertunda(n), java.util.Optional::isPresent);
         assertThat(statusNaskah(n)).isEqualTo("menunggu_tanda_tangan");
         assertThat(naskah.baris(n).nomorTeks()).isEqualTo(nomor);
-        assertThat(naskah.tertunda(n).orElseThrow().tertundaKarena()).isNotBlank();
         assertThat(db.sql("select status from nomor where id = ?").param(naskah.baris(n).nomorId()).query(String.class)
             .single()).isEqualTo("dicadangkan");
+
+        // The successor, here: a change set ending Sari's Plt holding and appointing Eko.
+        UUID dewi = Pelaku.wajib();
+        DataUji.pasangPelaku(db);
+        perubahan.berlakukanLangsung(new id.ac.tazkia.tatakelola.organisasi.Perubahan(null, "Koordinator SI definitif",
+                LocalDate.of(2027, 1, 11), "hari", "sk", "SK uji pengangkatan", "impor"),
+            List.of(new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Akhiri(h.id("kps_si"), h.id("sari")),
+                new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Angkat(h.id("kps_si"), h.id("eko"), "definitif", null)));
+        Pelaku.tetapkan(dewi);
+        // In Tawqi, by its admin API with the decree's PDF; not yet activated, so the document still waits.
+        PortalTawqi.angkat("kaprodi.si", "eko@contoh.invalid", "Eko Contoh, M.T.", "T-0001", "010/SK/UJI/2027",
+            "%PDF-1.4\n% sk pengangkatan uji\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        pengajuan.cobaSemua();
+        assertThat(naskah.tertunda(n)).hasValueSatisfying(x -> assertThat(x.tertundaKarena()).contains("mengaktifkan"));
+        assertThat(dokumenTawqi("naskah", n)).isEqualTo(dok);
+
+        portal.aktivasi("eko@contoh.invalid");
+        pengajuan.cobaSemua();
+        assertThat(naskah.tertunda(n)).isEmpty();
+        String baru = dokumenTawqi("naskah", n);
+        assertThat(baru).isNotEqualTo(dok);
+        assertThat(naskah.baris(n).nomorTeks()).isEqualTo(nomor);
+
+        portal.tandatangani(baru, "eko@contoh.invalid");
+        portal.tandatangani(baru, "fajar@contoh.invalid");
+        tunggu("naskah ditandatangani", () -> statusNaskah(n), "ditandatangani"::equals);
+        assertThat(db.sql("select status from nomor where id = ?").param(naskah.baris(n).nomorId()).query(String.class)
+            .single()).isEqualTo("ditetapkan");
     }
 }
