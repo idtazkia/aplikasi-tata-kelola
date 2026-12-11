@@ -6,7 +6,7 @@ Record of the product owner's review of the Obligations requirements, 11 Dec 202
 
 > Academic calender is usually prepared by and signed by kabag akademik in stmik. ... signed in tawqi of course.
 
-**Decided.** The Kepala Bagian Akademik prepares the academic calendar; it is issued in this application and signed in Tawqi as an internal document, through the signing pipeline of Modules 4 and 5. Its dates are the calendar the schedules use. The academic system provides it after the integration phase.
+**Decided.** The Kepala Bagian Akademik prepares the academic calendar; the application knows this as the function `kalender_akademik` (Module 1), assigned to that position by change set, so the code names no position and a reorganization moves it without a release. The calendar is issued in this application and signed in Tawqi as an internal document, through the signing pipeline of Modules 4 and 5. Its dates are the calendar the schedules use. The academic system provides it after the integration phase.
 
 ## R2. The fulfilling activity is registered by the application
 

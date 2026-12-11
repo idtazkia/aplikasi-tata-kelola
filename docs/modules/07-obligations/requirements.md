@@ -59,7 +59,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
   - **Academic calendar**: relative to a date of each semester (RPS and lecture contracts one week before lectures start).
   - **Interval**: every N months after the last fulfilment (air conditioning maintained every 3 months).
   - **After another obligation**: N days or working days after the previous step is fulfilled (the survey report 30 days after data collection closes).
-- **OBL-11** The academic calendar (start and end of each semester, of lectures, and of mid-term and final exams) is issued per academic year in this application by the person exercising the position of Kepala Bagian Akademik and signed in Tawqi, through the signing pipeline of Modules 4 and 5 (Q1). Its dates count from its signature; a revised calendar is a new document that replaces it. The academic system provides it after the integration phase.
+- **OBL-11** The academic calendar (start and end of each semester, of lectures, and of mid-term and final exams) is issued per academic year in this application by whoever carries the function `kalender_akademik` (Module 1, ORG-09d; at STMIK the Kepala Bagian Akademik) and signed in Tawqi, through the signing pipeline of Modules 4 and 5 (Q1). Its dates count from its signature; a revised calendar is a new document that replaces it. The academic system provides it after the integration phase.
 - **OBL-12** Working days skip weekends and the holidays recorded for the year.
 
 ### Occurrences and fulfilment
