@@ -1,0 +1,46 @@
+# Activity types that fulfil the sample obligations (Module 7 test scenarios, starting point).
+jenis_artefak:
+  - {kode: kalender_akademik, nama: Kalender Akademik, berkas: dokumen, naskah: kalender_akademik, internal: true, mulai: 2024-01-01}
+jenis_kegiatan:
+  - kode: penyusunan_kalender
+    nama: Penyusunan Kalender Akademik
+    hari_lengkap: 14
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: kalender_akademik, wajib: true}]
+  - kode: pengumpulan_rps
+    nama: Pengumpulan RPS dan Kontrak Kuliah
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: survei_kepuasan
+    nama: Survei Kepuasan
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: laporan_survei
+    nama: Laporan Survei Kepuasan
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: diseminasi_survei
+    nama: Diseminasi Hasil Survei
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: rencana_tindak_lanjut
+    nama: Rencana Tindak Lanjut
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: pemeliharaan_ac
+    nama: Pemeliharaan AC
+    hari_lengkap: 7
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]

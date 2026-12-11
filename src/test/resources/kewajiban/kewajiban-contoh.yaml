@@ -1,0 +1,128 @@
+# The sample starting list (Module 7 test scenarios, starting point). Every source, date, and
+# number is invented. In force from March 2024 so that past cycles can be archived; scheduled by
+# the application from 1 January 2027.
+tahun_libur:
+  - tahun: 2027
+    dasar: Keputusan bersama contoh tentang hari libur 2027
+    hari:
+      - {tanggal: 2027-01-29, keterangan: Libur contoh Januari}
+      - {tanggal: 2027-02-17, keterangan: Libur contoh Februari}
+      - {tanggal: 2027-03-22, keterangan: Libur contoh Maret}
+kewajiban:
+  - kode: ami
+    judul: Audit mutu internal
+    sumber: Manual Mutu Contoh butir 4.2, rev 01
+    jenis_kegiatan: ami
+    pemilik: {jenis: fungsi, fungsi: penjaminan_mutu}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: kalender, periode: tahun, bulan: 6, hari: 30}
+    hari_sebelum: 30
+    hari_ingat: 14
+    tempat: Ruang rapat
+    moda: luring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: rtm
+    judul: Rapat tinjauan manajemen
+    sumber: Manual Mutu Contoh butir 4.5, rev 01
+    jenis_kegiatan: rtm
+    pemilik: {jenis: jabatan, jabatan: KETUA}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: sesudah, sesudah: ami, geser_hari: 30, hari_kerja: false}
+    hari_sebelum: 14
+    hari_ingat: 7
+    tempat: Ruang rapat
+    moda: luring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: kalender
+    judul: Penyusunan kalender akademik
+    sumber: SOP Akademik Contoh butir 2, rev 00
+    jenis_kegiatan: penyusunan_kalender
+    pemilik: {jenis: fungsi, fungsi: kalender_akademik}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: kalender, periode: tahun, bulan: 7, hari: 31}
+    hari_sebelum: 30
+    hari_ingat: 14
+    tempat: Ruang Bagian Akademik
+    moda: luring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: rps
+    judul: Pengumpulan RPS dan kontrak kuliah
+    sumber: Standar Mutu Contoh, standar proses butir 3, rev 02
+    jenis_kegiatan: pengumpulan_rps
+    pemilik: {jenis: kepala_unit}
+    cakupan: {jenis_unit: prodi}
+    jadwal: {jenis: akademik, acuan: mulai_kuliah, geser_hari: -7}
+    hari_sebelum: 21
+    hari_ingat: 7
+    tempat: Ruang program studi
+    moda: daring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: survei
+    judul: Survei kepuasan
+    sumber: Standar Kepuasan Contoh butir 1, rev 00
+    jenis_kegiatan: survei_kepuasan
+    pemilik: {jenis: fungsi, fungsi: penjaminan_mutu}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: akademik, acuan: akhir_semester, geser_hari: -14}
+    hari_sebelum: 21
+    hari_ingat: 7
+    tempat: Daring
+    moda: daring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: laporan_survei
+    judul: Laporan survei kepuasan
+    sumber: Standar Kepuasan Contoh butir 2, rev 00
+    jenis_kegiatan: laporan_survei
+    pemilik: {jenis: fungsi, fungsi: penjaminan_mutu}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: sesudah, sesudah: survei, geser_hari: 30, hari_kerja: false}
+    hari_sebelum: 14
+    hari_ingat: 7
+    tempat: Ruang LPM
+    moda: luring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: diseminasi
+    judul: Diseminasi hasil survei
+    sumber: Standar Kepuasan Contoh butir 3, rev 00
+    jenis_kegiatan: diseminasi_survei
+    pemilik: {jenis: fungsi, fungsi: penjaminan_mutu}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: sesudah, sesudah: laporan_survei, geser_hari: 14, hari_kerja: false}
+    hari_sebelum: 7
+    hari_ingat: 3
+    tempat: Ruang rapat
+    moda: hibrida
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: rtl_survei
+    judul: Rencana tindak lanjut survei
+    sumber: Standar Kepuasan Contoh butir 4, rev 00
+    jenis_kegiatan: rencana_tindak_lanjut
+    pemilik: {jenis: kepala_unit}
+    cakupan: {jenis_unit: prodi}
+    jadwal: {jenis: sesudah, sesudah: diseminasi, geser_hari: 14, hari_kerja: true}
+    hari_sebelum: 7
+    hari_ingat: 3
+    tempat: Ruang program studi
+    moda: luring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
+  - kode: ac
+    judul: Pemeliharaan AC
+    sumber: Standar Mutu Contoh, standar K3L butir 4, rev 02
+    jenis_kegiatan: pemeliharaan_ac
+    pemilik: {jenis: jabatan, jabatan: KABAG-AUK}
+    cakupan: {unit: STMIK-TZK}
+    jadwal: {jenis: interval, bulan_interval: 3, tanggal_pertama: 2027-01-10}
+    hari_sebelum: 7
+    hari_ingat: 3
+    tempat: Gedung kampus
+    moda: luring
+    dijadwalkan_sejak: 2027-01-01
+    mulai: 2024-03-01
