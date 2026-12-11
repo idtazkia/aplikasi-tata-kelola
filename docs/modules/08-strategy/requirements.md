@@ -1,6 +1,6 @@
 # Module 8: Strategy and indicators — requirements
 
-Status: **draft, 11 Dec 2026**, waiting for the product owner's review (questions at the end).
+Status: **draft, 11 Dec 2026**, under the product owner's review (questions at the end; decisions in `review.md`).
 
 ## Sources
 
@@ -52,7 +52,7 @@ Status: **draft, 11 Dec 2026**, waiting for the product owner's review (question
 ### Statements and plans
 
 - **STR-01** A statement records its kind, code, text, the plan it belongs to, and the period it is in force. Codes are stable across versions; a revised text is a new version of the same statement from a date (ADR-0005), and older versions stay readable.
-- **STR-02** Vision, missions, goals, and values belong to the institution and have no plan period; they change only by decree (Q1). Strategic objectives and programs belong to a Renstra; RIP focuses and phases to the RIP; plan lines to a Renja or a unit's Renop.
+- **STR-02** The chain starts at the statute, whose appendix states the vision, missions, goals, and values. These belong to the institution and have no plan period; they change only by decree (R1). Strategic objectives and programs belong to a Renstra; RIP focuses and phases to the RIP; plan lines to a Renja or a unit's Renop.
 - **STR-03** A plan records its kind, scope (the institution, or one unit for a Renop), period, and the decree or approval that adopted it (Module 4, DEC-30, adopting the plan's controlled-document revision). A plan without adoption is a draft and is not used by checks, targets, or links from activities.
 - **STR-04** Statements show the unit structure at their date (Module 1): when faculties are inserted, a faculty Renstra and faculty Renop take their place between the institution's and the programs' without a change to the model.
 
@@ -61,6 +61,7 @@ Status: **draft, 11 Dec 2026**, waiting for the product owner's review (question
 - **STR-10** A statement below the vision derives from one or more statements of the level above, each link with a contribution statement. The allowed levels: mission → vision; goal → mission; RIP focus → goal; objective → goal or RIP focus; program → objective; plan line → program; indicator → objective, program, or standard (Module 9).
 - **STR-11** A link is part of the lower statement's version: it is adopted with the lower plan and is not changed outside a new version.
 - **STR-12** A new version of a higher statement marks every link to it for re-confirmation by whoever maintains the lower plan, and lists the documents that quote it (STR-30).
+- **STR-14** The whole chain can be revised at once (R1): a new set of plans (statute appendix, RIP, Renstra, Renja, Renop) is prepared as drafts beside the set in force, the checks of STR-13 run on the drafts before adoption, and each plan takes effect from its adoption. The set it replaces stays readable with its gaps, for periods it covered.
 - **STR-13** Alignment checks are queries, listed on one page per plan and per unit: statement without a link upward; statement with nothing derived from it; link to a version no longer in force; indicator without a method of measurement; target without realization after its period ended; plan line without an activity in its year; activity without a plan line or other source (Module 5, ACT-50). Each gap shows what is missing, never a guessed link.
 
 ### Indicators, targets, realization
@@ -92,7 +93,11 @@ Status: **draft, 11 Dec 2026**, waiting for the product owner's review (question
 
 ### Starting data
 
-- **STR-60** The vision, missions, goals (statute appendix 2026), RIP 2024–2049, Renstra 2024–2029 with its IKU and yearly targets, and Renja 2024–2029 are entered through the agent API (Q7), each plan adopted by the decree that adopted it. Links the documents do not state are not invented: they appear as gaps until whoever maintains the plan records them.
+- **STR-60** The current documents are recorded as they are, without repair (R1): the vision, missions, goals (statute appendix 2026), RIP 2024–2049, Renstra 2024–2029 with its IKU and yearly targets, and Renja 2024–2029, through the agent API, each plan adopted by the decree that adopted it. Links the documents do not state are not invented: they appear as gaps. A revised, fully linked set follows right after (STR-14), so the current set is the record of what was in force, not a base to edit.
+
+### Test data
+
+- **STR-61** Tests use an invented chain, not the institution's documents (R1): one branch linked completely from the statute down to evidence, and branches with one break of each kind that STR-13 checks, so every gap shows on the pages and in the reports.
 
 ## Out of scope for this module
 
@@ -109,10 +114,11 @@ Status: **draft, 11 Dec 2026**, waiting for the product owner's review (question
 
 | # | Question | Proposal |
 |---|---|---|
-| Q1 | How are statements adopted, and does this application write the plan documents? | The plan documents stay authored as they are now and are adopted by decree as controlled-document revisions (Module 4). The decree's adoption also adopts the statements entered here for that version. Only the canonical VMT text is produced from the records (STR-30) |
+| Q1 | ~~How are statements adopted, and does this application write the plan documents?~~ | R1: current documents recorded as they are; a revised set aligned from the statute to evidence follows at once; tests use an invented set with complete and broken links |
 | Q2 | How is realization measured? | Each indicator states one method: computed from this application's records, reported by its person in charge with evidence, or from another application (reported until integration). No indicator without a method |
 | Q3 | Which plan levels are recorded? | RIP, Renstra, Renja for the institution; Renop per unit per year, with plan lines that activities cite |
 | Q4 | Who maintains the institution's plans? | The administrator of organization data and whoever carries a new function `perencanaan` (Module 1), assigned by change set, as for the obligations list (Module 7, R4) |
 | Q5 | Who adopts a unit's Renop, and how? | The head of the institution approves it in the application (ADR-0005 approval), without a decree; the Renstra and RIP stay adopted by decree |
 | Q6 | Targets per unit, and roll-up? | Yes: a target may be set per unit; each indicator states its aggregation rule, required, with no default |
 | Q7 | Starting data | VMT, RIP, Renstra 2024–2029 with IKU and targets, Renja 2024–2029; missing links left as gaps for the plan's owner to record |
+| Q8 | The chain below indicators reaches curriculum (R1: "to IKU/IKT, RPS, and evidence"): program learning outcomes (CPL), course outcomes (CPMK), RPS. These live in the curriculum JSON of the document repository and in SILINCAH. How does this application hold that link? | An indicator or a goal cites a study program's CPL by its code and the curriculum version (`K2024`); this application keeps the citation, not the curriculum. The check that a cited CPL exists and that courses assess it runs against the curriculum source after the integration phase |
