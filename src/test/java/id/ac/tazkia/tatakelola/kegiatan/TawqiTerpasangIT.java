@@ -47,7 +47,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.test.context.DynamicPropertyRegistrar;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 /**
@@ -87,19 +88,21 @@ class TawqiTerpasangIT {
         Clock jamUji() {
             return JamUji.JAM;
         }
+    }
 
-        @Bean
-        DynamicPropertyRegistrar tawqiTerpasang() {
-            return r -> {
-                r.add("server.port", () -> PORT);
-                r.add("spring.security.oauth2.client.provider.google.issuer-uri",
-                    () -> "http://localhost:" + TestcontainersConfig.OIDC.getMappedPort(8080) + "/default");
-                r.add("tatakelola.tawqi.url", () -> PortalTawqi.API);
-                r.add("tatakelola.tawqi.kunci-api", () -> PortalTawqi.KUNCI_API);
-                r.add("tatakelola.tawqi.rahasia-webhook", () -> PortalTawqi.RAHASIA_WEBHOOK);
-                r.add("tatakelola.tawqi.url-callback", () -> "http://host.docker.internal:" + PORT + "/tawqi/webhook");
-            };
-        }
+    /**
+     * Before the context starts, so the web server takes the port Tawqi calls back to (a
+     * DynamicPropertyRegistrar bean comes too late for server.port). Tawqi holds 8080 itself.
+     */
+    @DynamicPropertySource
+    static void tawqiTerpasang(DynamicPropertyRegistry r) {
+        r.add("server.port", () -> PORT);
+        r.add("spring.security.oauth2.client.provider.google.issuer-uri",
+            () -> "http://localhost:" + TestcontainersConfig.OIDC.getMappedPort(8080) + "/default");
+        r.add("tatakelola.tawqi.url", () -> PortalTawqi.API);
+        r.add("tatakelola.tawqi.kunci-api", () -> PortalTawqi.KUNCI_API);
+        r.add("tatakelola.tawqi.rahasia-webhook", () -> PortalTawqi.RAHASIA_WEBHOOK);
+        r.add("tatakelola.tawqi.url-callback", () -> "http://host.docker.internal:" + PORT + "/tawqi/webhook");
     }
 
     @Autowired
