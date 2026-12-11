@@ -1,0 +1,136 @@
+# An invented chain of plans for the Module 8 test scenarios (starting point). None of its text is the
+# institution's. Statements are written first, then links (dari), cited indicators, and targets.
+# `oleh` is who enters the plan; units and positions are refs of organisasi/sejarah-contoh.yaml.
+indikator:
+  - {kode: IND-DOSEN, nama: Jumlah dosen tetap, definisi: Dosen tetap dengan NIDN pada 31 Desember, satuan: jumlah,
+     arah: naik, metode: lapor, jenis_periode: tahun, jabatan: kabag_sdm, agregasi: jumlah}
+  - {kode: IND-SERTIFIKASI, nama: Persentase dosen bersertifikat kompetensi, definisi: Dosen tetap bersertifikat kompetensi dibagi dosen tetap,
+     satuan: persen, arah: naik, metode: lapor, jenis_periode: tahun, jabatan: kabag_sdm, agregasi: rata_tertimbang,
+     bobot_indikator: IND-DOSEN}
+  - {kode: IND-PKM, nama: Kegiatan pengabdian kepada masyarakat yang tuntas, definisi: Kegiatan PkM dengan laporan final,
+     satuan: jumlah, arah: naik, metode: hitung, pengukur: kegiatan_lengkap, parameter: '{"jenis": ["pkm"]}',
+     jenis_periode: tahun, jabatan: kepala_lppm, agregasi: jumlah}
+  - {kode: IND-AKREDITASI, nama: Peringkat akreditasi program studi, definisi: Peringkat akreditasi pada 31 Desember,
+     satuan: peringkat, skala: akreditasi, arah: naik, metode: hitung, pengukur: akreditasi_prodi, jenis_periode: tahun,
+     jabatan: kepala_lpm, agregasi: minimum}
+  - {kode: IND-MOU, nama: Jumlah MoU baru dengan mitra industri, definisi: MoU yang ditandatangani dalam tahun berjalan,
+     satuan: jumlah, arah: naik, metode: lapor, jenis_periode: tahun, jabatan: kabag_apk, agregasi: jumlah}
+  - {kode: IND-MOU-TAHUN, nama: Jumlah MoU baru dengan mitra industri per tahun, definisi: MoU baru maupun perpanjangan dalam tahun berjalan,
+     satuan: jumlah, arah: naik, metode: lapor, jenis_periode: tahun, jabatan: kabag_apk, agregasi: jumlah}
+  - {kode: IND-CPL, nama: Ketercapaian capaian pembelajaran lulusan, definisi: Rerata ketercapaian satu CPL program studi,
+     satuan: persen, arah: naik, metode: aplikasi_lain, sumber_luar: silincah, rujukan_luar: TI K2024 CPL-07,
+     jenis_periode: tahun, jabatan: kps_ti, agregasi: tidak_ada}
+
+rencana:
+  - kode: VMTS-STMIK
+    jenis: vmts
+    unit: stmik
+    judul: Visi, misi, tujuan, dan tata nilai STMIK
+    oleh: budi
+    pernyataan:
+      - {jenis: visi, kode: V, teks: Menjadi sekolah tinggi rujukan nasional di bidang teknologi informasi berbasis nilai Islam pada 2045}
+      - {jenis: misi, kode: M1, teks: Menyelenggarakan pendidikan sarjana yang menghasilkan lulusan kompeten,
+         dari: [{rencana: VMTS-STMIK, kode: V, kontribusi: Lulusan kompeten menjadi bukti mutu yang dirujuk perguruan tinggi lain}]}
+      - {jenis: misi, kode: M2, teks: Melaksanakan riset terapan yang dimanfaatkan industri dan pemerintah,
+         dari: [{rencana: VMTS-STMIK, kode: V, kontribusi: Hasil riset terapan mengangkat reputasi keilmuan di tingkat nasional}]}
+      - {jenis: misi, kode: M3, teks: Membangun kemitraan strategis dengan dunia usaha,
+         dari: [{rencana: VMTS-STMIK, kode: V, kontribusi: Jejaring mitra memperluas pengakuan pihak luar terhadap kampus}]}
+      - {jenis: tujuan, kode: T1, teks: Terwujudnya lulusan yang terserap kerja dalam enam bulan,
+         dari: [{rencana: VMTS-STMIK, kode: M1, kontribusi: Masa tunggu kerja mengukur hasil pendidikan sarjana}]}
+      - {jenis: tujuan, kode: T2, teks: Bertambahnya publikasi bereputasi setiap tahun,
+         dari: [{rencana: VMTS-STMIK, kode: M2, kontribusi: Artikel jurnal bereputasi merekam keluaran riset}]}
+      - {jenis: tujuan, kode: T3, teks: Meningkatnya kerja sama aktif dengan mitra,
+         dari: [{rencana: VMTS-STMIK, kode: M3, kontribusi: Perjanjian yang dijalankan menandai kemitraan yang hidup}]}
+
+  - kode: RIP-2024
+    jenis: rip
+    unit: stmik
+    judul: Rencana Induk Pengembangan 2024-2049
+    mulai: 2024
+    sampai: 2049
+    oleh: budi
+    pernyataan:
+      - {jenis: fokus, kode: F1, teks: Penguatan mutu lulusan,
+         dari: [{rencana: VMTS-STMIK, kode: T1, kontribusi: Mutu lulusan mempercepat penyerapan kerja}]}
+      - {jenis: fokus, kode: F2, teks: Perluasan jejaring kemitraan,
+         dari: [{rencana: VMTS-STMIK, kode: T3, kontribusi: Jejaring luas menambah kerja sama aktif}]}
+      - {jenis: fase, kode: FASE-1, teks: Tahap konsolidasi, mulai: 2024-01-01, selesai: 2029-12-31}
+      - {jenis: fase, kode: FASE-2, teks: Tahap ekspansi, mulai: 2029-01-01, selesai: 2034-12-31}
+
+  - kode: RENSTRA-2027
+    jenis: renstra
+    unit: stmik
+    judul: Rencana Strategis 2027-2031
+    mulai: 2027
+    sampai: 2031
+    oleh: budi
+    pernyataan:
+      - {jenis: sasaran, kode: S1, teks: Dosen dan lulusan memiliki sertifikasi kompetensi,
+         dari: [{rencana: VMTS-STMIK, kode: T1, kontribusi: Sertifikat kompetensi memperpendek masa tunggu kerja},
+                {rencana: RIP-2024, kode: F1, kontribusi: Sertifikasi menjadi ukuran penguatan mutu lulusan pada tahap ini}]}
+      - {jenis: sasaran, kode: S2, teks: Kemitraan industri menghasilkan program bersama}
+      - {jenis: program, kode: P1.1, teks: Pelatihan dan uji sertifikasi dosen,
+         dari: [{rencana: RENSTRA-2027, kode: S1, kontribusi: Dosen bersertifikat membimbing mahasiswa menuju sertifikasi}]}
+      - {jenis: program, kode: P2.1, teks: Kunjungan dan kuliah tamu dari industri,
+         dari: [{rencana: RENSTRA-2027, kode: S2, kontribusi: Mendukung kerja sama dengan mitra}]}
+      - {jenis: program, kode: P2.2, teks: PkM bersama mitra industri,
+         dari: [{rencana: RENSTRA-2027, kode: S2, kontribusi: Mendukung kerja sama dengan mitra}]}
+    indikator:
+      - {pernyataan: S1, kode: IND-SERTIFIKASI, klasifikasi: iku}
+      - {pernyataan: S1, kode: IND-CPL, klasifikasi: iku}
+      - {pernyataan: S2, kode: IND-MOU, klasifikasi: iku}
+    target:
+      - {indikator: IND-SERTIFIKASI, unit: stmik, periode: "2027", nilai: 40}
+      - {indikator: IND-SERTIFIKASI, unit: ti, periode: "2027", nilai: 40}
+      - {indikator: IND-SERTIFIKASI, unit: si, periode: "2027", nilai: 40}
+      - {indikator: IND-PKM, unit: stmik, periode: "2027", nilai: 2}
+      - {indikator: IND-PKM, unit: stmik, periode: "2028", nilai: 1}
+      - {indikator: IND-AKREDITASI, unit: stmik, periode: "2028", peringkat: Baik Sekali}
+      - {indikator: IND-AKREDITASI, unit: ti, periode: "2028", peringkat: Baik}
+      - {indikator: IND-MOU, unit: stmik, periode: "2027", nilai: 1}
+      - {indikator: IND-CPL, unit: ti, periode: "2027", nilai: 70}
+
+  - kode: RENOP-STMIK-2027
+    jenis: renop
+    unit: stmik
+    judul: Rencana Operasional STMIK 2027
+    mulai: 2027
+    sampai: 2027
+    oleh: budi
+    pernyataan:
+      - {jenis: butir, kode: B1, teks: Lokakarya sertifikasi kompetensi dosen, jabatan: wk1, mulai: 2027-04-01, selesai: 2027-06-30,
+         dari: [{rencana: RENSTRA-2027, kode: P1.1, kontribusi: Lokakarya menyiapkan dosen menghadapi uji sertifikasi}]}
+      - {jenis: butir, kode: B2, teks: Kunjungan ke perusahaan mitra, jabatan: kabag_apk, mulai: 2027-07-01, selesai: 2027-09-30,
+         dari: [{rencana: RENSTRA-2027, kode: P2.1, kontribusi: Kunjungan membuka pembicaraan kerja sama baru}]}
+      - {jenis: butir, kode: B3, teks: Forum alumni dan pengguna lulusan, jabatan: kabag_apk, mulai: 2028-02-01, selesai: 2028-02-28,
+         dari: [{rencana: RENSTRA-2027, kode: P2.1, kontribusi: Alumni di industri menjadi pintu masuk calon mitra}]}
+    target:
+      - {indikator: IND-SERTIFIKASI, unit: stmik, periode: "2027", nilai: 45}
+
+  - kode: VMTS-TI
+    jenis: vmts
+    unit: ti
+    judul: Visi, misi, tujuan, dan tata nilai Program Studi Teknik Informatika
+    oleh: dedi
+    pernyataan:
+      - {jenis: visi, kode: V-TI, teks: Program studi informatika unggulan dalam rekayasa perangkat lunak pada 2040,
+         dari: [{rencana: VMTS-STMIK, kode: V, kontribusi: Keunggulan rekayasa perangkat lunak menjadi andalan rujukan nasional kampus}]}
+      - {jenis: misi, kode: M-TI1, teks: Mendidik insinyur perangkat lunak yang tersertifikasi,
+         dari: [{rencana: VMTS-STMIK, kode: M1, kontribusi: Kurikulum berbasis sertifikasi mewujudkan pendidikan yang kompeten}]}
+      - {jenis: misi, kode: M-TI2, teks: Mengembangkan riset keamanan perangkat lunak,
+         dari: [{rencana: VMTS-STMIK, kode: M2, kontribusi: Kelompok riset keamanan menyumbang riset terapan institusi}]}
+
+  - kode: RENOP-TI-2027
+    jenis: renop
+    unit: ti
+    judul: Rencana Operasional Program Studi Teknik Informatika 2027
+    mulai: 2027
+    sampai: 2027
+    oleh: dedi
+    pernyataan:
+      - {jenis: butir, kode: B-TI1, teks: Sertifikasi laboratorium pengujian perangkat lunak, jabatan: kps_ti, mulai: 2027-05-01,
+         selesai: 2027-08-31,
+         dari: [{rencana: RENOP-STMIK-2027, kode: B1, kontribusi: Laboratorium bersertifikat menjadi tempat uji kompetensi dosen}]}
+      - {jenis: butir, kode: B-TI2, teks: PkM pelatihan aplikasi untuk UMKM mitra, jabatan: kps_ti, mulai: 2027-09-01,
+         selesai: 2027-11-30,
+         dari: [{rencana: RENSTRA-2027, kode: P2.2, kontribusi: Pelatihan UMKM dijalankan bersama perusahaan pendamping}]}

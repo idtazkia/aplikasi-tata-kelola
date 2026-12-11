@@ -1,0 +1,14 @@
+# Activity types used by the Module 8 test scenarios (starting point): each requires a report.
+jenis_kegiatan:
+  - kode: pkm
+    nama: Pengabdian kepada Masyarakat
+    hari_lengkap: 14
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: kunjungan_industri
+    nama: Kunjungan Industri
+    hari_lengkap: 14
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
