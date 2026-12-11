@@ -67,26 +67,48 @@ final class PortalTawqi implements AutoCloseable {
         }
     }
 
+    /**
+     * Signs in through the mock provider, then opens the document. Where the login returns to is
+     * Tawqi's choice, so the document is opened explicitly once the session exists.
+     */
     private static Page buka(BrowserContext c, String dokumenId, String email) {
         Page p = c.newPage();
-        p.navigate(PORTAL + "/dokumen/" + dokumenId);
-        p.locator("[data-tawqi=login]").click();
-        p.locator("input[name=username]").fill(email);
-        p.locator("textarea[name=claims]").fill("{\"email\":\"" + email + "\",\"email_verified\":true}");
-        p.locator("input[type=submit]").click();
-        p.waitForURL("**/dokumen/" + dokumenId);
+        langkah(p, "halaman masuk", () -> {
+            p.navigate(PORTAL + "/dokumen/" + dokumenId);
+            p.locator("[data-tawqi=login]").click();
+        });
+        langkah(p, "formulir penyedia OIDC tiruan", () -> {
+            p.locator("input[name=username]").fill(email);
+            p.locator("textarea[name=claims]").fill("{\"email\":\"" + email + "\",\"email_verified\":true}");
+            p.locator("input[type=submit]").click();
+            p.waitForURL(u -> u.startsWith(PORTAL) && !u.contains("/masuk"));
+        });
+        langkah(p, "halaman dokumen " + dokumenId, () -> {
+            p.navigate(PORTAL + "/dokumen/" + dokumenId);
+            p.locator("[data-tawqi=sign-form], [data-tawqi=reject-form]").first().waitFor();
+        });
         return p;
     }
 
-    private static void tunggu(Page p, String status) {
+    /** Runs one step of the portal; on failure, the URL, the page's text and a screenshot. */
+    private static void langkah(Page p, String apa, Runnable kerja) {
         try {
-            p.locator("[data-status=" + status + "]").waitFor(new com.microsoft.playwright.Locator.WaitForOptions()
-                .setState(WaitForSelectorState.VISIBLE));
+            kerja.run();
         } catch (RuntimeException e) {
-            String galat = p.locator("[data-error]").count() > 0 ? p.locator("[data-error]").first().getAttribute("data-error")
-                : "tanpa data-error";
-            throw new IllegalStateException("Tawqi tidak mencatat " + status + " (" + galat + ") di " + p.url(), e);
+            java.nio.file.Path gambar = java.nio.file.Path.of("target", "playwright-debug",
+                "tawqi-" + System.currentTimeMillis() + ".png");
+            p.screenshot(new Page.ScreenshotOptions().setPath(gambar).setFullPage(true));
+            String teks = p.locator("body").innerText();
+            throw new IllegalStateException("Portal Tawqi gagal pada " + apa + " di " + p.url() + " (" + gambar + "): "
+                + teks.substring(0, Math.min(600, teks.length())), e);
         }
+    }
+
+    private static void tunggu(Page p, String status) {
+        String galat = p.locator("[data-error]").count() > 0 ? p.locator("[data-error]").first().getAttribute("data-error")
+            : "tanpa data-error";
+        langkah(p, "hasil " + status + " (" + galat + ")", () -> p.locator("[data-status=" + status + "]")
+            .waitFor(new com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE)));
     }
 
     /**

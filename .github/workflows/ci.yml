@@ -149,6 +149,14 @@ jobs:
           reporter: java-junit
           fail-on-error: false
 
+      - name: Portal screenshots of failed steps
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: tawqi-portal-debug
+          path: target/playwright-debug/
+          if-no-files-found: ignore
+
   # The user manual (docs/manual, rendered with screenshots from this run) on GitHub Pages, from main only.
   publish-manual:
     name: Publish user manual
