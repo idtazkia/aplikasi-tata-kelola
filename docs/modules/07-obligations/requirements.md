@@ -1,6 +1,6 @@
 # Module 7: Obligations — requirements
 
-Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are at the end.
+Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review.md` (R1 to R6).
 
 ## Sources
 
@@ -67,7 +67,7 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 - **OBL-20** Occurrences are created ahead of time for every obligation, unit, and period, each with its due date and its owner resolved on that date (Module 1). An occurrence whose owner cannot be resolved is reported as an error and told to the administrator, never left without an owner.
 - **OBL-21** An occurrence is fulfilled by an activity of the obligation's type, held by the occurrence's unit, linked to the occurrence. Its state follows the activity: *menunggu* (no activity yet), *berjalan* (activity registered), *terpenuhi* (activity complete, Module 5 ACT-30), *terlambat* (completed after the due date), *terlewat* (due date passed with no complete activity).
 - **OBL-22** An occurrence that no longer applies (the unit was dissolved, a semester was cancelled) is closed with a reason, not deleted.
-- **OBL-23** The activity for an occurrence is registered in advance, planned, in the unit with the owner as person in charge, a set number of days before it is due (see Q2). The recorder then edits it as for any activity.
+- **OBL-23** The activity for an occurrence is registered in advance, planned, in the unit with the owner as person in charge, a number of days before it is due, set per obligation and required (R2). The recorder then edits it as for any activity.
 
 ### Reminders and escalation
 
@@ -83,7 +83,7 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 
 ### The starting list and the archive
 
-- **OBL-50** The starting list of obligations is entered by the administrator from the quality standards, the SOPs, and external regulations (see Q6).
+- **OBL-50** The starting list (R6) is entered by the administrator or whoever carries quality assurance (R4): AMI each year; RTM each year; satisfaction survey each semester with its report, dissemination, and follow-up plans; RPS and lecture contracts each semester; monitoring of lectures each semester; renop each year and renstra every five years; tracer study each year; PDDikti reporting and BKD each semester.
 - **OBL-51** Past cycles (AMI and RTM 2024–2025, the survey 2025–2026) are entered through the agent API as occurrences fulfilled by their activities, so the report shows the cycle from its first run.
 
 ## Out of scope for this module
@@ -98,11 +98,11 @@ Status: **draft, 11 Dec 2026**, for review by the product owner. Questions are a
 
 ## Questions for the product owner
 
-| # | Question | Proposed answer |
+| # | Question | Decided |
 |---|---|---|
-| Q1 | ~~Where does the academic calendar come from?~~ | Decided (11 Dec 2026): issued in this application by the Kepala Bagian Akademik, who prepares it, and signed in Tawqi as an internal document (Module 5 R1); its dates are the calendar the schedules use. Read from the academic system once the integration phase connects it |
-| Q2 | Does the application register the fulfilling activity by itself ahead of the due date, or only remind the owner to register it? | Registers it, planned, 14 days before it is due (the number set per obligation), with the owner as person in charge: the owner then sees a concrete activity with its required evidence, and a missing activity cannot hide a missed duty |
-| Q3 | Is an obligation owned by a position, or may it be owned by a function (Module 1)? | Either. Quality assurance duties (AMI, survey, RTM preparation) are owned by the function, so they follow however the institution organizes quality assurance; others (BKD, RPS) by a position such as the program's head |
-| Q4 | Who maintains the list of obligations? | The administrator and whoever carries quality assurance for the institution, since most obligations come from the quality standards |
-| Q5 | Who is told when an occurrence is missed? | The owner, the head of the owner's unit, and whoever carries quality assurance for the unit, once (OBL-31) |
-| Q6 | Which obligations are in the starting list? | From the standards and SOPs: AMI each year, RTM each year, satisfaction survey each semester with its report, dissemination, and follow-up plans, RPS and lecture contracts each semester, monitoring of lectures each semester, renop each year and renstra every five years, tracer study each year. External: PDDikti reporting each semester, BKD each semester. MoU renewal waits for a registry of agreements |
+| Q1 | ~~Where does the academic calendar come from?~~ | R1: issued here by the Kepala Bagian Akademik, signed in Tawqi |
+| Q2 | ~~Register the fulfilling activity, or only remind?~~ | R2: registered, planned, a required number of days ahead per obligation |
+| Q3 | ~~Owner: position or function?~~ | R3: either |
+| Q4 | ~~Who maintains the list?~~ | R4: the administrator and whoever carries quality assurance |
+| Q5 | ~~Who is told of a missed occurrence?~~ | R5: the owner, the unit's head, and whoever carries quality assurance |
+| Q6 | ~~The starting list~~ | R6: as proposed; MoU renewal later |
