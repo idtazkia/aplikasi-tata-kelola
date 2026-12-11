@@ -1,0 +1,110 @@
+# Module 5: Activities and evidence — requirements
+
+Status: **draft, awaiting the product owner's review.** Questions are at the end.
+
+## Sources
+
+| Source | Used for |
+|---|---|
+| `kegiatan/` in the institution's document repository: 7 activities (three benchmarking visits 2024, meeting minutes 2025, RTM 20 May 2026, two LAM INFOKOM field assessments 8 Oct 2026) | What an activity holds: incoming files (assignment letter, rundown), outgoing files (participant list), results (signed berita acara, statement letters, photos), and a summary of findings |
+| `mutu/siklus/<year>/` (AMI report, RTM minutes, satisfaction survey report) and `tridharma/` | Records of recurring activities, filed by function instead of by activity |
+| `registri/pemetaan-bukti.json`: 78 hand mappings of a document to accreditation slots, 5 of them from `kegiatan/` | How evidence is staged today: a file is present or absent; its state is not checked |
+| Architecture notes of the institution (§3.3 "Activities, evidence, records, reminders", §9 S2 traces) | Activity held by a unit on a date, linked to what it executes; evidence with state and hash; required artefacts per activity type; completion deadline; follow-ups; breaks reported, not hidden |
+| Module 1 (units, positions, holders on a date), Module 2 (roles, audit, notifications), Module 3 (file storage by SHA-256, incoming-document agenda, numbers), Module 4 (decrees, readers per decree) | Who holds an activity, who records it, where files live, what a numbered document attached as evidence is |
+
+## Problem in the current records
+
+- Evidence is assembled before an assessment. Files are filed by function (`mutu/siklus/`, `tridharma/`, `kegiatan/`), so the invitation, attendance list, minutes, and report of one activity are not found together.
+- A file's presence is taken as evidence. The three benchmarking berita acara of 2024 were generated from a template and never completed: date, participants, and discussion are still placeholders. They are staged for LAM INFOKOM K1 #25, which the checklist marks done, while the 35-page grant report that records the visits is not staged at all.
+- What an activity executes is cited as text. Each benchmarking berita acara cites a Renstra strategy that the Renstra does not contain.
+- What changed after an activity is not recorded. After the benchmarking visits nothing shows what changed in the institution's SPMI; RTM decisions are written in minutes only.
+- Nobody is told when an activity's records are missing. Records are collected, if at all, when an assessment asks for them.
+
+## Actors
+
+| Actor | Does |
+|---|---|
+| Recorder of a unit (Q2) | Registers the unit's activities, attaches evidence, records follow-ups |
+| Head of the holding unit (the official exercising the unit's head position, Module 1) | Is told when an activity of the unit is overdue; closes or reassigns follow-ups |
+| Administrator of organization data | Maintains activity types and artefact kinds; records on behalf of any unit; imports the archive |
+| Any employee | Reads activities (Q3) |
+| Owner of a follow-up (the official exercising the named position) | Closes the follow-up with what was done |
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Activity (*kegiatan*) | Something a unit holds on a date or over a date range: a meeting, a visit, an audit, an assessment, a training |
+| Holding unit | The unit responsible for the activity (Module 1); one per activity |
+| Activity type | A closed list (benchmarking, RTM, AMI, rapat, asesmen lapangan, …) stating the artefacts an activity of that type must have and the days allowed to complete them |
+| Artefact kind | A closed list of the records an activity produces: undangan, surat tugas, daftar hadir, notulen, berita acara, laporan, foto, rekaman, surat masuk, materi |
+| Evidence (*bukti*) | One file, or one reference to a numbered document or an incoming document, attached to one activity as one artefact kind |
+| Evidence state | `draf` or `final`; a signed document is `final` and carries its signature. Only final evidence counts |
+| Source (*dasar*) | What the activity executes: a plan line (Module 8), an obligation (Module 7), or an external source (grant, regulation, invitation, partner request, external assessment) |
+| Follow-up (*tindak lanjut*) | An action an activity's outcome requires (a recommendation, a meeting decision), with an owner and a due date, closed by a later activity or a decree |
+| Complete | Every required artefact of the activity's type has final evidence |
+
+## Requirements
+
+### The activity
+
+- **ACT-01** An activity records: holding unit, type, title, start and end date (one day when they are equal), place, mode (on site, online, hybrid), a description, and the person in charge. The unit and person are records of Module 1, not text.
+- **ACT-02** An activity names its sources: zero or more plan lines (once Module 8 exists), obligations (once Module 7 exists), and external sources. An external source has a kind and a reference, and may point to an incoming document of the agenda (REG-30) or a decree (Module 4). An activity with no source is recorded and reported (ACT-50), not refused.
+- **ACT-03** An activity is registered by its holding unit before it starts or on its start date. Registered later, it needs a reason, and the late registration is reported (ACT-50).
+- **ACT-04** Statuses: `direncanakan` (registered, not started), `terlaksana` (start date reached), `batal` (cancelled, with a reason). Whether an activity is complete is computed from its evidence (ACT-20), not stored. A cancelled activity keeps its evidence and is excluded from completeness reports.
+- **ACT-05** Dates, unit, and type can be corrected while the activity is `direncanakan`; afterwards a correction records who, when, and why, as Module 1 corrections do.
+
+### Types and artefacts
+
+- **ACT-10** Activity types and artefact kinds are closed lists maintained by the administrator, with history: a code in use is never deleted or given another meaning; it is closed with an end date.
+- **ACT-11** An activity type lists its artefacts, each as required or optional, and the number of days after the end date by which the required ones must be final. Changing a type's list applies to activities registered afterwards; an activity keeps the list it was registered with.
+
+### Evidence
+
+- **ACT-20** A file is stored once, under its SHA-256, in the storage of Module 3; the record keeps the hash, original name, media type, size, who attached it, and when. A file is never replaced: a newer version is a new evidence record that supersedes the earlier one, which stays visible as superseded.
+- **ACT-21** Evidence is `draf` or `final`. A PDF or document file whose text still contains a template placeholder (`<TANGGAL>`, `<Narasi …>`, `[TBD]`, `...`, patterns configured) cannot be marked final; the refusal lists the placeholders found. Photos and recordings are final when attached.
+- **ACT-22** A numbered document issued or recorded in this application (a decree of Module 4, a number of Module 3 with its signed file) and an incoming document of the agenda (REG-30) are attached by reference, not uploaded again. Their state follows the source: a decree in force or a set number with its signed file is final; a draft or a cancelled number is not.
+- **ACT-23** Evidence belongs to exactly one activity. The same file needed by two activities (a joint report) is attached to each; the hash shows that both are the same file.
+
+### Completeness and deadlines
+
+- **ACT-30** An activity is complete when every required artefact of its type has final evidence that is not superseded. The activity page shows each artefact with its state.
+- **ACT-31** An activity past its end date plus the type's days and not complete is overdue. The head of the holding unit is notified on the day it becomes overdue (in-app, as approval tasks are), and the administrator sees every overdue activity.
+
+### Follow-ups
+
+- **ACT-40** A follow-up is recorded on the activity that produced it: what must be done, the owning position (Module 1), and a due date. The owner is whoever exercises that position on a given day, so a follow-up survives a change of holder.
+- **ACT-41** A follow-up is closed by its owner, or by the administrator on their behalf, with a note and a reference to the activity, decree, or controlled-document revision (REG-31) that carried it out. Past its due date and still open, it is reported, and its owner is notified.
+- **ACT-42** AMI findings and accreditation findings are follow-ups with more fields; Modules 9 and 10 extend this record instead of keeping their own (Q4).
+
+### Reading and reports
+
+- **ACT-50** The application lists, per unit and period: activities without a source; activities registered late; overdue activities; evidence in draft; follow-ups past due; activities with no follow-up where their type expects one (RTM, AMI, external assessment).
+- **ACT-51** Who reads an activity and its evidence (Q3).
+- **ACT-52** Every registration, correction, cancellation, attachment, change of state, and follow-up action is in the audit trail with its actor and capacity (ACC-21).
+
+### The archive
+
+- **ACT-60** The activities in `kegiatan/` and the records in `mutu/siklus/` are imported once as activities with their files. Each file's state is read, not assumed: the 2024 benchmarking berita acara are imported as `draf`, since they still hold placeholders. A file whose activity cannot be told (a stand-alone report) is imported as an activity of its own, marked as reconstructed from the archive.
+
+## Out of scope for this module
+
+| Item | Where |
+|---|---|
+| Plan lines and their links (renop, RKAT, renstra) | Strategy and indicators (8); ACT-02 gains the link then |
+| Recurring obligations and the activities they generate on schedule | Obligations (7) |
+| Accreditation instrument items, evidence packs per item, trace view to visi | Accreditation (10); the 78 hand mappings of `pemetaan-bukti.json` are converted there |
+| AMI findings, corrective actions, management review | Quality cycle (9), on the follow-up record of ACT-42 |
+| Teaching, research, and community service activities | SIAKAD and LPPM keep them and expose them by reference |
+| Issuing letters and minutes from templates and signing them in Tawqi | Q1 |
+| Reminders by email or calendar | In-app notifications only (Module 2); email once the group notification service (`aplikasi-notifikasi`) is connected |
+
+## Questions for the product owner
+
+| # | Question | Why it matters | Proposed answer |
+|---|---|---|---|
+| Q1 | Does this module issue the documents of an activity (undangan, surat tugas, berita acara, notulen) from templates and send them to Tawqi, or are they attached as files? | Issuing needs a template per document kind and Tawqi codes for every issuer. Tawqi signs with one signer (`SINGLE`); a berita acara signed by external assessors or several officials cannot be signed there | Attach in this module. Single-signer documents (undangan, surat tugas, surat) are issued through the content-in, signed-document-out pipeline of the integration phase (Register review R6), which other applications need anyway; an activity then attaches the issued document by reference (ACT-22). Multi-party documents stay signed on paper and scanned |
+| Q2 | Who may register and record a unit's activities? | Units have few officials; minutes and attendance lists are usually handled by tendik who hold no position. Roles of Module 2 are institution-wide | The officials exercising a position in the holding unit or a unit above it, and the administrator; plus a new role, recorder of activities, granted per unit by the system administrator with a reason, like other roles |
+| Q3 | Who reads activities and their evidence? | Attendance lists, photos, and recordings carry personal data (UU 27/2022), as decrees do | Every employee reads the activity record (title, unit, dates, source, completeness). Evidence files are read by the holding unit's officials and recorders, the administrator, and the persons named as participants; Module 10 adds assessors during an assessment |
+| Q4 | Are follow-ups kept here, or in the Quality cycle module? | RTM decisions and benchmarking outcomes need follow-ups now; AMI findings come with Module 9 | Here, as one record that Modules 9 and 10 extend (ACT-42) |
+| Q5 | Which activity types and artefacts come first? | The closed lists need a starting content | From the archive and the SPMI books: rapat (undangan, daftar hadir, notulen), RTM (undangan, daftar hadir, notulen, berita acara; follow-ups expected), AMI (surat tugas, laporan; follow-ups expected), benchmarking (surat tugas, berita acara, laporan, foto), asesmen lapangan (surat masuk, berita acara; follow-ups expected), pelatihan and kuliah tamu (undangan, daftar hadir, laporan, foto); 7 days to complete, 14 for AMI and external assessments |
