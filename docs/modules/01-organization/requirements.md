@@ -100,7 +100,18 @@ Each requirement has an ID used in tests and commit messages.
   - *Acceptance:* cooperation moves from one deputy's portfolio to the other's on the SOTK's effective date. The org chart for a date before shows the cooperation unit's head reporting to the first deputy; for a date after, to the second.
   - *Acceptance:* a reporting line that would make a position report to itself, directly or through others, is refused.
 - **ORG-08a** The org chart for a date is drawn from reporting lines, as in the SOTK's appendix; the unit tree is a separate view. Reporting lines also decide who designates a Plh (ORG-12b); letter disposition, the direct superior for appraisal, and escalation may use them later.
-- **ORG-09** A position has one seat. Positions with several seats (the Senate's lecturer representatives) and memberships of bodies and teams (committees, task forces) are not modelled yet (Q1).
+- **ORG-09** A position has one seat. Positions with several seats are not modelled; several people sitting together are a body (ORG-09a).
+
+### Bodies and functions (added 11 Dec 2026, from Module 6 design review A3)
+
+Grounding: PP 4/2014 Pasal 28 and 29, restated in Permendikbud 139/2014: an institution consists of five elements (*unsur*: penyusun kebijakan, pelaksana akademik, pengawas dan penjaminan mutu, penunjang akademik, pelaksana administrasi), its minimum organs are bodies with members (Senat, Satuan Pengawas Internal, Dewan Penyantun), and a private institution's organization is set by its foundation (Pasal 31). The 2026 SPMI guideline lets quality assurance be a dedicated unit, the structural officials, an ad-hoc team, or a combination.
+
+- **ORG-09a** A body (*badan*) is a group of members with a period and the decree that formed it: permanent and statutory (Senat, Satuan Pengawas Internal, Dewan Penyantun) or temporary (a task force, an audit team, a committee). It belongs to a unit of the tree (the institution, a faculty) for scope, and is not itself a unit: it has members, not subordinate units.
+- **ORG-09b** A membership is dated and has a role: `ketua`, `sekretaris`, or `anggota`. A member sits either ex officio, by a position (whoever exercises the position on the date is the member, as for signing), or in person (an elected lecturer, an external expert, who need not be an employee). Each is set and ended by change set with its decree.
+- **ORG-09c** A body's rules on membership are data of that body, checked when a change set is enacted: the roles it must have (one `ketua`, one `sekretaris`), positions that may not hold a role (the Senate's `ketua` and `sekretaris` are not leaders of the institution, Permendikbud 139/2014), and a minimum number of members (Dewan Penyantun: five).
+- **ORG-09d** A function (*fungsi*) is a responsibility the institution must carry, independent of who carries it; the list is reference data, starting with `penjaminan_mutu`. A function is assigned, with a validity period, a scope (a unit of the tree; the assignment covers that unit and the units below it), and the decree that made it, to one of: a unit (its officials carry it), a position, or a body (its members). Several assignments may hold at once with different scopes (a QA centre for the institution, a deputy dean for each faculty).
+- **ORG-09e** Who carries a function for a unit on a date is answered by Module 1, as the head of a unit is (ORG-07d): the assignment whose scope is nearest above that unit, resolved to persons (the officials of the assigned unit, the person exercising the position, or the body's members). No assignment is an error, logged and reported to the administrator, never an empty answer taken as nobody.
+- **ORG-09f** The Senate is a body. Its existing record (a unit of type `senat` with the position Ketua Senat) is migrated: the body takes the unit's period and decree; Ketua Senat becomes the `ketua` membership, held ex officio by that position, so approval routes that name Ketua Senat (ORG-25b) keep working.
 
 ### Persons and holders
 
@@ -185,7 +196,7 @@ Each requirement has an ID used in tests and commit messages.
 
 | # | Question | Why it matters | Proposed answer |
 |---|---|---|---|
-| Q1 | ~~Are multi-seat positions and memberships of bodies in this module?~~ | | Decided in review (R9): single-seat positions only for now. Multi-seat positions and bodies are designed after simulating the structure with single-seat positions |
+| Q1 | ~~Are multi-seat positions and memberships of bodies in this module?~~ | | Decided in review (R9): single-seat positions only for now. Multi-seat positions and bodies are designed after simulating the structure with single-seat positions. Bodies, memberships, and functions added on 11 Dec 2026 (ORG-09a to ORG-09f), when Module 6 needed to name who carries quality assurance |
 | Q2 | ~~Is the two-term limit refused, or reported?~~ | | Decided in review (R9): reported as a warning, not refused |
 | Q3 | ~~Is the reporting line needed in this module?~~ | | Decided in review (R10): recorded now as a relation between positions with history, shown in the org chart only (ORG-08, ORG-08a) |
 | Q4 | ~~Must past names of units and positions be kept?~~ | | Decided in review: yes, names and codes keep history (ORG-05, ORG-07, ORG-19) |

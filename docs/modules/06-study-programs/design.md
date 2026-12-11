@@ -44,7 +44,7 @@ The dossier is a Module 5 activity of type `usulan_prodi`, created with the prog
 - **Artefact list:** the portal form's required documents, as artefact kinds maintained in Module 5 (ACT-10), for example `siaga_studi_kelayakan`, `siaga_kurikulum_1_1` to `siaga_kurikulum_1_5`, `siaga_pernyataan_dosen`. The starting list is installation data (Module 5, ACT-12), not a migration.
 - **Evidence:** documents attached as evidence, with state, hash, and supersession (ACT-20 to ACT-23); revision answers attach to the same activity.
 
-**A3. Readers of the dossier: an extra reader unit on the activity.** R4 adds LPM to the readers of a dossier. The holding unit's officials and the participants already read evidence (Module 5, `boleh_baca_bukti`), and so does the administrator. Module 5 gains `pembaca_kegiatan (kegiatan_id, unit_id)`: the officials of each listed unit, and of the units below it, read the activity's evidence. This module sets LPM's unit there for every dossier. The alternative is a rule on the activity type in `boleh_baca_bukti` naming LPM, which would make Module 5 depend on this module's meaning of LPM.
+**A3. Readers of the dossier: whoever carries quality assurance for the program** (decided in review, 11 Dec 2026). R4 adds the quality assurance function to the readers of a dossier. Its form is the institution's choice: a dedicated unit, the structural officials, an ad-hoc team, or a combination (PP 4/2014 Pasal 28 and 29, Permendikbud 139/2014, SPMI guideline 2026). So it is not named as a unit here. Module 1 gains bodies and functions (ORG-09a to ORG-09f), and Module 5's evidence readers (`boleh_baca_bukti`) gain one rule: the persons who carry `penjaminan_mutu` for the activity's holding unit on the date (ORG-09e). There is no per-activity reader list and no configured unit.
 
 The decision to submit is `program_studi.diputuskan` with `dasar_keputusan` (a text reference, Module 5 A7).
 
@@ -74,7 +74,7 @@ A revision answered is also a set of evidence on the dossier activity (`menggant
 
 **A5. Accreditation belongs to the unit, not the program record.** The institution has a unit and no program record, and R6 puts its accreditation here; a program's accreditation exists only once it operates, which is when it has a unit. `akreditasi_pada(unit, tanggal)` gives the decision in force that day: the latest by start date whose period contains the date and which no later decision replaces.
 
-**Reminders (PRG-32).** A daily check, like Module 5's (`PemeriksaKegiatan`), sends each lead time once. The recipients are the person exercising the head position of the accredited unit (Module 1, ORG-07d) and the person exercising the head position of the quality assurance unit. For a program that is the program's head; for the institution, the head of the institution. A unit without a head is reported to the administrator and logged as an error, as in Module 5. An accreditation past its end with no newer decision is reported to the administrator, once.
+**Reminders (PRG-32).** A daily check, like Module 5's (`PemeriksaKegiatan`), sends each lead time once. The recipients are the person exercising the head position of the accredited unit (Module 1, ORG-07d) and the persons carrying `penjaminan_mutu` for that unit (ORG-09e). For a program that is the program's head; for the institution, the head of the institution. A unit without a head is reported to the administrator and logged as an error, as in Module 5. An accreditation past its end with no newer decision is reported to the administrator, once.
 
 ## 5. Transfer and closure (PRG-35, PRG-40, PRG-41)
 
@@ -93,7 +93,7 @@ The unit is dissolved by a Module 1 change set (`BubarkanUnit`) when `sisa_mahas
 | Program record, submission, outcome, accreditation, closure | Administrator of organization data |
 | Dossier documents | Recorders of the dossier activity (Module 5, R2), which includes the proposal team when granted, and the administrator |
 | Read the list of programs and their state | Every employee |
-| Read dossier evidence | Module 5 readers plus `pembaca_kegiatan` (A3) |
+| Read dossier evidence | Module 5 readers, which include the persons carrying quality assurance (A3) |
 
 ## 7. References and reports (PRG-50 to PRG-53)
 
@@ -116,7 +116,6 @@ The entries, for reference in the test scenarios:
 
 | Setting | Meaning |
 |---|---|
-| `tatakelola.prodi.unit-penjaminan-mutu` | Code of the quality assurance unit (LPM): reader of dossiers (A3), recipient of reminders |
 | `tatakelola.prodi.pengingat-bulan` | Lead times of accreditation reminders: `18,12,6` (R3) |
 | `tatakelola.prodi.jadwal-periksa` | Cron of the daily check; `-` off |
 
@@ -132,4 +131,4 @@ All required, no defaults.
 | `/prodi/{id}/pengajuan`, `/prodi/pengajuan/{id}` | Administrator | Submission, revision requests and answers, outcome |
 | `/prodi/{id}/akreditasi`, `/akreditasi-institusi` | Administrator | Accreditation decisions of a program, of the institution |
 | `/prodi/{id}/penutupan` | Administrator | Closure, teach-out, remaining students |
-| `/prodi/laporan` | Administrator, LPM | PRG-51 |
+| `/prodi/laporan` | Administrator, whoever carries quality assurance | PRG-51 |

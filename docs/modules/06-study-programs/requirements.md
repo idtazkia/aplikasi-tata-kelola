@@ -30,7 +30,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** Every proposed answer ac
 | Administrator of organization data | Records programs, proposals, submissions, permits, accreditation decisions, and closures (R1) |
 | Proposal team (named per proposal) | Assembles the dossier: documents, curriculum reference, proposed lecturers |
 | Head of a program (the official exercising the program unit's head position, ORG-07d) | Reads the program's record; is told when its accreditation nears expiry |
-| Quality assurance unit (LPM) | Is told when an accreditation nears expiry; prepares re-accreditation (Module 10) |
+| Whoever carries quality assurance (Module 1, ORG-09e; at STMIK, LPM) | Reads dossiers; is told when an accreditation nears expiry; prepares re-accreditation (Module 10) |
 | Any employee | Reads the list of programs with their status, permit, and accreditation |
 | An agent with a person's token (Module 5, ACT-80) | Enters the archive: existing programs and past submissions |
 
@@ -73,9 +73,9 @@ Status: **reviewed by the product owner, 11 Dec 2026.** Every proposed answer ac
 
 - **PRG-30** When the permit takes effect, a change set of Module 1 founds the program's unit (type *prodi*) under its parent from the permit date, with the permit decree as its basis. The program record links to that unit.
 - **PRG-31** Accreditation decisions are recorded in order: accreditor, decree number, rank, valid from, valid until, and the decision it replaces. Each is an external decree (Module 4). The program's accreditation on a date is the decision in force that day.
-- **PRG-32** An accreditation nearing its end is reported to the program's head and to LPM 18, 12, and 6 months before it ends, once at each (R3). An expired accreditation without a newer decision is reported to the administrator.
+- **PRG-32** An accreditation nearing its end is reported to the program's head and to whoever carries quality assurance for the program (ORG-09e) 18, 12, and 6 months before it ends, once at each (R3). An expired accreditation without a newer decision is reported to the administrator.
 - **PRG-33** The accreditor responsible for a program is recorded (LAM INFOKOM for SI and TI), with its validity, since a program may move between accreditors.
-- **PRG-34** The institution's own accreditation (BAN-PT) is held the same way: decisions of the institution unit, in order, with the same reminders to the head of the institution and LPM (R6).
+- **PRG-34** The institution's own accreditation (BAN-PT) is held the same way: decisions of the institution unit, in order, with the same reminders to the head of the institution and whoever carries quality assurance for it (R6).
 
 - **PRG-35** A program transferred from another institution records the previous institution, its permit, its accreditation in force at transfer, and the number of students transferred, entered by hand (R5).
 
@@ -89,7 +89,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** Every proposed answer ac
 - **PRG-50** Every employee reads the list of programs with stage, permit, accreditor, accreditation rank and validity, and head of program, on any date.
 - **PRG-51** A report lists, for a date range: accreditations ending, revision requests open, proposals without a decision, and programs in teach-out.
 - **PRG-52** The state of a program record can be cited by reference (`prodi:<id>`), as other records are (Module 5, ACT-53), for accreditation (Module 10).
-- **PRG-53** A dossier is read by the proposal team, the administrator, LPM, and the officials of the program's parent unit (R4); the list of programs stays open to every employee (PRG-50).
+- **PRG-53** A dossier is read by the proposal team, the administrator, whoever carries quality assurance for the program (ORG-09e; decided with design A3), and the officials of the program's parent unit (R4); the list of programs stays open to every employee (PRG-50).
 
 ### The archive
 

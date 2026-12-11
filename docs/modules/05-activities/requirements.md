@@ -84,7 +84,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 ### Reading and reports
 
 - **ACT-50** The application lists, per unit and period: activities without a source; activities registered late; overdue activities; evidence in draft; follow-ups past due; activities with no follow-up where their type expects one (RTM, AMI, external assessment).
-- **ACT-51** Every employee reads an activity's record: title, unit, dates, sources, completeness, follow-ups. Evidence files are read by the holding unit's officials and recorders, the administrator, and the persons named as participants (R3); Module 10 adds assessors during an assessment.
+- **ACT-51** Every employee reads an activity's record: title, unit, dates, sources, completeness, follow-ups. Evidence files are read by the holding unit's officials and recorders, the administrator, and the persons named as participants (R3), and the persons carrying quality assurance for the holding unit (Module 1, ORG-09e; added 11 Dec 2026 with Module 6 design A3); Module 10 adds assessors during an assessment.
 - **ACT-52** Every registration, correction, cancellation, attachment, change of state, and follow-up action is in the audit trail with its actor and capacity (ACC-21).
 - **ACT-53** An activity, a follow-up, and a piece of evidence each have a stable reference that other modules' records cite (an audit self-assessment answer, an accreditation item). A citation shows the record's current state (complete, final, superseded, cancelled) when read, not a copy taken when cited, so no one uploads a screenshot or export of a record this application holds (`docs/03-modules.md`, decisions recorded ahead of their module).
 
