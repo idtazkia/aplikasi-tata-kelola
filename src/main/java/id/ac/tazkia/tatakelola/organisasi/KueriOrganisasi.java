@@ -265,7 +265,7 @@ public class KueriOrganisasi {
     /** Function assignments in force on a date (ORG-09d). */
     public List<Penugasan> penugasan(LocalDate t) {
         return db.sql("""
-                select p.fungsi, f.nama as nama_fungsi, p.cakupan_unit_id, cu.nama as cakupan,
+                select p.fungsi, f.nama as nama_fungsi, p.cakupan_unit_id as cakupan_id, cu.nama as cakupan,
                        case when p.unit_id is not null then 'unit' when p.jabatan_id is not null then 'jabatan' else 'badan' end
                            as jenis_pembawa,
                        coalesce(p.unit_id, p.jabatan_id, p.badan_id) as pembawa_id,

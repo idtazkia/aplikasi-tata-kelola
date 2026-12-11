@@ -162,7 +162,9 @@ perubahan:
       - {jenis: angkat, jabatan: sekretaris_lpm, orang: dewi, status: definitif, sampai: 2029-02-14}
       - {jenis: angkat, jabatan: operator_pddikti, orang: joko, status: definitif, sampai: 2029-02-14}
 
-  # The Senate (statute Pasal 9, 17, 22), represented by the position that records its decisions.
+  # The Senate (statute Pasal 9, 17, 22): a body with members (ORG-09a, ORG-09f; PP 4/2014 Pasal 29).
+  # Its chair is a position of the institution, so approval routes keep naming Ketua Senat; the
+  # institution's leaders may not be its ketua or sekretaris (Permendikbud 139/2014).
   - judul: Pembentukan Senat STMIK Tazkia
     tanggal: 2024-03-01
     presisi: hari
@@ -170,9 +172,18 @@ perubahan:
     rute: impor
     item:
       - {jenis: catat_orang, ref: gita, jenis_orang: pegawai, nama: Gita Contoh, gelar_belakang: M.Kom., nip: T-0015, email: gita@contoh.invalid, ponsel: "000-0000-0000"}
-      - {jenis: dirikan_unit, ref: senat, jenis_unit: senat, kode: SENAT, nama: Senat STMIK Tazkia, induk: stmik}
-      - {jenis: dirikan_jabatan, ref: ketua_senat, unit: senat, kode: KETUA-SENAT, nama: Ketua Senat}
+      - {jenis: dirikan_jabatan, ref: ketua_senat, unit: stmik, kode: KETUA-SENAT, nama: Ketua Senat}
       - {jenis: angkat, jabatan: ketua_senat, orang: gita, status: definitif, sampai: 2028-02-29}
+      - {jenis: bentuk_badan, ref: senat, jenis_badan: senat, kode: SENAT, nama: Senat STMIK Tazkia, unit: stmik, wajib_ketua: true, wajib_sekretaris: true, larangan: [ketua, wk1, wk2]}
+      - {jenis: tetapkan_anggota, badan: senat, peran: ketua, jabatan: ketua_senat}
+      - {jenis: tetapkan_anggota, badan: senat, peran: sekretaris, orang: dedi}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, jabatan: ketua}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, jabatan: wk1}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, jabatan: wk2}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, jabatan: kps_si}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, jabatan: kps_ti}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, orang: agus}
+      - {jenis: tetapkan_anggota, badan: senat, peran: anggota, orang: nina}
 
   # Approval routes of the statute (ORG-25b): the Ketua proposes, the Foundation decides (Pasal 7);
   # appointments to the positions of Pasal 9, 17 and 22 also go to the Senate.
@@ -284,3 +295,5 @@ perubahan:
       - {jenis: tetapkan_kepala_unit, unit: si, jabatan: kps_si}
       - {jenis: tetapkan_kepala_unit, unit: lab, jabatan: kabag_lab}
       - {jenis: tetapkan_kepala_unit, unit: sdm, jabatan: kabag_sdm}
+      # Quality assurance carried by the LPM for the whole institution (ORG-09d, Module 6 A3).
+      - {jenis: tugaskan_fungsi, fungsi: penjaminan_mutu, cakupan: stmik, unit: lpm}

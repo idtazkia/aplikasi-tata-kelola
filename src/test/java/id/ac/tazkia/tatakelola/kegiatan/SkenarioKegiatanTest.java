@@ -951,7 +951,10 @@ class SkenarioKegiatanTest {
         assertThat(kueri.bolehBacaBukti(lab, akun("joko"), t)).isTrue();
         sebagai("budi");
         UUID si = layanan.daftarkan(daftar("si", "rapat", "Rapat prodi", "2027-01-15", null));
-        assertThat(kueri.bolehBacaBukti(si, akun("joko"), t)).isFalse();
+        assertThat(kueri.bolehBacaBukti(si, akun("lina"), t)).isTrue();
+        assertThat(kueri.bolehBacaBukti(lab, akun("lina"), t)).isFalse();
+        // Joko is an official of the LPM, which carries quality assurance for the institution (ORG-09e).
+        assertThat(kueri.bolehBacaBukti(si, akun("joko"), t)).isTrue();
     }
 
     // --- Reports and references (ACT-50, ACT-53)

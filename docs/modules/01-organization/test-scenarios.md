@@ -121,7 +121,7 @@ Starting point: the history above, plus one change set dated 1 Jan 2027 (in the 
 
 | ID | Requirement | Given | Scenario | Expected |
 |---|---|---|---|---|
-| TS-52 | ORG-09a, ORG-09b | History | The Senate's members on 11 Jan 2027 are asked | Gita Contoh (ketua, as Ketua Senat), Dedi Contoh (sekretaris), Rina, Budi, Sari (as Wakil Ketua II and as head of SI, listed once with both seats), Dedi (as head of TI), Agus, Nina (anggota); each with how they sit |
+| TS-52 | ORG-09a, ORG-09b | History | The Senate's members on 11 Jan 2027 are asked | Gita Contoh (ketua, as Ketua Senat), Dedi Contoh (sekretaris), Rina, Budi, Sari (twice: as Wakil Ketua II and as head of SI), Dedi (as head of TI, besides his seat as sekretaris), Agus, Nina (anggota); each seat with how it is held |
 | TS-53 | ORG-09b | History | Wakil Ketua I passes from Budi to Eko on 1 Mar 2027; the members on 28 Feb and on 1 Mar are asked | Budi on 28 Feb, Eko on 1 Mar; nothing about the Senate was changed by hand |
 | TS-54 | ORG-09c | History | A change set makes Rina Contoh (Ketua) sekretaris of the Senate; then one ends Dedi's sekretaris seat without another | Refused: a leader of the institution may not be sekretaris; refused: the Senate must have one sekretaris |
 | TS-55 | ORG-09a, ORG-09c | History | A Dewan Penyantun is formed by decree with four members, two of them external persons (Yudi Contoh, Hadi Contoh); then with five | Refused: at least five members; formed, external persons accepted as members in person |

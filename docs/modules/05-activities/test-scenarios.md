@@ -115,7 +115,7 @@ Activity types and artefact kinds are the ACT-12 list, loaded as an installation
 |---|---|---|
 | TG-65 | Eko opens TG-10 and its notulen file | Sees the record, sources, completeness, follow-ups; the file answers not found |
 | TG-66 | Budi (a participant) and Fajar (person in charge) open the notulen file | Served |
-| TG-67 | Joko opens an activity of the Laboratorium's evidence; then of SI's | Served for his unit; not found for SI (LPM would be served: Joko is also Operator PDDikti there) |
+| TG-67 | Lina (Sekretaris Program Studi SI) opens an SI activity's evidence, then the laboratory's; Joko (an LPM official) opens SI's | Served for her unit; not found for the laboratory; served for Joko, since the LPM carries quality assurance for the institution (ACT-51, Module 1 ORG-09e) |
 
 ## Reports and references (ACT-50, ACT-53)
 
