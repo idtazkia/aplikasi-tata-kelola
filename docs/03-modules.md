@@ -42,3 +42,7 @@ flowchart BT
 Arrows point from a module to what it depends on. The graph has no cycles; a change that would add one means a responsibility is in the wrong module.
 
 Access is drawn as a module, but every other module is affected when it arrives: pages require login, and changes record who made them.
+
+## Decisions recorded ahead of their module
+
+**Quality cycle: self-assessment before the audit (product owner, 11 Dec 2026).** Each auditee answers the audit checklist before the visit, and auditors review the answers before the onsite session, so the session covers only the gaps. Evidence for an answer is cited by reference to a record this application already holds (an activity with its evidence, a decree, a controlled document, a numbered document); the auditor opens the record itself and sees its current state. Uploading a file is only for evidence held outside the application, never a screenshot or export of a page of this application. Shortfalls become follow-ups (Activities and evidence, ACT-42). Reason: the university's SPMI application has a self-assessment step, but its answers are text without evidence (none of 883 checklist items had a document attached), so auditors judged claims; citing records that already exist removes the re-upload work that kept evidence out.
