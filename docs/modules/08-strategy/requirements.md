@@ -53,9 +53,9 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 
 - **STR-01** A statement records its kind, code, text, the plan it belongs to, and the period it is in force. Codes are stable across versions; a revised text is a new version of the same statement from a date (ADR-0005), and older versions stay readable.
 - **STR-02** The chain starts at the statute, whose appendix states the vision, missions, goals, and values. These belong to the institution and have no plan period; they change only by decree (R1). Strategic objectives and programs belong to a Renstra; RIP focuses and phases to the RIP; plan lines to a Renop. Three kinds of plan, no more (R3).
-- **STR-05** A study program (and later a faculty) has its own vision and missions, as statements of the unit, each deriving from the institution's vision or missions (R8). They are adopted by decree of the head of the institution, as the institution's plans are; accreditation assesses them (LAM INFOKOM criterion 1).
 - **STR-03** A plan records its kind, scope (the institution, or one unit for a Renop), period, and what adopted it (R5): for the RIP, the Renstra, and the institution's Renop, a decree (Module 4, DEC-30, adopting the plan's controlled-document revision); for a unit's Renop, prepared by the head of the unit, the approval of the head of the parent unit in this application (ADR-0005), without a decree. A plan without adoption is a draft and is not used by checks, targets, or links from activities.
 - **STR-04** Statements show the unit structure at their date (Module 1): when faculties are inserted, a faculty Renstra and faculty Renop take their place between the institution's and the programs' without a change to the model.
+- **STR-05** A study program (and later a faculty) has its own vision and missions, as statements of the unit, each deriving from the institution's vision or missions (R8). They are adopted by decree of the head of the institution, as the institution's plans are; accreditation assesses them (LAM INFOKOM criterion 1).
 
 ### Links and alignment
 
