@@ -13,6 +13,7 @@ public final class Rujukan {
     public static final Map<String, String> HALAMAN = Map.of(
         "kegiatan", "/kegiatan/",
         "naskah", "/kegiatan/naskah/",
+        "prodi", "/prodi/",
         "bukti", "/kegiatan/bukti/",
         "tindak_lanjut", "/tindak-lanjut/",
         "keputusan", "/keputusan/",

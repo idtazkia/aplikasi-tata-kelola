@@ -22,7 +22,10 @@ public final class DataUji {
     public static void kosongkan(JdbcClient db) {
         JamUji.reset();
         db.sql("""
-            truncate penugasan_fungsi, anggota_badan, larangan_peran_badan, badan,
+            truncate pengingat_akreditasi, akreditasi, penanggung_akreditasi, lembaga_akreditasi, sisa_mahasiswa,
+                     penutupan_prodi, pindahan_prodi, dosen_usulan, kurikulum_rujukan, tahap_program, revisi_pengajuan,
+                     pengajuan_prodi, nama_program, program_studi,
+                     penugasan_fungsi, anggota_badan, larangan_peran_badan, badan,
                      peringatan_kegiatan, riwayat_tindak_lanjut, tindak_lanjut, bukti, penanda_naskah, naskah_kegiatan,
                      perekam_unit, dasar_kegiatan, peserta_kegiatan, koreksi_kegiatan, artefak_kegiatan, kegiatan,
                      artefak_jenis_kegiatan, jenis_kegiatan, jenis_artefak, token_api, kepala_unit, penanda_pengajuan,

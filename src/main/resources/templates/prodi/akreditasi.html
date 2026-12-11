@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Accreditation decisions of a unit in order, and the form to record one (A5). -->
+<th:block th:fragment="riwayat(akreditasi)">
+    <p th:if="${akreditasi.isEmpty()}">Belum ada keputusan akreditasi.</p>
+    <table th:unless="${akreditasi.isEmpty()}" aria-label="Riwayat akreditasi">
+        <thead><tr><th>Lembaga</th><th>Nomor</th><th>Peringkat</th><th>Berlaku</th><th>Keadaan</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${akreditasi}">
+            <td th:text="${a.lembaga()}"></td>
+            <td><a th:href="@{/keputusan/{id}(id=${a.keputusanId()})}" th:text="${a.nomor()}"></a></td>
+            <td th:text="${a.peringkat()}"></td>
+            <td th:text="|${@tgl.hari(a.mulai())} s.d. ${@tgl.hari(a.sampai())}|"></td>
+            <td th:text="${a.berlaku()} ? 'Berlaku' : 'Tidak berlaku'"></td>
+        </tr>
+        </tbody>
+    </table>
+</th:block>
+<th:block th:fragment="formulir(akreditasi)">
+    <label for="lembaga">Lembaga</label>
+    <select id="lembaga" name="lembaga"><option th:each="l : ${daftarLembaga}" th:value="${l.kode()}" th:text="${l.nama()}"></option></select>
+    <label for="nomorAkreditasi">Nomor keputusan</label>
+    <input id="nomorAkreditasi" type="text" name="nomor">
+    <label for="peringkat">Peringkat sebagaimana tertulis</label>
+    <input id="peringkat" type="text" name="peringkat">
+    <label for="mulaiAkreditasi">Berlaku mulai</label>
+    <input id="mulaiAkreditasi" type="date" name="mulai">
+    <label for="sampaiAkreditasi">Berlaku sampai</label>
+    <input id="sampaiAkreditasi" type="date" name="sampai">
+    <label for="keputusanAkreditasi">Keputusan (dicatat di Keputusan sebagai keputusan pihak luar)</label>
+    <select id="keputusanAkreditasi" name="keputusanId"><option th:each="k : ${daftarKeputusan}" th:value="${k.id()}" th:text="|${k.nomor()} ${k.tentang()}|"></option></select>
+    <label for="menggantikan">Menggantikan keputusan</label>
+    <select id="menggantikan" name="menggantikan">
+        <option value="">Tidak menggantikan</option>
+        <option th:each="a : ${akreditasi}" th:value="${a.id()}" th:text="|${a.nomor()} (${a.peringkat()})|"></option>
+    </select>
+</th:block>
+</body>
+</html>

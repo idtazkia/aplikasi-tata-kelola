@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Laporan program studi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Laporan program studi</h1>
+    <form method="get" th:action="@{/prodi/laporan}">
+        <label for="dari">Dari tanggal</label>
+        <input id="dari" type="date" name="dari" th:value="${dari}">
+        <label for="sampai">Sampai tanggal</label>
+        <input id="sampai" type="date" name="sampai" th:value="${sampai}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <th:block th:if="${l}">
+        <h2 th:text="|Akreditasi berakhir (${l.akreditasiBerakhir().size() + l.akreditasiInstitusiBerakhir().size()})|"></h2>
+        <ul>
+            <li th:each="p : ${l.akreditasiBerakhir()}"><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a>,
+                <span th:text="|${p.peringkat()}, berakhir ${@tgl.hari(p.akreditasiSampai())}|"></span></li>
+            <li th:each="a : ${l.akreditasiInstitusiBerakhir()}" th:text="|Institusi: ${a.nomor()}, berakhir ${@tgl.hari(a.sampai())}|"></li>
+        </ul>
+        <h2 th:text="|Permintaan revisi belum dijawab (${l.revisiTerbuka().size()})|"></h2>
+        <ul><li th:each="r : ${l.revisiTerbuka()}" th:text="|${r.permintaan()}, tenggat ${@tgl.hari(r.tenggat())}|"></li></ul>
+        <h2 th:text="|Usulan belum diputuskan (${l.usulanTanpaKeputusan().size()})|"></h2>
+        <ul><li th:each="p : ${l.usulanTanpaKeputusan()}"><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></li></ul>
+        <h2 th:text="|Dalam penutupan (${l.penutupan().size()})|"></h2>
+        <ul><li th:each="p : ${l.penutupan()}"><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></li></ul>
+    </th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${d.ringkas().nama()}">Program studi</title>
+</head>
+<body>
+<div layout:fragment="isi" th:with="r=${d.ringkas()}">
+    <h1 th:text="${r.nama()}"></h1>
+    <p><span class="status" th:classappend="${r.tahap()}" th:text="${@label.tahapProdi(r.tahap())}"></span></p>
+    <dl>
+        <dt>Jenjang dan gelar</dt><dd th:text="|${r.jenjang()}, ${r.gelar()}|"></dd>
+        <dt>Asal</dt><dd th:text="${d.asal()}"></dd>
+        <th:block th:if="${d.rencanaInduk()}"><dt>Rencana unit induk</dt><dd th:text="${d.rencanaInduk()}"></dd></th:block>
+        <th:block th:if="${r.kepala()}"><dt>Koordinator</dt><dd th:text="${r.kepala()}"></dd></th:block>
+        <th:block th:if="${d.kodePddikti()}"><dt>Kode PDDikti</dt><dd th:text="${d.kodePddikti()}"></dd></th:block>
+        <th:block th:if="${d.diputuskan()}"><dt>Diputuskan diajukan</dt>
+            <dd th:text="|${@tgl.hari(d.diputuskan())}: ${d.dasarKeputusan()}|"></dd></th:block>
+        <th:block th:if="${d.kegiatanUsulanId()}"><dt>Dosir usulan</dt>
+            <dd><a th:href="@{/kegiatan/{id}(id=${d.kegiatanUsulanId()})}">Kegiatan dosir usulan</a></dd></th:block>
+    </dl>
+
+    <section aria-labelledby="judul-tahap">
+        <h2 id="judul-tahap">Riwayat tahap</h2>
+        <table aria-label="Riwayat tahap">
+            <thead><tr><th>Tahap</th><th>Sejak</th><th>Dasar</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${d.tahap()}">
+                <td th:text="${@label.tahapProdi(t.tahap())}"></td>
+                <td th:text="${@tgl.hari(t.mulai())}"></td>
+                <td>
+                    <a th:if="${t.keputusanId()}" th:href="@{/keputusan/{id}(id=${t.keputusanId()})}" th:text="${t.dokumen()}"></a>
+                    <span th:unless="${t.keputusanId()}" th:text="${t.dokumen() ?: 'Usulan dicatat'}"></span>
+                    <span th:if="${t.catatan()}" class="keterangan" th:text="${t.catatan()}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section aria-labelledby="judul-nama">
+        <h2 id="judul-nama">Nama dan gelar</h2>
+        <ul><li th:each="n : ${d.nama()}" th:text="|${n.nama()} (${n.gelar()}, ${n.rumpun()}) sejak ${@tgl.hari(n.mulai())}${n.sampai() == null ? '' : ' sampai ' + @tgl.hari(n.sampai())}${n.keputusan() == null ? '' : ', ' + n.keputusan()}|"></li></ul>
+    </section>
+
+    <section th:unless="${d.pengajuan().isEmpty()}" aria-labelledby="judul-pengajuan">
+        <h2 id="judul-pengajuan">Pengajuan</h2>
+        <ul><li th:each="p : ${d.pengajuan()}" th:text="|${p.portal()} ${p.idPortal()}, ${@tgl.hari(p.diajukan())}|"></li></ul>
+        <table th:unless="${d.revisi().isEmpty()}" aria-label="Permintaan revisi">
+            <thead><tr><th>Diterima</th><th>Permintaan</th><th>Tenggat</th><th>Jawaban</th></tr></thead>
+            <tbody>
+            <tr th:each="v : ${d.revisi()}">
+                <td th:text="${@tgl.hari(v.diterima())}"></td><td th:text="${v.permintaan()}"></td>
+                <td th:text="${@tgl.hari(v.tenggat())}"></td>
+                <td th:text="${v.dijawab() == null} ? 'Belum dijawab' : |${@tgl.hari(v.dijawab())}: ${v.jawaban()}|"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${r.unitId()}" aria-labelledby="judul-akreditasi">
+        <h2 id="judul-akreditasi">Akreditasi</h2>
+        <p th:unless="${d.penanggung().isEmpty()}" th:text="|Lembaga akreditasi: ${#strings.listJoin(d.penanggung(), '; ')}|"></p>
+        <th:block th:replace="~{prodi/akreditasi :: riwayat(${d.akreditasi()})}"></th:block>
+    </section>
+
+    <section th:if="${d.penutupan().isPresent()}" aria-labelledby="judul-penutupan">
+        <h2 id="judul-penutupan">Penutupan</h2>
+        <p th:with="p=${d.penutupan().get()}"
+           th:text="|Berhenti menerima mahasiswa ${@tgl.hari(p.berhentiMenerima())}; perkiraan selesai ${@tgl.hari(p.perkiraanSelesai())}. ${p.rencana()}|"></p>
+        <p th:if="${d.sisa().isPresent()}" th:text="|Mahasiswa tersisa: ${d.sisa().get()}|"></p>
+    </section>
+
+    <section th:if="${admin}" aria-labelledby="judul-catat">
+        <h2 id="judul-catat">Catat</h2>
+        <details th:if="${r.tahap() == 'usulan' or r.tahap() == 'ditolak'}">
+            <summary>Keputusan mengajukan dan pengajuan</summary>
+            <form method="post" th:action="@{/prodi/{id}/putuskan(id=${r.id()})}">
+                <label for="tanggalPutus">Tanggal keputusan</label><input id="tanggalPutus" type="date" name="tanggal">
+                <label for="dasar">Dasar (keputusan atau notulen)</label><input id="dasar" type="text" name="dasar">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Catat keputusan</button></div>
+            </form>
+            <form method="post" th:action="@{/prodi/{id}/pengajuan(id=${r.id()})}">
+                <label for="portal">Portal</label><select id="portal" name="portal"><option value="siaga">SIAGA</option></select>
+                <label for="idPortal">Id di portal</label><input id="idPortal" type="text" name="idPortal">
+                <label for="tanggalAju">Tanggal pengajuan</label><input id="tanggalAju" type="date" name="tanggal">
+                <div class="aksi"><button type="submit" class="tombol">Catat pengajuan</button></div>
+            </form>
+        </details>
+        <details th:if="${r.tahap() == 'diajukan'}">
+            <summary>Permintaan revisi, penolakan, atau izin</summary>
+            <form method="post" th:action="@{/prodi/{id}/revisi(id=${r.id()})}" th:with="p=${d.pengajuan().get(d.pengajuan().size() - 1)}">
+                <input type="hidden" name="pengajuan" th:value="${p.id()}">
+                <label for="diterima">Revisi diterima</label><input id="diterima" type="date" name="diterima">
+                <label for="permintaan">Permintaan</label><input id="permintaan" type="text" name="permintaan">
+                <label for="tenggat">Tenggat</label><input id="tenggat" type="date" name="tenggat">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Catat permintaan revisi</button></div>
+            </form>
+            <form th:each="v : ${d.revisi()}" th:if="${v.dijawab() == null}" method="post"
+                  th:action="@{/prodi/{id}/revisi/{v}/jawab(id=${r.id()}, v=${v.id()})}">
+                <p th:text="|Jawab: ${v.permintaan()}|"></p>
+                <label th:for="|dijawab-${v.id()}|">Dijawab</label><input th:id="|dijawab-${v.id()}|" type="date" name="dijawab">
+                <label th:for="|jawaban-${v.id()}|">Jawaban</label><input th:id="|jawaban-${v.id()}|" type="text" name="jawaban">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Catat jawaban</button></div>
+            </form>
+            <form method="post" th:action="@{/prodi/{id}/ditolak(id=${r.id()})}">
+                <label for="naskahMasuk">Surat penolakan (agenda naskah masuk)</label>
+                <select id="naskahMasuk" name="naskahMasuk"><option th:each="m : ${daftarMasuk}" th:value="${m.id()}" th:text="|${m.agenda()} ${m.pengirim()}: ${m.perihal()}|"></option></select>
+                <label for="diterimaTolak">Diterima</label><input id="diterimaTolak" type="date" name="diterima">
+                <div class="aksi"><button type="submit" class="tombol bahaya">Catat penolakan</button></div>
+            </form>
+            <form method="post" th:action="@{/prodi/{id}/beroperasi(id=${r.id()})}">
+                <p class="keterangan">Unit program studi didirikan lebih dahulu lewat perubahan struktur, mulai tanggal berlaku izin.</p>
+                <label for="keputusanIzin">Keputusan izin</label>
+                <select id="keputusanIzin" name="keputusanIzin"><option th:each="k : ${daftarKeputusan}" th:value="${k.id()}" th:text="|${k.nomor()} ${k.tentang()}|"></option></select>
+                <label for="unit">Unit program studi</label>
+                <select id="unit" name="unit"><option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option></select>
+                <div class="aksi"><button type="submit" class="tombol">Catat izin</button></div>
+            </form>
+        </details>
+        <details th:if="${r.unitId()}">
+            <summary>Akreditasi dan kode PDDikti</summary>
+            <form method="post" th:action="@{/prodi/{id}/akreditasi(id=${r.id()})}">
+                <th:block th:replace="~{prodi/akreditasi :: formulir(${d.akreditasi()})}"></th:block>
+                <div class="aksi"><button type="submit" class="tombol">Catat akreditasi</button></div>
+            </form>
+            <form method="post" th:action="@{/prodi/{id}/penanggung(id=${r.id()})}">
+                <label for="lembagaPenanggung">Lembaga akreditasi yang bertanggung jawab</label>
+                <select id="lembagaPenanggung" name="lembaga"><option th:each="l : ${daftarLembaga}" th:value="${l.kode()}" th:text="${l.nama()}"></option></select>
+                <label for="mulaiPenanggung">Mulai</label><input id="mulaiPenanggung" type="date" name="mulai">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Catat lembaga</button></div>
+            </form>
+            <form method="post" th:action="@{/prodi/{id}/kode-pddikti(id=${r.id()})}">
+                <label for="kode">Kode PDDikti</label><input id="kode" type="text" name="kode">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Catat kode</button></div>
+            </form>
+        </details>
+        <details th:if="${r.tahap() == 'beroperasi' or r.tahap() == 'penutupan'}">
+            <summary>Penutupan</summary>
+            <form th:if="${r.tahap() == 'beroperasi'}" method="post" th:action="@{/prodi/{id}/penutupan(id=${r.id()})}">
+                <label for="keputusanTutup">Keputusan penutupan</label>
+                <select id="keputusanTutup" name="keputusanId"><option th:each="k : ${daftarKeputusan}" th:value="${k.id()}" th:text="|${k.nomor()} ${k.tentang()}|"></option></select>
+                <label for="berhenti">Berhenti menerima mahasiswa</label><input id="berhenti" type="date" name="berhentiMenerima">
+                <label for="rencana">Rencana pengalihan mahasiswa</label><textarea id="rencana" name="rencana" rows="3"></textarea>
+                <label for="perkiraan">Perkiraan selesai</label><input id="perkiraan" type="date" name="perkiraanSelesai">
+                <div class="aksi"><button type="submit" class="tombol bahaya">Catat penutupan</button></div>
+            </form>
+            <form method="post" th:action="@{/prodi/{id}/sisa(id=${r.id()})}">
+                <label for="tanggalSisa">Tanggal</label><input id="tanggalSisa" type="date" name="tanggal">
+                <label for="jumlah">Mahasiswa tersisa</label><input id="jumlah" type="number" min="0" name="jumlah">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Catat jumlah</button></div>
+            </form>
+            <form th:if="${r.tahap() == 'penutupan'}" method="post" th:action="@{/prodi/{id}/ditutup(id=${r.id()})}">
+                <p class="keterangan">Unit dibubarkan lebih dahulu lewat perubahan struktur, setelah mahasiswa terakhir selesai.</p>
+                <label for="tanggalTutup">Ditutup pada</label><input id="tanggalTutup" type="date" name="tanggal">
+                <div class="aksi"><button type="submit" class="tombol bahaya">Catat ditutup</button></div>
+            </form>
+        </details>
+    </section>
+</div>
+</body>
+</html>

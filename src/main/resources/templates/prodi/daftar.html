@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Program studi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Program studi</h1>
+    <p th:if="${admin}" class="aksi"><a class="tombol" th:href="@{/prodi/baru}">Catat usulan program studi</a></p>
+    <form method="get" th:action="@{/prodi}">
+        <label for="tanggal">Pada tanggal</label>
+        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Belum ada program studi pada tanggal ini.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Program studi">
+        <thead><tr><th>Program studi</th><th>Jenjang</th><th>Tahap</th><th>Koordinator</th><th>Akreditasi</th><th>Berakhir</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${daftar}">
+            <td><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></td>
+            <td th:text="|${p.jenjang()} (${p.gelar()})|"></td>
+            <td><span class="status" th:classappend="${p.tahap()}" th:text="${@label.tahapProdi(p.tahap())}"></span></td>
+            <td th:text="${p.kepala() ?: '—'}"></td>
+            <td th:text="${p.peringkat() == null} ? '—' : |${p.peringkat()} (${p.lembaga()})|"></td>
+            <td th:text="${p.akreditasiSampai() == null} ? '—' : ${@tgl.hari(p.akreditasiSampai())}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

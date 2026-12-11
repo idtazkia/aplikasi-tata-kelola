@@ -55,3 +55,6 @@ tatakelola:
     jadwal-periksa: "0 0 6 * * *"
   api:
     token-maks-hari: 90
+  prodi:
+    pengingat-bulan: [18, 12, 6]
+    jadwal-periksa: "0 30 6 * * *"

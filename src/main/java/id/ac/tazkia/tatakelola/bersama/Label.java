@@ -144,6 +144,18 @@ public class Label {
         return dari(STATUS_PENANDA, kode, "status penanda tangan");
     }
 
+    static final Map<String, String> TAHAP_PRODI = Map.of(
+        "usulan", "Usulan",
+        "diajukan", "Diajukan",
+        "ditolak", "Ditolak",
+        "beroperasi", "Beroperasi",
+        "penutupan", "Penutupan",
+        "ditutup", "Ditutup");
+
+    public String tahapProdi(String kode) {
+        return dari(TAHAP_PRODI, kode, "tahap program studi");
+    }
+
     public String statusKegiatan(String kode) {
         return dari(STATUS_KEGIATAN, kode, "status kegiatan");
     }

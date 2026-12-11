@@ -74,6 +74,13 @@
             <li th:if="${admOrg}"><a th:href="@{/kegiatan/jenis}" th:attr="aria-current=${halaman == 'kegiatan-jenis'} ? 'page'">Jenis kegiatan</a></li>
             <li><a th:href="@{/akun/token}" th:attr="aria-current=${halaman == 'token'} ? 'page'">Token API</a></li>
         </ul>
+        <p class="kelompok">Program studi</p>
+        <ul>
+            <li><a th:href="@{/prodi}" th:attr="aria-current=${halaman == 'prodi'} ? 'page'">Daftar program studi</a></li>
+            <li><a th:href="@{/akreditasi-institusi}" th:attr="aria-current=${halaman == 'akreditasi-institusi'} ? 'page'">Akreditasi institusi</a></li>
+            <li><a th:href="@{/prodi/laporan}" th:attr="aria-current=${halaman == 'prodi-laporan'} ? 'page'">Laporan program studi</a></li>
+            <li th:if="${admOrg}"><a th:href="@{/prodi/baru}" th:attr="aria-current=${halaman == 'prodi-baru'} ? 'page'">Catat usulan</a></li>
+        </ul>
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>

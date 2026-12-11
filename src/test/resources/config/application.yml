@@ -44,3 +44,6 @@ tatakelola:
     jadwal-periksa: "-"
   api:
     token-maks-hari: 90
+  prodi:
+    pengingat-bulan: [18, 12, 6]
+    jadwal-periksa: "-"
