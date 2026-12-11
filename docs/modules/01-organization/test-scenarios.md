@@ -115,6 +115,23 @@ Unless a scenario says otherwise, the application starts empty except for the un
 | TS-50 | ORG-25g | History | A new chair of Yayasan Tazkia Cendekia is recorded on the record-only route; then the same change set with a rename of an STMIK unit added | Enacted without approval steps; refused on the record-only route |
 | TS-51 | ORG-25f | A submitted change set | Each step is decided | The next approver is notified; the proposer is notified of return, rejection, approval and enactment |
 
+## Bodies and functions (ORG-09a to ORG-09f, added 11 Dec 2026)
+
+Starting point: the history above, plus one change set dated 1 Jan 2027 (in the history file) that records quality assurance as the function of the Lembaga Penjaminan Mutu for the whole institution, and the Senate's members: the Ketua, both Wakil Ketua, and the heads of SI and TI ex officio; Agus Contoh and Nina Contoh as elected lecturer representatives; Ketua Senat (Gita Contoh) as `ketua` ex officio and Dedi Contoh as `sekretaris` in person.
+
+| ID | Requirement | Given | Scenario | Expected |
+|---|---|---|---|---|
+| TS-52 | ORG-09a, ORG-09b | History | The Senate's members on 11 Jan 2027 are asked | Gita Contoh (ketua, as Ketua Senat), Dedi Contoh (sekretaris), Rina, Budi, Sari (as Wakil Ketua II and as head of SI, listed once with both seats), Dedi (as head of TI), Agus, Nina (anggota); each with how they sit |
+| TS-53 | ORG-09b | History | Wakil Ketua I passes from Budi to Eko on 1 Mar 2027; the members on 28 Feb and on 1 Mar are asked | Budi on 28 Feb, Eko on 1 Mar; nothing about the Senate was changed by hand |
+| TS-54 | ORG-09c | History | A change set makes Rina Contoh (Ketua) sekretaris of the Senate; then one ends Dedi's sekretaris seat without another | Refused: a leader of the institution may not be sekretaris; refused: the Senate must have one sekretaris |
+| TS-55 | ORG-09a, ORG-09c | History | A Dewan Penyantun is formed by decree with four members, two of them external persons (Yudi Contoh, Hadi Contoh); then with five | Refused: at least five members; formed, external persons accepted as members in person |
+| TS-56 | ORG-09a | History | A task force "Tim Penyusun SPMI" is formed from 1 Feb to 30 Jun 2027 with three members | Listed on 1 Mar 2027 with its members; not listed on 1 Jul 2027; its decree shown |
+| TS-57 | ORG-09d, ORG-09e | History | Who carries quality assurance for SI on 11 Jan 2027 | The officials of the Lembaga Penjaminan Mutu: Fajar (Kepala), Dewi (Sekretaris), Joko (Operator PDDikti) |
+| TS-58 | ORG-09d, ORG-09e | History | From 1 Mar 2027 quality assurance for SI is assigned to the head of SI (the integrated model for one program); asked for SI and for TI on 1 Mar | SI: Sari Contoh (nearest scope); TI: the LPM officials |
+| TS-59 | ORG-09d | History | The LPM assignment ends on 31 Jan 2027 and the task force of TS-56 carries quality assurance for the institution from 1 Feb | Asked for TI on 1 Mar 2027: the task force's members |
+| TS-60 | ORG-09e | History | Every assignment ends on 30 Jun 2027; asked for TI on 1 Jul | An error, not an empty answer: logged, and the administrator is notified that nobody carries quality assurance for TI |
+| TS-61 | ORG-09f | History | The Senate after migration; then the change set of TS-46 is submitted | The Senate is a body, no longer a unit of the tree; Ketua Senat is its ketua ex officio; the route of TS-46 still includes the Senate's step, offered to Gita Contoh |
+
 ## Coverage
 
 Every requirement maps to at least one scenario, or to the schema tests where the rule is a database invariant with nothing for a user to see beyond the refusal.
@@ -129,6 +146,9 @@ Every requirement maps to at least one scenario, or to the schema tests where th
 | ORG-07 to ORG-07c | TS-11, TS-14 to TS-16 | |
 | ORG-08, ORG-08a | TS-12, TS-13 | Reporting cycle |
 | ORG-09 | — | Not testable: single seat is the absence of a feature (Q1) |
+| ORG-09a to ORG-09c | TS-52 to TS-56, TS-61 | Membership within the body's period, one ketua and one sekretaris per body |
+| ORG-09d, ORG-09e | TS-57 to TS-60 | One assignment per function and scope at a time |
+| ORG-09f | TS-61 | |
 | ORG-10 to ORG-10b | TS-16, TS-28 | NIP required, signing position for employees |
 | ORG-11 to ORG-11b | TS-01, TS-31, TS-32 | |
 | ORG-12, ORG-12a | TS-18, TS-24, TS-29 | One definitive or Plt, one Plh |
