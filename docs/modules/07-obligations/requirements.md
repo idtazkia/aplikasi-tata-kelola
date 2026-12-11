@@ -47,7 +47,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 
 ### Obligations
 
-- **OBL-01** An obligation records: a title, its source (a reference to the document and the clause, with the version in force), the activity type that fulfils it (Module 5), the owner (a position, or a function such as quality assurance), the units it applies to, and its schedule.
+- **OBL-01** An obligation records: a title, its source (a reference to the document and the clause, with the version in force), the activity type that fulfils it (Module 5), the owner (a position, a function such as quality assurance, or the head of each unit it applies to), the units it applies to, and its schedule.
 - **OBL-02** An obligation applies either to one unit, or to every unit of a type (every program, every unit with a head) on each date, so a new program gets its occurrences from its first period and a dissolved unit stops getting them.
 - **OBL-03** Obligations have history. A new version of the source document changes the obligation from a date; occurrences before that date keep the terms they had.
 - **OBL-04** Only duties are obligations. A target with a measure (a share, a count, a rating) belongs to Module 8 (Strategy and indicators). A source clause may give both; each is recorded where it belongs.

@@ -6,7 +6,7 @@ Status: **decided, 11 Dec 2026.** A1 to A4 reviewed with the product owner, one 
 
 | Table | Columns |
 |---|---|
-| `kewajiban` | `id`, `kode`, `judul`, `sumber` (text reference to the document and clause, Module 5 A7, e.g. `dokumen:<id>` with the clause), `jenis_kegiatan` (Module 5 type that fulfils it), owner: `jabatan_id` or `fungsi` (exactly one, R3), scope: `unit_id` (one unit) or `jenis_unit` (every unit of that type, OBL-02), `hari_sebelum` (lead time of the planned activity, required, R2), `hari_ingat` (lead time of the reminder, required), the schedule (section 2), `berlaku` (daterange), audit columns |
+| `kewajiban` | `id`, `kode`, `judul`, `sumber` (text reference to the document and clause, Module 5 A7, e.g. `dokumen:<id>` with the clause), `jenis_kegiatan` (Module 5 type that fulfils it), owner: `jabatan_id`, `fungsi`, or `kepala_unit` (exactly one, R3; `kepala_unit` = the head of the occurrence's unit on its date, ORG-07d, for an obligation applying to every unit of a type, such as RPS for every program), scope: `unit_id` (one unit) or `jenis_unit` (every unit of that type, OBL-02), `hari_sebelum` (lead time of the planned activity, required, R2), `hari_ingat` (lead time of the reminder, required), the schedule (section 2), `berlaku` (daterange), audit columns |
 
 **History (OBL-03).** A change of terms closes the row on a date and opens a new one with the same `kode`, as Module 1's names do. Occurrences keep the row that created them.
 
