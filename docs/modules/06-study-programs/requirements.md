@@ -52,7 +52,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** Every proposed answer ac
 ### The program
 
 - **PRG-01** A program is recorded once, from its proposal or from its operating state at installation, with: level, name from the nomenclature, degree title, scientific cluster, origin (new proposal, existing at installation, transferred from another institution), and the unit it belongs to once operating (Module 1).
-- **PRG-02** The program's stage is derived from its dated facts, never set by hand: *usulan* (proposal recorded), *diajukan* (submitted), *beroperasi* (permit in effect), *penutupan* (closure decree in effect, students remaining), *ditutup* (unit dissolved). A refusal ends a proposal as *ditolak*.
+- **PRG-02** The program's stage is recorded as dated changes, each resting on its document (a submission, a decree, an incoming letter), never set without one: *usulan* (proposal recorded), *diajukan* (submitted), *beroperasi* (permit in effect), *penutupan* (closure decree in effect, students remaining), *ditutup* (unit dissolved). A refusal ends a proposal as *ditolak*.
 - **PRG-03** Name, degree title, and level changes are dated and carry the decree that made them; the program's name on a past date is the name in force then.
 - **PRG-04** The PDDikti program code is recorded when assigned and is unique among programs.
 

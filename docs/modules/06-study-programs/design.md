@@ -9,18 +9,27 @@ Status: **draft, 11 Dec 2026**, for review. Decisions marked A*n* are open to th
 | `program_studi` | `id`, `jenjang` (`D3`, `S1`, `S2`, `S3`, `profesi`), `asal` (`usulan`, `terpasang`, `pindahan`), `unit_id` (null until the permit takes effect; unique), `rencana_induk` (planned parent by name, until it exists), `kegiatan_usulan_id` (the dossier activity, Module 5; null for `terpasang`), `diputuskan` and `dasar_keputusan` (the decision to submit: date, and a text reference to its decree or minutes), `kode_pddikti` (unique, null until assigned), audit columns |
 | `nama_program` | `program_id`, `nama`, `gelar` (degree title as abbreviated, e.g. *S.Kom.*), `rumpun` (scientific cluster), `berlaku` (daterange), `keputusan_id` (the decree that set it; null for the name as proposed), audit columns; no overlap per program |
 
-**A1. The stage is computed, not stored**, as an activity's status is (Module 5, A1). `tahap_prodi(program, tanggal)` gives:
+**A1. The stage is stored as dated changes, each with its document** (decided in review, 11 Dec 2026). `tahap_program` holds one row per change, appended, never edited:
 
-| Stage | When |
+| Column | Meaning |
 |---|---|
-| `usulan` | No submission yet |
-| `diajukan` | A submission without outcome |
-| `ditolak` | The latest submission refused, no later one |
-| `beroperasi` | `unit_id` set and the unit exists on that date; no closure in effect |
-| `penutupan` | A closure decree in effect, the unit still exists |
-| `ditutup` | The unit dissolved |
+| `program_id`, `tahap` | `usulan`, `diajukan`, `ditolak`, `beroperasi`, `penutupan`, `ditutup` |
+| `mulai` | The date the stage starts: the permit's or closure decree's effective date, the submission date, the date the refusal was received |
+| `keputusan_id`, `naskah_masuk_id`, `pengajuan_id` | The document the change rests on, exactly one per change except `usulan` (check): a decree (permit, closure, transfer) of Module 4, an incoming letter (refusal) of Module 3, or the submission of this module. `usulan` is the record being opened and rests on nothing yet; its dossier is the activity (section 2) |
+| `catatan`, audit columns | |
 
-A stored stage would need every writer to keep it in step with submissions, permit, unit, and closure; the function reads them.
+The stage on a date is the latest row with `mulai` on or before that date (`tahap_pada(program, tanggal)`), so a permit recorded today with a later effective date counts from that date without a nightly job, and the list of programs on a past date (PRG-50) reads the same rows. The program's page shows the rows as its timeline: stage, date, document.
+
+Checks in the database (ADR-0003):
+
+| Rule | Refuses |
+|---|---|
+| Order | A change that does not follow the last: `usulan` then `diajukan`; then `beroperasi` or `ditolak`; `ditolak` back to `diajukan` with a new submission; `beroperasi` then `penutupan` then `ditutup`. A transferred program starts at `beroperasi` with its transfer decree; a program operating at installation (SI, TI) starts at `beroperasi` with its permit (72/D/O/2003) |
+| Document per stage | `diajukan` without a submission; `ditolak` without a letter; `beroperasi`, `penutupan` without a decree |
+| Unit | `beroperasi` unless the program's unit exists from `mulai` (deferred, so the unit's change set and the stage change can be enacted together); `ditutup` unless the unit is dissolved by `mulai` |
+| Dates | A change dated before the previous one |
+
+Only this module writes stage changes, always with the document; Module 1 never does. Its change sets found and dissolve the unit, and the unit rule above keeps the two in step.
 
 **A2. A program becomes a unit through Module 1, not here.** When the permit takes effect, the administrator enacts a change set that founds a unit of type `prodi` under its parent, with the permit decree as basis (Module 1, ORG-21; a decree recorded in Module 4). This module then links the program to that unit. A deferred check refuses a link to a unit that is not of type `prodi`, or whose founding date differs from the permit's effective date. The program keeps its own record before and after the unit: the proposal exists before any unit, and the record outlives the unit's dissolution.
 
@@ -47,12 +56,12 @@ The decision to submit is `program_studi.diputuskan` with `dasar_keputusan` (a t
 
 | Table | Columns |
 |---|---|
-| `pengajuan_prodi` | `id`, `program_id`, `portal` (`siaga`), `id_portal` (the `bp` id), `diajukan` (date), `hasil` (null, `izin`, `ditolak`), `keputusan_izin_id` (external decree, Module 4), `naskah_masuk_tolak_id` (the refusal letter, Module 3 agenda), audit columns; unique (`portal`, `id_portal`) |
+| `pengajuan_prodi` | `id`, `program_id`, `portal` (`siaga`), `id_portal` (the `bp` id), `diajukan` (date), audit columns; unique (`portal`, `id_portal`). The outcome is a stage change (A1), not a column here |
 | `revisi_pengajuan` | `id`, `pengajuan_id`, `diterima` (date), `permintaan` (text), `tenggat` (date), `dijawab` (date), `jawaban` (text), audit columns |
 
 A revision answered is also a set of evidence on the dossier activity (`menggantikan` the earlier versions); `revisi_pengajuan` records the request and that it was answered, and points to no file.
 
-**A4. The outcome is a recorded document, not a status set by hand.** `hasil = 'izin'` requires `keputusan_izin_id`, and `hasil = 'ditolak'` requires `naskah_masuk_tolak_id` (check constraints), so the stage `beroperasi` or `ditolak` always has its document.
+**A4. The outcome is a stage change carrying its document.** The permit is recorded as `beroperasi` with the permit decree, a refusal as `ditolak` with the refusal letter (A1). A submission has no outcome column of its own, so the outcome lives in one place.
 
 ## 4. Accreditation (PRG-31 to PRG-34; R3, R6)
 
