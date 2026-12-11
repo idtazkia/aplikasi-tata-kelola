@@ -34,7 +34,7 @@ Menu **Susun keputusan** membuat draf dari penerbit, klasifikasi, tentang, tempa
 |---|---|
 | Diktum atau pembaca belum diisi | Lengkapi draf |
 | Perubahan yang dibawa belum disetujui semua langkah sebelum langkah penanda tangan | Tunggu persetujuan pada rute |
-| Jabatan penerbit tidak memiliki kode Tawqi, misalnya Ketua Senat | SK penerbit itu belum dapat ditetapkan melalui aplikasi. Kode Tawqi dicatat saat jabatan didirikan, dan belum ada butir perubahan untuk menambahkannya kemudian |
+| Jabatan penerbit belum memiliki kode Tawqi, misalnya Ketua Senat | SK penerbit itu belum dapat ditetapkan melalui aplikasi sampai jabatannya disiapkan di Tawqi dan kodenya dicatat di sini |
 | Jabatan penerbit sedang dijalankan Plh | Plh tidak menandatangani SK; tunggu pemegang jabatan hadir, atau angkat Plt |
 | Pemegang jabatan di Tawqi berbeda, kosong, atau belum aktivasi | Lihat **Pemeriksaan Tawqi** dan minta administrator Tawqi memperbaikinya |
 
