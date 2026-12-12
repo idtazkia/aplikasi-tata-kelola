@@ -172,7 +172,9 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 
 ## 3. Needed against shown
 
-Menu entries each combination of roles sees today, against those it needs according to the bold | Person | Roles | Entries shown | Needed | Not needed | Screens needed in all |
+Menu entries each combination of roles sees today, against those it needs according to the bold cells, after the decisions in section 5:
+
+| Person | Roles | Entries shown | Needed | Not needed | Screens needed in all |
 |---|---|:-:|:-:|:-:|:-:|
 | Lecturer or staff without a position | E | 36 | 10 | 26 | 13 |
 | Administrative staff of a unit | E, C | 36 | 12 | 25 | 20 |
@@ -182,8 +184,6 @@ Menu entries each combination of roles sees today, against those it needs accord
 | Auditor without a position | E, A | 36 | 13 | 23 | 19 |
 | Secretariat | E, O | 51 | 32 | 19 | 51 |
 | System administrator | E, S | 40 | 14 | 26 | 19 |
-
-| 17 |
 
 - Hiding entries by role helps those who come rarely most: a lecturer needs a quarter of what is shown.
 - It helps heads and the quality assurance unit little. They need most of the menu, only not at the same time, so their problem is order and grouping, not access.

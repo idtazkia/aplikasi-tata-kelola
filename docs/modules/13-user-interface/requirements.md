@@ -28,7 +28,7 @@ The third question stays in code. A head of unit with the permission to answer f
 
 - **UI-01** Permissions are an enum: one per thing the code checks, such as reading a list, drafting a decree, reading the findings of one's own unit, reading all findings. Each names the menu entry it opens, if any. Roles are an enum as well, the ten of `docs/ux/03-roles-and-features.md`.
 - **UI-02** Role and permission are linked many to many in a table. Each link also states whether the entry appears in that role's menu, because a role may read more than it needs every day.
-- **UI-03** The matrix of `docs/ux/05-role-screen-matrix.md` gives the starting values, loaded once by a migration: the marks (W, w, R, r) give the permissions, the bold cells give the menu.
+- **UI-03** The matrix of `docs/ux/05-role-screen-matrix.md` gives the starting values, loaded once by a migration: the marks (W, w, R, r) give the permissions, the bold cells give the menu. Where D4 and D5 close something the code still opens today, the decision counts, not the mark (UI-30 to UI-35).
 - **UI-04** A system administrator edits the links on one page: permissions as rows, roles as columns, with three states: none, allowed, allowed and in the menu.
 - **UI-05** A person has the sum of the permissions of the roles they have on that day, and the sum of the menu entries. One exception for the menu only: the recorder's entries are not added for the Ketua (D1).
 - **UI-06** The menu entries of quality assurance and planning are added to the administrator of organization data while nobody exercises that function, and leave when somebody does (D3).
