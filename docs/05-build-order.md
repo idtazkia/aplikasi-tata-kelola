@@ -50,6 +50,8 @@ Until the phase, modules serve their own pages only: the Register allocates numb
 
 **Issuing a document for another application** (Register review R6). The other application sends the document's content: type, issuer, classification, subject, body, attachments, its own reference. This application applies the letterhead, allocates the number, renders the PDF, and submits it to Tawqi. Signing takes as long as the official takes, so the exchange is asynchronous: the request is accepted at once with this application's identifier, and the outcome (signed PDF and number, or rejection with its reason) is delivered later to the sender's callback, with a status endpoint for polling. The other application keeps no letterhead, number format, or PDF template. Decrees already follow this path for their own documents (Module 4), so the phase reuses it.
 
+The provider part is Module 11 (`docs/modules/11-integration/`, guide `docs/api/integrasi.md`).
+
 ## Deployment is not release
 
 *Deployment* is a technical event: the application runs on a server reachable by others. *Release* is an organizational one: a group of users starts working with a module. They are planned separately.
