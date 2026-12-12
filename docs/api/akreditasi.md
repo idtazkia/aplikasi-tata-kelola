@@ -10,7 +10,7 @@ Accepting or returning an item, scoring an indicator, and giving a document its 
 
 1. The accreditor must be on the list of Module 6, and each indicator named in `figur` must exist in Module 8.
 2. `POST /instrumen`, once per instrument version. The answer to a faulty one names every fault.
-3. `POST /gelombang` with the review period and, for each indicator whose `kunci` is `pita`, the period of its figure.
+3. `POST /gelombang` with the review period and, for each indicator whose `kunci` is `pita`, the period of its figure. A figure per academic year or semester can be recorded only once that year's academic calendar is (Module 7).
 4. `POST /gelombang/{id}/pengajuan` for each program. The institution-wide items belong to the batch and are cited once.
 5. `GET /pengajuan/{id}` lists the items with their ids. `GET /isian/{id}` adds what the item's search finds (`saran`).
 6. Resolve each document to the record that holds it: a decree, an activity's evidence, a controlled document. A document with no record is not cited; report it to the person, who records it first.
