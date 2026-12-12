@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Permintaan naskah</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Permintaan naskah</h1>
+    <p class="keterangan">Naskah yang diminta aplikasi lain untuk diterbitkan di sini.</p>
+
+    <section th:unless="${perlu.isEmpty()}" aria-label="Perlu tindakan">
+        <h2>Perlu tindakan</h2>
+        <table>
+            <thead><tr><th>Perihal</th><th>Aplikasi</th><th>Diterima</th><th>Yang ditunggu</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${perlu}">
+                <td><a th:href="@{/permintaan/{id}(id=${p.id()})}" th:text="${p.perihal()}"></a></td>
+                <td th:text="${p.aplikasi()}"></td>
+                <td th:text="${@tgl.waktu(p.dibuatPada())}"></td>
+                <td th:text="${p.status() == 'diperiksa'} ? 'Periksa draf keputusan' : ${p.tertundaKarena()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:unless="${gagal.isEmpty()}" aria-label="Peristiwa gagal">
+        <h2>Peristiwa yang gagal dikirim</h2>
+        <table>
+            <thead><tr><th>Aplikasi</th><th>Peristiwa</th><th>Terjadi</th><th>Penyebab</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${gagal}">
+                <td th:text="${e.aplikasi()}"></td>
+                <td th:text="${@label.peristiwa(e.peristiwa())}"></td>
+                <td th:text="${@tgl.waktu(e.dibuatPada())}"></td>
+                <td th:text="${e.galat()}"></td>
+                <td><form method="post" th:action="@{/permintaan/peristiwa/{id}/kirim(id=${e.id()})}">
+                    <button type="submit" class="tombol sekunder">Kirim ulang</button></form></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <h2>Semua permintaan</h2>
+    <form method="get" th:action="@{/permintaan}" class="saring" aria-label="Saring permintaan">
+        <label for="aplikasi">Aplikasi</label>
+        <select id="aplikasi" name="aplikasi">
+            <option value="">Semua</option>
+            <option th:each="a : ${daftarAplikasi}" th:value="${a.id()}" th:text="${a.nama()}" th:selected="${a.id() == pengirim}"></option>
+        </select>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">Semua</option>
+            <option th:each="s : ${@label.daftarStatusPermintaan()}" th:value="${s.key}" th:text="${s.value}" th:selected="${s.key == status}"></option>
+        </select>
+        <div class="aksi"><button type="submit" class="tombol">Tampilkan</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Tidak ada permintaan yang cocok.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Permintaan">
+        <thead><tr><th>Perihal</th><th>Jenis</th><th>Nomor</th><th>Aplikasi</th><th>Diterima</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${daftar}">
+            <td><a th:href="@{/permintaan/{id}(id=${p.id()})}" th:text="${p.perihal()}"></a></td>
+            <td th:text="${p.jenis()}"></td>
+            <td th:text="${p.nomor()}"></td>
+            <td th:text="${p.aplikasi()}"></td>
+            <td th:text="${@tgl.waktu(p.dibuatPada())}"></td>
+            <td><span class="status" th:classappend="${p.status()}" th:text="${@label.statusPermintaan(p.status())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

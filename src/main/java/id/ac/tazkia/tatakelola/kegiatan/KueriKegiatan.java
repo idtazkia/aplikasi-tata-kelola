@@ -229,7 +229,8 @@ public class KueriKegiatan {
                status_bukti(b.id, ?) as keadaan, b.menggantikan_id, b.isi_tanggal, b.isi_nomor, b.isi_penandatangan,
                b.isi_ringkasan,
                case b.sumber
-                   when 'nomor' then (select n.teks || ' ' || n.perihal from nomor n where n.id = b.nomor_id)
+                   when 'nomor' then (select n.teks || case when n.perihal_tertutup then '' else ' ' || n.perihal end
+                                      from nomor n where n.id = b.nomor_id)
                    when 'keputusan' then (select coalesce(kp.nomor_teks, 'Draf') || ' tentang ' || kp.tentang
                                           from keputusan kp where kp.id = b.keputusan_id)
                    when 'agenda' then (select 'Agenda ' || nm.urut || '/' || nm.tahun || ': ' || nm.pengirim || ', '
@@ -330,7 +331,9 @@ public class KueriKegiatan {
                                 else 'tidak_berlaku' end
                     from keputusan k where k.id = ?""").params(t, b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
-            case "nomor" -> db.sql("select teks || ' ' || perihal, status from nomor where id = ?").param(b.id())
+            case "nomor" -> db.sql("""
+                    select teks || case when perihal_tertutup then '' else ' ' || perihal end, status
+                    from nomor where id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "dokumen" -> db.sql("""
                     select d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul,

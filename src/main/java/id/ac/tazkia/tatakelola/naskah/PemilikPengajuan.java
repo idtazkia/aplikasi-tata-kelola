@@ -1,14 +1,15 @@
 package id.ac.tazkia.tatakelola.naskah;
 
 /**
- * A module whose documents are signed through Tawqi (Module 5 design A5): decrees and activity
- * documents. {@link LayananPengajuan} reads Tawqi's outcome and hands it to the owner of the
+ * A module whose documents are signed through Tawqi (Module 5 design A5): decrees, activity
+ * documents, and documents other applications request. {@link LayananPengajuan} reads Tawqi's outcome and hands it to the owner of the
  * submission, which updates its own records in its own transaction and closes the round with
  * {@link LayananPengajuan#selesai}.
  */
 public interface PemilikPengajuan {
 
-    /** The owner's kind, as in {@link LayananPengajuan.Pengajuan#pemilik()}: {@code keputusan} or {@code naskah}. */
+    /** The owner's kind, as in {@link LayananPengajuan.Pengajuan#pemilik()}: {@code keputusan}, {@code naskah} or
+     * {@code permintaan}. */
     String pemilik();
 
     /** Tawqi reports {@code SIGNED}; {@code pdf} is the signed file. */

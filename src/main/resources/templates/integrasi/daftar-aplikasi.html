@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Aplikasi lain</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Aplikasi lain</h1>
+    <p class="keterangan">Aplikasi kampus yang meminta penerbitan naskah atau membaca data organisasi lewat API (petunjuk: docs/api/integrasi.md).</p>
+    <p th:if="${daftar.isEmpty()}">Belum ada aplikasi terdaftar.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Aplikasi">
+        <thead><tr><th>Nama</th><th>Kode</th><th>Penanggung jawab</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${daftar}">
+            <td><a th:href="@{/akses/aplikasi/{id}(id=${a.id()})}" th:text="${a.nama()}"></a></td>
+            <td th:text="${a.kode()}"></td>
+            <td th:text="${a.penanggungJawab()}"></td>
+            <td th:text="${a.dinonaktifkanPada() == null} ? 'Aktif' : |Dinonaktifkan ${@tgl.waktu(a.dinonaktifkanPada())}|"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Daftarkan aplikasi</h2>
+    <form method="post" th:action="@{/akses/aplikasi}">
+        <label for="nama">Nama aplikasi</label>
+        <input id="nama" type="text" name="nama" th:value="${form.nama()}">
+        <label for="kode">Kode aplikasi (huruf kecil, tidak dapat diubah)</label>
+        <input id="kode" type="text" name="kode" maxlength="16" th:value="${form.kode()}">
+        <label for="penanggungJawab">Penanggung jawab</label>
+        <select id="penanggungJawab" name="penanggungJawab">
+            <option value="">—</option>
+            <option th:each="o : ${pegawai}" th:value="${o.id()}" th:text="${o.nama()}" th:selected="${o.id() == form.penanggungJawab()}"></option>
+        </select>
+        <label for="urlCallback" th:text="|Alamat callback (${skema}://)|"></label>
+        <input id="urlCallback" type="text" name="urlCallback" th:value="${form.urlCallback()}">
+        <label class="centang"><input type="checkbox" name="bacaOrganisasi" value="true" th:checked="${form.bacaOrganisasi() == true}"> Boleh membaca unit, jabatan, dan program studi</label>
+        <div class="aksi"><button type="submit" class="tombol">Daftarkan</button></div>
+    </form>
+</div>
+</body>
+</html>

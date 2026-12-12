@@ -9,7 +9,8 @@ import org.springframework.stereotype.Component;
 /**
  * Accounts that act for another application, with no person behind them (Module 4 design
  * section 2): Tawqi's webhook and the poll write as {@code sistem:tawqi}, the daily checks of
- * activities as {@code sistem:penjadwal}. Created on first use.
+ * activities as {@code sistem:penjadwal}, another application as {@code sistem:app:<code>}. Created on
+ * first use.
  * Google subjects never start with "sistem:", so the account cannot sign in.
  */
 @Component
@@ -30,6 +31,11 @@ public class AkunSistem {
     /** The scheduler's daily checks (Module 5 design section 5). */
     public UUID penjadwal() {
         return akun("penjadwal");
+    }
+
+    /** The account another application acts through (Module 11 design section 1). */
+    public UUID aplikasi(String kode) {
+        return akun("app:" + kode);
     }
 
     private UUID akun(String nama) {

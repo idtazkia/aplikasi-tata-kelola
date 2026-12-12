@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -13,7 +15,7 @@ import org.springframework.stereotype.Component;
 public class KueriRegister {
 
     public record Baris(UUID id, String teks, LocalDate tanggal, String perihal, String status, String penandatangan,
-                        String penandatanganSebagai, String asal) {
+                        String penandatanganSebagai, String asal, boolean terbaca) {
     }
 
     public record Arsip(UUID id, String teks, LocalDate tanggal, String perihal, String sumber, String masalah,
@@ -48,16 +50,28 @@ public class KueriRegister {
         this.pengaturan = pengaturan;
     }
 
+    /**
+     * Numbers as one viewer may read them (Module 11 design section 3): the subject of a closed
+     * number is null unless the viewer is the administrator or its signer. The viewer's two
+     * parameters come first ({@link #pembaca}).
+     */
     private static final String BARIS = """
-        select n.id, n.teks, n.tanggal, n.perihal, n.status, o.nama as penandatangan, n.penandatangan_sebagai, n.asal
+        select n.id, n.teks, n.tanggal, case when b.terbaca then n.perihal end as perihal, n.status,
+               o.nama as penandatangan, n.penandatangan_sebagai, n.asal, b.terbaca
         from nomor n join register r on r.id = n.register_id left join orang o on o.id = n.penandatangan_orang_id
+        cross join lateral (select not n.perihal_tertutup or ?::boolean
+                                or coalesce(n.penandatangan_orang_id = ?::uuid, false) as terbaca) b
         """;
 
-    public List<Baris> cari(Filter f) {
+    private static List<Object> pembaca(Pengguna p) {
+        return new ArrayList<>(java.util.Arrays.asList(p.boleh(Peran.ADMIN_ORGANISASI), p.orangId()));
+    }
+
+    public List<Baris> cari(Filter f, Pengguna pengguna) {
         StringBuilder sql = new StringBuilder(BARIS).append(" where true");
-        List<Object> p = new ArrayList<>();
+        List<Object> p = pembaca(pengguna);
         if (f.teks() != null && !f.teks().isBlank()) {
-            sql.append(" and (n.teks ilike ? or n.perihal ilike ?)");
+            sql.append(" and (n.teks ilike ? or (b.terbaca and n.perihal ilike ?))");
             p.add("%" + f.teks().strip() + "%");
             p.add("%" + f.teks().strip() + "%");
         }
@@ -95,14 +109,25 @@ public class KueriRegister {
             .params(pola, pola).query(Arsip.class).list();
     }
 
-    public List<Baris> dirujukOleh(UUID id) {
-        return db.sql(BARIS + " where n.merujuk_nomor_id = ? order by n.tanggal").param(id).query(Baris.class).list();
+    public List<Baris> dirujukOleh(UUID id, Pengguna pengguna) {
+        List<Object> p = pembaca(pengguna);
+        p.add(id);
+        return db.sql(BARIS + " where n.merujuk_nomor_id = ? order by n.tanggal").params(p).query(Baris.class).list();
+    }
+
+    /** The application that asked for a numbered document (INT-29), if one did. */
+    public java.util.Optional<String> aplikasiPengirim(UUID nomor) {
+        return db.sql("""
+                select a.nama from permintaan_naskah p join aplikasi a on a.id = p.aplikasi_id where p.nomor_id = ?""")
+            .param(nomor).query(String.class).optional();
     }
 
     /** Reserved numbers without a file past the configured number of days (REG-22). */
-    public List<Baris> cadanganTerlambat() {
+    public List<Baris> cadanganTerlambat(Pengguna pengguna) {
+        List<Object> p = pembaca(pengguna);
+        p.add(LocalDate.now(jam).minusDays(pengaturan.batasCadanganHari()));
         return db.sql(BARIS + " where n.status = 'dicadangkan' and n.tanggal < ? order by n.tanggal")
-            .param(LocalDate.now(jam).minusDays(pengaturan.batasCadanganHari())).query(Baris.class).list();
+            .params(p).query(Baris.class).list();
     }
 
     public int jumlahCadanganTerlambat() {

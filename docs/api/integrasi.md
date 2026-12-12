@@ -1,0 +1,143 @@
+# API for other applications
+
+How a campus application (an academic system, HRIS, admissions) has documents issued by this application and reads organization data. Field-level description: `GET /api/v1/integrasi/openapi.json` (source `src/main/resources/api/integrasi-openapi.json`). The API for AI agents acting as a person is a different one: `docs/api/kegiatan.md`.
+
+## Access
+
+The system administrator registers the application and hands over two secrets, each shown once:
+
+| Secret | Used for |
+|---|---|
+| Key, `ak_…` | Every request: `Authorization: Bearer ak_…`. It has an end date; two can be valid at once, so it is replaced without interruption |
+| Callback secret, `cb_…` | Checking that a callback came from here |
+
+Base path `/api/v1/integrasi`. Within `v1`, fields and endpoints are only added: ignore response fields you do not know.
+
+Dates are `YYYY-MM-DD`; moments are ISO 8601 with an offset. In a query string write moments with `Z`, or encode `+` as `%2B`. Errors are `{"aturan", "pesan"}`:
+
+| Status | Meaning |
+|---|---|
+| 400 | The body or a parameter does not parse; `pesan` names the field. An unknown field is an error |
+| 401 | Key missing, unknown, revoked or expired |
+| 404 | No such request, or it belongs to another application |
+| 422 | Refused by the rule in `aturan`. Repeating the same request gives the same answer |
+| 5xx, or no answer | Unknown outcome: send the same request again, with the same `referensi` |
+
+## Requesting a document
+
+```http
+POST /api/v1/integrasi/naskah
+```
+
+```json
+{
+  "referensi": "SKT-2027-0001",
+  "jenis": "S",
+  "subjenis": "keterangan",
+  "penerbit": "WK1",
+  "klas": "AK",
+  "bentuk": "keterangan",
+  "judul": "Surat Keterangan Aktif Kuliah",
+  "perihal": "Keterangan aktif kuliah Putri Contoh",
+  "tempat": "Kota Contoh",
+  "blok": [
+    {"tipe": "paragraf", "teks": "Yang bertanda tangan di bawah ini menerangkan bahwa:"},
+    {"tipe": "rincian", "baris": [{"label": "Nama", "nilai": "Putri Contoh"}]},
+    {"tipe": "paragraf", "teks": "adalah mahasiswa aktif."}
+  ],
+  "tembusan": [],
+  "lampiran": [],
+  "dimintaOleh": "petugas@contoh.invalid",
+  "tertutup": true
+}
+```
+
+The answer is `201` with the request's `id` and status `diterima`. Number, date, signer and signature come later; store the `id`. Do not send a letterhead, number, date, or signer's name.
+
+| Field | Rule |
+|---|---|
+| `referensi` | Your own identifier of this document, at most 100 characters. The same reference with the same content answers `200` with the first request; with other content it is refused (`referensi_isi_beda`) |
+| `jenis`, `penerbit`, `klas`, `subjenis` | Codes from `GET /kode`. `izin` in that answer lists the combinations your application may send. `subjenis` only for `S`, where it is required |
+| `bentuk` | `keterangan` (needs `judul`), `surat` and `memo` (need `kepada`), `keputusan` (only and always for `SK`) |
+| `blok` | The text, at least one block; absent for `keputusan` |
+| `tembusan`, `lampiran` | Required; an empty list when there are none. An attachment has `judul` and `blok` |
+| `dimintaOleh` | Email of the person who asked; kept in the audit trail |
+| `tertutup` | `true` when the subject names a student or is otherwise not for every employee |
+| `menggantikan` | Optional: `id` of your earlier request this one replaces, which was rejected, withdrawn or revoked |
+
+A field the shape does not use is refused, so a mistake does not go unnoticed.
+
+### Blocks
+
+| `tipe` | Fields | Prints |
+|---|---|---|
+| `paragraf` | `teks` | A paragraph; `\n` starts a new line |
+| `rincian` | `baris: [{label, nilai}]` | Particulars, aligned at the colon |
+| `daftar` | `penomoran`: `angka`, `huruf`, `tanpa`; `butir: []` | Points |
+| `berlabel` | `label`, `penomoran`, `butir` | A label with points beside it, as in the basis of an assignment |
+| `tengah` | `teks`, `tebal` | A centred line |
+| `tabel` | `kolom: [{judul, lebar, rata}]`, `baris: [[]]` | A bordered table. `lebar` is a share from 1 to 100; `rata` is `kiri`, `tengah` or `kanan`; every row has as many cells as there are columns |
+
+Text is printed as written; there is no markup.
+
+### Decrees
+
+`jenis: "SK"`, `bentuk: "keputusan"`, `perihal` is what the decree is about, and instead of `blok`:
+
+```json
+"keputusan": {
+  "menimbang": ["bahwa …"],
+  "mengingat": ["Statuta …"],
+  "memperhatikan": [],
+  "diktum": ["Menetapkan …"],
+  "tanggalBerlaku": "2027-08-01"
+}
+```
+
+A decree arrives as a draft. The administrator here completes and submits it, or refuses it with a reason. `tertutup` must be `false`: a decree's readers are set on the decree.
+
+## Status
+
+| `status` | Meaning |
+|---|---|
+| `diterima` | Not issued yet. `tertundaKarena` says what it waits for, such as a position nobody holds; nothing to do on your side |
+| `diperiksa` | A decree being checked here |
+| `menunggu_tanda_tangan` | Numbered and sent to the signer |
+| `ditandatangani` | Signed; fetch the PDF from `/naskah/{id}/berkas` |
+| `ditolak` | Rejected, `alasan` says why. Send a corrected document as a new request with `menggantikan` |
+| `ditarik` | Withdrawn |
+| `dicabut` | Signed and later revoked |
+
+`POST /naskah/{id}/tarik` withdraws a document the signer has not received; after that it is refused (`naskah_menunggu_tidak_ditarik`). `POST /naskah/{id}/cabut` revokes a signed document; a decree is revoked by another decree. Both take `{"alasan": "…"}`.
+
+## Callbacks
+
+Each outcome is posted to the registered address:
+
+```json
+{"id": "…", "peristiwa": "naskah.ditandatangani", "waktu": "…", "naskah": { … as GET /naskah/{id} … }}
+```
+
+Events: `naskah.ditandatangani`, `naskah.ditolak`, `naskah.dicabut`, and, for applications that may read organization data, `organisasi.berubah` with `berlaku` (date from which it holds) and `jenis` (kinds of change). Withdrawing is your own action and sends no event.
+
+On receipt:
+
+1. Take the raw body, before parsing. Compute HMAC-SHA256 with the callback secret over `X-TataKelola-Timestamp`, a full stop, and the raw body. Compare its hex form with `X-TataKelola-Signature` after `sha256=`, in constant time. Refuse when it differs, or when the timestamp is more than five minutes away.
+2. Skip an event whose `id` (also `X-TataKelola-Delivery`) was handled before.
+3. Answer 2xx at once, and do slow work afterwards. Anything else, a redirect included, counts as a failure and is sent again at growing intervals.
+
+Events may arrive out of order. Use the status in `naskah`, and when in doubt read `GET /naskah/{id}`.
+
+### Catching up
+
+After an outage, read what changed:
+
+```http
+GET /api/v1/integrasi/naskah?sejak=2027-01-11T00:00:00Z&batas=100
+```
+
+Follow `berikut` as `kursor`, with the same `sejak`, until it is null. Start `sejak` a few minutes before the last moment you have read: a change being written during your last call may carry an earlier time.
+
+## Organization data
+
+With permission to read it: `GET /unit`, `GET /jabatan` and `GET /prodi`, each with a required `tanggal`. `jabatan` lists who exercises each position on that date (`definitif`, `plt`, `plh`) with name, title and institutional email. Keep the `id` of a unit or position, not its code: codes and names change.

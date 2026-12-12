@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tools.jackson.core.JacksonException;
 
@@ -69,11 +71,11 @@ class RegisterController {
                 @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         boolean dicari = cari != null;
         model.addAttribute("dicari", dicari);
-        model.addAttribute("hasil", dicari ? kueri.cari(filter) : java.util.List.of());
+        model.addAttribute("hasil", dicari ? kueri.cari(filter, pengguna) : java.util.List.of());
         model.addAttribute("arsip", dicari ? kueri.cariArsip(filter.teks()) : java.util.List.of());
         model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
         if (pengguna.boleh(Peran.ADMIN_ORGANISASI)) {
-            model.addAttribute("terlambat", kueri.cadanganTerlambat());
+            model.addAttribute("terlambat", kueri.cadanganTerlambat(pengguna));
         }
         pilihan(model);
         return "register/cari";
@@ -93,7 +95,7 @@ class RegisterController {
         try {
             LayananRegister.Permintaan p = new LayananRegister.Permintaan(kosong(form.jenis()), kosong(form.penerbit()),
                 kosong(form.klas()), kosong(form.subjenis()), form.tanggal(), form.perihal(), form.rujukanDokumen(),
-                nomorDariTeks(form.merujuk()));
+                nomorDariTeks(form.merujuk()), false);
             if (aksi.equals("pratinjau")) {
                 model.addAttribute("pratinjau", layanan.pratinjau(p));
             } else {
@@ -112,8 +114,10 @@ class RegisterController {
     String nomor(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         Nomor n = layanan.nomor(id);
         model.addAttribute("n", n);
+        model.addAttribute("terbaca", n.terbacaOleh(pengguna));
+        model.addAttribute("aplikasi", kueri.aplikasiPengirim(id).orElse(null));
         model.addAttribute("merujuk", n.merujukNomorId() == null ? null : layanan.nomor(n.merujukNomorId()));
-        model.addAttribute("dirujukOleh", kueri.dirujukOleh(id));
+        model.addAttribute("dirujukOleh", kueri.dirujukOleh(id, pengguna));
         model.addAttribute("koreksi", kueri.koreksi(id));
         model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
         pilihan(model);
@@ -121,8 +125,12 @@ class RegisterController {
     }
 
     @GetMapping("/nomor/{id}/berkas")
-    ResponseEntity<byte[]> unduh(@PathVariable UUID id) {
+    ResponseEntity<byte[]> unduh(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
         Nomor n = layanan.nomor(id);
+        if (!n.terbacaOleh(pengguna)) {
+            // As for a decree the user may not read: 404, so nothing more is disclosed.
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(n.berkasNama()).build().toString())

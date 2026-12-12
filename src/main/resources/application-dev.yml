@@ -50,6 +50,8 @@ tatakelola:
       berita_acara: BA_TATA_KELOLA
       notulen: NOTULEN_TATA_KELOLA
       kalender_akademik: KALENDER_TATA_KELOLA
+      surat: SURAT_TATA_KELOLA
+      memo: MEMO_TATA_KELOLA
     periksa-setelah: 30m
     jadwal-periksa: "0 */10 * * * *"
     jadwal-pemegang: "0 5 * * * *"
@@ -75,3 +77,11 @@ tatakelola:
     hari-rtl: 14
     hari-pemberitahuan: 7
     jadwal-periksa: "0 30 7 * * *"
+  integrasi:
+    kunci-induk: kunci-induk-pengembangan-32-karakter-lebih
+    skema-callback: http
+    kunci-maks-hari: 366
+    jadwal-proses: "*/10 * * * * *"
+    jeda-coba: 5m
+    jeda-kirim: [1m, 5m, 30m, 2h, 12h, 24h]
+    batas-waktu: 10s

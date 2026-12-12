@@ -79,9 +79,13 @@ public class KeadaanBukti {
             case "naskah" -> jadi(s, s.keadaan(), s.keadaan().equals("ditandatangani"), berkas("""
                 select 'naskah-' || id || '.pdf', berkas_sha256, 'application/pdf' from naskah_kegiatan
                 where id = ? and berkas_sha256 is not null""", b.id()));
-            case "nomor" -> jadi(s, s.keadaan(), s.keadaan().equals("ditetapkan"), berkas("""
-                select 'nomor-' || id || '.pdf', berkas_sha256, 'application/pdf' from nomor
-                where id = ? and berkas_sha256 is not null""", b.id()));
+            case "nomor" -> {
+                // A closed document (Module 11) has no file here, so it never enters a package.
+                List<Berkas> f = berkas("""
+                    select 'nomor-' || id || '.pdf', berkas_sha256, 'application/pdf' from nomor
+                    where id = ? and berkas_sha256 is not null and not perihal_tertutup""", b.id());
+                yield jadi(s, s.keadaan(), s.keadaan().equals("ditetapkan") && !f.isEmpty(), f);
+            }
             case "dokumen" -> {
                 List<Berkas> f = berkas("""
                     select 'dokumen-' || r.dokumen_id || '.pdf', n.berkas_sha256, 'application/pdf'
@@ -130,7 +134,7 @@ public class KeadaanBukti {
                        when 'nomor' then 'nomor-' || b.nomor_id || '.pdf'
                        when 'naskah' then 'naskah-' || b.naskah_id || '.pdf' end,
                    coalesce(b.berkas_sha256, k.berkas_sha256, n.berkas_sha256, nk.berkas_sha256), coalesce(b.media, 'application/pdf')
-            from bukti b left join keputusan k on k.id = b.keputusan_id left join nomor n on n.id = b.nomor_id
+            from bukti b left join keputusan k on k.id = b.keputusan_id left join nomor n on n.id = b.nomor_id and not n.perihal_tertutup
             left join naskah_kegiatan nk on nk.id = b.naskah_id
             where b.id = (select id from rantai limit 1)
               and coalesce(b.berkas_sha256, k.berkas_sha256, n.berkas_sha256, nk.berkas_sha256) is not null""", bukti);

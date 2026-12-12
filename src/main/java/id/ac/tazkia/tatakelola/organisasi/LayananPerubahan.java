@@ -62,9 +62,12 @@ public class LayananPerubahan {
     private final JsonMapper json;
     private final Clock jam;
     private final Jejak jejak;
+    private final List<PengamatOrganisasi> pengamat;
 
     LayananPerubahan(JdbcClient db, PenerapanItem penerapan, AturanOrganisasi aturan, KueriOrganisasi kueri,
-                     PlatformTransactionManager tm, JsonMapper json, Clock jam, Jejak jejak) {
+                     PlatformTransactionManager tm, JsonMapper json, Clock jam, Jejak jejak,
+                     List<PengamatOrganisasi> pengamat) {
+        this.pengamat = pengamat;
         this.jejak = jejak;
         this.db = db;
         this.penerapan = penerapan;
@@ -254,6 +257,8 @@ public class LayananPerubahan {
             .params(OffsetDateTime.now(jam), p.id()).update();
         jejak.catat("berlakukan", Peran.ADMIN_ORGANISASI, "perubahan", p.id(),
             "Memberlakukan " + p.judul() + " (rute " + p.rute() + ")");
+        List<String> jenis = item.stream().map(LayananPersetujuan::jenis).distinct().toList();
+        pengamat.forEach(x -> x.berubah(jenis, p.tanggalBerlaku()));
     }
 
     /**

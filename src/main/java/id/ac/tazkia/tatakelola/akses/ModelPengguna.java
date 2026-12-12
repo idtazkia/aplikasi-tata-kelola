@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.akses;
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.integrasi.KueriPermintaan;
 import id.ac.tazkia.tatakelola.keputusan.KueriKeputusan;
 import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import id.ac.tazkia.tatakelola.register.KueriRegister;
@@ -23,9 +24,11 @@ class ModelPengguna {
     private final Pemberitahuan pemberitahuan;
     private final KueriRegister register;
     private final KueriKeputusan keputusan;
+    private final KueriPermintaan permintaan;
 
     ModelPengguna(LayananPersetujuan persetujuan, Pemberitahuan pemberitahuan, KueriRegister register,
-                  KueriKeputusan keputusan) {
+                  KueriKeputusan keputusan, KueriPermintaan permintaan) {
+        this.permintaan = permintaan;
         this.persetujuan = persetujuan;
         this.pemberitahuan = pemberitahuan;
         this.register = register;
@@ -37,6 +40,13 @@ class ModelPengguna {
     Integer jumlahPeringatanKeputusan(HttpServletRequest req) {
         Pengguna p = (Pengguna) req.getAttribute(Pengguna.ATRIBUT);
         return p == null || !p.boleh(Peran.ADMIN_ORGANISASI) ? 0 : keputusan.peringatan().size();
+    }
+
+    /** Requests of other applications that wait for someone here, and events that failed (Module 11). */
+    @ModelAttribute("jumlahPermintaan")
+    Integer jumlahPermintaan(HttpServletRequest req) {
+        Pengguna p = (Pengguna) req.getAttribute(Pengguna.ATRIBUT);
+        return p == null || !p.boleh(Peran.ADMIN_ORGANISASI) ? 0 : permintaan.jumlahPerluTindakan();
     }
 
     /** Reserved numbers past their limit without a file (REG-22), for the administrator only. */
@@ -73,7 +83,9 @@ class ModelPengguna {
         Map.entry("/impor", "impor"),
         Map.entry("/jenis-unit", "jenis-unit"),
         Map.entry("/akses/jejak", "jejak"),
+        Map.entry("/akses/aplikasi", "aplikasi"),
         Map.entry("/akses", "akses"),
+        Map.entry("/permintaan", "permintaan"),
         Map.entry("/persetujuan", "tugas"),
         Map.entry("/pemberitahuan", "pemberitahuan"),
         Map.entry("/register/dokumen", "dokumen"),

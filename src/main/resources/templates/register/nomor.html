@@ -10,10 +10,11 @@
     <dl class="data">
         <dt>Status</dt><dd><span class="status" th:classappend="${n.status()}" th:text="${@label.statusNomor(n.status())}"></span></dd>
         <dt>Tanggal</dt><dd th:text="${@tgl.hari(n.tanggal())}"></dd>
-        <dt>Perihal</dt><dd th:text="${n.perihal()}"></dd>
+        <dt>Perihal</dt><dd th:text="${terbaca} ? ${n.perihal()} : 'Tertutup'"></dd>
         <th:block th:if="${n.subjenis()}"><dt>Subjenis</dt><dd th:text="${n.subjenis()}"></dd></th:block>
         <dt>Penandatangan</dt>
         <dd th:text="${n.penandatangan() != null} ? |${n.penandatangan()}, ${n.penandatanganSebagai()}| : 'Tidak diketahui'"></dd>
+        <th:block th:if="${aplikasi}"><dt>Aplikasi pengirim</dt><dd th:text="${aplikasi}"></dd></th:block>
         <dt>Asal</dt><dd th:text="${@label.asalNomor(n.asal())}"></dd>
         <th:block th:if="${n.rujukanDokumen()}"><dt>Dokumen</dt><dd th:text="${n.rujukanDokumen()}"></dd></th:block>
         <th:block th:if="${merujuk}"><dt>Merujuk</dt>
@@ -21,8 +22,8 @@
         <th:block th:unless="${dirujukOleh.isEmpty()}"><dt>Dirujuk oleh</dt>
             <dd><span th:each="d, s : ${dirujukOleh}"><a th:href="@{/register/nomor/{id}(id=${d.id()})}" th:text="${d.teks()}"></a><span th:unless="${s.last}">, </span></span></dd></th:block>
         <th:block th:if="${n.alasanSisipan()}"><dt>Alasan sisipan</dt><dd th:text="${n.alasanSisipan()}"></dd></th:block>
-        <th:block th:if="${n.alasanBatal()}"><dt>Alasan batal</dt><dd th:text="${n.alasanBatal()}"></dd></th:block>
-        <th:block th:if="${n.berkasSha256()}"><dt>Berkas</dt>
+        <th:block th:if="${terbaca and n.alasanBatal() != null}"><dt>Alasan batal</dt><dd th:text="${n.alasanBatal()}"></dd></th:block>
+        <th:block th:if="${terbaca and n.berkasSha256() != null}"><dt>Berkas</dt>
             <dd><a th:href="@{/register/nomor/{id}/berkas(id=${n.id()})}" th:text="${n.berkasNama()}"></a>,
                 <span th:text="${@tgl.waktu(n.berkasPada())}"></span></dd></th:block>
     </dl>

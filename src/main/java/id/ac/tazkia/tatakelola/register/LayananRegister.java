@@ -29,9 +29,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class LayananRegister {
 
-    /** A number for a document being set (REG-12). {@code subjenis} only for letters (S). */
+    /**
+     * A number for a document being set (REG-12). {@code subjenis} only for letters (S).
+     * {@code tertutup}: the subject and the file are for the administrator and the signer (Module 11
+     * design section 3).
+     */
     public record Permintaan(String jenis, String penerbit, String klas, String subjenis, LocalDate tanggal,
-                             String perihal, String rujukanDokumen, UUID merujukNomorId) {
+                             String perihal, String rujukanDokumen, UUID merujukNomorId, boolean tertutup) {
     }
 
     /** An inserted number after an ordinary one (REG-14). */
@@ -74,7 +78,8 @@ public class LayananRegister {
         return jalankan(() -> {
             UUID id = alokasiDalam(p);
             Nomor n = nomor(id);
-            jejak.catat("alokasi_nomor", Peran.ADMIN_ORGANISASI, "nomor", id, n.teks() + " — " + n.perihal());
+            jejak.catat("alokasi_nomor", Peran.ADMIN_ORGANISASI, "nomor", id,
+                n.teks() + (n.perihalTertutup() ? "" : " — " + n.perihal()));
             return id;
         });
     }
@@ -113,7 +118,7 @@ public class LayananRegister {
             .orElseThrow(() -> new PerubahanDitolak("penerbit_tanpa_pelaksana",
                 "Tidak ada yang menjalankan jabatan penerbit %s pada %s.".formatted(r.penerbit(), p.tanggal())));
         return sisipkanBaris(r, urut, null, p.klas(), p.subjenis(), p.tanggal(), p.perihal(), ttd, "dicadangkan",
-            p.rujukanDokumen(), p.merujukNomorId(), "dialokasikan", null);
+            p.rujukanDokumen(), p.merujukNomorId(), "dialokasikan", null, p.tertutup());
     }
 
     public UUID sisipkan(Sisipan s) {
@@ -145,7 +150,7 @@ public class LayananRegister {
                 .orElseThrow(() -> new PerubahanDitolak("penerbit_tanpa_pelaksana",
                     "Tidak ada yang menjalankan jabatan penerbit %s pada %s.".formatted(r.penerbit(), s.tanggal())));
             UUID id = sisipkanBaris(r, setelah.urut(), huruf, s.klas(), s.subjenis(), s.tanggal(), s.perihal(), ttd,
-                "dicadangkan", s.rujukanDokumen(), null, "dialokasikan", s.alasan());
+                "dicadangkan", s.rujukanDokumen(), null, "dialokasikan", s.alasan(), false);
             Nomor n = nomor(id);
             jejak.catat("alokasi_nomor", Peran.ADMIN_ORGANISASI, "nomor", id,
                 n.teks() + " — " + n.perihal() + ". Sisipan: " + s.alasan());
@@ -235,6 +240,20 @@ public class LayananRegister {
     // --- rules shared by allocation, insertion and recording
 
     public void periksaKode(String jenis, String penerbit, String klas, String subjenis, LocalDate tanggal) {
+        periksaPenerbit(jenis, penerbit, klas, tanggal);
+        if (subjenis != null && !jenis.equals("S")) {
+            throw new PerubahanDitolak("subjenis_hanya_surat", "Subjenis hanya untuk surat dinas (S).");
+        }
+        if (jenis.equals("S")) {
+            if (subjenis == null) {
+                throw new PerubahanDitolak("subjenis_wajib", "Pilih subjenis surat dinas.");
+            }
+            berlaku("subjenis_surat", subjenis, tanggal, "Subjenis surat");
+        }
+    }
+
+    /** Whether the issuer may issue the type, and the classification holds, on a date. */
+    public void periksaPenerbit(String jenis, String penerbit, String klas, LocalDate tanggal) {
         if (tanggal == null) {
             throw new PerubahanDitolak("tanggal_wajib", "Isi tanggal naskah.");
         }
@@ -251,15 +270,6 @@ public class LayananRegister {
         }
         if (klas != null) {
             periksaKlas(klas, tanggal);
-        }
-        if (subjenis != null && !jenis.equals("S")) {
-            throw new PerubahanDitolak("subjenis_hanya_surat", "Subjenis hanya untuk surat dinas (S).");
-        }
-        if (jenis.equals("S")) {
-            if (subjenis == null) {
-                throw new PerubahanDitolak("subjenis_wajib", "Pilih subjenis surat dinas.");
-            }
-            berlaku("subjenis_surat", subjenis, tanggal, "Subjenis surat");
         }
     }
 
@@ -354,17 +364,17 @@ public class LayananRegister {
 
     UUID sisipkanBaris(Register r, int urut, String sisipan, String klas, String subjenis, LocalDate tanggal,
                                String perihal, Penandatangan ttd, String status, String rujukan, UUID merujuk,
-                               String asal, String alasanSisipan) {
+                               String asal, String alasanSisipan, boolean tertutup) {
         UUID id = Uuid7.baru();
         String teks = FormatNomor.susun(r.format(), urut, sisipan, r.jenis(), r.penerbit(), klas, tanggal);
         db.sql("""
                 insert into nomor (id, register_id, urut, sisipan, klas, subjenis, tanggal, perihal, teks,
                                    penandatangan_jabatan_id, penandatangan_orang_id, penandatangan_sebagai, status,
-                                   rujukan_dokumen, merujuk_nomor_id, asal, alasan_sisipan)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+                                   rujukan_dokumen, merujuk_nomor_id, asal, alasan_sisipan, perihal_tertutup)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
             .params(id, r.id(), urut, sisipan, klas, subjenis, tanggal, perihal.strip(), teks,
                 ttd == null ? null : ttd.jabatanId(), ttd == null ? null : ttd.orangId(),
-                ttd == null ? null : ttd.sebagai(), status, blankNull(rujukan), merujuk, asal, alasanSisipan)
+                ttd == null ? null : ttd.sebagai(), status, blankNull(rujukan), merujuk, asal, alasanSisipan, tertutup)
             .update();
         return id;
     }

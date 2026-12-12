@@ -30,7 +30,9 @@ public class PenyusunNaskah {
 
     /** The templates in resources/naskah: a decree and the internal documents of activities. */
     public static final List<String> TEMPLAT = List.of("keputusan", "undangan", "surat_tugas", "berita_acara", "notulen",
-        "kalender_akademik");
+        "kalender_akademik", "permintaan", "lampiran");
+    /** Imported by templates, not rendered itself. */
+    private static final String PUSTAKA = "blok";
     private static final long BATAS_DETIK = 60;
 
     private final Path kop;
@@ -45,7 +47,7 @@ public class PenyusunNaskah {
         if (!Files.isRegularFile(kop.resolve("kop.typ"))) {
             throw new IllegalStateException("tatakelola.naskah.kop: tidak ada kop.typ di " + kop.toAbsolutePath());
         }
-        for (String t : TEMPLAT) {
+        for (String t : Stream.concat(TEMPLAT.stream(), Stream.of(PUSTAKA)).toList()) {
             try (InputStream in = getClass().getResourceAsStream("/naskah/" + t + ".typ")) {
                 if (in == null) {
                     throw new IllegalStateException("templat /naskah/" + t + ".typ tidak ada");
@@ -66,6 +68,19 @@ public class PenyusunNaskah {
      * mark. The template reports one box per signer as metadata {@code <ttd>}, in signer order.
      */
     public Hasil susun(String jenis, Map<String, Object> data, boolean draf) {
+        Hasil h = kompilasi(jenis, data, draf);
+        if (h.kotak().isEmpty()) {
+            throw new IllegalStateException("templat " + jenis + " tidak memuat kotak tanda tangan");
+        }
+        return h;
+    }
+
+    /** A document nobody signs by itself: the attachment of a decree. */
+    public byte[] susunTanpaTanda(String jenis, Map<String, Object> data) {
+        return kompilasi(jenis, data, false).pdf();
+    }
+
+    private Hasil kompilasi(String jenis, Map<String, Object> data, boolean draf) {
         byte[] isiTemplat = templat.get(jenis);
         if (isiTemplat == null) {
             throw new IllegalArgumentException("templat naskah tidak dikenal: " + jenis);
@@ -75,6 +90,7 @@ public class PenyusunNaskah {
         try {
             dir = Files.createTempDirectory("naskah-");
             Files.write(dir.resolve(berkasTemplat), isiTemplat);
+            Files.write(dir.resolve(PUSTAKA + ".typ"), templat.get(PUSTAKA));
             salin(kop, dir.resolve("kop"));
             Files.writeString(dir.resolve("data.json"), json.writeValueAsString(data), StandardCharsets.UTF_8);
             List<String> masukan = List.of("--root", dir.toString(), "--input", "data=data.json",
@@ -94,9 +110,6 @@ public class PenyusunNaskah {
                 double y = k.get("tinggi-halaman").asDouble() - k.get("y").asDouble() - tinggi;
                 kotak.add(new KlienTawqi.Kotak(k.get("page").asInt(), bulat(k.get("x").asDouble()), bulat(y),
                     k.get("lebar").asDouble(), tinggi));
-            }
-            if (kotak.isEmpty()) {
-                throw new IllegalStateException("templat " + jenis + " tidak memuat kotak tanda tangan");
             }
             return new Hasil(Files.readAllBytes(dir.resolve("naskah.pdf")), List.copyOf(kotak));
         } catch (IOException e) {

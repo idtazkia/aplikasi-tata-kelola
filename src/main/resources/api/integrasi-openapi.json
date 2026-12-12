@@ -1,0 +1,1574 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Tata Kelola: API untuk aplikasi lain",
+  "version": "1",
+  "description": "Petunjuk pemakaian: docs/api/integrasi.md",
+  "license": {
+   "name": "AGPL-3.0"
+  }
+ },
+ "servers": [
+  {
+   "url": "/api/v1/integrasi"
+  }
+ ],
+ "security": [
+  {
+   "kunciAplikasi": []
+  }
+ ],
+ "paths": {
+  "/naskah": {
+   "post": {
+    "operationId": "mintaNaskah",
+    "summary": "Meminta penerbitan naskah",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Permintaan"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Diterima",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Naskah"
+        }
+       }
+      }
+     },
+     "200": {
+      "description": "Permintaan yang sama sudah diterima sebelumnya",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Naskah"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "operationId": "daftarBerubah",
+    "summary": "Permintaan yang berubah sejak suatu saat, terlama lebih dahulu",
+    "parameters": [
+     {
+      "name": "sejak",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "description": "Batas awal, termasuk saat itu"
+     },
+     {
+      "name": "batas",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200
+      },
+      "description": "Jumlah per halaman"
+     },
+     {
+      "name": "kursor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Nilai `berikut` halaman sebelumnya"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Satu halaman",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "naskah": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Naskah"
+           }
+          },
+          "berikut": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "naskah",
+          "berikut"
+         ]
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/naskah/{id}": {
+   "get": {
+    "operationId": "naskah",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Keadaan sekarang",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Naskah"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/naskah/{id}/berkas": {
+   "get": {
+    "operationId": "berkasNaskah",
+    "summary": "PDF bertanda tangan",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "PDF",
+      "content": {
+       "application/pdf": {}
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/naskah/{id}/tarik": {
+   "post": {
+    "operationId": "tarikNaskah",
+    "summary": "Menarik naskah yang belum diterima Tawqi",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "alasan": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "alasan"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Ditarik",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Naskah"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/naskah/{id}/cabut": {
+   "post": {
+    "operationId": "cabutNaskah",
+    "summary": "Mencabut naskah bertanda tangan, kecuali keputusan",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "alasan": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "alasan"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Dicabut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Naskah"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/kode": {
+   "get": {
+    "operationId": "kode",
+    "summary": "Kode yang berlaku hari ini dan izin aplikasi ini",
+    "responses": {
+     "200": {
+      "description": "Daftar kode",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "jenis": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Kode"
+           }
+          },
+          "penerbit": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Kode"
+           }
+          },
+          "klasifikasi": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Kode"
+           }
+          },
+          "subjenis": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Kode"
+           }
+          },
+          "izin": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "format": "uuid"
+             },
+             "jenis": {
+              "type": "string"
+             },
+             "penerbit": {
+              "type": "string"
+             },
+             "klas": {
+              "type": "string"
+             }
+            },
+            "required": [
+             "id",
+             "jenis",
+             "penerbit",
+             "klas"
+            ]
+           }
+          }
+         },
+         "required": [
+          "jenis",
+          "penerbit",
+          "klasifikasi",
+          "subjenis",
+          "izin"
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/unit": {
+   "get": {
+    "operationId": "unit",
+    "parameters": [
+     {
+      "name": "tanggal",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Keadaan pada tanggal ini"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Unit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid"
+           },
+           "indukId": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "format": "uuid"
+           },
+           "jenis": {
+            "type": "string"
+           },
+           "kode": {
+            "type": "string"
+           },
+           "nama": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "id",
+           "indukId",
+           "jenis",
+           "kode",
+           "nama"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/jabatan": {
+   "get": {
+    "operationId": "jabatan",
+    "parameters": [
+     {
+      "name": "tanggal",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Keadaan pada tanggal ini"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Jabatan dan yang menjalankannya",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid"
+           },
+           "kode": {
+            "type": "string"
+           },
+           "nama": {
+            "type": "string"
+           },
+           "unitId": {
+            "type": "string",
+            "format": "uuid"
+           },
+           "pelaksana": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "nama": {
+               "type": "string"
+              },
+              "email": {
+               "type": "string"
+              },
+              "status": {
+               "type": "string",
+               "enum": [
+                "definitif",
+                "plt",
+                "plh"
+               ]
+              },
+              "sebutan": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "nama",
+              "email",
+              "status",
+              "sebutan"
+             ]
+            }
+           }
+          },
+          "required": [
+           "id",
+           "kode",
+           "nama",
+           "unitId",
+           "pelaksana"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/prodi": {
+   "get": {
+    "operationId": "prodi",
+    "parameters": [
+     {
+      "name": "tanggal",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Keadaan pada tanggal ini"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Program studi",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string",
+            "format": "uuid"
+           },
+           "kodePddikti": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "nama": {
+            "type": "string"
+           },
+           "jenjang": {
+            "type": "string"
+           },
+           "gelar": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "tahap": {
+            "type": "string"
+           },
+           "unitId": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "format": "uuid"
+           },
+           "lembagaAkreditasi": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "peringkat": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "akreditasiSampai": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "format": "date"
+           }
+          },
+          "required": [
+           "id",
+           "kodePddikti",
+           "nama",
+           "jenjang",
+           "gelar",
+           "tahap",
+           "unitId",
+           "lembagaAkreditasi",
+           "peringkat",
+           "akreditasiSampai"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "webhooks": {
+  "peristiwa": {
+   "post": {
+    "summary": "Dikirim ke alamat callback aplikasi",
+    "security": [],
+    "parameters": [
+     {
+      "name": "X-TataKelola-Delivery",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Sama dengan `id` pada badan; tetap pada pengiriman ulang"
+     },
+     {
+      "name": "X-TataKelola-Timestamp",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Detik epoch saat pengiriman"
+     },
+     {
+      "name": "X-TataKelola-Signature",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "`sha256=` dan HMAC-SHA256 heksadesimal dari timestamp, titik, dan badan mentah"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/PeristiwaNaskah"
+         },
+         {
+          "$ref": "#/components/schemas/PeristiwaOrganisasi"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "Diterima; selain itu dikirim ulang"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "kunciAplikasi": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "schemas": {
+   "Galat": {
+    "type": "object",
+    "properties": {
+     "aturan": {
+      "type": "string"
+     },
+     "pesan": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "aturan",
+     "pesan"
+    ]
+   },
+   "Kode": {
+    "type": "object",
+    "properties": {
+     "kode": {
+      "type": "string"
+     },
+     "nama": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "kode",
+     "nama"
+    ]
+   },
+   "Permintaan": {
+    "type": "object",
+    "properties": {
+     "referensi": {
+      "type": "string",
+      "maxLength": 100
+     },
+     "jenis": {
+      "type": "string",
+      "enum": [
+       "S",
+       "ST",
+       "MEMO",
+       "SK"
+      ]
+     },
+     "subjenis": {
+      "type": "string"
+     },
+     "penerbit": {
+      "type": "string"
+     },
+     "klas": {
+      "type": "string"
+     },
+     "bentuk": {
+      "type": "string",
+      "enum": [
+       "keterangan",
+       "surat",
+       "memo",
+       "keputusan"
+      ]
+     },
+     "judul": {
+      "type": "string"
+     },
+     "perihal": {
+      "type": "string"
+     },
+     "kepada": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "tempat": {
+      "type": "string"
+     },
+     "blok": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Blok"
+      },
+      "minItems": 1
+     },
+     "tembusan": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "lampiran": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "judul": {
+         "type": "string"
+        },
+        "blok": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Blok"
+         },
+         "minItems": 1
+        }
+       },
+       "required": [
+        "judul",
+        "blok"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "dimintaOleh": {
+      "type": "string",
+      "format": "email"
+     },
+     "tertutup": {
+      "type": "boolean"
+     },
+     "menggantikan": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "keputusan": {
+      "$ref": "#/components/schemas/Keputusan"
+     }
+    },
+    "required": [
+     "referensi",
+     "jenis",
+     "penerbit",
+     "klas",
+     "bentuk",
+     "perihal",
+     "tempat",
+     "tembusan",
+     "lampiran",
+     "dimintaOleh",
+     "tertutup"
+    ],
+    "additionalProperties": false
+   },
+   "Keputusan": {
+    "type": "object",
+    "properties": {
+     "menimbang": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "mengingat": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "memperhatikan": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "diktum": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 20
+     },
+     "tanggalBerlaku": {
+      "type": "string",
+      "format": "date"
+     },
+     "berlakuSampai": {
+      "type": "string",
+      "format": "date"
+     }
+    },
+    "required": [
+     "menimbang",
+     "mengingat",
+     "memperhatikan",
+     "diktum",
+     "tanggalBerlaku"
+    ],
+    "additionalProperties": false
+   },
+   "Blok": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "paragraf"
+       },
+       "teks": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "tipe",
+       "teks"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "rincian"
+       },
+       "baris": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "label": {
+           "type": "string"
+          },
+          "nilai": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "label",
+          "nilai"
+         ],
+         "additionalProperties": false
+        },
+        "minItems": 1
+       }
+      },
+      "required": [
+       "tipe",
+       "baris"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "daftar"
+       },
+       "penomoran": {
+        "type": "string",
+        "enum": [
+         "angka",
+         "huruf",
+         "tanpa"
+        ]
+       },
+       "butir": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 1
+       }
+      },
+      "required": [
+       "tipe",
+       "penomoran",
+       "butir"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "berlabel"
+       },
+       "label": {
+        "type": "string"
+       },
+       "penomoran": {
+        "type": "string",
+        "enum": [
+         "angka",
+         "huruf",
+         "tanpa"
+        ]
+       },
+       "butir": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 1
+       }
+      },
+      "required": [
+       "tipe",
+       "label",
+       "penomoran",
+       "butir"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "tengah"
+       },
+       "teks": {
+        "type": "string"
+       },
+       "tebal": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "tipe",
+       "teks",
+       "tebal"
+      ],
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "tabel"
+       },
+       "kolom": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "judul": {
+           "type": "string"
+          },
+          "lebar": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 100
+          },
+          "rata": {
+           "type": "string",
+           "enum": [
+            "kiri",
+            "tengah",
+            "kanan"
+           ]
+          }
+         },
+         "required": [
+          "judul",
+          "lebar",
+          "rata"
+         ],
+         "additionalProperties": false
+        },
+        "minItems": 1
+       },
+       "baris": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "minItems": 1
+       }
+      },
+      "required": [
+       "tipe",
+       "kolom",
+       "baris"
+      ],
+      "additionalProperties": false
+     }
+    ]
+   },
+   "Naskah": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "referensi": {
+      "type": "string"
+     },
+     "jenis": {
+      "type": "string",
+      "enum": [
+       "S",
+       "ST",
+       "MEMO",
+       "SK"
+      ]
+     },
+     "subjenis": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "penerbit": {
+      "type": "string"
+     },
+     "klas": {
+      "type": "string"
+     },
+     "bentuk": {
+      "type": "string",
+      "enum": [
+       "keterangan",
+       "surat",
+       "memo",
+       "keputusan"
+      ]
+     },
+     "perihal": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "diterima",
+       "diperiksa",
+       "menunggu_tanda_tangan",
+       "ditandatangani",
+       "ditolak",
+       "ditarik",
+       "dicabut"
+      ]
+     },
+     "tertundaKarena": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "alasan": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "nomor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "tanggal": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "penandatangan": {
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "nama": {
+          "type": "string"
+         },
+         "sebutan": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "nama",
+         "sebutan"
+        ]
+       }
+      ]
+     },
+     "berkas": {
+      "type": "boolean"
+     },
+     "menggantikan": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "uuid"
+     },
+     "dibuatPada": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "berubahPada": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "referensi",
+     "jenis",
+     "subjenis",
+     "penerbit",
+     "klas",
+     "bentuk",
+     "perihal",
+     "status",
+     "tertundaKarena",
+     "alasan",
+     "nomor",
+     "tanggal",
+     "penandatangan",
+     "berkas",
+     "menggantikan",
+     "dibuatPada",
+     "berubahPada"
+    ]
+   },
+   "PeristiwaNaskah": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "peristiwa": {
+      "type": "string",
+      "enum": [
+       "naskah.ditandatangani",
+       "naskah.ditolak",
+       "naskah.dicabut"
+      ]
+     },
+     "waktu": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "naskah": {
+      "$ref": "#/components/schemas/Naskah"
+     }
+    },
+    "required": [
+     "id",
+     "peristiwa",
+     "waktu",
+     "naskah"
+    ]
+   },
+   "PeristiwaOrganisasi": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "peristiwa": {
+      "const": "organisasi.berubah"
+     },
+     "waktu": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "berlaku": {
+      "type": "string",
+      "format": "date"
+     },
+     "jenis": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "id",
+     "peristiwa",
+     "waktu",
+     "berlaku",
+     "jenis"
+    ]
+   }
+  }
+ }
+}

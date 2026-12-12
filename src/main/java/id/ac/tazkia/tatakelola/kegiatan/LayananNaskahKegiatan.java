@@ -176,7 +176,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             String teks = null;
             if (j.jenisNaskah() != null) {
                 nomor = register.alokasi(new LayananRegister.Permintaan(j.jenisNaskah(), n.penerbit(), n.klas(), j.subjenis(),
-                    t, j.nama() + " " + k.judul(), "naskah:" + id, null));
+                    t, j.nama() + " " + k.judul(), "naskah:" + id, null, false));
                 teks = register.nomor(nomor).teks();
             }
             PenyusunNaskah.Hasil h = susun(n, teks, t, ttd);

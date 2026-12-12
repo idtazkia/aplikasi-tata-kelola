@@ -119,6 +119,11 @@ public class LayananKeputusan implements PemilikPengajuan {
     // --- Drafting (DEC-01 to DEC-03)
 
     public UUID buatDraf(Draf d) {
+        return buatDraf(d, Peran.ADMIN_ORGANISASI);
+    }
+
+    /** {@code kapasitas}: as the audit trail names it; {@code aplikasi} for a draft another application sent. */
+    public UUID buatDraf(Draf d, String kapasitas) {
         return jalankan(() -> {
             periksaDraf(d);
             UUID id = Uuid7.baru();
@@ -127,7 +132,7 @@ public class LayananKeputusan implements PemilikPengajuan {
                     values (?, 'diterbitkan', 'draf', ?, ?, ?, ?, ?, ?)""")
                 .params(id, d.penerbit(), d.klas(), d.tentang().strip(), d.tempat().strip(), d.tanggalBerlaku(),
                     d.berlakuSampai()).update();
-            jejak.catat("draf_keputusan", Peran.ADMIN_ORGANISASI, "keputusan", id, "Menyusun draf keputusan " + d.tentang().strip());
+            jejak.catat("draf_keputusan", kapasitas, "keputusan", id, "Menyusun draf keputusan " + d.tentang().strip());
             return id;
         });
     }
@@ -382,7 +387,7 @@ public class LayananKeputusan implements PemilikPengajuan {
             LocalDate t = hariIni();
             LayananPengajuan.Penandatangan ttd = periksaPenandatangan(k.penerbit(), t);
             UUID nomor = register.alokasi(new LayananRegister.Permintaan("SK", k.penerbit(), k.klas(), null, t,
-                k.tentang(), "keputusan:" + id, null));
+                k.tentang(), "keputusan:" + id, null, false));
             String teks = register.nomor(nomor).teks();
             PenyusunNaskah.Hasil h = susun(k, teks, t, ttd);
             db.sql("update keputusan set " + Pelaku.UBAH + """

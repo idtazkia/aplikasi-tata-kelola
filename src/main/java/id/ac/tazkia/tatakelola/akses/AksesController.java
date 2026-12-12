@@ -72,6 +72,24 @@ class AksesController {
         Map.entry("tautkan_dasar", "Menautkan dasar perubahan ke keputusan"),
         Map.entry("tolak_tautan", "Menolak calon tautan keputusan"),
         Map.entry("cabut_dokumen_tawqi", "Mencabut dokumen di Tawqi"),
+        Map.entry("daftarkan_aplikasi", "Mendaftarkan aplikasi"),
+        Map.entry("ubah_aplikasi", "Mengubah aplikasi"),
+        Map.entry("nonaktifkan_aplikasi", "Menonaktifkan aplikasi"),
+        Map.entry("buat_kunci_aplikasi", "Membuat kunci aplikasi"),
+        Map.entry("cabut_kunci_aplikasi", "Mencabut kunci aplikasi"),
+        Map.entry("beri_izin_aplikasi", "Memberi izin aplikasi"),
+        Map.entry("cabut_izin_aplikasi", "Mencabut izin aplikasi"),
+        Map.entry("ganti_rahasia_aplikasi", "Mengganti rahasia callback"),
+        Map.entry("terima_permintaan", "Menerima permintaan naskah"),
+        Map.entry("terbitkan_permintaan", "Menerbitkan naskah aplikasi lain"),
+        Map.entry("tarik_permintaan", "Menarik permintaan naskah"),
+        Map.entry("cabut_permintaan", "Mencabut naskah aplikasi lain"),
+        Map.entry("tolak_permintaan", "Menolak permintaan naskah"),
+        Map.entry("permintaan_ditandatangani", "Naskah aplikasi lain ditandatangani"),
+        Map.entry("permintaan_ditolak", "Naskah aplikasi lain ditolak penanda tangan"),
+        Map.entry("permintaan_menunggu_penanda", "Naskah aplikasi lain menunggu penanda tangan baru"),
+        Map.entry("ajukan_ulang_permintaan", "Mengajukan ulang naskah aplikasi lain"),
+        Map.entry("kirim_ulang_peristiwa", "Mengirim ulang peristiwa"),
         Map.entry("cabut_dokumen_tawqi_gagal", "Pencabutan dokumen di Tawqi gagal"));
 
     static final Map<String, String> NAMA_KAPASITAS = Map.of(
@@ -79,6 +97,7 @@ class AksesController {
         "admin_sistem", "Administrator sistem",
         "konfigurasi", "Konfigurasi instalasi",
         "jabatan", "Pemegang jabatan",
+        "aplikasi", "Aplikasi lain",
         "tawqi", "Tawqi");
 
     private final KueriAkses kueri;

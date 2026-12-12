@@ -111,6 +111,10 @@ class KonfigurasiKeamanan {
                 // Activities: the services check the recorder rule (Module 5 design section 3); the type lists
                 // are the administrator's.
                 .requestMatchers("/kegiatan/jenis", "/kegiatan/jenis/**").hasAuthority(Peran.ADMIN_ORGANISASI)
+                // Requests of other applications (Module 11): the signer of one opens it, and the controller
+                // answers 404 to anyone else; the rest is the administrator's.
+                .requestMatchers(HttpMethod.GET, "/permintaan/*", "/permintaan/*/berkas").authenticated()
+                .requestMatchers("/permintaan", "/permintaan/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers("/akses/**").hasAuthority(Peran.ADMIN_SISTEM)
                 .anyRequest().authenticated())
             .oauth2Login(o -> o

@@ -13,6 +13,7 @@ public final class Rujukan {
     public static final Map<String, String> HALAMAN = Map.ofEntries(
         Map.entry("kegiatan", "/kegiatan/"),
         Map.entry("naskah", "/kegiatan/naskah/"),
+        Map.entry("permintaan", "/permintaan/"),
         Map.entry("prodi", "/prodi/"),
         Map.entry("kewajiban", "/kewajiban/jatuh-tempo/"),
         Map.entry("bukti", "/kegiatan/bukti/"),

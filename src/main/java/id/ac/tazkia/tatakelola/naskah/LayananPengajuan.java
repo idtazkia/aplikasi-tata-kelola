@@ -31,7 +31,8 @@ public class LayananPengajuan {
 
     private static final Logger LOG = LoggerFactory.getLogger(LayananPengajuan.class);
 
-    /** A round. {@code pemilik}: {@code keputusan} or {@code naskah}; {@code pemilikId} that record's id. */
+    /** A round. {@code pemilik}: {@code keputusan}, {@code naskah} or {@code permintaan};
+     * {@code pemilikId} that record's id. */
     public record Pengajuan(UUID id, String pemilik, UUID pemilikId, int putaran, String referensi, String status,
                             String dokumenTawqiId) {
     }
@@ -327,7 +328,8 @@ public class LayananPengajuan {
         List<Pengajuan> menunggu = db.sql(SELECT + " p " + """
                  where status = 'berakhir' and not exists (
                     select 1 from pengajuan_tawqi q
-                    where coalesce(q.keputusan_id, q.naskah_id) = coalesce(p.keputusan_id, p.naskah_id)
+                    where coalesce(q.keputusan_id, q.naskah_id, q.permintaan_id)
+                            = coalesce(p.keputusan_id, p.naskah_id, p.permintaan_id)
                       and q.putaran > p.putaran)""").query(Pengajuan.class).list();
         for (Pengajuan p : menunggu) {
             try {
@@ -393,8 +395,9 @@ public class LayananPengajuan {
     }
 
     private static final String SELECT = """
-        select id, case when keputusan_id is not null then 'keputusan' else 'naskah' end as pemilik,
-               coalesce(keputusan_id, naskah_id) as pemilik_id, putaran, referensi, status, dokumen_tawqi_id
+        select id, case when keputusan_id is not null then 'keputusan' when naskah_id is not null then 'naskah'
+                        else 'permintaan' end as pemilik,
+               coalesce(keputusan_id, naskah_id, permintaan_id) as pemilik_id, putaran, referensi, status, dokumen_tawqi_id
         from pengajuan_tawqi""";
 
     public Pengajuan pengajuan(UUID id) {
@@ -405,6 +408,7 @@ public class LayananPengajuan {
         return switch (jenis) {
             case "keputusan" -> "keputusan_id";
             case "naskah" -> "naskah_id";
+            case "permintaan" -> "permintaan_id";
             default -> throw new IllegalArgumentException("pemilik pengajuan tidak dikenal: " + jenis);
         };
     }

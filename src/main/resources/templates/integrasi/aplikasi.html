@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${a.nama()}">Aplikasi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${a.nama()}">Aplikasi</h1>
+    <p th:if="${rahasiaKunci}" class="peringatan">Kunci baru: <code th:text="${rahasiaKunci}"></code></p>
+    <p th:if="${rahasiaCallback}" class="peringatan">Rahasia callback: <code th:text="${rahasiaCallback}"></code></p>
+    <dl class="data">
+        <dt>Kode</dt><dd th:text="${a.kode()}"></dd>
+        <dt>Status</dt><dd th:text="${aktif} ? 'Aktif' : |Dinonaktifkan ${@tgl.waktu(a.dinonaktifkanPada())}|"></dd>
+        <dt>Penanggung jawab</dt><dd th:text="${a.penanggungJawab()}"></dd>
+        <dt>Alamat callback</dt><dd th:text="${a.urlCallback()}"></dd>
+        <dt>Data organisasi</dt><dd th:text="${a.bacaOrganisasi()} ? 'Boleh dibaca' : 'Tidak boleh dibaca'"></dd>
+    </dl>
+
+    <section aria-label="Izin naskah">
+        <h2>Naskah yang boleh diminta</h2>
+        <p th:if="${izin.isEmpty()}">Belum ada izin; semua permintaan naskah ditolak.</p>
+        <table th:unless="${izin.isEmpty()}" aria-label="Izin">
+            <thead><tr><th>Jenis</th><th>Penerbit</th><th>Klasifikasi</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${izin}">
+                <td th:text="${i.jenis()}"></td><td th:text="${i.penerbit()}"></td><td th:text="${i.klas()}"></td>
+                <td><form th:if="${aktif}" method="post" th:action="@{/akses/aplikasi/{id}/izin/{i}/cabut(id=${a.id()},i=${i.id()})}">
+                    <button type="submit" class="tombol sekunder">Cabut izin</button></form></td>
+            </tr>
+            </tbody>
+        </table>
+        <form th:if="${aktif}" method="post" th:action="@{/akses/aplikasi/{id}/izin(id=${a.id()})}">
+            <label for="jenis">Jenis naskah</label>
+            <select id="jenis" name="jenis">
+                <option value="S">S — Surat dinas</option>
+                <option value="ST">ST — Surat tugas</option>
+                <option value="MEMO">MEMO — Memo</option>
+                <option value="SK">SK — Keputusan (masuk sebagai draf)</option>
+            </select>
+            <label for="penerbit">Penerbit</label>
+            <select id="penerbit" name="penerbit">
+                <option th:each="k : ${kode.penerbit()}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+            </select>
+            <label for="klas">Klasifikasi</label>
+            <select id="klas" name="klas">
+                <option th:each="k : ${kode.klasifikasi()}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol">Beri izin</button></div>
+        </form>
+    </section>
+
+    <section aria-label="Kunci">
+        <h2>Kunci</h2>
+        <p class="keterangan">Untuk mengganti kunci tanpa jeda: buat kunci baru, pasang di aplikasi itu, lalu cabut kunci lama.</p>
+        <table th:unless="${kunci.isEmpty()}" aria-label="Daftar kunci">
+            <thead><tr><th>Nama</th><th>Dibuat</th><th>Berakhir</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="k : ${kunci}">
+                <td th:text="${k.nama()}"></td><td th:text="${@tgl.waktu(k.dibuatPada())}"></td>
+                <td th:text="${@tgl.hari(k.berakhir())}"></td>
+                <td th:text="${k.dicabutPada() != null} ? |Dicabut ${@tgl.waktu(k.dicabutPada())}| : (${k.berakhir().isBefore(hariIni)} ? 'Berakhir' : 'Aktif')"></td>
+                <td><form th:if="${k.dicabutPada() == null}" method="post" th:action="@{/akses/aplikasi/{id}/kunci/{k}/cabut(id=${a.id()},k=${k.id()})}">
+                    <button type="submit" class="tombol sekunder">Cabut kunci</button></form></td>
+            </tr>
+            </tbody>
+        </table>
+        <form th:if="${aktif}" method="post" th:action="@{/akses/aplikasi/{id}/kunci(id=${a.id()})}">
+            <label for="namaKunci">Nama kunci</label>
+            <input id="namaKunci" type="text" name="nama">
+            <label for="berakhir" th:text="|Berakhir (paling lambat ${@tgl.hari(batas)})|"></label>
+            <input id="berakhir" type="date" name="berakhir" th:max="${batas}">
+            <div class="aksi"><button type="submit" class="tombol">Buat kunci</button></div>
+        </form>
+    </section>
+
+    <th:block th:if="${aktif}">
+        <section aria-label="Ubah aplikasi">
+            <h2>Ubah data aplikasi</h2>
+            <form method="post" th:action="@{/akses/aplikasi/{id}(id=${a.id()})}">
+                <label for="nama">Nama aplikasi</label>
+                <input id="nama" type="text" name="nama" th:value="${a.nama()}">
+                <label for="penanggungJawab">Penanggung jawab</label>
+                <select id="penanggungJawab" name="penanggungJawab">
+                    <option th:each="o : ${pegawai}" th:value="${o.id()}" th:text="${o.nama()}" th:selected="${o.id() == a.penanggungJawabId()}"></option>
+                </select>
+                <label for="urlCallback">Alamat callback</label>
+                <input id="urlCallback" type="text" name="urlCallback" th:value="${a.urlCallback()}">
+                <label class="centang"><input type="checkbox" name="bacaOrganisasi" value="true" th:checked="${a.bacaOrganisasi()}"> Boleh membaca unit, jabatan, dan program studi</label>
+                <div class="aksi"><button type="submit" class="tombol">Simpan</button></div>
+            </form>
+        </section>
+        <section aria-label="Rahasia callback">
+            <h2>Ganti rahasia callback</h2>
+            <p class="keterangan">Peristiwa sesudah penggantian ditandatangani dengan rahasia baru; pasang segera di aplikasi penerima.</p>
+            <form method="post" th:action="@{/akses/aplikasi/{id}/rahasia(id=${a.id()})}">
+                <div class="aksi"><button type="submit" class="tombol sekunder">Ganti rahasia</button></div>
+            </form>
+        </section>
+        <section aria-label="Nonaktifkan">
+            <h2>Nonaktifkan aplikasi</h2>
+            <p class="keterangan">Semua kuncinya berhenti berlaku, peristiwa tidak dikirim lagi, dan permintaan yang belum bernomor ditarik. Tidak dapat dibatalkan.</p>
+            <form method="post" th:action="@{/akses/aplikasi/{id}/nonaktif(id=${a.id()})}">
+                <label for="alasan">Alasan</label>
+                <input id="alasan" type="text" name="alasan">
+                <div class="aksi"><button type="submit" class="tombol bahaya">Nonaktifkan</button></div>
+            </form>
+        </section>
+    </th:block>
+    <p><a th:href="@{/akses/aplikasi}">Kembali ke daftar aplikasi</a></p>
+</div>
+</body>
+</html>

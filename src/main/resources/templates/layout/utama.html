@@ -115,6 +115,8 @@
         <th:block th:if="${admOrg}">
             <p class="kelompok">Data organisasi</p>
             <ul>
+                <li><a th:href="@{/permintaan}" th:attr="aria-current=${halaman == 'permintaan'} ? 'page'">Permintaan naskah<span
+                        class="lencana" th:if="${jumlahPermintaan > 0}" th:text="${jumlahPermintaan}"></span></a></li>
                 <li><a th:href="@{/perubahan}" th:attr="aria-current=${halaman == 'perubahan'} ? 'page'">Perubahan</a></li>
                 <li><a th:href="@{/impor}" th:attr="aria-current=${halaman == 'impor'} ? 'page'">Impor</a></li>
                 <li><a th:href="@{/jenis-unit}" th:attr="aria-current=${halaman == 'jenis-unit'} ? 'page'">Jenis Unit</a></li>
@@ -125,6 +127,7 @@
             <ul>
                 <li><a th:href="@{/akses}" th:attr="aria-current=${halaman == 'akses'} ? 'page'">Akses</a></li>
                 <li><a th:href="@{/akses/jejak}" th:attr="aria-current=${halaman == 'jejak'} ? 'page'">Jejak Audit</a></li>
+                <li><a th:href="@{/akses/aplikasi}" th:attr="aria-current=${halaman == 'aplikasi'} ? 'page'">Aplikasi lain</a></li>
                 <li><a th:href="@{/akses/perekam}" th:attr="aria-current=${halaman == 'perekam'} ? 'page'">Perekam kegiatan</a></li>
             </ul>
         </th:block>

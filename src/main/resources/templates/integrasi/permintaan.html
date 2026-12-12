@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${p.perihal()}">Permintaan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="${p.perihal()}">Permintaan</h1>
+    <p th:if="${p.tertundaKarena()}" class="peringatan" th:text="${p.tertundaKarena()}"></p>
+    <dl class="data">
+        <dt>Status</dt><dd><span class="status" th:classappend="${p.status()}" th:text="${@label.statusPermintaan(p.status())}"></span></dd>
+        <th:block th:if="${p.alasan()}"><dt>Alasan</dt><dd th:text="${p.alasan()}"></dd></th:block>
+        <dt>Aplikasi</dt><dd th:text="${p.aplikasi()}"></dd>
+        <dt>Referensi pengirim</dt><dd th:text="${p.referensi()}"></dd>
+        <dt>Diminta oleh</dt><dd th:text="${p.dimintaOleh()}"></dd>
+        <dt>Diterima</dt><dd th:text="${@tgl.waktu(p.dibuatPada())}"></dd>
+        <dt>Kode naskah</dt><dd th:text="|${p.jenis()}-${p.penerbit()}/${p.klas()}|"></dd>
+        <dt>Pembaca</dt><dd th:text="${p.keputusanId() != null} ? 'Diatur pada keputusannya' : (${p.tertutup()} ? 'Tertutup: perihal dan berkas hanya untuk administrator data organisasi dan penanda tangan' : 'Semua pegawai, lewat register')"></dd>
+        <th:block th:if="${p.nomorId()}"><dt>Nomor</dt>
+            <dd><a th:href="@{/register/nomor/{id}(id=${p.nomorId()})}" th:text="${p.nomorTeks()}"></a>, <span th:text="${@tgl.hari(p.tanggal())}"></span></dd></th:block>
+        <th:block th:if="${p.penandatanganNama()}"><dt>Penandatangan</dt><dd th:text="|${p.penandatanganNama()}, ${p.penandatanganSebutan()}|"></dd></th:block>
+        <th:block th:if="${p.menggantikanId()}"><dt>Menggantikan</dt><dd><a th:href="@{/permintaan/{id}(id=${p.menggantikanId()})}">permintaan sebelumnya</a></dd></th:block>
+        <dt>Berkas</dt><dd><a th:href="@{/permintaan/{id}/berkas(id=${p.id()})}"
+                              th:text="${p.berkasSha256() != null} ? 'Naskah bertanda tangan' : (${p.drafSha256() != null} ? 'Naskah yang dikirim untuk ditandatangani' : 'Pratinjau naskah')"></a></dd>
+    </dl>
+
+    <section th:if="${admin and p.status() == 'diperiksa'}" aria-label="Periksa draf">
+        <h2>Periksa draf keputusan</h2>
+        <p>Lengkapi pembaca dan hubungan dengan keputusan lain pada <a th:href="@{/keputusan/{id}(id=${p.keputusanId()})}">halaman draf keputusan</a>, lalu ajukan dari sana.</p>
+        <form method="post" th:action="@{/permintaan/{id}/tolak(id=${p.id()})}">
+            <label for="alasan">Alasan menolak</label>
+            <input id="alasan" type="text" name="alasan">
+            <div class="aksi"><button type="submit" class="tombol bahaya">Tolak permintaan</button></div>
+        </form>
+    </section>
+    <p th:if="${admin and p.keputusanId() != null and p.status() != 'diperiksa'}"><a th:href="@{/keputusan/{id}(id=${p.keputusanId()})}">Halaman keputusan</a></p>
+
+    <section th:if="${admin and !peristiwa.isEmpty()}" aria-label="Pemberitahuan ke aplikasi">
+        <h2>Pemberitahuan ke aplikasi pengirim</h2>
+        <table>
+            <thead><tr><th>Peristiwa</th><th>Terjadi</th><th>Status</th><th>Percobaan</th><th>Penyebab gagal</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${peristiwa}">
+                <td th:text="${@label.peristiwa(e.peristiwa())}"></td>
+                <td th:text="${@tgl.waktu(e.dibuatPada())}"></td>
+                <td><span class="status" th:classappend="${e.status()}" th:text="${@label.statusPeristiwa(e.status())}"></span></td>
+                <td th:text="${e.percobaan()}"></td>
+                <td th:text="${e.galat()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <p th:if="${admin}"><a th:href="@{/permintaan}">Kembali ke permintaan naskah</a></p>
+</div>
+</body>
+</html>

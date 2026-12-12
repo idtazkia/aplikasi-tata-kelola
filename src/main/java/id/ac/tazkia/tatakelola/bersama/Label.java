@@ -126,6 +126,27 @@ public class Label {
         "ditandatangani", "Ditandatangani",
         "dicabut", "Dicabut");
 
+    /** A document another application asked for (Module 11 design section 2). */
+    static final Map<String, String> STATUS_PERMINTAAN = Map.of(
+        "diterima", "Diterima, belum terbit",
+        "diperiksa", "Draf keputusan diperiksa",
+        "menunggu_tanda_tangan", "Menunggu tanda tangan",
+        "ditandatangani", "Ditandatangani",
+        "ditolak", "Ditolak",
+        "ditarik", "Ditarik",
+        "dicabut", "Dicabut");
+
+    static final Map<String, String> STATUS_PERISTIWA = Map.of(
+        "menunggu", "Menunggu dikirim",
+        "terkirim", "Terkirim",
+        "gagal", "Gagal");
+
+    static final Map<String, String> PERISTIWA = Map.of(
+        "naskah.ditandatangani", "Naskah ditandatangani",
+        "naskah.ditolak", "Naskah ditolak",
+        "naskah.dicabut", "Naskah dicabut",
+        "organisasi.berubah", "Data organisasi berubah");
+
     static final Map<String, String> MODA = Map.of(
         "luring", "Luring",
         "daring", "Daring",
@@ -204,6 +225,22 @@ public class Label {
 
     public String statusNaskah(String kode) {
         return dari(STATUS_NASKAH, kode, "status naskah");
+    }
+
+    public Map<String, String> daftarStatusPermintaan() {
+        return STATUS_PERMINTAAN;
+    }
+
+    public String statusPermintaan(String kode) {
+        return dari(STATUS_PERMINTAAN, kode, "status permintaan naskah");
+    }
+
+    public String statusPeristiwa(String kode) {
+        return dari(STATUS_PERISTIWA, kode, "status peristiwa");
+    }
+
+    public String peristiwa(String kode) {
+        return dari(PERISTIWA, kode, "peristiwa");
     }
 
     public String moda(String kode) {

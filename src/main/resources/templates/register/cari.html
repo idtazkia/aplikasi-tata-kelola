@@ -19,7 +19,7 @@
             <tr th:each="b : ${terlambat}">
                 <td><a th:href="@{/register/nomor/{id}(id=${b.id()})}" th:text="${b.teks()}"></a></td>
                 <td th:text="${@tgl.hari(b.tanggal())}"></td>
-                <td th:text="${b.perihal()}"></td>
+                <td th:text="${b.terbaca()} ? ${b.perihal()} : 'Tertutup'"></td>
             </tr>
             </tbody>
         </table>
@@ -65,7 +65,7 @@
             <tr th:each="b : ${hasil}">
                 <td><a th:href="@{/register/nomor/{id}(id=${b.id()})}" th:text="${b.teks()}"></a></td>
                 <td th:text="${@tgl.hari(b.tanggal())}"></td>
-                <td th:text="${b.perihal()}"></td>
+                <td th:text="${b.terbaca()} ? ${b.perihal()} : 'Tertutup'"></td>
                 <td><span th:if="${b.penandatangan()}" th:text="|${b.penandatangan()}, ${b.penandatanganSebagai()}|"></span></td>
                 <td><span class="status" th:classappend="${b.status()}" th:text="${@label.statusNomor(b.status())}"></span></td>
             </tr>

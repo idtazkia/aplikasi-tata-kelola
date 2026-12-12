@@ -166,7 +166,8 @@ public class ImporRegister {
             }
             java.util.UUID id = register.sisipkanBaris(reg, u, sisipan, opsional(n, "klas"), opsional(n, "subjenis"), tgl,
                 teks(n, "perihal"), register.penandatangan(penerbit, tgl).orElse(null), "dicadangkan",
-                opsional(n, "rujukan"), null, "impor", sisipan == null ? null : opsional(n, "alasan_sisipan"));
+                opsional(n, "rujukan"), null, "impor", sisipan == null ? null : opsional(n, "alasan_sisipan"),
+                false);
             if (status.equals("batal")) {
                 db.sql("update nomor set " + Pelaku.UBAH + ", status = 'batal', alasan_batal = ? where id = ?")
                     .params(teks(n, "alasan_batal"), id).update();

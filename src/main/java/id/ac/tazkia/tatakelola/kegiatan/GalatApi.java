@@ -25,7 +25,8 @@ import tools.jackson.core.JacksonException;
 @RestControllerAdvice(assignableTypes = {ApiKegiatanController.class, id.ac.tazkia.tatakelola.prodi.ApiProdiController.class,
     id.ac.tazkia.tatakelola.kewajiban.ApiKewajibanController.class, id.ac.tazkia.tatakelola.strategi.ApiStrategiController.class,
     id.ac.tazkia.tatakelola.mutu.ApiMutuController.class,
-    id.ac.tazkia.tatakelola.akreditasi.ApiAkreditasiController.class})
+    id.ac.tazkia.tatakelola.akreditasi.ApiAkreditasiController.class,
+    id.ac.tazkia.tatakelola.integrasi.ApiIntegrasiController.class})
 class GalatApi {
 
     private static final Logger LOG = LoggerFactory.getLogger(GalatApi.class);

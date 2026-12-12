@@ -6,6 +6,7 @@ import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -38,8 +39,11 @@ public class LayananKoreksi {
     private final TransactionTemplate transaksi;
     private final Clock jam;
     private final Jejak jejak;
+    private final List<PengamatOrganisasi> pengamat;
 
-    LayananKoreksi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak) {
+    LayananKoreksi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak,
+                   List<PengamatOrganisasi> pengamat) {
+        this.pengamat = pengamat;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -65,6 +69,7 @@ public class LayananKoreksi {
             jejak.catat("koreksi", Peran.ADMIN_ORGANISASI, tabel, baris,
                 "Mengoreksi %s.%s dari %s menjadi \"%s\". Alasan: %s".formatted(tabel, kolom,
                     lama == null ? "kosong" : "\"" + lama + "\"", nilaiBaru, alasan));
+            pengamat.forEach(x -> x.berubah(List.of("koreksi"), java.time.LocalDate.now(jam)));
         });
     }
 
