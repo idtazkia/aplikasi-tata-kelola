@@ -156,6 +156,32 @@ class KegiatanUiTest extends SejarahUiTestBase {
         assertThat(eko.getByText("Anda tidak berhak mencatat kegiatan unit mana pun.")).isVisible();
     }
 
+    /** TG-68: the text of an internal document has the readers of evidence, draft included. */
+    @Test
+    void pratinjauNaskahHanyaUntukPembacaBukti() {
+        masuk(DEWI);
+        daftarkanRtm();
+        page.locator("#jenisNaskah").selectOption("berita_acara");
+        klik("Susun");
+        page.locator("#penerbit").selectOption("LPM");
+        page.locator("#klas").selectOption("PM");
+        page.getByLabel("Tempat penerbitan").fill("Kota Contoh");
+        page.getByLabel("Uraian").fill("Rapat tinjauan manajemen membahas hasil AMI.");
+        page.locator("#penanda0").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Ketua [KETUA]"));
+        klik("Simpan draf");
+        assertThat(status()).hasText("Draf naskah disimpan.");
+        String halaman = page.url();
+        assertThat(page.getByText("Pratinjau PDF")).isVisible();
+        org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + "/pratinjau").status()).isEqualTo(200);
+
+        Page eko = halamanLain();
+        masuk(eko, "eko@contoh.invalid");
+        org.assertj.core.api.Assertions.assertThat(eko.navigate(halaman).status()).isEqualTo(200);
+        assertThat(eko.getByText("Pratinjau PDF")).hasCount(0);
+        org.assertj.core.api.Assertions.assertThat(eko.request().get(halaman + "/pratinjau").status()).isEqualTo(404);
+        org.assertj.core.api.Assertions.assertThat(eko.request().get(halaman + "/berkas").status()).isEqualTo(404);
+    }
+
     @Test
     void naskahDenganTigaPenandaTangan() {
         masuk(DEWI);
