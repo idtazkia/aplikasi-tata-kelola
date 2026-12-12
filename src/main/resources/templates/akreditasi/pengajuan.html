@@ -23,7 +23,7 @@
     <section aria-labelledby="skor">
         <h2 id="skor">Perkiraan skor</h2>
         <p class="keterangan">Perkiraan penjaminan mutu, bukan penilaian lembaga akreditasi.</p>
-        <p th:if="${perkiraan.total()}"><strong th:text="|${perkiraan.total()} dari ${perkiraan.totalMaks()}|"></strong>
+        <p th:if="${perkiraan.total()}"><strong th:text="${perkiraan.totalTeks()}"></strong>
             <span th:text="${perkiraan.peringkat() == null ? 'tidak mencapai ambang peringkat mana pun' : 'perkiraan peringkat ' + perkiraan.peringkat()}"></span></p>
         <th:block th:unless="${perkiraan.total()}">
             <p>Total belum dapat dihitung:</p>
@@ -34,24 +34,25 @@
             <tbody>
             <tr th:each="s : ${perkiraan.skor()}">
                 <td th:text="|${s.indikator().kode()} ${s.indikator().teks()}|"></td>
-                <td th:text="${s.indikator().bobot() ?: '-'}"></td>
+                <td th:text="${s.indikator().bobotTeks() ?: '-'}"></td>
                 <td><a th:if="${s.indikator().indikatorKode()}" th:href="@{/strategi/indikator/{k}(k=${s.indikator().indikatorKode()})}"
-                       th:text="|${s.figur() ?: 'belum ada'} (${s.periode()})|"></a></td>
+                       th:text="|${s.figurTeks() ?: 'belum ada'} (${s.periode()})|"></a></td>
                 <td th:text="${s.skor() ?: '-'}"></td>
                 <td><span th:if="${s.kurang()}" th:text="${s.kurang()}"></span>
                     <span th:if="${s.pita()}" th:text="|pita ${s.pita()}; sumber ${@label.strategi(s.asal())}|"></span>
-                    <span th:if="${s.dinilaiOleh()}" th:text="|dinilai ${s.dinilaiOleh()}|"></span>
-                    <span th:if="${s.catatan()}" th:text="${s.catatan()}"></span></td>
+                    <span th:if="${s.dinilaiOleh()}" th:text="|dinilai ${s.dinilaiOleh()}${s.catatan() == null ? '' : ': ' + s.catatan()}|"></span></td>
                 <td th:if="${pengelola and !p.diputuskan()}">
                     <form th:unless="${s.indikator().kunci() == 'pita'}" method="post" th:action="@{/akreditasi/pengajuan/{id}/nilai(id=${p.id()})}">
                         <input type="hidden" name="indikator" th:value="${s.indikator().kode()}">
                         <label th:for="|skor-${s.indikator().kode()}|" th:text="|Skor ${s.indikator().kode()}|"></label>
-                        <select th:if="${s.indikator().kunci() == 'terpenuhi'}" th:id="|skor-${s.indikator().kode()}|" name="skor">
-                            <option th:value="${i.skorMaks()}">Terpenuhi</option><option value="1">Tidak terpenuhi</option>
+                        <select th:if="${s.indikator().kunci() == 'terpenuhi'}" th:id="|skor-${s.indikator().kode()}|" name="skor" required>
+                            <option value="" th:if="${s.skor() == null}">Pilih</option>
+                            <option th:value="${i.skorMaks()}" th:selected="${s.skor() == i.skorMaks()}">Terpenuhi</option>
+                            <option value="1" th:selected="${s.skor() == 1}">Tidak terpenuhi</option>
                         </select>
-                        <input th:if="${s.indikator().kunci() == 'rubrik'}" th:id="|skor-${s.indikator().kode()}|" type="number" name="skor" min="1" th:max="${i.skorMaks()}" required>
+                        <input th:if="${s.indikator().kunci() == 'rubrik'}" th:id="|skor-${s.indikator().kode()}|" type="number" name="skor" min="1" th:value="${s.skor()}" th:max="${i.skorMaks()}" required>
                         <label th:for="|catatan-${s.indikator().kode()}|">Catatan</label>
-                        <input th:id="|catatan-${s.indikator().kode()}|" type="text" name="catatan">
+                        <input th:id="|catatan-${s.indikator().kode()}|" type="text" name="catatan" th:value="${s.catatan()}">
                         <button type="submit" class="tombol sekunder">Simpan</button>
                     </form>
                 </td>
@@ -148,13 +149,12 @@
                 <tbody>
                 <tr th:each="b, n : ${berkasDikutip}" th:with="z=${zona.get(b.rujukan())}">
                     <td><a th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a></td>
-                    <td><span th:text="${z == null ? 'Belum ditetapkan' : @label.akreditasi(z.zona())}"></span>
-                        <span th:if="${z != null and z.alasan() != null}" th:text="${z.alasan()}"></span></td>
+                    <td><span th:text="${z == null ? 'Belum ditetapkan' : @label.akreditasi(z.zona()) + (z.alasan() == null ? '' : ': ' + z.alasan())}"></span></td>
                     <td><details><summary>Tetapkan zona</summary>
                         <form method="post" th:action="@{/akreditasi/pengajuan/{id}/zona(id=${p.id()})}">
                             <input type="hidden" name="rujukan" th:value="${b.rujukan()}">
                             <label th:for="|zona-${n.index}|">Zona</label>
-                            <select th:id="|zona-${n.index}|" name="zona"><option value="terbatas">Terbatas</option><option value="publik">Publik</option></select>
+                            <select th:id="|zona-${n.index}|" name="zona" required><option value="">Pilih</option><option value="terbatas">Terbatas</option><option value="publik">Publik</option></select>
                             <label th:for="|alasan-${n.index}|">Alasan (wajib untuk terbatas)</label>
                             <input th:id="|alasan-${n.index}|" type="text" name="alasan">
                             <label><input type="checkbox" name="tanpaDataPribadi" value="true"> Dokumen ini tidak memuat ijazah, KTP, atau data pribadi lain (wajib untuk publik)</label>

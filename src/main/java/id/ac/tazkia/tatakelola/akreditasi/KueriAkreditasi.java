@@ -41,10 +41,18 @@ public class KueriAkreditasi {
     }
 
     public record Ambang(String peringkat, BigDecimal batasBawah, boolean termasuk) {
+
+        public String batasTeks() {
+            return Pita.angka(batasBawah);
+        }
     }
 
     public record Indikator(UUID id, String kriteriaKode, String kode, String teks, String kunci, BigDecimal bobot, String indikatorKode,
                             List<Pita> pita, boolean institusi) {
+
+        public String bobotTeks() {
+            return bobot == null ? null : Pita.angka(bobot);
+        }
     }
 
     public record Pernyataan(String rencanaKode, String pernyataanKode) {
@@ -85,10 +93,18 @@ public class KueriAkreditasi {
     /** An indicator's score: {@code skor} null when there is none, with the reason in {@code kurang}. */
     public record Skor(Indikator indikator, Integer skor, BigDecimal figur, String periode, String asal, String pita, String catatan,
                        String dinilaiOleh, String kurang) {
+
+        public String figurTeks() {
+            return figur == null ? null : Pita.angka(figur);
+        }
     }
 
     /** The estimate: {@code total} null when an indicator has no weight or no score, each named in {@code kurang} (R5). */
     public record Perkiraan(List<Skor> skor, BigDecimal total, BigDecimal totalMaks, String peringkat, List<String> kurang) {
+
+        public String totalTeks() {
+            return Pita.angka(total) + " dari " + Pita.angka(totalMaks);
+        }
     }
 
     /** The name shown for whoever did something: the person, or the installation account. */
@@ -387,7 +403,7 @@ public class KueriAkreditasi {
         return Pita.untuk(i.pita(), n.nilai())
             .map(b -> new Skor(i, b.skor(), n.nilai(), periode, n.asal(), b.teks(), null, null, null))
             .orElseGet(() -> new Skor(i, null, n.nilai(), periode, n.asal(), null, null, null,
-                "angka " + n.nilai().stripTrailingZeros().toPlainString() + " tidak masuk pita mana pun"));
+                "angka " + Pita.angka(n.nilai()) + " tidak masuk pita mana pun"));
     }
 
     // --- Rights (design section 4)

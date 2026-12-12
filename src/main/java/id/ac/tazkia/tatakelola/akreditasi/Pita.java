@@ -65,10 +65,11 @@ public record Pita(int skor, BigDecimal min, Boolean minTermasuk, BigDecimal mak
     public String teks() {
         String bawah = min == null ? null : (minTermasuk ? "mulai " : "di atas ") + angka(min);
         String atas = maks == null ? null : (maksTermasuk ? "sampai " : "di bawah ") + angka(maks);
-        return bawah == null ? atas : atas == null ? bawah : bawah + " " + atas;
+        return bawah == null ? atas : atas == null ? bawah : bawah + ", " + atas;
     }
 
-    private static String angka(BigDecimal n) {
+    /** A number as the pages write it: no trailing zeros, a decimal comma. */
+    static String angka(BigDecimal n) {
         return n.stripTrailingZeros().toPlainString().replace('.', ',');
     }
 }

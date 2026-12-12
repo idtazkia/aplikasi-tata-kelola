@@ -11,7 +11,7 @@
         <dt>Skema</dt><dd th:text="${i.skema()}"></dd>
         <dt>Sumber</dt><dd th:text="${i.sumber()}"></dd>
         <dt>Peringkat</dt>
-        <dd th:each="a : ${ambang}" th:text="|${a.peringkat()}: ${a.termasuk() ? 'mulai' : 'di atas'} ${a.batasBawah()}|"></dd>
+        <dd th:each="a : ${ambang}" th:text="|${a.peringkat()}: ${a.termasuk() ? 'mulai' : 'di atas'} ${a.batasTeks()}|"></dd>
     </dl>
     <h2>Indikator</h2>
     <table aria-label="Indikator instrumen">
@@ -24,7 +24,7 @@
                     <a th:href="@{/strategi/indikator/{k}(k=${x.indikatorKode()})}" th:text="${x.indikatorKode()}"></a>
                     <ul><li th:each="p : ${x.pita()}" th:text="|Skor ${p.skor()}: ${p.teks()}|"></li></ul>
                 </th:block></td>
-            <td th:text="${x.bobot() ?: 'Tidak dinyatakan instrumen'}"></td>
+            <td th:text="${x.bobotTeks() ?: 'Tidak dinyatakan instrumen'}"></td>
         </tr>
         </tbody>
     </table>

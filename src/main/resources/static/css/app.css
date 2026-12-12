@@ -122,7 +122,10 @@ label.centang input { width: auto; }
 .tombol.sekunder { background: #fff; color: var(--biru); border: 1px solid var(--biru); }
 .tombol.bahaya { background: var(--merah); }
 .status.diajukan, .status.dalam_persetujuan { background: #e8eefb; color: var(--biru); }
-.status.ditolak { background: #fdecea; color: var(--merah); }
+.status.diterima { background: #edf7f0; color: var(--hijau); }
+.status.ditinjau { background: #e8eefb; color: var(--biru); }
+.status.absen { background: var(--abu); color: #6b6f7a; }
+.status.dikembalikan, .status.ditolak { background: #fdecea; color: var(--merah); }
 section.keputusan { margin-top: 1.5rem; padding: 0.5rem 1rem 1rem; border: 1px solid var(--biru); border-radius: 4px; }
 form textarea { width: 100%; max-width: 30rem; padding: 0.4rem 0.5rem; border: 1px solid var(--garis); border-radius: 4px; font: inherit; }
 .rujukan { display: block; font-size: 0.85rem; color: #4b4f5a; }
