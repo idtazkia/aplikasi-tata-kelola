@@ -91,7 +91,7 @@ Activity types and artefact kinds are the ACT-12 list, loaded as an installation
 | TG-45 | A submitted document whose signer Sari's Plt holding ends before she signs (Tawqi reports `HOLDER_ENDED`); a new Kaprodi SI is appointed | Resubmitted to the new holder with the same number, re-rendered with the new name; every signer asked again |
 | TG-45b | The same, but Tawqi ends the holding before anyone is appointed | The outcome is accepted; the document waits with its number, the page says why, Dewi is told. After the successor is appointed here and in Tawqi, the scheduled check sends it again with the same number |
 | TG-45c | A change set ending Sari's holding of Koordinator Program Studi SI is opened while that document waits | Its page lists the document as one to be sent again to the new holder; a change set ending another holding lists nothing |
-| TG-46 | Dewi drafts a surat tugas signed by a Plh of the Ketua; then an undangan signed by the same Plh | Both refused at submission, naming the absent Ketua and the date of return: a Plh signs no activity document; no number taken |
+| TG-46 | Dewi drafts a surat tugas signed by a Plh of the Ketua; then an undangan signed by the same Plh | Without the Plh in Tawqi: refused, no number taken. With the Plh in Tawqi, activated: both submitted with `acting` true, printed "Plh. Ketua" with the Plh's name |
 | TG-47 | A document is drafted with signer Sekretaris LPM, which has no Tawqi code | Refused at submission, naming the position |
 | TG-48 | A notulen is issued with two signers | Signed without a number: notulen are not numbered |
 | TG-49 | A signed surat tugas is revoked with reason "Salah nama petugas" | Revoked in Tawqi with that reason; its evidence marked revoked and no longer counted |

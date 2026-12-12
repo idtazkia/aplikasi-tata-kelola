@@ -89,6 +89,29 @@ Joko has held Kepala Perpustakaan concurrently since March 2026, after Maya resi
 | TK-60 | In the stand-in Tawqi: `wk1` held by Eko; `kaprodi.si` with no holder; `kaprodi.ti` held by Dedi, not activated; a code `bendahara` unknown here | Listed with the dangerous case first: `wk1` held in Tawqi by someone else than Budi; `kaprodi.si` with Sari here and nobody in Tawqi; `kaprodi.ti` waiting for activation; `bendahara` a code mismatch |
 | TK-61 | Nina's assignments, read by Wati and by Eko | Wati sees the appointment of TK-20 with number, date, and term; Eko sees no assignment from a decree he may not read |
 
+## Pushing holders to Tawqi (tawqi-integration.md, P1 to P8)
+
+Clock at 11 January 2027. Nina Contoh is appointed Koordinator Program Studi SI from 11 January 2027 to 31 January 2031 by an external decree, after the Plt of Sari ends.
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TP-01 | The run, before anyone confirms the email | Nothing sent; the holding is listed as incomplete, naming the confirmation; Wati is told once over two runs |
+| TP-02 | Wati confirms the email; the run, twice | One appointment, `acting` false, with the decree's number, date, PDF, term, NIP, and the name with titles; Tawqi's id kept; nothing more on the second run |
+| TP-03 | The Plt holding of Sari, which has no last day and no decree | Incomplete, naming the document and the last day |
+| TP-04 | The Ketua is absent 11 to 20 January with Budi as Plh; Wati records the letter and confirms the email | Incomplete before the letter; then appointed with `acting` true beside Rina |
+| TP-05 | A Plh for one day | Incomplete: Tawqi does not accept a term of one day |
+| TP-06 | Nina, sent, is ended on 1 March 2027 and Eko appointed from that day, recorded on 1 February | Eko waits; nothing is ended before 1 March; on 1 March Nina is ended with the change set as reason, then Eko appointed |
+| TP-07 | Tawqi refuses with an overlap; the run again; the letter is replaced; the run again | Tawqi's text shown; not sent again; sent after the replacement |
+| TP-08 | Tawqi is unreachable; then reachable | The run reports the failure and marks no holding as refused; the next run sends |
+| TP-09 | The credential is refused (`401`) | As TP-08 |
+| TP-10 | The NIP of Nina is corrected after sending | Identifiers sent with the correction's reason |
+| TP-11 | A second Plh period of Budi with the letter of the first | Refused: that letter already appointed another term |
+| TP-12 | Nina is ended on Tawqi's admin pages for an emergency; the run; Wati asks to send again | The change is listed with its reason; the run does not appoint again; the request does |
+| TP-13 | A surat tugas signed by the Plh of the Ketua (TG-46); a decree of the Ketua during the same days | Submitted with `acting` true and printed "Plh. Ketua"; the decree is refused (DEC-12) |
+| TP-14 | The check of DEC-51 while the Ketua is absent: Plh in both; then Plh missing in Tawqi | No mismatch, the absent Ketua included; the Plh listed as not appointed |
+| TP-15 | `tetapkan_kode_tawqi` on Ketua Senat; on a code held by another position; on a code already used in Tawqi | Set; refused; refused |
+| TP-16 | The page, in the browser, by Wati: letter, confirmation, run; by Eko | The holding becomes sent; refused to Eko |
+
 ## Audit
 
 | ID | Scenario | Expected |
@@ -119,5 +142,5 @@ Joko has held Kepala Perpustakaan concurrently since March 2026, after Maya resi
 | DEC-40 | TK-50 |
 | DEC-41 | TK-51 to TK-53 |
 | DEC-50, DEC-53 | TK-03, TK-40 to TK-42 |
-| DEC-51 | TK-60 |
+| DEC-51 | TK-60, TP-01 to TP-16 |
 | DEC-52 | TK-70 |
