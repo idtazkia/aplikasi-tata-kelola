@@ -16,6 +16,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Kewajiban](10-kewajiban.md) | Tugas berulang dari dokumen mutu, jadwal dan kalender akademik, hari libur, jatuh tempo dan kegiatannya, pengingat, laporan | Semua pegawai (membaca); pemilik kewajiban; administrator data organisasi dan pembawa fungsi penjaminan mutu |
 | [Strategi dan Indikator](11-strategi.md) | VMTS, RIP, Renstra, dan Renop beserta tautannya, indikator dan target, capaian, temuan dan dugaan, penetapan, jejak sampai kegiatan, laporan capaian | Semua pegawai (membaca); pengelola rencana institusi dan unit; pembawa fungsi penjaminan mutu |
 | [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
+| [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca); pembawa fungsi penjaminan mutu; kepala program studi |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 
@@ -26,7 +27,8 @@ Bab impor sejarah dan koreksi salah input untuk administrator data organisasi be
 | Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Mencari nomor naskah dan dokumen terkendali. Membaca SK yang pembacanya mencakup dirinya. Membaca catatan kegiatan. Membuat token API pribadi. Melihat data pribadinya sendiri |
 | Pejabat unit | Mencatat kegiatan unitnya dan unit di bawahnya. Menutup tindak lanjut milik jabatannya |
 | Pemilik kewajiban | Menerima pengingat jatuh tempo dan menjadi penanggung jawab kegiatan yang didaftarkan aplikasi; mencatat kegiatan itu. Wewenang ini mengikuti jabatan atau fungsi, tanpa pemberian peran |
-| Pembawa fungsi penjaminan mutu institusi | Menambah, mengubah, dan menutup kewajiban; menutup jatuh tempo. Mengelola buku standar, rencana audit, daftar periksa, batas tenggat temuan, penilaian monev, survei, dan RTM; memutus sanggahan |
+| Pembawa fungsi penjaminan mutu institusi | Menambah, mengubah, dan menutup kewajiban; menutup jatuh tempo. Mengelola buku standar, rencana audit, daftar periksa, batas tenggat temuan, penilaian monev, survei, dan RTM; memutus sanggahan. Memuat instrumen akreditasi, membuka gelombang, menilai bukti, dan membuat paket |
+| Kepala program studi | Mengutip bukti butir program studi pada pengajuan akreditasi prodinya |
 | Auditor | Menilai butir periksa, mencatat temuan, dan (ketua auditor) memfinalkan laporan dan memverifikasi penutupan KTS unit yang diauditnya |
 | Perekam kegiatan | Mencatat kegiatan unit yang haknya diberikan administrator sistem |
 | Pejabat pada rute persetujuan | Mengusulkan, mempertimbangkan, atau memutuskan perubahan sesuai jabatan yang dijalankan hari ini. Bila perubahan dibawa SK, putusan pejabat penerbit adalah tanda tangannya di Tawqi. Wewenang ini mengikuti pemegang jabatan, tanpa pemberian peran |

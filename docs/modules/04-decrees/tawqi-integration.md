@@ -55,7 +55,13 @@ A Plh is not sent (review R4). A holding that ends on its own `termEnd` needs no
 
 **First load at go-live.** The current holders of every signing position are pushed with the same jobs, each with its appointment decree's PDF. Decrees issued before this application exist only as scans, so they are recorded first as imported history (Module 1 review R17). No holder is entered by hand in Tawqi.
 
-**Still requested from Tawqi (R13).** Built in Tawqi since R13: idempotent appointment with the decree file, early end, identifier correction. Not yet built: an application credential that does not expire with a person's session (item 1); acting holders beside the definitive one (item 2); a per-installation lock of Tawqi's signer pages (item 3); an emergency path for Tawqi's admin, reconciled here afterwards (item 4).
+**Requested from Tawqi (R13).** Idempotent appointment with the decree file, early end, and identifier correction came first; the application credential, acting holders, the lock of Tawqi's signer pages, and the list of emergency changes came with release 2026.12.12, described next.
+
+**Available in Tawqi (reported by the Tawqi maintainers, release 2026.12.12; not yet exercised from here).** For the Integration phase to build on, after checking each against the Tawqi developer guide:
+
+- An application credential limited to positions, holders, and overrides, sent as a bearer token; it replaces the personal admin token above. Its value is a deployment secret.
+- `POST /admin/appointments` takes a required boolean `acting`, so a Plh can be sent: the certificate title, the visible signature, and mails show "Plh. <title>", and an acting holder may overlap the definitive one. `GET /admin/positions` returns `holder` and `actingHolder`. In a document submission `signers[].acting` is refused as missing when both are in term. Review R4 (a Plh is not sent) was decided when Tawqi had no such notion; whether it changes is the product owner's decision.
+- A setting makes holders managed outside Tawqi: its admin pages then need an emergency reason, and `GET /admin/manual-overrides?since=` lists what was changed there. STMIK's installation stays on `local` until this application pushes holders.
 
 ## Go-live provisioning
 
