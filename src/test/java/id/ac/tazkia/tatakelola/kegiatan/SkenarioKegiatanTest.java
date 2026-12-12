@@ -881,7 +881,7 @@ class SkenarioKegiatanTest {
         UUID pelaku = Pelaku.wajib();
         sebagai("wati");
         UUID nomor = register.alokasi(new LayananRegister.Permintaan("SK", "KET", "KP", null, t("2027-01-11"),
-            "Pengesahan SOP layanan akademik", null, null));
+            "Pengesahan SOP layanan akademik", null, null, false));
         register.lampirkan(nomor, "sk-sop.pdf", PDF);
         agenda.dokumenBaru("SOP", "KP", "Layanan Akademik", nomor);
         UUID id = db.sql("select id from dokumen_terkendali where judul = 'Layanan Akademik'").query(UUID.class).single();

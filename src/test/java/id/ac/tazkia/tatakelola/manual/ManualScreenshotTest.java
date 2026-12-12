@@ -52,6 +52,10 @@ import id.ac.tazkia.tatakelola.strategi.RantaiUji;
 import id.ac.tazkia.tatakelola.mutu.LayananAudit;
 import id.ac.tazkia.tatakelola.mutu.LayananMutu;
 import id.ac.tazkia.tatakelola.mutu.KueriMutu;
+import id.ac.tazkia.tatakelola.integrasi.LayananAplikasi;
+import id.ac.tazkia.tatakelola.integrasi.PemrosesIntegrasi;
+import id.ac.tazkia.tatakelola.integrasi.PermintaanUji;
+import tools.jackson.databind.json.JsonMapper;
 import java.math.BigDecimal;
 import java.io.IOException;
 import java.io.InputStream;
@@ -126,6 +130,10 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananPaket paketAkreditasi;
     @Autowired
     KueriAkreditasi kueriAkreditasi;
+    @Autowired
+    LayananAplikasi aplikasi;
+    @Autowired
+    PemrosesIntegrasi pemrosesIntegrasi;
 
     ImporSejarah.Hasil h;
 
@@ -283,12 +291,12 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         UUID wati = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("wati"));
         UUID kurikulum = Pelaku.sebagai(wati, () -> {
             UUID id = register.alokasi(new LayananRegister.Permintaan("SK", "KET", "AK", null, LocalDate.of(2027, 1, 10),
-                "Penetapan kurikulum Program Studi Sistem Informasi 2024", "keputusan/2027/sk-kurikulum-si", null));
+                "Penetapan kurikulum Program Studi Sistem Informasi 2024", "keputusan/2027/sk-kurikulum-si", null, false));
             register.lampirkan(id, "sk-kurikulum-si.pdf", "%PDF-1.4\n%%EOF\n".getBytes(StandardCharsets.US_ASCII));
             register.alokasi(new LayananRegister.Permintaan("SK", "KET", "KP", null, LocalDate.of(2027, 1, 10),
-                "Pengangkatan dosen tetap Program Studi Teknik Informatika", null, null));
+                "Pengangkatan dosen tetap Program Studi Teknik Informatika", null, null, false));
             register.alokasi(new LayananRegister.Permintaan("S", "SI", "AK", "undangan", LocalDate.of(2027, 1, 10),
-                "Undangan rapat dosen awal semester", null, null));
+                "Undangan rapat dosen awal semester", null, null, false));
             agenda.catatMasuk(new LayananAgenda.Masuk("012/SK-YTC/I/2027", "Yayasan Tazkia Cendekia", LocalDate.of(2027, 1, 8),
                 LocalDate.of(2027, 1, 10), "Penetapan RKAT 2027", null));
             agenda.dokumenBaru("SOP", "PM", "SOP Audit Mutu Internal", id);
@@ -926,5 +934,41 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         manualScreenshot("akreditasi/pengajuan");
         page.navigate(url("/akreditasi/paket/" + paket));
         manualScreenshot("akreditasi/paket");
+    }
+
+    @Test
+    void integrasi() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        TawqiUji.kosongkan();
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Budi Contoh", "budi@contoh.invalid", true);
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_SISTEM, "Administrator sistem");
+        masuk("wati@contoh.invalid");
+        UUID app = aplikasi.daftarkan(new LayananAplikasi.Isian("siakad", "SIAKAD Contoh", h.id("lina"),
+            "http://localhost:1/callback", true));
+        aplikasi.beriIzin(app, "S", "WK1", "AK");
+        aplikasi.beriIzin(app, "SK", "KET", "AK");
+        String kunci = aplikasi.buatKunci(app, "Produksi", LocalDate.of(2027, 12, 31));
+        page.navigate(url("/akses/aplikasi/" + app));
+        manualScreenshot("integrasi/aplikasi");
+
+        UUID sk = null;
+        for (Map<String, Object> badan : List.of(PermintaanUji.keterangan("SKT-0001"), PermintaanUji.surat("SP-0001"),
+                PermintaanUji.kalender("KAL-2027"))) {
+            HttpResponse<String> r = HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(url("/api/v1/integrasi/naskah")))
+                .header("Authorization", "Bearer " + kunci).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(JsonMapper.builder().build().writeValueAsString(badan))).build(),
+                HttpResponse.BodyHandlers.ofString());
+            sk = UUID.fromString(JsonMapper.builder().build().readTree(r.body()).get("id").asString());
+        }
+        pemrosesIntegrasi.proses();
+        page.navigate(url("/permintaan"));
+        manualScreenshot("integrasi/permintaan");
+        page.navigate(url("/permintaan/" + sk));
+        manualScreenshot("integrasi/draf-keputusan");
+        TawqiUji.kosongkan();
     }
 }

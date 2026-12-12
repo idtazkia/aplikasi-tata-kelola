@@ -45,6 +45,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import(TestcontainersConfig.class)
 class SkenarioRegisterTest {
 
+    static final id.ac.tazkia.tatakelola.bersama.Pengguna ADMIN = new id.ac.tazkia.tatakelola.bersama.Pengguna(null, null,
+        "Administrator", null, java.util.Set.of(id.ac.tazkia.tatakelola.bersama.Peran.ADMIN_ORGANISASI));
+
     static final byte[] PDF = "%PDF-1.4\n% contoh berkas bertanda tangan\n".getBytes(StandardCharsets.US_ASCII);
 
     @Autowired
@@ -103,7 +106,7 @@ class SkenarioRegisterTest {
     }
 
     UUID sk(String klas, String tanggal, String perihal) {
-        return register.alokasi(new LayananRegister.Permintaan("SK", "KET", klas, null, t(tanggal), perihal, null, null));
+        return register.alokasi(new LayananRegister.Permintaan("SK", "KET", klas, null, t(tanggal), perihal, null, null, false));
     }
 
     String teks(UUID id) {
@@ -130,7 +133,7 @@ class SkenarioRegisterTest {
         kurikulum();
         assertThat(teks(sk("KP", "2027-01-10", "Pengangkatan dosen tetap"))).isEqualTo("002/SK-KET/KP/STMIK-TZK/2027");
         UUID surat = register.alokasi(new LayananRegister.Permintaan("S", "SI", "AK", "undangan", t("2027-01-10"),
-            "Undangan rapat dosen", null, null));
+            "Undangan rapat dosen", null, null, false));
         assertThat(teks(surat)).isEqualTo("001/S-SI/AK/STMIK-TZK/2027");
     }
 
@@ -173,11 +176,11 @@ class SkenarioRegisterTest {
     @Test
     void tr06KodeDanKewenanganPenerbit() {
         ditolak("penerbit_tidak_berwenang", () -> register.alokasi(new LayananRegister.Permintaan("SK", "WK1", "AK", null,
-            t("2027-01-10"), "SK Wakil Ketua", null, null)));
+            t("2027-01-10"), "SK Wakil Ketua", null, null, false)));
         ditolak("kode_tidak_dikenal", () -> register.alokasi(new LayananRegister.Permintaan("S", "KET", "XX", "undangan",
-            t("2027-01-10"), "Klasifikasi salah", null, null)));
+            t("2027-01-10"), "Klasifikasi salah", null, null, false)));
         ditolak("subjenis_hanya_surat", () -> register.alokasi(new LayananRegister.Permintaan("SK", "KET", "AK", "undangan",
-            t("2027-01-10"), "SK bersubjenis", null, null)));
+            t("2027-01-10"), "SK bersubjenis", null, null, false)));
     }
 
     @Test
@@ -201,13 +204,13 @@ class SkenarioRegisterTest {
                 null, null)));
         kode.tambahPenerbit("UJI", "KEPALA-UJI", t("2027-01-02"));
         ditolak("penerbit_tanpa_pelaksana", () -> register.alokasi(new LayananRegister.Permintaan("S", "UJI", "TK",
-            "pemberitahuan", t("2027-01-10"), "Surat unit uji", null, null)));
+            "pemberitahuan", t("2027-01-10"), "Surat unit uji", null, null, false)));
     }
 
     @Test
     void tr09KeputusanSenat() {
         Nomor n = register.nomor(register.alokasi(new LayananRegister.Permintaan("SK", "SEN", "AK", null, t("2027-01-10"),
-            "Yudisium semester gasal", null, null)));
+            "Yudisium semester gasal", null, null, false)));
         assertThat(n.teks()).isEqualTo("001/SK-SEN/AK/STMIK-TZK/2027");
         assertThat(n.penandatangan()).isEqualTo("Gita Contoh");
         assertThat(n.penandatanganSebagai()).isEqualTo("Ketua Senat");
@@ -261,9 +264,9 @@ class SkenarioRegisterTest {
         UUID dua = sk("KP", "2027-01-10", "Pengangkatan dosen tetap");
         register.lampirkan(satu, "sk.pdf", PDF);
         JamUji.pada(LocalDateTime.of(2027, 1, 24, 9, 0));
-        assertThat(kueri.cadanganTerlambat()).isEmpty();
+        assertThat(kueri.cadanganTerlambat(ADMIN)).isEmpty();
         JamUji.pada(LocalDateTime.of(2027, 1, 25, 9, 0));
-        assertThat(kueri.cadanganTerlambat()).extracting(KueriRegister.Baris::id).containsExactly(dua);
+        assertThat(kueri.cadanganTerlambat(ADMIN)).extracting(KueriRegister.Baris::id).containsExactly(dua);
         assertThat(kueri.jumlahCadanganTerlambat()).isEqualTo(1);
     }
 
@@ -271,9 +274,9 @@ class SkenarioRegisterTest {
     void tr14RalatMerujukNomorAsal() {
         UUID satu = kurikulum();
         UUID ralat = register.alokasi(new LayananRegister.Permintaan("S", "KET", "AK", "ralat", t("2027-01-10"),
-            "Ralat salah ketik SK kurikulum", null, satu));
+            "Ralat salah ketik SK kurikulum", null, satu, false));
         assertThat(register.nomor(ralat).merujukNomorId()).isEqualTo(satu);
-        assertThat(kueri.dirujukOleh(satu)).extracting(KueriRegister.Baris::id).containsExactly(ralat);
+        assertThat(kueri.dirujukOleh(satu, ADMIN)).extracting(KueriRegister.Baris::id).containsExactly(ralat);
     }
 
     // --- Looking up
@@ -281,13 +284,13 @@ class SkenarioRegisterTest {
     @Test
     void tr30PencarianOlehPegawai() {
         kurikulum();
-        List<KueriRegister.Baris> hasil = kueri.cari(new KueriRegister.Filter("kurikulum", null, null, null, null, null, null));
+        List<KueriRegister.Baris> hasil = kueri.cari(new KueriRegister.Filter("kurikulum", null, null, null, null, null, null), ADMIN);
         assertThat(hasil).singleElement().satisfies(b -> {
             assertThat(b.teks()).isEqualTo("001/SK-KET/AK/STMIK-TZK/2027");
             assertThat(b.penandatangan()).isEqualTo("Rina Contoh");
             assertThat(b.status()).isEqualTo("dicadangkan");
         });
-        assertThat(kueri.cari(new KueriRegister.Filter(null, "SK", "KET", "KP", null, null, null))).isEmpty();
+        assertThat(kueri.cari(new KueriRegister.Filter(null, "SK", "KET", "KP", null, null, null), ADMIN)).isEmpty();
     }
 
     // --- Old numbers
@@ -311,7 +314,7 @@ class SkenarioRegisterTest {
         imporRegister.impor(sumber("/register/register-lama-2026.yaml"));
         JamUji.pada(LocalDateTime.of(2026, 12, 15, 9, 0));
         UUID id = register.alokasi(new LayananRegister.Permintaan("SK", "KET", null, null, t("2026-12-15"),
-            "Keputusan Desember", null, null));
+            "Keputusan Desember", null, null, false));
         assertThat(teks(id)).isEqualTo("042/SK-KET/STMIK-TZK/XII/2026");
     }
 
@@ -320,7 +323,7 @@ class SkenarioRegisterTest {
         imporRegister.impor(sumber("/register/register-tangan-2027.yaml"));
         assertThat(teks(kurikulum())).isEqualTo("004/SK-KET/AK/STMIK-TZK/2027");
         ditolak("impor_nomor_celah", () -> imporRegister.impor(sumber("/register/register-tangan-celah.yaml")));
-        assertThat(kueri.cari(new KueriRegister.Filter(null, "SK", "SEN", null, null, null, null))).isEmpty();
+        assertThat(kueri.cari(new KueriRegister.Filter(null, "SK", "SEN", null, null, null, null), ADMIN)).isEmpty();
     }
 
     // --- Incoming and controlled documents
@@ -347,7 +350,7 @@ class SkenarioRegisterTest {
             .containsExactly("001/SK-KET/AK/STMIK-TZK/2027", "003/SK-KET/PM/STMIK-TZK/2027");
         assertThat(agenda.dokumenBaru("SOP", "PM", "SOP Rapat Tinjauan Manajemen", tiga)).isEqualTo("SOP-PM-02 rev 00");
         UUID surat = register.alokasi(new LayananRegister.Permintaan("S", "KET", "PM", "pemberitahuan", t("2027-01-10"),
-            "Pemberitahuan", null, null));
+            "Pemberitahuan", null, null, false));
         ditolak("revisi_bukan_keputusan", () -> agenda.revisi(sop, surat));
     }
 
