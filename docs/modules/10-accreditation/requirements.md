@@ -1,6 +1,6 @@
 # Module 10: Accreditation — requirements
 
-Status: **draft, 12 Dec 2026, waiting for review.** Questions for the product owner are at the end.
+Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review.md` (R1 to R4).
 
 ## Sources
 
@@ -65,9 +65,10 @@ Status: **draft, 12 Dec 2026, waiting for review.** Questions for the product ow
 
 - **AKR-10** Evidence for an item in a round is a list of references to records (`keputusan:`, `kegiatan:`, `dokumen:`, `pernyataan:`, `indikator:`, `temuan:`, `prodi:`, Module 5 A7), not a copy of a file. A document held outside is uploaded once as evidence of an activity and cited from there.
 - **AKR-11** Institution-wide evidence is mapped once and appears in the package of every program round that uses the instrument.
-- **AKR-12** Readiness of an item is computed: *no evidence*; *evidence not final* (a cited activity incomplete, a decree not yet signed, a controlled document superseded); *evidence ready*; and the reviewer's judgment (Q2). *Structurally absent* with a reason (no cycle has run yet) is a state of its own, shown separately from gaps.
-- **AKR-13** A readiness report per round lists items by criterion with state, evidence, owner, and the estimated score of scored indicators (Q3). Nobody edits a status by hand.
+- **AKR-12** Readiness of an item in a round is one of: *no evidence*; *evidence not final* (a cited activity incomplete, a decree not yet signed, a controlled document superseded); *to review* (every cited record final); *accepted* by the quality unit, with who and when (R1); *returned* with a note; *structurally absent* with a reason (no cycle has run yet), shown apart from gaps. Any change to the cited evidence returns an accepted item to *to review*.
+- **AKR-13** A readiness report per round lists items by criterion with state, evidence, owner, and the estimated score of each scored indicator and of the total against the rank thresholds, labelled as an estimate (R2): band keys computed from figures, met / not met and rubric keys scored by the reviewer at acceptance. Nobody edits a status by hand.
 - **AKR-14** A figure used by a scored indicator shows its value, period, source, and the band it falls in; a figure with no value for the period is a gap, not a zero.
+- **AKR-15** The program's head cites evidence for program items of the program's round; the quality unit for institution items and for any item; only the quality unit accepts or returns (R4).
 
 ### Rounds and assessment events
 
@@ -77,7 +78,7 @@ Status: **draft, 12 Dec 2026, waiting for review.** Questions for the product ow
 
 ### Packages and the accreditation site
 
-- **AKR-30** A package of a round is exported as files and an index: per criterion and item, the cited documents with permanent addresses built from record ids, not from names or sequence numbers.
+- **AKR-30** A package of a round is exported as files and an index: per criterion and item, the cited documents with permanent addresses built from record ids, not from names or sequence numbers. The export replaces `registri/dokumen-publik.json` and `registri/pemetaan-bukti.json` as the site's input (R3).
 - **AKR-31** Each document in a package carries a zone, public or restricted; personal data (diplomas, identity cards) is never public (UU 27/2022 Ps. 65(2)). The decision of Access R1 holds: the site, not this application, serves assessors.
 - **AKR-32** A package can be compared with the previous export: documents added, removed, changed (hash).
 
@@ -106,11 +107,11 @@ Status: **draft, 12 Dec 2026, waiting for review.** Questions for the product ow
 
 ## Questions for the product owner
 
-| # | Question | Proposal |
+| # | Question | Decision |
 |---|---|---|
-| Q1 | Which instruments are loaded now? | LAM INFOKOM IAPS 2.1 now (SI and TI hold *Baik* to 31 Dec 2027 under it). IAPS 2.0 (LED, LKPS, 80 butir) and BAN-PT for the institution (certificate ends 14 Apr 2027) as data when each round is prepared, with no code change |
-| Q2 | Is an item *ready* when its evidence is final, or only after a reviewer accepts it? | After the quality unit accepts it: evidence final is necessary, not sufficient (K1 #25 shows why). Acceptance records who and when; a change to cited evidence returns the item to review |
-| Q3 | Does the application estimate the score? | Yes for scored indicators with a band key computed from figures; met / not met and rubric items scored by the reviewer; the total compared with the rank thresholds, labelled as an estimate |
-| Q4 | LKPS tables | Out of scope now: most data belong to SIAKAD, SDM, and Finance, which do not exist yet. The tables this application can fill (1.B SPMI, 3.C/4.C partnerships and outputs it records) as exports later |
-| Q5 | How does a package reach the accreditation site? | The application exports the index and files; `dokumen-publik.json` and `pemetaan-bukti.json` are replaced by that export, and the site build reads it. Addresses use record ids, so a renamed document keeps its address |
-| Q6 | Who answers program items: the quality unit only, or the program's head too? | Both: the program's head cites evidence for program items; institution items by the quality unit; acceptance by the quality unit |
+| Q1 | ~~Which instruments are loaded now?~~ | R4: IAPS 2.1 now; IAPS 2.0 and BAN-PT later as data (AKR-50) |
+| Q2 | ~~Ready when final, or after acceptance?~~ | R1: final and accepted by the quality unit (AKR-12) |
+| Q3 | ~~Estimate the score?~~ | R2: yes, labelled as an estimate (AKR-13) |
+| Q4 | ~~LKPS tables~~ | R4: out of scope |
+| Q5 | ~~How does a package reach the site?~~ | R3: the application's export replaces the site's registers (AKR-30) |
+| Q6 | ~~Who answers program items?~~ | R4: program head and quality unit; acceptance by the quality unit (AKR-15) |
