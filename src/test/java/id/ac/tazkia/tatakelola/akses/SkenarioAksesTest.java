@@ -203,22 +203,10 @@ class SkenarioAksesTest {
     void ta21PenulisanTanpaPelakuDitolak() {
         List<UUID> jenis = db.sql("select id from jenis_unit order by kode limit 2").query(UUID.class).list();
         Pelaku.hapus();
-        ditolak("pelaku_tidak_diketahui", () -> koreksi.izinkanInduk(jenis.get(0), jenis.get(1)));
-    }
-
-    @Test
-    void ta23JejakTidakDapatDiubahAtauDihapus() {
-        UUID entri = db.sql("select id from jejak where aksi = 'impor'").query(UUID.class).single();
-        ditolak("jejak_tidak_diubah", () -> ubah("update jejak set uraian = 'diubah' where id = ?", entri));
-        ditolak("jejak_tidak_diubah", () -> ubah("delete from jejak where id = ?", entri));
-    }
-
-    private void ubah(String sql, UUID id) {
-        try {
-            db.sql(sql).param(id).update();
-        } catch (DataAccessException e) {
-            throw PerubahanDitolak.dari(e);
-        }
+        assertThatThrownBy(() -> koreksi.izinkanInduk(jenis.get(0), jenis.get(1)))
+            .isInstanceOf(DataAccessException.class).hasMessageContaining("dibuat_oleh");
+        assertThatThrownBy(() -> db.sql("update jenis_unit set " + Pelaku.UBAH + ", nama = 'Lain' where id = ?")
+            .param(jenis.get(0)).update()).isInstanceOf(DataAccessException.class);
     }
 
     @Test

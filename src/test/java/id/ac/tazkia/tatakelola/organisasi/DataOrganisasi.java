@@ -17,8 +17,11 @@ class DataOrganisasi {
     final JdbcTemplate jdbc;
     final UUID perubahan;
 
-    DataOrganisasi(JdbcTemplate jdbc) {
+    private final AturanOrganisasi aturan;
+
+    DataOrganisasi(JdbcTemplate jdbc, AturanOrganisasi aturan) {
         this.jdbc = jdbc;
+        this.aturan = aturan;
         this.perubahan = perubahan("Data uji", LocalDate.of(2020, 1, 1));
     }
 
@@ -116,15 +119,19 @@ class DataOrganisasi {
             values (?, ?, ?::daterange, ?)""", UUID.randomUUID(), pemegang, berlaku, perubahan);
     }
 
-    /** Runs the rules deferred to commit now, as the preview of a change set will. */
+    /** Judges the organization as the end of a change set does. */
     void periksa() {
-        jdbc.execute("set constraints all immediate");
+        aturan.periksa();
     }
 
-    /** Asserts that the action is refused by the database rule with the given name. */
+    /** Asserts that the action is refused by the rule with the given name, a constraint or a Java rule. */
     static void ditolakOleh(String aturan, Runnable aksi) {
         Throwable t = catchThrowable(aksi::run);
         assertThat(t).as("ditolak oleh %s", aturan).isNotNull();
+        if (t instanceof PerubahanDitolak p) {
+            assertThat(p.getAturan()).isEqualTo(aturan);
+            return;
+        }
         while (t != null && !(t instanceof PSQLException)) {
             t = t.getCause();
         }

@@ -22,7 +22,7 @@ public final class DataUji {
     public static void kosongkan(JdbcClient db) {
         JamUji.reset();
         db.sql("""
-            truncate pemegang_tawqi, paket, zona_rujukan, temuan_asesmen, skor_indikator, bukti_butir, isian_butir, tahap_pengajuan, pengajuan,
+            truncate kebijakan_temuan, kebijakan_survei, pemegang_tawqi, paket, zona_rujukan, temuan_asesmen, skor_indikator, bukti_butir, isian_butir, tahap_pengajuan, pengajuan,
                      periode_figur, gelombang, butir_pernyataan, butir_instrumen, indikator_instrumen, ambang_peringkat,
                      kriteria_instrumen, instrumen, masalah_mutu, putusan_rtm_temuan, masukan_rtm, rtm, survei, monev, penilaian_monev, temuan_audit,
                      jawaban_periksa, butir_periksa, auditor_auditi, auditi, audit_mutu, batas_temuan_standar, alasan_revisi,
@@ -44,11 +44,16 @@ public final class DataUji {
                      pemegang_jabatan, urutan_plh, garis_lapor, jabatan_unit, jabatan_nama, jabatan, orang_gelar,
                      unit_pendahulu, unit_induk, unit_nama, unit, aturan_induk, jenis_unit, item_perubahan,
                      perubahan, akun, orang""").update();
-        // Policy rows seeded by the migration (QC-31, QC-42): back to the seed.
-        db.sql("delete from kebijakan_temuan where lower(berlaku) > date '2024-01-01'").update();
-        db.sql("update kebijakan_temuan set berlaku = daterange('2024-01-01', null)").update();
-        db.sql("delete from kebijakan_survei where lower(berlaku) > date '2024-01-01'").update();
-        db.sql("update kebijakan_survei set berlaku = daterange('2024-01-01', null)").update();
+        // The policy rows the migration seeded (QC-31, QC-42), as it wrote them: without author.
+        db.sql("""
+            insert into kebijakan_temuan (kategori, batas_hari, berlaku, dibuat_oleh)
+            select k, b, daterange('2024-01-01', null), null
+            from (values ('kts_mayor', 30), ('kts_minor', 90), ('observasi', 180)) s(k, b)""").update();
+        db.sql("""
+            insert into kebijakan_survei (kelompok, tingkat_minimum, berlaku, dibuat_oleh)
+            select k, t, daterange('2024-01-01', null), null
+            from (values ('mahasiswa', 60), ('dosen', 90), ('tendik', 90), ('alumni', 20), ('pengguna', 30), ('mitra', 50)) s(k, t)""")
+            .update();
     }
 
     /**

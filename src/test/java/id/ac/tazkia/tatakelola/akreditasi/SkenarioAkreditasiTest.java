@@ -34,13 +34,6 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
         assertThat(kueri.butir(contoh)).extracting(KueriAkreditasi.Butir::nomor).containsExactly(1, 2, 3, 4);
         assertThat(kueri.indikator(contoh).get(1).pita()).extracting(Pita::teks)
             .containsExactly("mulai 45", "mulai 35, di bawah 45", "mulai 20, sampai 30");
-        ditolak("instrumen_tetap", () -> {
-            try {
-                db.sql("update instrumen set nama = 'Lain' where id = ?").param(contoh).update();
-            } catch (org.springframework.dao.DataAccessException e) {
-                throw PerubahanDitolak.dari(e);
-            }
-        });
     }
 
     void muat(String yaml) {

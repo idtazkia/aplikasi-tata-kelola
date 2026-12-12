@@ -457,8 +457,8 @@ class SkenarioKegiatanTest {
     void tg21TandaiFinal() {
         UUID k = rtm();
         UUID b = layanan.lampirkanBerkas(k, "notulen", pdf("notulen-rtm.pdf", PDF), false, null, null);
-        assertThatThrownBy(() -> layanan.tandaiFinal(b, new LayananKegiatan.Isi(null, null, null, null)))
-            .isInstanceOf(PerubahanDitolak.class);
+        ditolak("bukti_isi_wajib", () -> layanan.tandaiFinal(b, new LayananKegiatan.Isi(null, null, null, null)));
+        ditolak("bukti_isi_wajib", () -> layanan.lampirkanBerkas(k, "notulen", pdf("lain.pdf", PDF), true, null, null));
         layanan.tandaiFinal(b, new LayananKegiatan.Isi(t("2027-01-22"), null, "Fajar Contoh",
             "Tinjauan hasil AMI dan survei kepuasan"));
         assertThat(kueri.bukti(b).orElseThrow().keadaan()).isEqualTo("final");
@@ -474,10 +474,11 @@ class SkenarioKegiatanTest {
         assertThat(kueri.bukti(lama).orElseThrow().keadaan()).isEqualTo("digantikan");
         assertThat(kueri.bukti(baru).orElseThrow().keadaan()).isEqualTo("final");
         assertThat(terpenuhi(k)).contains("notulen");
-        assertThatThrownBy(() -> db.sql("delete from bukti where id = ?").param(lama).update())
-            .isInstanceOf(org.springframework.dao.DataAccessException.class);
-        assertThatThrownBy(() -> db.sql("update bukti set berkas_sha256 = ? where id = ?")
-            .params("0".repeat(64), lama).update()).isInstanceOf(org.springframework.dao.DataAccessException.class);
+        ditolak("bukti_bukan_draf", () -> layanan.tandaiFinal(lama, isi("2027-01-24", "Diubah")));
+        // Evidence replaces evidence of the same activity only: a foreign key on the activity.
+        UUID lain = rtm();
+        ditolak("bukti_ganti_kegiatan_lain", () -> layanan.lampirkanBerkas(lain, "notulen", pdf("lain.pdf", PDF), true,
+            isi("2027-01-24", "Lain"), baru));
         // TG-23: a superseded evidence is not superseded twice.
         ditolak("bukti_menggantikan_unik", () -> layanan.lampirkanBerkas(k, "notulen", pdf("lain.pdf", PDF), true,
             isi("2027-01-24", "Lain"), lama));

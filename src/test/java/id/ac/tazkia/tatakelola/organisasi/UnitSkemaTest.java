@@ -16,8 +16,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Database rules for units over time (ORG-02 to ORG-06a). Each test proves that the database
- * itself accepts or refuses a write (ADR-0003); each rolls back.
+ * Database rules for units over time (ORG-02 to ORG-06a). Each test proves that a
+ * constraint or {@link AturanOrganisasi} accepts or refuses the data (ADR-0003); each rolls back.
  */
 @SpringBootTest
 @Import(TestcontainersConfig.class)
@@ -26,6 +26,8 @@ class UnitSkemaTest {
 
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    AturanOrganisasi aturan;
 
     DataOrganisasi data;
     UUID jenisYayasan;
@@ -39,7 +41,7 @@ class UnitSkemaTest {
     @BeforeEach
     void strukturDasar() {
         DataUji.pasangPelaku(jdbc);
-        data = new DataOrganisasi(jdbc);
+        data = new DataOrganisasi(jdbc, aturan);
         jenisYayasan = data.jenis("yayasan");
         jenisInstitusi = data.jenis("institusi", jenisYayasan);
         jenisFakultas = data.jenis("fakultas", jenisInstitusi);

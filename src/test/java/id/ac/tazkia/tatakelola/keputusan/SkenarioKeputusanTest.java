@@ -377,7 +377,8 @@ class SkenarioKeputusanTest {
         assertThat(n.status()).isEqualTo("ditetapkan");
         assertThat(register.berkas(n.id())).isEqualTo(d.ditandatangani);
         assertThat(berlaku(id, "2027-01-11")).isTrue();
-        ditolakDb("keputusan_tetap", () -> db.sql("update keputusan set tentang = 'Lain' where id = ?").param(id).update());
+        ditolak("keputusan_bukan_draf", () -> layanan.simpanDiktum(id, List.of("Lain")));
+        ditolak("keputusan_bukan_draf", () -> layanan.simpanBagian(id, "menimbang", List.of()));
     }
 
     @Test
@@ -745,7 +746,6 @@ class SkenarioKeputusanTest {
         assertThat(baru.alasan()).isEqualTo("Diumumkan pada rapat dosen");
         assertThat(baru.oleh()).isEqualTo("Wati Contoh");
         ditolak("keputusan_bukan_draf", () -> layanan.hapusPembaca(k, baru.id()));
-        ditolakDb("pembaca_tidak_dikurangi", () -> db.sql("delete from pembaca_keputusan where id = ?").param(baru.id()).update());
     }
 
     // --- External decrees and the archive

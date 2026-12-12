@@ -6,9 +6,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +23,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Bodies and functions, TS-52 to TS-61 (docs/modules/01-organization/test-scenarios.md), on the
@@ -40,6 +48,8 @@ class SkenarioBadanTest {
     PembawaFungsi pembawa;
     @Autowired
     LayananAkses akses;
+    @Autowired
+    PlatformTransactionManager tm;
 
     ImporSejarah.Hasil h;
 
@@ -62,6 +72,78 @@ class SkenarioBadanTest {
     static void ditolak(String aturan, org.assertj.core.api.ThrowableAssert.ThrowingCallable aksi) {
         assertThatThrownBy(aksi).isInstanceOfSatisfying(PerubahanDitolak.class,
             e -> assertThat(e.getAturan()).as(e.getMessage()).isEqualTo(aturan));
+    }
+
+    /** The bar on chairing holds from both sides: the seat, and the appointment of its holder. */
+    @Test
+    void ketuaBadanTidakDiangkatKeJabatanTerlarang() {
+        UUID badan = Uuid7.baru();
+        berlakukan("Panitia", "2027-02-01",
+            new ItemPerubahan.BentukBadan(badan, "tim", "PANITIA", "Panitia Contoh", h.id("stmik"), true, false, null,
+                List.of(h.id("wk1"))),
+            new ItemPerubahan.TetapkanAnggota(badan, "ketua", null, h.id("eko")));
+        ditolak("badan_peran_terlarang", () -> berlakukan("Eko menjadi Wakil Ketua I", "2027-03-01",
+            new ItemPerubahan.Akhiri(h.id("wk1"), h.id("budi")),
+            new ItemPerubahan.Angkat(h.id("wk1"), h.id("eko"), "definitif", null)));
+    }
+
+    /** A function assigned for a unit ends before the unit does. */
+    @Test
+    void unitDenganFungsiTerbukaTidakDibubarkan() {
+        UUID unit = Uuid7.baru();
+        String jenis = db.sql("select j.kode from unit u join jenis_unit j on j.id = u.jenis_unit_id where u.id = ?")
+            .param(h.id("lpm")).query(String.class).single();
+        berlakukan("Unit baru", "2027-02-01",
+            new ItemPerubahan.DirikanUnit(unit, jenis, "BARU", "Unit Baru", h.id("stmik"), null),
+            new ItemPerubahan.TugaskanFungsi("penjaminan_mutu", unit, unit, null, null));
+        ditolak("penugasan_di_luar_cakupan", () -> berlakukan("Bubarkan", "2027-03-01", new ItemPerubahan.BubarkanUnit(unit)));
+        berlakukan("Bubarkan", "2027-03-01", new ItemPerubahan.AkhiriFungsi("penjaminan_mutu", unit),
+            new ItemPerubahan.BubarkanUnit(unit));
+    }
+
+    /**
+     * Two change sets, each valid on its own: one dissolves a unit, the other places a new unit
+     * under it. The second one waits for the first and is refused.
+     */
+    @Test
+    void duaPerubahanBersamaanDinilaiBergantian() throws Exception {
+        UUID induk = Uuid7.baru();
+        UUID jenis = db.sql("select jenis_unit_id from unit where id = ?").param(h.id("lpm")).query(UUID.class).single();
+        db.sql("insert into aturan_induk (id, jenis_unit_id, jenis_induk_id) values (?, ?, ?)").params(Uuid7.baru(), jenis, jenis).update();
+        String kodeJenis = db.sql("select kode from jenis_unit where id = ?").param(jenis).query(String.class).single();
+        berlakukan("Unit induk", "2027-02-01",
+            new ItemPerubahan.DirikanUnit(induk, kodeJenis, "INDUK", "Unit Induk", h.id("stmik"), null));
+        UUID pelaku = Pelaku.wajib();
+        CountDownLatch dibubarkan = new CountDownLatch(1);
+        CountDownLatch menunggu = new CountDownLatch(1);
+        try (ExecutorService dua = Executors.newFixedThreadPool(2)) {
+            Future<?> bubar = dua.submit(() -> Pelaku.sebagai(pelaku, () -> new TransactionTemplate(tm).execute(tx -> {
+                berlakukan("Bubarkan", "2027-03-01", new ItemPerubahan.BubarkanUnit(induk));
+                dibubarkan.countDown();
+                try {
+                    // Commits only after the other change set is under way.
+                    menunggu.await(5, TimeUnit.SECONDS);
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+                return null;
+            })));
+            Future<?> dirikan = dua.submit(() -> Pelaku.sebagai(pelaku, () -> {
+                try {
+                    dibubarkan.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+                menunggu.countDown();
+                berlakukan("Unit di bawahnya", "2027-04-01",
+                    new ItemPerubahan.DirikanUnit(Uuid7.baru(), kodeJenis, "ANAK", "Unit Anak", induk, null));
+                return null;
+            }));
+            bubar.get();
+            assertThatThrownBy(dirikan::get).cause().isInstanceOfSatisfying(PerubahanDitolak.class,
+                e -> assertThat(e.getAturan()).isEqualTo("unit_anak_di_luar_masa"));
+        }
     }
 
     UUID senat() {

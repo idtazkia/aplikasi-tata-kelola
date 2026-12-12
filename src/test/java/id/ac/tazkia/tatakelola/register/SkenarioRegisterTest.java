@@ -253,10 +253,6 @@ class SkenarioRegisterTest {
             assertThat(k.alasan()).isEqualTo("Salah klasifikasi");
             assertThat(k.oleh()).isEqualTo("Wati Contoh");
         });
-        assertThatThrownBy(() -> db.sql("update nomor set perihal = 'Diubah' where id = ?").param(dua).update())
-            .hasMessageContaining("nomor_tetap");
-        assertThatThrownBy(() -> db.sql("delete from nomor where id = ?").param(dua).update())
-            .hasMessageContaining("nomor_tidak_dihapus");
     }
 
     @Test

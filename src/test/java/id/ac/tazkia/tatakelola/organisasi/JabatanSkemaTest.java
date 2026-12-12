@@ -24,6 +24,8 @@ class JabatanSkemaTest {
 
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    AturanOrganisasi aturan;
 
     DataOrganisasi data;
     UUID jenisBagian;
@@ -36,7 +38,7 @@ class JabatanSkemaTest {
     @BeforeEach
     void strukturDasar() {
         DataUji.pasangPelaku(jdbc);
-        data = new DataOrganisasi(jdbc);
+        data = new DataOrganisasi(jdbc, aturan);
         UUID jenisYayasan = data.jenis("yayasan");
         UUID jenisInstitusi = data.jenis("institusi", jenisYayasan);
         jenisBagian = data.jenis("bagian", jenisInstitusi);
