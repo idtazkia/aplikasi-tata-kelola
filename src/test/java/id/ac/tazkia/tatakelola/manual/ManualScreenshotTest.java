@@ -4,6 +4,10 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import id.ac.tazkia.tatakelola.akreditasi.KueriAkreditasi;
+import id.ac.tazkia.tatakelola.akreditasi.LayananAkreditasi;
+import id.ac.tazkia.tatakelola.akreditasi.LayananInstrumen;
+import id.ac.tazkia.tatakelola.akreditasi.LayananPaket;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
@@ -38,6 +42,8 @@ import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import id.ac.tazkia.tatakelola.ui.PlaywrightTestBase;
 import id.ac.tazkia.tatakelola.strategi.KueriStrategi;
@@ -112,6 +118,14 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananMutu mutu;
     @Autowired
     KueriMutu kueriMutu;
+    @Autowired
+    LayananInstrumen instrumen;
+    @Autowired
+    LayananAkreditasi akreditasi;
+    @Autowired
+    LayananPaket paketAkreditasi;
+    @Autowired
+    KueriAkreditasi kueriAkreditasi;
 
     ImporSejarah.Hasil h;
 
@@ -801,5 +815,101 @@ class ManualScreenshotTest extends PlaywrightTestBase {
             .params(kalender, kalender).update();
         page.navigate(url("/mutu/siklus?tahun=2026/2027"));
         manualScreenshot("mutu/siklus");
+    }
+
+    @Test
+    void akreditasi() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        for (String berkas : List.of("/kegiatan/jenis-kegiatan.yaml", "/strategi/jenis-kegiatan-strategi.yaml")) {
+            try (InputStream in = getClass().getResourceAsStream(berkas)) {
+                jenisKegiatan.impor(in.readAllBytes());
+            }
+        }
+        perubahan.berlakukanLangsung(new Perubahan(null, "Fungsi perencanaan dan kepala TI", LocalDate.of(2027, 1, 1), "hari", "sk",
+            "SOTK", "impor"), List.of(
+                new ItemPerubahan.TugaskanFungsi("perencanaan", h.id("stmik"), null, h.id("wk1"), null),
+                new ItemPerubahan.TetapkanKepalaUnit(h.id("ti"), h.id("kps_ti"))));
+        prodi.tambahLembaga("lam_contoh", "LAM Informatika Contoh", LocalDate.of(2003, 1, 1));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        JamUji.pada(LocalDateTime.of(2027, 3, 1, 9, 0));
+        for (String orang : List.of("wati", "rina", "dedi", "sari", "fajar")) {
+            masuk(orang + "@contoh.invalid");
+        }
+        PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
+        new RantaiUji(strategi, kueriStrategi, h, ref -> uji.akun(h.id(ref))).muat("/strategi/rantai-contoh.yaml", LocalDate.of(2027, 1, 1));
+        byte[] pdf = "%PDF-1.4\n% contoh\n".getBytes(StandardCharsets.US_ASCII);
+        UUID[] catatan = Pelaku.sebagai(uji.akun(h.id("wati")), () -> {
+            strategi.laporCapaian(new LayananStrategi.IsianCapaian("IND-SERTIFIKASI", h.id("ti"), "2027", new BigDecimal("50"), null,
+                List.of(), "rekap.pdf", pdf, false));
+            LocalDate t = LocalDate.of(2026, 10, 1);
+            UUID sk = keputusan.catatEksternal(new LayananKeputusan.Eksternal("Yayasan Contoh", "41/YC/2026", t, t, t, null,
+                "Kebijakan Mutu", null, List.of(new LayananKeputusan.Pembaca("semua_pegawai", null)), "sk.pdf", pdf));
+            UUID[] k = new UUID[3];
+            k[0] = sk;
+            int n = 1;
+            for (String judul : List.of("Pelatihan literasi data warga desa", "Pendampingan situs UMKM")) {
+                k[n] = kegiatan.daftarkan(new LayananKegiatan.Daftar(h.id("ti"), "pkm", judul, LocalDate.of(2027, 3, 1),
+                    LocalDate.of(2027, 3, 1), "Balai desa", "luring", null, h.id("dedi"), List.of(), List.of(), null, "dicatat", false));
+                kegiatan.lampirkanBerkas(k[n], "laporan", new LayananKegiatan.Berkas("laporan.pdf", "application/pdf", pdf), true,
+                    new LayananKegiatan.Isi(LocalDate.of(2027, 3, 1), null, "Penyusun Contoh", "Laporan " + judul), null);
+                n++;
+            }
+            return k;
+        });
+        UUID fajar = uji.akun(h.id("fajar"));
+        byte[] naskah;
+        try (InputStream in = getClass().getResourceAsStream("/akreditasi/instrumen-contoh.yaml")) {
+            naskah = in.readAllBytes();
+        }
+        UUID[] x = Pelaku.sebagai(fajar, () -> {
+            UUID i = instrumen.muat(naskah);
+            instrumen.jawabDenganPernyataan(kueriAkreditasi.butir(i).getFirst().id(), "RENSTRA-2027", "S1");
+            UUID g = akreditasi.bukaGelombang("CONTOH-2027-1", i, LocalDate.of(2026, 9, 1), LocalDate.of(2027, 8, 31), Map.of("2.a", "2027"));
+            UUID ti = akreditasi.tambahPengajuan(g, h.id("ti"));
+            akreditasi.tambahPengajuan(g, h.id("si"));
+            return new UUID[] {i, g, ti};
+        });
+        Map<Integer, UUID> butir = new TreeMap<>();
+        kueriAkreditasi.kesiapan(x[2]).forEach(i -> butir.put(i.butir().nomor(), i.id()));
+        page.navigate(url("/akreditasi/instrumen/" + x[0]));
+        manualScreenshot("akreditasi/instrumen");
+        Pelaku.sebagai(uji.akun(h.id("dedi")), () -> {
+            akreditasi.kutip(butir.get(4), "kegiatan:" + catatan[1]);
+            return null;
+        });
+        page.navigate(url("/akreditasi/isian/" + butir.get(4)));
+        manualScreenshot("akreditasi/isian");
+        UUID lapangan = Pelaku.sebagai(uji.akun(h.id("wati")), () -> kegiatan.daftarkan(new LayananKegiatan.Daftar(h.id("lpm"), "pkm",
+            "Asesmen lapangan TI", LocalDate.of(2027, 3, 20), LocalDate.of(2027, 3, 20), "Kampus", "luring", null, h.id("fajar"),
+            List.of(), List.of(), null, "dicatat", false)));
+        UUID paket = Pelaku.sebagai(fajar, () -> {
+            akreditasi.kutip(butir.get(1), "keputusan:" + catatan[0]);
+            akreditasi.terima(butir.get(1));
+            akreditasi.catatAbsen(butir.get(2), "Audit eksternal pertama dijadwalkan tahun 2028");
+            akreditasi.terima(butir.get(4));
+            akreditasi.nilai(x[2], "1.a", 4, null);
+            akreditasi.nilai(x[2], "2.b", 3, "Satu kegiatan tuntas per semester");
+            akreditasi.catatTahap(x[2], "penyerahan", LocalDate.of(2027, 2, 15), null);
+            akreditasi.catatTahap(x[2], "asesmen_lapangan", LocalDate.of(2027, 3, 20), lapangan);
+            UUID t = akreditasi.catatTemuan(x[2], "asesmen_lapangan", "K2", "Sertifikat kompetensi dosen belum dilampirkan");
+            akreditasi.tindakLanjuti(t, "Kumpulkan sertifikat kompetensi dosen tetap", h.id("kps_ti"), LocalDate.of(2027, 6, 30));
+            paketAkreditasi.tetapkanZona("keputusan:" + catatan[0], "publik", null, true);
+            paketAkreditasi.tetapkanZona("kegiatan:" + catatan[1], "terbatas", "Memuat daftar hadir warga", false);
+            paketAkreditasi.ekspor(x[2]);
+            akreditasi.kutip(butir.get(4), "kegiatan:" + catatan[2]);
+            akreditasi.terima(butir.get(4));
+            paketAkreditasi.tetapkanZona("kegiatan:" + catatan[2], "terbatas", "Memuat daftar hadir warga", false);
+            return paketAkreditasi.ekspor(x[2]);
+        });
+        page.navigate(url("/akreditasi"));
+        manualScreenshot("akreditasi/daftar");
+        page.navigate(url("/akreditasi/gelombang/" + x[1]));
+        manualScreenshot("akreditasi/gelombang");
+        page.navigate(url("/akreditasi/pengajuan/" + x[2]));
+        manualScreenshot("akreditasi/pengajuan");
+        page.navigate(url("/akreditasi/paket/" + paket));
+        manualScreenshot("akreditasi/paket");
     }
 }
