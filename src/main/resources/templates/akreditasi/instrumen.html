@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head><title>Instrumen akreditasi</title></head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|${i.nama()} versi ${i.versi()}|"></h1>
+    <dl>
+        <dt>Lembaga</dt><dd th:text="${i.lembagaNama()}"></dd>
+        <dt>Jenjang</dt><dd th:text="${i.jenjang()}"></dd>
+        <dt>Skema</dt><dd th:text="${i.skema()}"></dd>
+        <dt>Sumber</dt><dd th:text="${i.sumber()}"></dd>
+        <dt>Peringkat</dt>
+        <dd th:each="a : ${ambang}" th:text="|${a.peringkat()}: ${a.termasuk() ? 'mulai' : 'di atas'} ${a.batasBawah()}|"></dd>
+    </dl>
+    <h2>Indikator</h2>
+    <table aria-label="Indikator instrumen">
+        <thead><tr><th>Kode</th><th>Kriteria</th><th>Indikator</th><th>Penilaian</th><th>Bobot</th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${indikator}">
+            <td th:text="${x.kode()}"></td><td th:text="${x.kriteriaKode()}"></td><td th:text="${x.teks()}"></td>
+            <td><span th:text="${@label.akreditasi(x.kunci())}"></span>
+                <th:block th:unless="${x.pita().isEmpty()}">
+                    <a th:href="@{/strategi/indikator/{k}(k=${x.indikatorKode()})}" th:text="${x.indikatorKode()}"></a>
+                    <ul><li th:each="p : ${x.pita()}" th:text="|Skor ${p.skor()}: ${p.teks()}|"></li></ul>
+                </th:block></td>
+            <td th:text="${x.bobot() ?: 'Tidak dinyatakan instrumen'}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2>Butir bukti</h2>
+    <p th:unless="${tanpaPernyataan.isEmpty()}" th:text="|Belum dijawab pernyataan standar atau rencana mana pun: butir ${#strings.listJoin(tanpaPernyataan, ', ')}.|"></p>
+    <table aria-label="Butir bukti">
+        <thead><tr><th>No</th><th>Indikator</th><th>Bukti yang diminta</th><th>Lingkup</th><th>Jenis bukti</th><th>Dijawab pernyataan</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${butir}">
+            <td th:text="${b.nomor()}"></td><td th:text="${b.indikatorKode()}"></td>
+            <td><span th:text="${b.buktiDiminta()}"></span><br th:if="${b.subKriteria()}"><small th:if="${b.subKriteria()}" th:text="${b.subKriteria()}"></small></td>
+            <td th:text="${@label.akreditasi(b.lingkup())}"></td>
+            <td th:text="${@label.akreditasi(b.jenisBukti())}"></td>
+            <td>
+                <form th:each="n : ${b.pernyataan()}" method="post" th:action="@{/akreditasi/instrumen/{i}/butir/{b}/pernyataan(i=${i.id()},b=${b.id()})}">
+                    <span th:text="|${n.rencanaKode()} ${n.pernyataanKode()}|"></span>
+                    <th:block th:if="${pengelola}">
+                        <input type="hidden" name="rencana" th:value="${n.rencanaKode()}">
+                        <input type="hidden" name="pernyataan" th:value="${n.pernyataanKode()}">
+                        <button type="submit" name="lepas" value="true" class="tombol sekunder">Lepas</button>
+                    </th:block>
+                </form>
+                <details th:if="${pengelola}">
+                    <summary>Petakan</summary>
+                    <form method="post" th:action="@{/akreditasi/instrumen/{i}/butir/{b}/pernyataan(i=${i.id()},b=${b.id()})}">
+                        <label th:for="|rencana-${b.nomor()}|">Kode rencana atau buku standar</label>
+                        <input th:id="|rencana-${b.nomor()}|" type="text" name="rencana">
+                        <label th:for="|pernyataan-${b.nomor()}|">Kode pernyataan</label>
+                        <input th:id="|pernyataan-${b.nomor()}|" type="text" name="pernyataan">
+                        <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
+                    </form>
+                </details>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

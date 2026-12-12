@@ -99,6 +99,11 @@
             <li><a th:href="@{/mutu/rtm}" th:attr="aria-current=${halaman == 'mutu-rtm'} ? 'page'">Rapat tinjauan manajemen</a></li>
             <li><a th:href="@{/mutu/siklus}" th:attr="aria-current=${halaman == 'mutu-siklus'} ? 'page'">Laporan siklus</a></li>
         </ul>
+        <p class="kelompok">Akreditasi</p>
+        <ul>
+            <li><a th:href="@{/akreditasi}" th:attr="aria-current=${halaman == 'akreditasi'} ? 'page'">Pengajuan akreditasi</a></li>
+            <li><a th:href="@{/akreditasi/instrumen}" th:attr="aria-current=${halaman == 'akreditasi-instrumen'} ? 'page'">Instrumen</a></li>
+        </ul>
         <p class="kelompok">Kewajiban</p>
         <ul>
             <li><a th:href="@{/kewajiban/saya}" th:attr="aria-current=${halaman == 'kewajiban-saya'} ? 'page'">Kewajiban saya</a></li>

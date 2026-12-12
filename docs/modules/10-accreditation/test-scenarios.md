@@ -4,7 +4,7 @@ IDs are prefixed `TA`. Service tests are `SkenarioAkreditasiTest`; the API `ApiA
 
 ## Starting point
 
-Module 9's starting point (fabricated history, invented chain and standards book, clock at 1 March 2027 09:00). Fajar Contoh carries `penjaminan_mutu`, Dedi Contoh heads TI, Sari Contoh heads SI, Rina Contoh is the Ketua, Eko Contoh is an employee with no role here. The accreditor is `lam_infokom`.
+Module 1's fabricated history, Module 8's invented chain, clock at 1 March 2027 09:00. Fajar Contoh carries `penjaminan_mutu`, Dedi Contoh heads TI, Sari Contoh heads SI, Rina Contoh is the Ketua, Eko Contoh is an employee with no role here. The accreditor is the invented `lam_contoh`.
 
 An invented instrument `INSTRUMEN-CONTOH` (AKR-60) in `src/test/resources/akreditasi/instrumen-contoh.yaml`, highest score 4, ranks *Contoh Utama* from 300 and *Contoh Cukup* above 200:
 
@@ -14,7 +14,7 @@ An invented instrument `INSTRUMEN-CONTOH` (AKR-60) in `src/test/resources/akredi
 | 2.a Certified lecturers | bands on `IND-SERTIFIKASI`: 4 from 45, 3 from 35 below 45, 2 from 20 to 30; nothing between 30 and 35 or below 20 | 100 | 3 (program, outside document) |
 | 2.b Community service | rubric | 100 | 4 (program, search `kegiatan_lengkap` of `pkm`) |
 
-Item 1 is answered by standard statement B.1.1; the others by none. A second file, `instrumen-tanpa-bobot.yaml`, is the same without weights. Batch `CONTOH-2027-1` reviews 1 Sep 2026 to 31 Aug 2027 with figures of 2027, and holds the rounds of TI and SI.
+The instrument without weights of TA-33 is the same text with the weights removed. Batch `CONTOH-2027-1` reviews 1 Sep 2026 to 31 Aug 2027 with the figure of 2.a for 2027, and holds the rounds of TI and SI.
 
 ## Instruments
 
@@ -23,7 +23,7 @@ Item 1 is answered by standard statement B.1.1; the others by none. A second fil
 | TA-01 | Fajar loads the instrument | Two criteria, three indicators, four items in order |
 | TA-02 | A file with overlapping bands, an unknown search, and an item naming a missing indicator | Refused in one answer naming all three; nothing stored |
 | TA-03 | The same code and version is loaded again | Refused: it exists |
-| TA-04 | The instrument's page lists items no statement answers | Items 2, 3, 4 |
+| TA-04 | Item 1 is mapped to a statement of the Renstra; an unknown statement is named | Items 2, 3, 4 listed as answered by none; refused |
 | TA-05 | Eko loads an instrument | Refused |
 | TA-06 | A band key names an indicator Module 8 does not have | Refused, naming it |
 
@@ -40,7 +40,8 @@ Item 1 is answered by standard statement B.1.1; the others by none. A second fil
 | TA-16 | Fajar returns an item without a note, then with one; the evidence then changes | Refused; *returned* with the note; *to review* |
 | TA-17 | Absence is recorded without a reason; with a reason; with evidence cited | Refused; *absent*, counted apart from gaps; refused |
 | TA-18 | A reference that does not exist, an obligation, and a malformed one are cited | Each refused |
-| TA-19 | A decree revoked after acceptance | The item is *not final* |
+| TA-19 | A decree that ends after acceptance; the same for a batch whose review period ended before it | The item is *not final*; unaffected: the decree is read at the end of the review period |
+| TA-20 | A decree whose only reader is Dedi: Fajar cites it, then Dedi | Refused; cited |
 
 ## Score
 
@@ -60,8 +61,8 @@ Item 1 is answered by standard statement B.1.1; the others by none. A second fil
 | TA-40 | Stages are recorded with dates; the field assessment before the desk assessment | Recorded; refused |
 | TA-41 | A finding of the field assessment gets a follow-up for KPS TI | A follow-up of the stage's activity that answers the finding |
 | TA-42 | The same on a stage without an activity | Refused until the stage names one |
-| TA-43 | The decision of TI is named on TI's round; that of SI on TI's round | Round closed; refused |
-| TA-44 | Evidence is cited on a decided round | Refused |
+| TA-43 | The decision of SI, then one of another accreditor, then its own is named on TI's round | Refused; refused; round closed |
+| TA-44 | Evidence is cited and scored on a decided round; on an institution item while SI is undecided, and after | Refused; allowed; refused |
 | TA-45 | TI is added twice to a batch; LPM is added | Refused; refused: neither a program nor the institution |
 
 ## Packages

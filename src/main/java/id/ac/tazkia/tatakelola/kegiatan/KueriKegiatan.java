@@ -362,6 +362,16 @@ public class KueriKegiatan {
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "audit" -> db.sql("select kode || ' ' || tahun_akademik, status from audit_mutu where id = ?").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "akreditasi" -> db.sql("""
+                    select i.nama || ' ' || g.kode || ' (' || (select nama from nama_unit_pada(p.unit_id, lower(g.tinjauan))) || ')',
+                           case when p.akreditasi_id is null then 'berjalan' else 'diputuskan' end
+                    from pengajuan p join gelombang g on g.id = p.gelombang_id join instrumen i on i.id = g.instrumen_id
+                    where p.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "temuan_asesmen" -> db.sql("""
+                    select x.kriteria_kode || ' ' || x.uraian, coalesce(tl.status, 'tanpa_tindak_lanjut')
+                    from temuan_asesmen x left join tindak_lanjut tl on tl.id = x.tindak_lanjut_id where x.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };
         return s.orElseThrow(() -> new IllegalArgumentException("rujukan tidak ada: " + rujukan));

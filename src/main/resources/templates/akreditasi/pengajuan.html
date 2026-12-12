@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head><title>Pengajuan akreditasi</title></head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Akreditasi ${p.unit()}|"></h1>
+    <dl>
+        <dt>Gelombang</dt><dd><a th:href="@{/akreditasi/gelombang/{id}(id=${p.gelombangId()})}" th:text="${p.gelombang()}"></a></dd>
+        <dt>Instrumen</dt><dd><a th:href="@{/akreditasi/instrumen/{id}(id=${p.instrumenId()})}" th:text="${p.instrumen()}"></a></dd>
+        <dt>Keputusan</dt><dd th:text="${p.keputusan() ?: 'Belum ada'}"></dd>
+    </dl>
+
+    <section aria-labelledby="kesiapan">
+        <h2 id="kesiapan">Kesiapan bukti</h2>
+        <ul><li th:each="h : ${hitung}" th:if="${h.value > 0}" th:text="|${@label.akreditasi(h.key)}: ${h.value} butir|"></li></ul>
+        <th:block th:each="k : ${kriteria}">
+            <h3 th:text="|${k.kode()} ${k.nama()}|"></h3>
+            <table th:replace="~{akreditasi/butir :: tabel(${perKriteria.get(k.kode())}, ${'Butir ' + k.kode()})}"></table>
+        </th:block>
+    </section>
+
+    <section aria-labelledby="skor">
+        <h2 id="skor">Perkiraan skor</h2>
+        <p class="keterangan">Perkiraan penjaminan mutu, bukan penilaian lembaga akreditasi.</p>
+        <p th:if="${perkiraan.total()}"><strong th:text="|${perkiraan.total()} dari ${perkiraan.totalMaks()}|"></strong>
+            <span th:text="${perkiraan.peringkat() == null ? 'tidak mencapai ambang peringkat mana pun' : 'perkiraan peringkat ' + perkiraan.peringkat()}"></span></p>
+        <th:block th:unless="${perkiraan.total()}">
+            <p>Total belum dapat dihitung:</p>
+            <ul><li th:each="x : ${perkiraan.kurang()}" th:text="${x}"></li></ul>
+        </th:block>
+        <table aria-label="Skor per indikator">
+            <thead><tr><th>Indikator</th><th>Bobot</th><th>Angka</th><th>Skor</th><th>Keterangan</th><th th:if="${pengelola and !p.diputuskan()}">Nilai</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${perkiraan.skor()}">
+                <td th:text="|${s.indikator().kode()} ${s.indikator().teks()}|"></td>
+                <td th:text="${s.indikator().bobot() ?: '-'}"></td>
+                <td><a th:if="${s.indikator().indikatorKode()}" th:href="@{/strategi/indikator/{k}(k=${s.indikator().indikatorKode()})}"
+                       th:text="|${s.figur() ?: 'belum ada'} (${s.periode()})|"></a></td>
+                <td th:text="${s.skor() ?: '-'}"></td>
+                <td><span th:if="${s.kurang()}" th:text="${s.kurang()}"></span>
+                    <span th:if="${s.pita()}" th:text="|pita ${s.pita()}; sumber ${@label.strategi(s.asal())}|"></span>
+                    <span th:if="${s.dinilaiOleh()}" th:text="|dinilai ${s.dinilaiOleh()}|"></span>
+                    <span th:if="${s.catatan()}" th:text="${s.catatan()}"></span></td>
+                <td th:if="${pengelola and !p.diputuskan()}">
+                    <form th:unless="${s.indikator().kunci() == 'pita'}" method="post" th:action="@{/akreditasi/pengajuan/{id}/nilai(id=${p.id()})}">
+                        <input type="hidden" name="indikator" th:value="${s.indikator().kode()}">
+                        <label th:for="|skor-${s.indikator().kode()}|" th:text="|Skor ${s.indikator().kode()}|"></label>
+                        <select th:if="${s.indikator().kunci() == 'terpenuhi'}" th:id="|skor-${s.indikator().kode()}|" name="skor">
+                            <option th:value="${i.skorMaks()}">Terpenuhi</option><option value="1">Tidak terpenuhi</option>
+                        </select>
+                        <input th:if="${s.indikator().kunci() == 'rubrik'}" th:id="|skor-${s.indikator().kode()}|" type="number" name="skor" min="1" th:max="${i.skorMaks()}" required>
+                        <label th:for="|catatan-${s.indikator().kode()}|">Catatan</label>
+                        <input th:id="|catatan-${s.indikator().kode()}|" type="text" name="catatan">
+                        <button type="submit" class="tombol sekunder">Simpan</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section aria-labelledby="tahap">
+        <h2 id="tahap">Tahap</h2>
+        <p th:if="${tahap.isEmpty()}">Belum ada tahap yang dicatat.</p>
+        <table th:unless="${tahap.isEmpty()}" aria-label="Tahap pengajuan">
+            <thead><tr><th>Tahap</th><th>Tanggal</th><th>Kegiatan</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${tahap}">
+                <td th:text="${@label.akreditasi(t.tahap())}"></td><td th:text="${@tgl.hari(t.tanggal())}"></td>
+                <td><a th:if="${t.kegiatanId()}" th:href="@{/kegiatan/{id}(id=${t.kegiatanId()})}" th:text="${t.kegiatan()}"></a></td>
+            </tr>
+            </tbody>
+        </table>
+        <details th:if="${pengelola}">
+            <summary>Catat tahap</summary>
+            <form method="post" th:action="@{/akreditasi/pengajuan/{id}/tahap(id=${p.id()})}">
+                <label for="tahapBaru">Tahap</label>
+                <select id="tahapBaru" name="tahap"><option th:each="t : ${semuaTahap}" th:value="${t}" th:text="${@label.akreditasi(t)}"></option></select>
+                <label for="tanggalTahap">Tanggal</label>
+                <input id="tanggalTahap" type="date" name="tanggal">
+                <label for="kegiatanTahap">Alamat halaman kegiatan (bila ada)</label>
+                <input id="kegiatanTahap" type="text" name="kegiatan">
+                <div class="aksi"><button type="submit" class="tombol">Simpan tahap</button></div>
+            </form>
+        </details>
+        <form th:if="${pengelola and !p.diputuskan() and !daftarKeputusan.isEmpty()}" method="post" th:action="@{/akreditasi/pengajuan/{id}/keputusan(id=${p.id()})}"
+              x-data="konfirmasi" data-pesan="Sesudah keputusan dicatat, bukti dan nilai pengajuan ini tidak dapat diubah. Lanjutkan?" x-on:submit="tanya">
+            <label for="keputusan">Keputusan lembaga akreditasi</label>
+            <select id="keputusan" name="akreditasi"><option th:each="a : ${daftarKeputusan}" th:value="${a.id()}" th:text="|${a.nomor()} (${a.peringkat()})|"></option></select>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Catat keputusan</button></div>
+        </form>
+    </section>
+
+    <section aria-labelledby="temuan">
+        <h2 id="temuan">Temuan asesmen</h2>
+        <p th:if="${temuan.isEmpty()}">Belum ada temuan.</p>
+        <table th:unless="${temuan.isEmpty()}" aria-label="Temuan asesmen">
+            <thead><tr><th>Tahap</th><th>Kriteria</th><th>Uraian</th><th>Tindak lanjut</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${temuan}">
+                <td th:text="${@label.akreditasi(t.tahap())}"></td><td th:text="${t.kriteriaKode()}"></td><td th:text="${t.uraian()}"></td>
+                <td>
+                    <th:block th:if="${t.tindakLanjutId()}">
+                        <a th:href="@{/tindak-lanjut/{id}(id=${t.tindakLanjutId()})}" th:text="${t.tindakLanjut()}"></a>
+                        <span th:text="|tenggat ${@tgl.hari(t.tenggat())}, ${@label.statusTindakLanjut(t.statusTindakLanjut())}|"></span>
+                    </th:block>
+                    <span th:unless="${t.tindakLanjutId()}">Belum ada</span>
+                    <details th:if="${pengelola and t.tindakLanjutId() == null}">
+                        <summary>Catat tindak lanjut</summary>
+                        <form method="post" th:action="@{/akreditasi/temuan/{id}/tindak-lanjut(id=${t.id()})}">
+                            <label th:for="|tindakan-${t.id()}|">Tindakan</label>
+                            <input th:id="|tindakan-${t.id()}|" type="text" name="tindakan">
+                            <label th:for="|jabatan-${t.id()}|">Penanggung jawab</label>
+                            <select th:id="|jabatan-${t.id()}|" name="jabatan"><option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option></select>
+                            <label th:for="|tenggat-${t.id()}|">Tenggat</label>
+                            <input th:id="|tenggat-${t.id()}|" type="date" name="tenggat">
+                            <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
+                        </form>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <details th:if="${pengelola}">
+            <summary>Catat temuan</summary>
+            <form method="post" th:action="@{/akreditasi/pengajuan/{id}/temuan(id=${p.id()})}">
+                <label for="tahapTemuan">Tahap</label>
+                <select id="tahapTemuan" name="tahap">
+                    <option th:each="t : ${ {'asesmen_kecukupan','asesmen_lapangan'} }" th:value="${t}" th:text="${@label.akreditasi(t)}"></option>
+                </select>
+                <label for="kriteriaTemuan">Kriteria</label>
+                <select id="kriteriaTemuan" name="kriteria"><option th:each="k : ${kriteria}" th:value="${k.kode()}" th:text="|${k.kode()} ${k.nama()}|"></option></select>
+                <label for="uraianTemuan">Uraian</label>
+                <textarea id="uraianTemuan" name="uraian" rows="2"></textarea>
+                <div class="aksi"><button type="submit" class="tombol">Simpan temuan</button></div>
+            </form>
+        </details>
+    </section>
+
+    <section aria-labelledby="paket">
+        <h2 id="paket">Paket</h2>
+        <p class="keterangan">Paket memuat bukti yang diterima sebagai berkas beserta indeksnya, untuk situs akreditasi.</p>
+        <th:block th:if="${pengelola and !berkasDikutip.isEmpty()}">
+            <h3>Zona dokumen</h3>
+            <table aria-label="Zona dokumen">
+                <thead><tr><th>Dokumen</th><th>Zona</th><th>Tetapkan</th></tr></thead>
+                <tbody>
+                <tr th:each="b, n : ${berkasDikutip}" th:with="z=${zona.get(b.rujukan())}">
+                    <td><a th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a></td>
+                    <td><span th:text="${z == null ? 'Belum ditetapkan' : @label.akreditasi(z.zona())}"></span>
+                        <span th:if="${z != null and z.alasan() != null}" th:text="${z.alasan()}"></span></td>
+                    <td><details><summary>Tetapkan zona</summary>
+                        <form method="post" th:action="@{/akreditasi/pengajuan/{id}/zona(id=${p.id()})}">
+                            <input type="hidden" name="rujukan" th:value="${b.rujukan()}">
+                            <label th:for="|zona-${n.index}|">Zona</label>
+                            <select th:id="|zona-${n.index}|" name="zona"><option value="terbatas">Terbatas</option><option value="publik">Publik</option></select>
+                            <label th:for="|alasan-${n.index}|">Alasan (wajib untuk terbatas)</label>
+                            <input th:id="|alasan-${n.index}|" type="text" name="alasan">
+                            <label><input type="checkbox" name="tanpaDataPribadi" value="true"> Dokumen ini tidak memuat ijazah, KTP, atau data pribadi lain (wajib untuk publik)</label>
+                            <div class="aksi"><button type="submit" class="tombol sekunder">Simpan zona</button></div>
+                        </form></details></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+        <p th:if="${paket.isEmpty()}">Belum ada paket.</p>
+        <ul th:unless="${paket.isEmpty()}">
+            <li th:each="k : ${paket}"><a th:href="@{/akreditasi/paket/{id}(id=${k.id()})}" th:text="|Paket ${k.nomor()}|"></a>
+                <span th:text="|${@tgl.waktu(k.dibuatPada())}, ${k.oleh()}|"></span></li>
+        </ul>
+        <form th:if="${pengelola}" method="post" th:action="@{/akreditasi/pengajuan/{id}/paket(id=${p.id()})}">
+            <div class="aksi"><button type="submit" class="tombol">Buat paket</button></div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

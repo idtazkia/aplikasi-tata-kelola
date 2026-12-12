@@ -23,7 +23,9 @@ public final class Rujukan {
         Map.entry("versi", "/strategi/versi/"),
         Map.entry("pernyataan", "/strategi/pernyataan/"),
         Map.entry("temuan", "/mutu/temuan/"),
-        Map.entry("audit", "/mutu/audit/"));
+        Map.entry("audit", "/mutu/audit/"),
+        Map.entry("akreditasi", "/akreditasi/pengajuan/"),
+        Map.entry("temuan_asesmen", "/akreditasi/temuan/"));
 
     public record Bagian(String jenis, UUID id) {
     }
@@ -58,5 +60,24 @@ public final class Rujukan {
     public static String halaman(String rujukan) {
         Bagian b = urai(rujukan);
         return HALAMAN.get(b.jenis()) + b.id();
+    }
+
+    /**
+     * The reference a person gives by pasting the address of a record's page; a text that is
+     * already a reference, or no known page, is returned as it is for the caller to check.
+     */
+    public static String dariAlamat(String teks) {
+        String t = teks == null ? "" : teks.strip();
+        for (Map.Entry<String, String> h : HALAMAN.entrySet()) {
+            int i = t.indexOf(h.getValue());
+            if (i < 0) {
+                continue;
+            }
+            String id = t.substring(i + h.getValue().length()).replaceFirst("[/?#].*$", "");
+            if (id.matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")) {
+                return h.getKey() + ":" + id;
+            }
+        }
+        return t;
     }
 }

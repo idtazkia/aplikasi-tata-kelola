@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Items with their computed state; each links to its page. -->
+<table th:fragment="tabel(isian, judul)" th:aria-label="${judul}">
+    <thead><tr><th>No</th><th>Indikator</th><th>Bukti yang diminta</th><th>Lingkup</th><th>Dikutip</th><th>Keadaan</th></tr></thead>
+    <tbody>
+    <tr th:each="x : ${isian}">
+        <td><a th:href="@{/akreditasi/isian/{id}(id=${x.id()})}" th:text="${x.butir().nomor()}"></a></td>
+        <td th:text="${x.butir().indikatorKode()}"></td>
+        <td th:text="${x.butir().buktiDiminta()}"></td>
+        <td th:text="${@label.akreditasi(x.butir().lingkup())}"></td>
+        <td><ul th:unless="${x.bukti().isEmpty()}"><li th:each="b : ${x.bukti()}"><a th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a></li></ul></td>
+        <td><span class="status" th:classappend="${x.status()}" th:text="${@label.akreditasi(x.status())}"></span>
+            <span th:if="${x.status() == 'absen'}" th:text="${x.absenAlasan()}"></span></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

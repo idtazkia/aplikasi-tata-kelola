@@ -323,6 +323,21 @@ public class Label {
         Map.entry("pengendalian", "Pengendalian"), Map.entry("peningkatan", "Peningkatan"),
         Map.entry("luring", "Luring"), Map.entry("daring", "Daring"), Map.entry("hibrida", "Hibrida"));
 
+    static final Map<String, String> AKREDITASI = Map.ofEntries(
+        Map.entry("tanpa_bukti", "Belum ada bukti"), Map.entry("belum_final", "Bukti belum final"),
+        Map.entry("ditinjau", "Menunggu penilaian"), Map.entry("diterima", "Diterima"), Map.entry("dikembalikan", "Dikembalikan"),
+        Map.entry("absen", "Absen struktural"),
+        Map.entry("institusi", "Institusi"), Map.entry("prodi", "Program studi"),
+        Map.entry("aplikasi", "Catatan aplikasi"), Map.entry("luar", "Dokumen dari luar aplikasi"),
+        Map.entry("pita", "Pita angka"), Map.entry("terpenuhi", "Terpenuhi atau tidak"), Map.entry("rubrik", "Rubrik"),
+        Map.entry("pendaftaran", "Pendaftaran"), Map.entry("penyerahan", "Penyerahan dokumen"),
+        Map.entry("asesmen_kecukupan", "Asesmen kecukupan"), Map.entry("asesmen_lapangan", "Asesmen lapangan"),
+        Map.entry("publik", "Publik"), Map.entry("terbatas", "Terbatas"));
+
+    public String akreditasi(String kode) {
+        return dari(AKREDITASI, kode, "akreditasi");
+    }
+
     public String mutu(String kode) {
         return dari(MUTU, kode, "mutu");
     }

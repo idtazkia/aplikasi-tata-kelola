@@ -117,6 +117,8 @@ class ModelPengguna {
         Map.entry("/prodi/baru", "prodi-baru"),
         Map.entry("/prodi/laporan", "prodi-laporan"),
         Map.entry("/prodi", "prodi"),
+        Map.entry("/akreditasi/instrumen", "akreditasi-instrumen"),
+        Map.entry("/akreditasi", "akreditasi"),
         Map.entry("/akreditasi-institusi", "akreditasi-institusi"));
 
     @ModelAttribute("halaman")

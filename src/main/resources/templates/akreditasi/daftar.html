@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head><title>Pengajuan akreditasi</title></head>
+<body>
+<div layout:fragment="isi">
+    <h1>Pengajuan akreditasi</h1>
+    <p class="keterangan">Keadaan butir dihitung dari catatan yang dikutip. Bukti yang berubah sesudah diterima kembali menunggu penilaian.</p>
+    <p th:if="${gelombang.isEmpty()}">Belum ada gelombang akreditasi.</p>
+    <section th:each="g : ${gelombang}">
+        <h2><a th:href="@{/akreditasi/gelombang/{id}(id=${g.id()})}" th:text="${g.kode()}"></a></h2>
+        <p th:text="|${g.instrumen()}; tinjauan ${@tgl.hari(g.tinjauanMulai())} s.d. ${@tgl.hari(g.tinjauanSampai())}|"></p>
+        <p th:if="${pengajuan.get(g.id()).isEmpty()}">Belum ada pengajuan pada gelombang ini.</p>
+        <table th:unless="${pengajuan.get(g.id()).isEmpty()}" th:aria-label="|Pengajuan ${g.kode()}|">
+            <thead><tr><th>Unit</th><th>Diterima</th><th>Menunggu penilaian</th><th>Dikembalikan</th><th>Belum final</th>
+                <th>Belum ada bukti</th><th>Absen struktural</th><th>Keputusan</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pengajuan.get(g.id())}">
+                <td><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="${p.unit()}"></a></td>
+                <td th:each="h : ${hitung.get(p.id())}" th:text="${h.value}"></td>
+                <td th:text="${p.keputusan() ?: 'Belum ada'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <details th:if="${pengelola and !daftarInstrumen.isEmpty()}">
+        <summary>Buka gelombang</summary>
+        <form method="get" th:action="@{/akreditasi/gelombang/baru}">
+            <label for="instrumen">Instrumen</label>
+            <select id="instrumen" name="instrumen">
+                <option th:each="i : ${daftarInstrumen}" th:value="${i.id()}" th:text="|${i.nama()} versi ${i.versi()}|"></option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol">Lanjut</button></div>
+        </form>
+    </details>
+</div>
+</body>
+</html>

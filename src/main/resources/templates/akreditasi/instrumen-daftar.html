@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head><title>Instrumen akreditasi</title></head>
+<body>
+<div layout:fragment="isi">
+    <h1>Instrumen akreditasi</h1>
+    <p th:if="${daftar.isEmpty()}">Belum ada instrumen.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Instrumen akreditasi">
+        <thead><tr><th>Kode</th><th>Versi</th><th>Nama</th><th>Lembaga</th><th>Jenjang</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${daftar}">
+            <td><a th:href="@{/akreditasi/instrumen/{id}(id=${i.id()})}" th:text="${i.kode()}"></a></td>
+            <td th:text="${i.versi()}"></td><td th:text="${i.nama()}"></td><td th:text="${i.lembagaNama()}"></td>
+            <td th:text="${i.jenjang()}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <form th:if="${pengelola}" method="post" enctype="multipart/form-data" th:action="@{/akreditasi/instrumen}">
+        <label for="berkas">Berkas instrumen (YAML)</label>
+        <input id="berkas" type="file" name="berkas" accept=".yaml,.yml">
+        <div class="aksi"><button type="submit" class="tombol">Muat instrumen</button></div>
+    </form>
+</div>
+</body>
+</html>

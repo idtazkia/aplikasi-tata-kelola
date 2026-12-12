@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head><title>Gelombang akreditasi</title></head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Gelombang ${g.kode()}|"></h1>
+    <dl>
+        <dt>Instrumen</dt><dd><a th:href="@{/akreditasi/instrumen/{id}(id=${g.instrumenId()})}" th:text="${g.instrumen()}"></a></dd>
+        <dt>Tinjauan</dt><dd th:text="|${@tgl.hari(g.tinjauanMulai())} s.d. ${@tgl.hari(g.tinjauanSampai())}|"></dd>
+        <th:block th:each="f : ${periodeFigur}"><dt th:text="|Periode angka ${f.key}|"></dt><dd th:text="${f.value}"></dd></th:block>
+    </dl>
+    <h2>Pengajuan</h2>
+    <p th:if="${pengajuan.isEmpty()}">Belum ada pengajuan pada gelombang ini.</p>
+    <ul th:unless="${pengajuan.isEmpty()}">
+        <li th:each="p : ${pengajuan}"><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="${p.unit()}"></a>
+            <span th:if="${p.diputuskan()}" th:text="|: ${p.keputusan()}|"></span></li>
+    </ul>
+    <form th:if="${pengelola}" method="post" th:action="@{/akreditasi/gelombang/{id}/pengajuan(id=${g.id()})}">
+        <label for="unit">Unit yang diakreditasi</label>
+        <select id="unit" name="unit"><option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option></select>
+        <div class="aksi"><button type="submit" class="tombol">Tambah pengajuan</button></div>
+    </form>
+    <h2>Butir institusi</h2>
+    <p class="keterangan">Bukti butir institusi diisi sekali dan dipakai semua pengajuan pada gelombang ini.</p>
+    <table th:replace="~{akreditasi/butir :: tabel(${isian}, 'Butir institusi')}"></table>
+</div>
+</body>
+</html>
