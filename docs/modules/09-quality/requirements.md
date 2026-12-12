@@ -1,6 +1,6 @@
 # Module 9: Quality cycle — requirements
 
-Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Questions at the end.
+Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review.md` (R1 to R4).
 
 ## Sources
 
@@ -32,7 +32,7 @@ Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Question
 |---|---|
 | Whoever carries `penjaminan_mutu` (Module 1, ORG-09d; at STMIK the LPM) | Maintains standards and checklists, plans the AMI, runs surveys, prepares the RTM, monitors follow-ups |
 | The Ketua | Approves the AMI plan, appoints the audit team by decree, adopts standards by decree, chairs the RTM |
-| Senat and Yayasan | Consider and approve standards before adoption (Q2) |
+| Senat and Yayasan | Consider and approve standards before adoption (QC-03) |
 | Auditor | A person appointed to an audit team; reviews self-assessments, conducts the visit, records findings |
 | Auditee | The head of an audited unit; answers the checklist, agrees findings, plans and carries out corrective action |
 | Owner of a follow-up | The position named on it (Module 5, ACT-40) |
@@ -47,7 +47,7 @@ Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Question
 | Standard statement | One statement of a standard (`A.6.3`), with its text, the indicators that measure it, and the statements of Module 8 it derives from |
 | Audit (AMI) | One internal audit cycle: plan, team, auditees, checklists, visits, findings, reports |
 | Checklist item | A question for an auditee, tied to a standard statement, stating the evidence that answers it |
-| Finding (*temuan*) | An auditor's conclusion on an auditee: a nonconformity (major, minor), an observation, or good practice (Q3) |
+| Finding (*temuan*) | An auditor's conclusion on an auditee: a nonconformity (major, minor), an observation, or good practice (QC-31) |
 | RTL (*rencana tindak lanjut*) | The auditee's corrective plan for a finding: cause, action, owner, due date |
 | RTM | Management review: a meeting of the leadership that reads the cycle's results and decides |
 
@@ -57,7 +57,7 @@ Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Question
 
 - **QC-01** A standard records its code, name, group (SN-Dikti or set by the institution beyond it), and its statements; a statement records its code, its text in ABCD form where the source gives one, and the indicators that measure it (Module 8, STR-20). Codes are stable across versions.
 - **QC-02** The standards book is a controlled document (REG-31). Its content is recorded as standards and statements, versioned as Module 8 statements are (STR-01): a revision is a new version of the book from its adoption, changed statements are new versions of the same codes, and older versions stay readable with the audits that used them.
-- **QC-03** A revision of the standards book is adopted by decree (DEC-30) after the route of Q2. A draft revision is not used by checklists.
+- **QC-03** A revision of the standards book is adopted after a route of three steps (R1, Permendiktisaintek 39/2025 Ps. 64(3)): `penjaminan_mutu` submits the draft; the Senat considers it (a body's step, Module 1); the Yayasan's approval is recorded as an external document (DEC-40) cited on the revision. Then a decree of the Ketua adopts it (DEC-30). A draft revision is not used by checklists.
 - **QC-04** A standard statement derives from statements of Module 8 (a mission, goal, or objective), extending STR-10, and cites the regulation or accreditation criterion it serves where there is one. Indicators of standards and of plans are one set (STR-20): a standard indicator and a Renstra IKU on the same measure are one record.
 - **QC-05** Gaps, found by query as in STR-13: a statement without an indicator; an indicator without a method or target (Module 8); a statement that derives from nothing; a standard not covered by any checklist item in an audit year; a statement whose indicator has had no realization in a year.
 
@@ -68,7 +68,7 @@ Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Question
 
 ### Internal audit (Evaluasi)
 
-- **QC-20** An audit records its academic year, objective, scope (standards), auditees (units), dates, and team. The plan is prepared by `penjaminan_mutu` and approved by the Ketua (ADR-0005). The team is appointed by decree (Module 4): each auditee gets a lead auditor and at least one other auditor (SOP/TAZ/009).
+- **QC-20** An audit records its academic year, objective, scope (standards), auditees (units), dates, and team. The plan is prepared by `penjaminan_mutu` and approved by the Ketua (ADR-0005). The team is appointed by decree (Module 4): each auditee gets a lead auditor and at least one other auditor (SOP/TAZ/009); a plan with an auditee audited by one person is refused (R4).
 - **QC-21** An auditor may not audit a unit in which they hold a position, are a member, or which they head through the reporting line on the audit dates (Module 1). Both rules are checked when the plan is approved and refused, naming the auditee and the person.
 - **QC-22** Each auditee's audit is an activity (Module 5) of type AMI with its artefacts (surat tugas, berita acara, report). The auditee is notified of the dates at least 7 days ahead, counted when the plan is approved.
 - **QC-23** A checklist belongs to the audit and is drawn from the standard statements in scope. Each item states its evidence (decision of 11 Dec 2026):
@@ -76,15 +76,16 @@ Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Question
   - *Uploaded*: a description of a document held outside the application; only these items take a file, never a screenshot or export of a page of this application.
 - **QC-24** Self-assessment: before the visit the auditee answers each item (fulfilled or not, a note, the evidence). An item of the first kind with no matching record shows the auditor that none matched; the auditee cannot upload a file for it. The auditor reviews the answers before the visit and marks the items to cover on site.
 - **QC-25** After the visit the auditor records an outcome per item (*melampaui*, *mencapai*, *belum mencapai*, *menyimpang*, as QC-10); an item left without an outcome blocks the auditee's report.
-- **QC-26** A finding records: a code (`{year}-AMI-{unit}-{NN}`, allocated by the application), the auditee, the standard statement (the criterion), category (Q3), condition, root cause, effect, recommendation, and the evidence it rests on (references or the checklist items). Nonconformities need every field; an observation needs condition and recommendation; good practice needs condition.
+- **QC-26** A finding records: a code (`{year}-AMI-{unit}-{NN}`, allocated by the application), the auditee, the standard statement (the criterion), category (QC-31), condition, root cause, effect, recommendation, and the evidence it rests on (references or the checklist items). Nonconformities need every field; an observation needs condition and recommendation; good practice needs condition.
 - **QC-27** Findings are confirmed at the closing meeting: the auditee head accepts each, or disputes it with a reason, which goes to `penjaminan_mutu` to decide. The auditee's report is final when every item has an outcome and every finding is accepted or decided.
-- **QC-28** A nonconformity or observation is a follow-up of the audit activity (ACT-42), owned by the auditee's head position. The auditee adds the RTL (cause, action, due date) within 14 working days of the report (SOP/TAZ/009); a due date beyond the maximum for its category (Q3) is refused. A missing RTL past that time is reported and its owner notified.
-- **QC-29** Closing a nonconformity cites what carried it out (ACT-41) and is verified (Q4). Closing an observation follows ACT-43.
+- **QC-28** A nonconformity or observation is a follow-up of the audit activity (ACT-42), owned by the auditee's head position. The auditee adds the RTL (cause, action, due date) within 14 working days of the report (SOP/TAZ/009); a due date beyond the maximum for its category (QC-31) is refused. A missing RTL past that time is reported and its owner notified.
+- **QC-29** Closing a KTS mayor or minor cites what carried it out (ACT-41) and waits for verification (R3), an exception to ACT-43: the lead auditor of that audit accepts it, or returns it with a reason and it stays open. When the lead auditor no longer works at the institution, whoever carries `penjaminan_mutu` verifies. Until accepted the finding counts as open in every report. Observations close as ACT-43 says.
+- **QC-31** Categories (R2, SOP/TAZ/009): `kts_mayor`, `kts_minor`, `observasi`, `praktik_baik`. The maximum days from the auditee's report to closure is policy data with an effective date (ADR-0005), starting at mayor 30, minor 90, observasi 180; a standard may set its own (K3L, D.9.5), which then applies to findings against its statements. Good practice has no follow-up.
 - **QC-30** The consolidated audit report is computed from the auditee reports: findings per category, unit, and standard; items per outcome; standards in scope without an item; good practice. It is what the RTM reads and what accreditation cites (`audit:<id>`).
 
 ### Surveys (Evaluasi)
 
-- **QC-40** Questionnaires and responses stay in the tool that collects them (Q5). A survey is an activity (Module 5) of type survei kepuasan with its report as evidence; it records the respondent group, period, population, respondents, and response rate.
+- **QC-40** Questionnaires and responses stay in the tool that collects them (R4); this application stores no response and no respondent identity (UU PDP). A survey is an activity (Module 5) of type survei kepuasan with its report as evidence; it records the respondent group, period, population, respondents, and response rate.
 - **QC-41** Survey results are realizations of indicators (Module 8, method *reported*): the index per aspect and group, and the response rate per group. The standard's thresholds are targets of those indicators, so an aspect below target shows in monitoring (QC-10) and needs a follow-up.
 - **QC-42** A response rate below the group's minimum is reported on the survey and in the cycle report; the results stay recorded.
 
@@ -129,17 +130,17 @@ Status: **draft, 12 Dec 2026, waiting for the product owner's review.** Question
 | Follow-up records and their lifecycle | Module 5 (ACT-40 to ACT-43); this module adds fields and rules |
 | Recurring AMI, RTM, survey duties | Module 7 (OBL-50) |
 | Accreditation instruments, items, and findings | Module 10; its items state evidence as QC-23 does |
-| Running questionnaires, storing responses | The collecting tool (Q5) |
+| Running questionnaires, storing responses | The collecting tool (R4) |
 | Submitting to the ministry's SPMI reporting portal | Done by hand from the cycle report (QC-70) |
 | Ethics complaints (FM-ETIK-01) | Not planned |
 
 ## Questions for the product owner
 
-| # | Question | Proposal |
-|---|---|---|
-| Q1 | The standards book (34), pedoman PPEPP (22), kebijakan (8), and manual (7) list different standards. Which is the record? | The signed standards book, recorded as it is (QC-80); the others are corrected in the revision |
-| Q2 | Permendiktisaintek 39/2025 Ps. 64(3): standards are set by the head after Senat consideration and approval of the *badan penyelenggara*. The book was set by the Ketua alone. How is a revision adopted? | Approval route in the application: LPM drafts, Senat considers (a body's step, Module 1), Yayasan approval recorded as an external decree or letter (DEC-40), then a decree of the Ketua adopts it |
-| Q3 | Finding categories and due dates. Sources differ (pedoman five kinds, SOP four, 2025 forms three, university app six). | The SOP's four: KTS mayor, KTS minor, observasi, praktik baik. Maximum days from report to closure per category as policy data with an effective date (proposed mayor 30, minor 90, observasi 180; K3L's own rule in D.9.5 applies to its findings) |
-| Q4 | ACT-43 closes a follow-up without verification. Should a nonconformity be verified before it closes? | Yes, as an exception for KTS mayor and minor: the lead auditor of that audit, or `penjaminan_mutu` when the auditor has left, accepts or returns the closure with a reason. Observations and other follow-ups keep ACT-43 |
-| Q5 | Should surveys run in this application (questionnaires, responses)? | No: the collecting tool keeps responses (no identities archived here, UU PDP); this application records the survey, its results as indicators, and follow-ups |
-| Q6 | Single-auditor teams (two in 2025, six in the university app) break the SOP. Refuse or warn? | Refuse at plan approval (QC-20); the SOP is in force and a team of two is small |
+| # | Question | | Decision |
+|---|---|---|---|
+| Q1 | ~~Which list of standards is the record (book 34, pedoman 22, kebijakan 8, manual 7)?~~ | | R1: the signed book, as it is (QC-80) |
+| Q2 | ~~How is a revision adopted, given Permendiktisaintek 39/2025 Ps. 64(3)?~~ | | R1: LPM, Senat, Yayasan recorded, decree of the Ketua (QC-03) |
+| Q3 | ~~Finding categories and due dates~~ | | R2: the SOP's four; 30/90/180 days as policy data (QC-31) |
+| Q4 | ~~Is a nonconformity verified before it closes?~~ | | R3: KTS mayor and minor, by the lead auditor (QC-29) |
+| Q5 | ~~Do surveys run in this application?~~ | | R4: no (QC-40) |
+| Q6 | ~~Single-auditor teams: refuse or warn?~~ | | R4: refuse (QC-20) |
