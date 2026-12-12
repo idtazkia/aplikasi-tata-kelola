@@ -170,7 +170,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             kegiatan.wajibPerekam(k);
             Jenis j = jenis(n.jenisArtefak());
             LocalDate t = hariIni();
-            List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(id, j.naskah(), t);
+            List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(id, t);
             UUID nomor = null;
             String teks = null;
             if (j.jenisNaskah() != null) {
@@ -353,7 +353,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
                 throw new IllegalStateException("naskah " + id + " tidak menunggu tanda tangan");
             }
             Jenis j = jenis(n.jenisArtefak());
-            List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(n.id(), j.naskah(), hariIni());
+            List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(n.id(), hariIni());
             PenyusunNaskah.Hasil h = susun(n, n.nomorTeks(), n.tanggal(), ttd);
             db.sql("update naskah_kegiatan set draf_sha256 = ? where id = ?").params(berkas.simpan(h.pdf()), n.id()).update();
             tulisPenanda(n.id(), ttd);
@@ -393,16 +393,14 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         return new Kiriman(n.nomorTeks(), x.terkirim(), x.galat());
     }
 
-    private List<LayananPengajuan.Penandatangan> periksaPenanda(UUID id, String naskah, LocalDate t) {
+    private List<LayananPengajuan.Penandatangan> periksaPenanda(UUID id, LocalDate t) {
         List<UUID> jabatan = penandaDraf(id);
         if (jabatan.isEmpty()) {
             throw new PerubahanDitolak("naskah_tanpa_penanda", "Pilih jabatan penanda tangan naskah ini.");
         }
         List<LayananPengajuan.Penandatangan> hasil = new ArrayList<>();
         for (UUID j : jabatan) {
-            // A Plh signs no activity document (design section 6): Tawqi has no acting holder.
-            hasil.add(pengajuan.periksaPenanda(j, t, false, "plh_tidak_menandatangani",
-                naskah.replace('_', ' ')));
+            hasil.add(pengajuan.periksaPenanda(j, t));
         }
         return hasil;
     }

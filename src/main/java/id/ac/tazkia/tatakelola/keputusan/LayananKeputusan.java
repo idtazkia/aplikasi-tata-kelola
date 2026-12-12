@@ -691,7 +691,7 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     /** Whether the person exercising the issuing position may sign today, here and in Tawqi (DEC-11, DEC-12). */
     private LayananPengajuan.Penandatangan periksaPenandatangan(String penerbit, LocalDate t) {
-        return pengajuan.periksaPenanda(jabatanPenerbit(penerbit, t), t, false, "plh_tidak_menandatangani_keputusan",
+        return pengajuan.periksaPenanda(jabatanPenerbit(penerbit, t), t, "plh_tidak_menandatangani_keputusan",
             "keputusan");
     }
 

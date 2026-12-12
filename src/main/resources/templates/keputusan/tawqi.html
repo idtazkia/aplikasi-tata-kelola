@@ -8,7 +8,9 @@
 <div layout:fragment="isi">
     <h1>Pemeriksaan Tawqi</h1>
     <p class="keterangan">Pemegang jabatan di aplikasi ini dibandingkan dengan pemegang jabatan yang sama di Tawqi.
-        Perbaikan dilakukan oleh administrator Tawqi.</p>
+        Pemegang jabatan dikirim dari aplikasi ini ke Tawqi; aktivasi tanda tangan dilakukan pejabatnya di Tawqi.</p>
+
+    <h2>Selisih</h2>
     <table aria-label="Selisih dengan Tawqi">
         <thead><tr><th>Keadaan</th><th>Kode</th><th>Jabatan</th><th>Di aplikasi ini</th><th>Di Tawqi</th></tr></thead>
         <tbody>
@@ -20,6 +22,64 @@
             <td th:text="${s.diTawqi()}"></td>
         </tr>
         <tr th:if="${selisih.isEmpty() and galat == null}"><td colspan="5">Tidak ada selisih.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Pemegang jabatan penanda tangan</h2>
+    <form method="post" th:action="@{/keputusan/tawqi/pemegang/kirim}">
+        <button type="submit" class="tombol">Kirim ke Tawqi sekarang</button>
+    </form>
+    <table aria-label="Pemegang jabatan penanda tangan">
+        <thead><tr><th>Jabatan</th><th>Pemegang</th><th>Masa jabatan</th><th>Dokumen pengangkatan</th><th>Keadaan</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${pemegang}" th:with="p=${b.pemegang()}">
+            <td><span th:text="${p.plh() ? 'Plh. ' : p.status() == 'plt' ? 'Plt. ' : ''} + ${p.jabatan()}"></span><br><code th:text="${p.kode()}"></code></td>
+            <td><span th:text="${p.nama()}"></span><br><span class="keterangan" th:text="${p.email()}"></span></td>
+            <td th:text="${@tgl.hari(p.mulai())} + ' s.d. ' + ${p.sampai() == null ? 'belum ditetapkan' : @tgl.hari(p.sampai())}"></td>
+            <td>
+                <a th:if="${p.dokumenSha256()}" th:href="@{/keputusan/tawqi/pemegang/{id}/dokumen(id=${p.id()})}"
+                   th:text="${p.dokumenNomor() ?: 'Buka dokumen'}"></a>
+                <form th:if="${p.dokumenSha256() != null and !p.surelDikonfirmasi()}" method="post"
+                      th:action="@{/keputusan/tawqi/pemegang/{id}/surel(id=${p.id()})}">
+                    <label><input type="checkbox" required>
+                        <span th:text="|Saya sudah membaca dokumen ini; surel ${p.email()} tercantum di dalamnya|"></span></label>
+                    <button type="submit" class="tombol sekunder">Konfirmasi surel</button>
+                </form>
+                <details th:if="${!p.berSk() and p.tawqiId() == null}">
+                    <summary th:text="${p.dokumenSha256() == null ? 'Catat surat pengangkatan' : 'Ganti surat pengangkatan'}"></summary>
+                    <form method="post" enctype="multipart/form-data" th:action="@{/keputusan/tawqi/pemegang/{id}/dokumen(id=${p.id()})}">
+                        <label th:for="|nomor-${p.id()}|">Nomor surat</label>
+                        <input th:id="|nomor-${p.id()}|" type="text" name="nomor" required>
+                        <label th:for="|tanggal-${p.id()}|">Tanggal surat</label>
+                        <input th:id="|tanggal-${p.id()}|" type="date" name="tanggal" required>
+                        <label th:for="|berkas-${p.id()}|">Berkas surat (PDF)</label>
+                        <input th:id="|berkas-${p.id()}|" type="file" name="berkas" accept="application/pdf" required>
+                        <button type="submit" class="tombol">Simpan surat</button>
+                    </form>
+                </details>
+            </td>
+            <td><span th:class="|status ${b.keadaan()}|" th:text="${@label.pemegangTawqi(b.keadaan())}"></span>
+                <ul th:unless="${b.uraian().isEmpty()}"><li th:each="u : ${b.uraian()}" th:text="${u}"></li></ul>
+                <form th:if="${b.keadaan() == 'ditolak' or b.keadaan() == 'terkirim'}" method="post"
+                      th:action="@{/keputusan/tawqi/pemegang/{id}/kirim(id=${p.id()})}">
+                    <button type="submit" class="tombol sekunder">Kirim ulang</button>
+                </form></td>
+        </tr>
+        <tr th:if="${pemegang.isEmpty()}"><td colspan="5">Tidak ada pemegang jabatan penanda tangan.</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Perubahan darurat di Tawqi</h2>
+    <p class="keterangan">Perubahan pemegang jabatan yang dibuat di halaman administrator Tawqi dalam 90 hari terakhir. Aplikasi ini
+        tidak membatalkannya; periksa setiap perubahan dan catat di sini bila memang berlaku.</p>
+    <table aria-label="Perubahan darurat di Tawqi">
+        <thead><tr><th>Waktu</th><th>Administrator Tawqi</th><th>Perubahan</th><th>Alasan</th></tr></thead>
+        <tbody>
+        <tr th:each="d : ${darurat}">
+            <td th:text="${@tgl.waktu(d.at())}"></td><td th:text="${d.actor()}"></td>
+            <td th:text="${@label.pemegangTawqi(d.change())}"></td><td th:text="${d.reason()}"></td>
+        </tr>
+        <tr th:if="${darurat.isEmpty()}"><td colspan="4">Tidak ada.</td></tr>
         </tbody>
     </table>
 </div>

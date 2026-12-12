@@ -88,6 +88,14 @@ public class Label {
         "belum_aktivasi", "Menunggu aktivasi",
         "kode_tidak_cocok", "Kode tidak cocok");
 
+    private static final Map<String, String> PEMEGANG_TAWQI = Map.ofEntries(
+        Map.entry("belum_lengkap", "Belum lengkap"), Map.entry("menunggu", "Menunggu pendahulu"),
+        Map.entry("siap", "Siap dikirim"), Map.entry("ditolak", "Ditolak Tawqi"), Map.entry("terkirim", "Terkirim"),
+        Map.entry("akan_diakhiri", "Akan diakhiri"), Map.entry("koreksi", "Akan dikoreksi"),
+        // Tawqi's words for changes made on its admin pages.
+        Map.entry("appoint", "Mengangkat"), Map.entry("end", "Mengakhiri"), Map.entry("rename", "Mengganti nama"),
+        Map.entry("identifiers", "Mengoreksi NIP atau NIDN"));
+
     private static final Map<String, String> RELASI = Map.of(
         "mengubah", "Mengubah",
         "mencabut", "Mencabut");
@@ -224,6 +232,10 @@ public class Label {
 
     public String selisihTawqi(String kode) {
         return dari(SELISIH_TAWQI, kode, "selisih Tawqi");
+    }
+
+    public String pemegangTawqi(String kode) {
+        return dari(PEMEGANG_TAWQI, kode, "keadaan pemegang di Tawqi");
     }
 
     public String relasi(String kode) {

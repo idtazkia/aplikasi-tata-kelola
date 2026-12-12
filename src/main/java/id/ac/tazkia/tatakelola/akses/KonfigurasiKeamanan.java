@@ -104,7 +104,7 @@ class KonfigurasiKeamanan {
                 // Decrees: every signed-in person lists and reads what they may read; the controller answers
                 // 404 for the rest (Module 4 design section 6). Writing is the administrator's.
                 .requestMatchers("/keputusan/baru", "/keputusan/eksternal", "/keputusan/impor", "/keputusan/tautan",
-                    "/keputusan/tawqi").hasAuthority(Peran.ADMIN_ORGANISASI)
+                    "/keputusan/tawqi", "/keputusan/tawqi/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers(HttpMethod.GET, "/keputusan", "/keputusan/*", "/keputusan/*/berkas",
                     "/keputusan/*/lampiran/*").authenticated()
                 .requestMatchers("/keputusan/**").hasAuthority(Peran.ADMIN_ORGANISASI)

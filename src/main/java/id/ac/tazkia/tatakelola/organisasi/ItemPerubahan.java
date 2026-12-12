@@ -26,6 +26,7 @@ import java.util.UUID;
     @JsonSubTypes.Type(value = ItemPerubahan.PindahJabatan.class, name = "pindah_jabatan"),
     @JsonSubTypes.Type(value = ItemPerubahan.UbahGarisLapor.class, name = "ubah_garis_lapor"),
     @JsonSubTypes.Type(value = ItemPerubahan.HapusJabatan.class, name = "hapus_jabatan"),
+    @JsonSubTypes.Type(value = ItemPerubahan.TetapkanKodeTawqi.class, name = "tetapkan_kode_tawqi"),
     @JsonSubTypes.Type(value = ItemPerubahan.TetapkanUrutanPlh.class, name = "tetapkan_urutan_plh"),
     @JsonSubTypes.Type(value = ItemPerubahan.Angkat.class, name = "angkat"),
     @JsonSubTypes.Type(value = ItemPerubahan.Akhiri.class, name = "akhiri"),
@@ -73,6 +74,12 @@ public sealed interface ItemPerubahan {
     record UbahGarisLapor(UUID jabatan, UUID atasan) implements ItemPerubahan {}
 
     record HapusJabatan(UUID jabatan) implements ItemPerubahan {}
+
+    /**
+     * Sets the position's code in the signing application (ORG-07c), for a position founded without one.
+     * The code has no period: it is an identifier in Tawqi, which never renames one.
+     */
+    record TetapkanKodeTawqi(UUID jabatan, String kode) implements ItemPerubahan {}
 
     /** Positions that stand in as Plh for {@code jabatan}, in order (ORG-12b). */
     record TetapkanUrutanPlh(UUID jabatan, List<UUID> pengganti) implements ItemPerubahan {}

@@ -137,6 +137,7 @@ public class LayananPersetujuan {
             case ItemPerubahan.PindahJabatan i -> i.jabatan();
             case ItemPerubahan.UbahGarisLapor i -> i.jabatan();
             case ItemPerubahan.HapusJabatan i -> i.jabatan();
+            case ItemPerubahan.TetapkanKodeTawqi i -> i.jabatan();
             case ItemPerubahan.TetapkanUrutanPlh i -> i.jabatan();
             case ItemPerubahan.Angkat i -> i.jabatan();
             case ItemPerubahan.Akhiri i -> i.jabatan();

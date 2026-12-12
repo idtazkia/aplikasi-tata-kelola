@@ -64,6 +64,8 @@ final class FormulirItem {
         jenis("ubah_garis_lapor", "Ubah garis lapor", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("atasan", "Atasan baru", Tipe.JABATAN));
         jenis("hapus_jabatan", "Hapus jabatan", false, wajib("jabatan", "Jabatan", Tipe.JABATAN));
+        jenis("tetapkan_kode_tawqi", "Tetapkan kode Tawqi jabatan", false,
+            wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("kode", "Kode di Tawqi", Tipe.TEKS));
         jenis("tetapkan_urutan_plh", "Tetapkan urutan Plh", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("pengganti", "Pengganti, menurut urutan", Tipe.DAFTAR_JABATAN));
         jenis("angkat", "Angkat pemegang jabatan", false,

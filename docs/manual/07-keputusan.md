@@ -66,6 +66,24 @@ Menu **Tautan arsip** mencantumkan perubahan hasil impor yang keterangan dasarny
 
 ## Pemeriksaan Tawqi
 
-Menu **Pemeriksaan Tawqi** membandingkan pemegang jabatan di aplikasi ini dengan pemegang jabatan yang sama di Tawqi: pemegang yang berbeda, jabatan tanpa pemegang di Tawqi, pemegang yang belum aktivasi, dan kode yang tidak dikenal salah satu pihak. Perbaikannya dilakukan di Tawqi.
+Tabel **Selisih** pada menu **Pemeriksaan Tawqi** membandingkan pemegang jabatan di aplikasi ini, termasuk Plh, dengan catatan Tawqi: pemegang yang berbeda, jabatan tanpa pemegang di Tawqi, pemegang yang belum aktivasi, dan kode yang tidak dikenal salah satu pihak.
+
+Pemegang jabatan dikirim dari aplikasi ini ke Tawqi secara berkala atau dengan **Kirim ke Tawqi sekarang**. Sebelum seorang pemegang jabatan dapat dikirim, administrator melengkapi dua hal pada tabel **Pemegang jabatan penanda tangan**:
+
+1. Dokumen pengangkatan dalam bentuk PDF. Bila perubahan jabatannya memiliki SK di aplikasi ini, SK itu yang dipakai. Bila tidak, misalnya Plh yang ditunjuk dengan surat tugas, pilih **Catat surat pengangkatan** lalu isi nomor, tanggal, dan berkasnya.
+2. Konfirmasi surel. Tawqi mensyaratkan surel pejabat tercetak pada dokumen pengangkatannya. Buka dokumennya, periksa, lalu pilih **Konfirmasi surel**.
+
+| Keadaan | Arti |
+|---|---|
+| Belum lengkap | Data yang kurang disebutkan: dokumen, konfirmasi surel, NIP, atau hari terakhir masa jabatan. Masa jabatan satu hari tidak diterima Tawqi |
+| Siap dikirim | Dikirim pada pengiriman berikutnya |
+| Menunggu pendahulu | Pemegang sebelumnya masih tercatat di Tawqi; pengganti dikirim pada hari pendahulunya berakhir |
+| Terkirim | Tercatat di Tawqi. Pejabat melakukan aktivasi di Tawqi sebelum dapat menandatangani |
+| Akan diakhiri, akan dikoreksi | Masa jabatan berakhir lebih awal, atau NIP/NIDN dikoreksi; dikirim pada pengiriman berikutnya |
+| Ditolak Tawqi | Alasan Tawqi ditampilkan. Perbaiki datanya, atau pilih **Kirim ulang** setelah penyebabnya diselesaikan di Tawqi |
+
+Tabel **Perubahan darurat di Tawqi** memuat perubahan yang dibuat administrator Tawqi di luar aplikasi ini. Aplikasi ini tidak membatalkannya. Bila seorang pemegang jabatan diakhiri di Tawqi padahal masih menjabat, pilih **Kirim ulang** untuk mengangkatnya kembali.
+
+Jabatan yang belum memiliki kode Tawqi diberi kode melalui butir perubahan **Tetapkan kode Tawqi jabatan**. Kode yang sudah dipakai di Tawqi tidak dapat diganti.
 
 ![Pemeriksaan Tawqi](screenshots/keputusan/tawqi.png)

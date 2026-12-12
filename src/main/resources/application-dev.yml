@@ -40,6 +40,7 @@ tatakelola:
   tawqi:
     url: ${TAWQI_URL}
     kunci-api: ${TAWQI_KUNCI_API}
+    kunci-pemegang: ${TAWQI_KUNCI_PEMEGANG}
     rahasia-webhook: ${TAWQI_RAHASIA_WEBHOOK}
     url-callback: ${TAWQI_URL_CALLBACK}
     jenis-dokumen:
@@ -51,6 +52,7 @@ tatakelola:
       kalender_akademik: KALENDER_TATA_KELOLA
     periksa-setelah: 30m
     jadwal-periksa: "0 */10 * * * *"
+    jadwal-pemegang: "0 5 * * * *"
   kegiatan:
     media-diizinkan: [application/pdf, image/jpeg, image/png, audio/mpeg, video/mp4]
     jadwal-periksa: "0 0 6 * * *"

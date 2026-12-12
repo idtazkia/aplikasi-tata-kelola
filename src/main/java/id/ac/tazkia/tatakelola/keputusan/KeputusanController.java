@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
 import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
+import id.ac.tazkia.tatakelola.naskah.LayananPemegang;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
@@ -64,6 +65,7 @@ class KeputusanController {
 
     private final LayananKeputusan layanan;
     private final KueriKeputusan kueri;
+    private final LayananPemegang pemegang;
     private final ImporKeputusan impor;
     private final KueriRegister register;
     private final KueriOrganisasi organisasi;
@@ -76,7 +78,8 @@ class KeputusanController {
     KeputusanController(LayananKeputusan layanan, KueriKeputusan kueri, ImporKeputusan impor, KueriRegister register,
                         KueriOrganisasi organisasi, LayananPerubahan perubahan, LayananAgenda agenda,
                         PenjelasPenolakan penjelas, Clock jam,
-                        id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan) {
+                        id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan, LayananPemegang pemegang) {
+        this.pemegang = pemegang;
         this.pengajuan = pengajuan;
         this.layanan = layanan;
         this.kueri = kueri;
@@ -408,11 +411,17 @@ class KeputusanController {
 
     @GetMapping("/tawqi")
     String rekonsiliasi(Model model) {
+        model.addAttribute("pemegang", pemegang.daftar());
         try {
             model.addAttribute("selisih", kueri.rekonsiliasi());
+            model.addAttribute("darurat", pemegang.perubahanDarurat());
         } catch (KlienTawqi.TawqiGagal e) {
-            model.addAttribute("galat", "Tawqi tidak dapat diperiksa: " + e.getMessage());
+            String gagal = "Tawqi tidak dapat diperiksa: " + e.getMessage();
+            // After an action, its own refusal comes first.
+            Object sebelumnya = model.getAttribute("galat");
+            model.addAttribute("galat", sebelumnya == null ? gagal : sebelumnya + " " + gagal);
             model.addAttribute("selisih", List.of());
+            model.addAttribute("darurat", List.of());
         }
         return "keputusan/tawqi";
     }

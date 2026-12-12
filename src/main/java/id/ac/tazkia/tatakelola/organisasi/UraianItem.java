@@ -71,6 +71,7 @@ public class UraianItem {
             case ItemPerubahan.PindahJabatan i -> "Pindahkan jabatan %s ke %s".formatted(n.dari(i.jabatan()), n.dari(i.unit()));
             case ItemPerubahan.UbahGarisLapor i -> "%s melapor kepada %s".formatted(n.dari(i.jabatan()), n.dari(i.atasan()));
             case ItemPerubahan.HapusJabatan i -> "Hapus jabatan " + n.dari(i.jabatan());
+            case ItemPerubahan.TetapkanKodeTawqi i -> "Kode Tawqi %s menjadi %s".formatted(n.dari(i.jabatan()), i.kode());
             case ItemPerubahan.TetapkanUrutanPlh i -> "Plh %s, menurut urutan: %s".formatted(n.dari(i.jabatan()),
                 i.pengganti().stream().map(n::dari).collect(Collectors.joining(", ")));
             case ItemPerubahan.Angkat i -> "Angkat %s sebagai %s %s%s".formatted(n.dari(i.orang()), sebutan(i.status()),

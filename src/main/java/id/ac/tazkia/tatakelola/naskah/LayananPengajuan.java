@@ -36,11 +36,12 @@ public class LayananPengajuan {
     }
 
     /** One signer's round row: position code and box. */
-    public record Penanda(int urutan, String kodeJabatan, KlienTawqi.Kotak kotak) {
+    public record Penanda(int urutan, String kodeJabatan, boolean plh, KlienTawqi.Kotak kotak) {
     }
 
     /** The person who will sign for a position today, as printed (DEC-11, ACT-72). */
-    public record Penandatangan(UUID jabatanId, UUID orangId, String sebutan, String namaLengkap, String kodeTawqi) {
+    public record Penandatangan(UUID jabatanId, UUID orangId, String sebutan, String namaLengkap, String kodeTawqi,
+                                boolean plh) {
     }
 
     /** The outcome of a send: sent, or the failure Tawqi or the network gave. */
@@ -83,11 +84,18 @@ public class LayananPengajuan {
     // --- The signer (DEC-11, DEC-12, ACT-72)
 
     /**
-     * Whether the person exercising {@code jabatan} on {@code t} may sign, here and in Tawqi. A Plh
-     * signs only when {@code plhBoleh}; otherwise the refusal uses {@code aturanPlh} and names the
-     * absent holder.
+     * Whether the person exercising {@code jabatan} on {@code t} may sign, here and in Tawqi: a
+     * Plh as Tawqi's acting holder, anyone else as its holder.
      */
-    public Penandatangan periksaPenanda(UUID jabatan, LocalDate t, boolean plhBoleh, String aturanPlh, String apaPlh) {
+    public Penandatangan periksaPenanda(UUID jabatan, LocalDate t) {
+        return periksaPenanda(jabatan, t, null, null);
+    }
+
+    /**
+     * As {@link #periksaPenanda(UUID, LocalDate)}, for documents a Plh does not sign (DEC-12): the
+     * refusal uses {@code aturanPlh} and names the absent holder.
+     */
+    public Penandatangan periksaPenanda(UUID jabatan, LocalDate t, String aturanPlh, String apaPlh) {
         String kode = db.sql("select kode_tawqi from jabatan where id = ?").param(jabatan)
             .query((rs, i) -> rs.getString(1)).list().getFirst();
         String namaJabatan = db.sql("select nama from nama_jabatan_pada(?, ?)").params(jabatan, t)
@@ -108,7 +116,8 @@ public class LayananPengajuan {
             throw new PerubahanDitolak("penerbit_tanpa_pelaksana", "Tidak ada yang menjalankan jabatan " + namaJabatan + " hari ini.");
         }
         Pelaksana x = semua.getFirst();
-        if (x.status().equals("plh") && !plhBoleh) {
+        boolean plh = x.status().equals("plh");
+        if (plh && aturanPlh != null) {
             String absen = db.sql("""
                     select string_agg(o.nama || ' (tidak hadir sampai ' || upper(k.berlaku) - 1 || ')', ', ')
                     from pemegang_jabatan p join orang o on o.id = p.orang_id
@@ -127,15 +136,20 @@ public class LayananPengajuan {
             throw new PerubahanDitolak("tawqi_gagal", "Tawqi tidak dapat diperiksa: " + e.getMessage());
         }
         String email = db.sql("select email from orang where id = ?").param(x.orangId()).query(String.class).single();
-        if (!email.equalsIgnoreCase(posisi.holder().email())) {
-            throw new PerubahanDitolak("tawqi_pemegang_beda",
-                "Tawqi mencatat %s sebagai pemegang %s, di sini %s.".formatted(posisi.holder().name(), kode, x.namaLengkap()));
+        KlienTawqi.Pemegang diTawqi = plh ? posisi.actingHolder() : posisi.holder();
+        if (diTawqi == null) {
+            throw new PerubahanDitolak("tawqi_tanpa_pemegang",
+                "Tawqi tidak mencatat %s jabatan %s hari ini; di sini %s.".formatted(plh ? "Plh" : "pemegang", kode, x.namaLengkap()));
         }
-        if (!posisi.holder().activated()) {
+        if (!email.equalsIgnoreCase(diTawqi.email())) {
+            throw new PerubahanDitolak("tawqi_pemegang_beda", "Tawqi mencatat %s sebagai %s %s, di sini %s.".formatted(
+                diTawqi.name(), plh ? "Plh" : "pemegang", kode, x.namaLengkap()));
+        }
+        if (!diTawqi.activated()) {
             throw new PerubahanDitolak("tawqi_belum_aktivasi",
                 x.namaLengkap() + " belum mengaktifkan tanda tangan di Tawqi.");
         }
-        return new Penandatangan(jabatan, x.orangId(), x.sebutan(), x.namaLengkap(), kode);
+        return new Penandatangan(jabatan, x.orangId(), x.sebutan(), x.namaLengkap(), kode, plh);
     }
 
     // --- Rounds
@@ -158,10 +172,10 @@ public class LayananPengajuan {
         for (int i = 0; i < penanda.size(); i++) {
             KlienTawqi.Kotak k = kotak.get(i);
             db.sql("""
-                    insert into penanda_pengajuan (pengajuan_id, urutan, kode_jabatan, kotak_halaman, kotak_x, kotak_y,
+                    insert into penanda_pengajuan (pengajuan_id, urutan, kode_jabatan, plh, kotak_halaman, kotak_x, kotak_y,
                         kotak_lebar, kotak_tinggi)
-                    values (?, ?, ?, ?, ?, ?, ?, ?)""")
-                .params(p, i + 1, penanda.get(i).kodeTawqi(), k.page(), k.x(), k.y(), k.width(), k.height()).update();
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+                .params(p, i + 1, penanda.get(i).kodeTawqi(), penanda.get(i).plh(), k.page(), k.x(), k.y(), k.width(), k.height()).update();
         }
         return p;
     }
@@ -176,7 +190,7 @@ public class LayananPengajuan {
             throw new PerubahanDitolak("pengajuan_sudah_dikirim", "Pengajuan ini sudah dikirim.");
         }
         List<KlienTawqi.PenandaKirim> penanda = penanda(pengajuanId).stream()
-            .map(x -> new KlienTawqi.PenandaKirim(x.kodeJabatan(), x.kotak())).toList();
+            .map(x -> new KlienTawqi.PenandaKirim(x.kodeJabatan(), x.plh(), x.kotak())).toList();
         try {
             KlienTawqi.Dokumen d = tawqi.ajukan(pdf, p.referensi(), judul, tanggal, jenisDokumen, penanda);
             jalankan(() -> {
@@ -229,10 +243,10 @@ public class LayananPengajuan {
 
     public List<Penanda> penanda(UUID pengajuanId) {
         return db.sql("""
-                select urutan, kode_jabatan, kotak_halaman, kotak_x, kotak_y, kotak_lebar, kotak_tinggi
+                select urutan, kode_jabatan, plh, kotak_halaman, kotak_x, kotak_y, kotak_lebar, kotak_tinggi
                 from penanda_pengajuan where pengajuan_id = ? order by urutan""").param(pengajuanId)
-            .query((rs, i) -> new Penanda(rs.getInt(1), rs.getString(2), new KlienTawqi.Kotak(rs.getInt(3),
-                rs.getDouble(4), rs.getDouble(5), rs.getDouble(6), rs.getDouble(7)))).list();
+            .query((rs, i) -> new Penanda(rs.getInt(1), rs.getString(2), rs.getBoolean(3), new KlienTawqi.Kotak(
+                rs.getInt(4), rs.getDouble(5), rs.getDouble(6), rs.getDouble(7), rs.getDouble(8)))).list();
     }
 
     // --- Outcome (DEC-14)

@@ -295,20 +295,25 @@ public class KueriKeputusan {
             .params(orang.toString(), admin(pembaca), pembaca.orangId(), t).query(Penugasan.class).list();
     }
 
-    private record PosisiSini(String kode, UUID jabatanId, String jabatan, String email, String nama) {
+    private record PosisiSini(String kode, String jabatan, String email, String nama, String emailPlh, String namaPlh) {
     }
 
-    /** DEC-51 (design section 8); the dangerous case first. Calls Tawqi; its failure is the caller's to show. */
+    /**
+     * DEC-51 (design section 8); the dangerous case first. Holders, whether absent or not, against
+     * Tawqi's holder; a Plh against its acting holder. Calls Tawqi; its failure is the caller's to show.
+     */
     public List<Selisih> rekonsiliasi() {
         LocalDate t = hariIni();
         List<PosisiSini> sini = db.sql("""
-                select j.kode_tawqi as kode, j.id as jabatan_id, (select nama from nama_jabatan_pada(j.id, ?::date)) as jabatan,
-                       o.email, o.nama
+                select j.kode_tawqi as kode, (select nama from nama_jabatan_pada(j.id, :t)) as jabatan,
+                       o.email, o.nama, op.email as email_plh, op.nama as nama_plh
                 from jabatan j
-                left join lateral pelaksana_jabatan(j.id, ?::date) x on x.status <> 'plh'
-                left join orang o on o.id = x.orang_id
-                where j.kode_tawqi is not null and j.berlaku @> ?::date""")
-            .params(t, t, t).query(PosisiSini.class).list();
+                left join pemegang_jabatan p on p.jabatan_id = j.id and p.status <> 'plh' and p.berlaku @> :t
+                left join orang o on o.id = p.orang_id
+                left join pemegang_jabatan pp on pp.jabatan_id = j.id and pp.status = 'plh' and pp.berlaku @> :t
+                left join orang op on op.id = pp.orang_id
+                where j.kode_tawqi is not null and j.berlaku @> :t""")
+            .param("t", t).query(PosisiSini.class).list();
         Map<String, PosisiSini> perKode = new HashMap<>();
         sini.forEach(s -> perKode.put(s.kode(), s));
         List<Selisih> hasil = new ArrayList<>();
@@ -316,18 +321,13 @@ public class KueriKeputusan {
         for (KlienTawqi.Posisi p : tawqi.posisi()) {
             diTawqi.put(p.code(), p);
             PosisiSini s = perKode.get(p.code());
-            Optional<KlienTawqi.Pemegang> h = Optional.ofNullable(p.holder());
             if (s == null) {
                 hasil.add(new Selisih("kode_tidak_cocok", p.code(), p.title(), "tidak ada jabatan dengan kode ini",
-                    h.map(KlienTawqi.Pemegang::name).orElse("tanpa pemegang")));
-            } else if (h.isPresent() && (s.email() == null || !s.email().equalsIgnoreCase(h.get().email()))) {
-                hasil.add(new Selisih("beda", p.code(), s.jabatan(), s.nama() == null ? "tanpa pemegang" : s.nama(),
-                    h.get().name()));
-            } else if (h.isEmpty() && s.email() != null) {
-                hasil.add(new Selisih("belum_diangkat", p.code(), s.jabatan(), s.nama(), "tanpa pemegang"));
-            } else if (h.isPresent() && !h.get().activated()) {
-                hasil.add(new Selisih("belum_aktivasi", p.code(), s.jabatan(), s.nama(), h.get().name() + " (belum aktivasi)"));
+                    p.holder() == null ? "tanpa pemegang" : p.holder().name()));
+                continue;
             }
+            bandingkan(hasil, s.kode(), s.jabatan(), s.email(), s.nama(), p.holder());
+            bandingkan(hasil, s.kode(), "Plh. " + s.jabatan(), s.emailPlh(), s.namaPlh(), p.actingHolder());
         }
         for (PosisiSini s : sini) {
             if (!diTawqi.containsKey(s.kode())) {
@@ -338,5 +338,18 @@ public class KueriKeputusan {
         List<String> urutan = List.of("beda", "belum_diangkat", "belum_aktivasi", "kode_tidak_cocok");
         hasil.sort(Comparator.comparing((Selisih x) -> urutan.indexOf(x.kasus())).thenComparing(Selisih::kode));
         return hasil;
+    }
+
+    private static void bandingkan(List<Selisih> hasil, String kode, String jabatan, String email, String nama,
+                                   KlienTawqi.Pemegang h) {
+        if (h == null) {
+            if (email != null) {
+                hasil.add(new Selisih("belum_diangkat", kode, jabatan, nama, "tanpa pemegang"));
+            }
+        } else if (email == null || !email.equalsIgnoreCase(h.email())) {
+            hasil.add(new Selisih("beda", kode, jabatan, email == null ? "tanpa pemegang" : nama, h.name()));
+        } else if (!h.activated()) {
+            hasil.add(new Selisih("belum_aktivasi", kode, jabatan, nama, h.name() + " (belum aktivasi)"));
+        }
     }
 }

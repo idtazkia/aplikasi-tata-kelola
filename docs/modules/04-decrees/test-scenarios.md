@@ -91,12 +91,12 @@ Joko has held Kepala Perpustakaan concurrently since March 2026, after Maya resi
 
 ## Pushing holders to Tawqi (tawqi-integration.md, P1 to P8)
 
-Clock at 11 January 2027. Nina Contoh is appointed Koordinator Program Studi SI from 11 January 2027 to 31 January 2031 by an external decree, after the Plt of Sari ends.
+Clock at 11 January 2027. Nina Contoh is appointed Koordinator Program Studi SI from 11 January 2027 to 31 January 2031, after the Plt of Sari ends; her appointment document is recorded on the page.
 
 | ID | Scenario | Expected |
 |---|---|---|
 | TP-01 | The run, before anyone confirms the email | Nothing sent; the holding is listed as incomplete, naming the confirmation; Wati is told once over two runs |
-| TP-02 | Wati confirms the email; the run, twice | One appointment, `acting` false, with the decree's number, date, PDF, term, NIP, and the name with titles; Tawqi's id kept; nothing more on the second run |
+| TP-02 | Wati confirms the email; the run, twice | One appointment, `acting` false, with the decree's number, date, PDF, term, NIP, and the name with titles; Tawqi's id kept; nothing more on the second run. With a decree issued here, its own number, date and signed PDF are sent and no letter is accepted |
 | TP-03 | The Plt holding of Sari, which has no last day and no decree | Incomplete, naming the document and the last day |
 | TP-04 | The Ketua is absent 11 to 20 January with Budi as Plh; Wati records the letter and confirms the email | Incomplete before the letter; then appointed with `acting` true beside Rina |
 | TP-05 | A Plh for one day | Incomplete: Tawqi does not accept a term of one day |

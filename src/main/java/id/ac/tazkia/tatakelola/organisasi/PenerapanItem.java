@@ -26,8 +26,11 @@ class PenerapanItem {
 
     private final JdbcClient db;
 
-    PenerapanItem(JdbcClient db) {
+    private final PenjagaKodeTawqi penjagaKode;
+
+    PenerapanItem(JdbcClient db, PenjagaKodeTawqi penjagaKode) {
         this.db = db;
+        this.penjagaKode = penjagaKode;
     }
 
     void terapkan(Perubahan p, List<ItemPerubahan> item) {
@@ -91,6 +94,15 @@ class PenerapanItem {
                 for (String tabel : List.of("jabatan_nama", "jabatan_unit", "garis_lapor", "urutan_plh", "kepala_unit")) {
                     tutup(tabel, "jabatan_id", i.jabatan(), d, cs);
                 }
+            }
+            case ItemPerubahan.TetapkanKodeTawqi i -> {
+                db.sql("select kode_tawqi from jabatan where id = ? for update").param(i.jabatan())
+                    .query((rs, n) -> java.util.Optional.ofNullable(rs.getString(1))).single().ifPresent(lama -> {
+                        if (!lama.equals(i.kode()) && penjagaKode.terpakai(i.jabatan(), lama)) {
+                            throw new PerubahanDitolak("kode_tawqi_terpakai", "kode Tawqi " + lama + " sudah dipakai di Tawqi");
+                        }
+                    });
+                db.sql("update jabatan set kode_tawqi = ? where id = ?").params(i.kode(), i.jabatan()).update();
             }
             case ItemPerubahan.TetapkanUrutanPlh i -> {
                 tutup("urutan_plh", "jabatan_id", i.jabatan(), d, cs);

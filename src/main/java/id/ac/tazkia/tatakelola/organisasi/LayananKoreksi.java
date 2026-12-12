@@ -53,8 +53,9 @@ public class LayananKoreksi {
         }
         jalankan(() -> {
             String lama = db.sql("select " + kolom + "::text from " + tabel + " where id = ?").param(baris)
-                .query(String.class).optional()
-                .orElseThrow(() -> new PerubahanDitolak("koreksi_baris_tidak_ada", "baris %s.%s tidak ada".formatted(tabel, baris)));
+                .query((rs, n) -> java.util.Optional.ofNullable(rs.getString(1))).optional()
+                .orElseThrow(() -> new PerubahanDitolak("koreksi_baris_tidak_ada", "baris %s.%s tidak ada".formatted(tabel, baris)))
+                .orElse(null);
             db.sql("""
                     insert into koreksi (id, tabel, baris_id, kolom, nilai_lama, nilai_baru, alasan, waktu)
                     values (?, ?, ?, ?, ?, ?, ?, ?)""")
@@ -62,7 +63,8 @@ public class LayananKoreksi {
             db.sql("update " + tabel + " set " + kolom + " = ? where id = ?").params(nilaiBaru, baris).update();
             db.sql("set constraints all immediate").update();
             jejak.catat("koreksi", Peran.ADMIN_ORGANISASI, tabel, baris,
-                "Mengoreksi %s.%s dari \"%s\" menjadi \"%s\". Alasan: %s".formatted(tabel, kolom, lama, nilaiBaru, alasan));
+                "Mengoreksi %s.%s dari %s menjadi \"%s\". Alasan: %s".formatted(tabel, kolom,
+                    lama == null ? "kosong" : "\"" + lama + "\"", nilaiBaru, alasan));
         });
     }
 

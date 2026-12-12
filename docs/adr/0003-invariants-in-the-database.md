@@ -32,6 +32,8 @@ Option 3. The database is the authority for every invariant; the application nev
 - Rules across rows or tables (a unit type allowed under a parent type, no cycles in the unit tree, a period contained in its parent's period): triggers that raise `check_violation` with a message naming the conflict.
 - Number allocation without gaps: a counter row updated in the same transaction as the number it hands out (decided in detail with the Register module).
 
+*Amended 12 Dec 2026 (product owner):* new work adds no trigger, view, or stored procedure where another way exists. Constraints stay in the database; a new rule across tables is checked in Java, in the writing transaction, with the row it depends on locked; author columns of new tables are set by the service that writes them. Such a rule does not hold for writes that bypass the application. Open: the triggers and functions that exist will be revisited; the product owner prefers Kafka messaging to triggers. Messages can replace the triggers that react to a write; those that refuse a write need a constraint or a check in the transaction instead.
+
 The application adds what the database does poorly: domain behaviour in objects, and validation that gives a friendly message before a round trip (a required field, a code pattern). When a check could race (uniqueness, overlap), the application does not check first; it writes and translates the database's refusal into a message. For example, a form does not ask "is this code taken?" before saving: it saves, and a unique-constraint violation becomes the message "kode sudah dipakai" on the code field.
 
 ## Consequences

@@ -77,7 +77,7 @@ Berkas tidak dapat dihapus atau diganti. Versi perbaikan dilampirkan sebagai buk
 | Satu penanda tangan menolak | Nomor dibatalkan, naskah kembali menjadi draf dengan alasan penolakan; semua tanda tangan diminta lagi bila diajukan ulang |
 | Masa jabatan penanda tangan berakhir | Naskah disusun ulang untuk pemegang jabatan yang baru dengan nomor yang sama, lalu dikirim lagi ke semua penanda tangan |
 
-Pengajuan ditolak bila jabatan penanda tangan belum memiliki kode Tawqi, sedang dijalankan Plh (Plh tidak menandatangani naskah kegiatan; tunggu pejabat kembali atau pilih penanda tangan lain), atau pemegangnya di Tawqi berbeda atau belum aktivasi. Naskah yang sudah ditandatangani tetapi salah dicabut dengan **Cabut naskah** dan alasan; pencabutan juga dicatat di Tawqi dan buktinya tidak dihitung lagi.
+Pengajuan ditolak bila jabatan penanda tangan belum memiliki kode Tawqi, atau pemegangnya di Tawqi berbeda atau belum aktivasi. Bila jabatan sedang dijalankan Plh, Plh yang menandatangani dan naskah mencantumkan "Plh." di depan nama jabatannya; Plh itu harus sudah dikirim ke Tawqi (menu **Pemeriksaan Tawqi**) dan sudah aktivasi. Naskah yang sudah ditandatangani tetapi salah dicabut dengan **Cabut naskah** dan alasan; pencabutan juga dicatat di Tawqi dan buktinya tidak dihitung lagi.
 
 Naskah untuk pemerintah atau pihak luar (laporan ke kementerian, berita acara bersama asesor) ditandatangani basah, dipindai, lalu dilampirkan sebagai berkas.
 

@@ -28,12 +28,15 @@ public final class PengaturanNaskah {
      * ({@code keputusan}, {@code undangan}, {@code surat_tugas}, {@code berita_acara},
      * {@code notulen}), each granted to the API key. {@code jadwalPeriksa} is the poll's cron
      * expression; "-" turns the poll off, as tests do, which call it themselves.
+     * {@code kunciPemegang}: the key of the client allowed to send position holders, on the schedule
+     * {@code jadwalPemegang} (tawqi-integration.md, "Credential").
      */
     @Validated
     @ConfigurationProperties("tatakelola.tawqi")
     public record Tawqi(@NotBlank String url, @NotBlank String kunciApi, @NotBlank String rahasiaWebhook,
                         @NotBlank String urlCallback, @NotEmpty Map<String, String> jenisDokumen,
-                        @NotNull Duration periksaSetelah, @NotBlank String jadwalPeriksa) {
+                        @NotNull Duration periksaSetelah, @NotBlank String jadwalPeriksa,
+                        @NotBlank String kunciPemegang, @NotBlank String jadwalPemegang) {
 
         /** Tawqi's document type for a kind; a kind without one is a configuration error. */
         public String jenisDokumen(String jenis) {

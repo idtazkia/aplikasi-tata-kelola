@@ -155,6 +155,7 @@ public class ImporSejarah {
             case "pindah_jabatan" -> new ItemPerubahan.PindahJabatan(refAda(i, "jabatan", ref), refAda(i, "unit", ref));
             case "ubah_garis_lapor" -> new ItemPerubahan.UbahGarisLapor(refAda(i, "jabatan", ref), refAda(i, "atasan", ref));
             case "hapus_jabatan" -> new ItemPerubahan.HapusJabatan(refAda(i, "jabatan", ref));
+            case "tetapkan_kode_tawqi" -> new ItemPerubahan.TetapkanKodeTawqi(refAda(i, "jabatan", ref), teks(i, "kode"));
             case "tetapkan_urutan_plh" -> new ItemPerubahan.TetapkanUrutanPlh(refAda(i, "jabatan", ref),
                 daftarRef(i, "pengganti", ref));
             case "angkat" -> new ItemPerubahan.Angkat(refAda(i, "jabatan", ref), refAda(i, "orang", ref),

@@ -80,7 +80,7 @@ public class PenyimpananBerkas {
         return akar.resolve(hash.substring(0, 2)).resolve(hash);
     }
 
-    static String sha256(byte[] isi) {
+    public static String sha256(byte[] isi) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(isi));
         } catch (NoSuchAlgorithmException e) {
