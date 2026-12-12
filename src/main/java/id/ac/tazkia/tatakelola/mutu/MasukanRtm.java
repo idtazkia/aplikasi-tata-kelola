@@ -118,12 +118,12 @@ public class MasukanRtm {
             kewajiban.laporan(r.tinjauanMulai(), r.tinjauanSampai()), kegiatan.tindakLanjutLewat(t), perubahan(r), null);
     }
 
-    /** Periods of the standards' indicators that end within the review period. */
+    /** Periods of the standards' indicators that overlap the review period. */
     Set<String> periode(Rtm r) {
         Set<String> hasil = new LinkedHashSet<>();
         for (String[] x : pasanganStandar()) {
-            LocalDate akhir = strategi.periode(x[0], x[1]).akhir();
-            if (!akhir.isBefore(r.tinjauanMulai()) && !akhir.isAfter(r.tinjauanSampai())) {
+            id.ac.tazkia.tatakelola.strategi.PeriodeIndikator p = strategi.periode(x[0], x[1]);
+            if (!p.akhir().isBefore(r.tinjauanMulai()) && !p.mulai().isAfter(r.tinjauanSampai())) {
                 hasil.add(x[1]);
             }
         }

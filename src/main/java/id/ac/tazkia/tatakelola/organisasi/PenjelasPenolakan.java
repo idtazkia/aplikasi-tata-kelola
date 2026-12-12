@@ -674,6 +674,7 @@ public class PenjelasPenolakan {
         Map.entry("rtm_tidak_ada", "RTM tidak ada."),
         Map.entry("rtm_tinjauan_sah", "Periode yang ditinjau RTM tidak sah."),
         Map.entry("rtm_tinjauan_wajib", "Periode yang ditinjau RTM wajib diisi, tanggal awal sebelum tanggal akhir."),
+        Map.entry("rujukan_tidak_sah", "Rujukan tidak dikenal; tulis jenis:id, misalnya temuan:<id>, atau indikator:<kode>."),
         Map.entry("rujukan_standar_isi", "Rujukan wajib diisi."),
         Map.entry("rujukan_standar_jenis_sah", "Jenis rujukan harus regulasi atau akreditasi."),
         Map.entry("rujukan_standar_jenis_wajib", "Jenis rujukan wajib dipilih."),

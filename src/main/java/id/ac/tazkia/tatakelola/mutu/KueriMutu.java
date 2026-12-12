@@ -251,7 +251,8 @@ public class KueriMutu {
                    t.alasan_sanggah, t.putusan_sanggah, t.tindak_lanjut_id, tl.uraian as tindak_lanjut, tl.status as status_tindak_lanjut,
                    tl.tenggat, x.laporan_final_pada
             from temuan_audit t join auditi x on x.id = t.auditi_id join audit_mutu a on a.id = x.audit_id
-            left join tindak_lanjut tl on tl.id = t.tindak_lanjut_id""";
+            left join tindak_lanjut tl on tl.id = t.tindak_lanjut_id
+            """;
 
     private static Temuan temuan(ResultSet rs) throws SQLException {
         return new Temuan(rs.getObject("id", UUID.class), rs.getObject("auditi_id", UUID.class), rs.getObject("audit_id", UUID.class),

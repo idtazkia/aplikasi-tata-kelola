@@ -185,7 +185,7 @@ public class LayananMutu {
             wajibPengelola();
             masukan.rtm(kegiatanRtm);
             if (menjawab != null && !menjawab.isBlank()) {
-                kueriKegiatan.status(menjawab.strip());
+                periksaRujukan(menjawab.strip());
             }
             return kegiatan.catatTindakLanjutUntuk(kegiatanRtm, uraian, jabatan, tenggat,
                 menjawab == null || menjawab.isBlank() ? null : menjawab.strip(), "penjaminan_mutu");
@@ -231,6 +231,22 @@ public class LayananMutu {
     }
 
     // --- Helpers
+
+    /** What a decision answers (QC-51): an indicator by code, or a record by {@code jenis:uuid}. */
+    private void periksaRujukan(String rujukan) {
+        if (rujukan.startsWith("indikator:")) {
+            String kode = rujukan.substring("indikator:".length());
+            if (!db.sql("select exists (select 1 from indikator where kode = ?)").param(kode).query(Boolean.class).single()) {
+                throw new PerubahanDitolak("indikator_tidak_ada", "Indikator " + kode + " tidak ada.");
+            }
+            return;
+        }
+        try {
+            kueriKegiatan.status(rujukan);
+        } catch (IllegalArgumentException e) {
+            throw new PerubahanDitolak("rujukan_tidak_sah", "Rujukan " + rujukan + " tidak dikenal: " + e.getMessage());
+        }
+    }
 
     private UUID daftarkan(IsianKegiatan i, String jenis, String kunci) {
         if (!db.sql("select exists (select 1 from jenis_kegiatan where kode = ?)").param(jenis).query(Boolean.class).single()) {
