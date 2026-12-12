@@ -1,0 +1,15 @@
+# Activity types used by the Module 9 test scenarios (starting point). ami, rtm, and benchmarking
+# come from kegiatan/jenis-kegiatan.yaml.
+jenis_kegiatan:
+  - kode: monev
+    nama: Monitoring dan Evaluasi
+    hari_lengkap: 14
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
+  - kode: survei_kepuasan
+    nama: Survei Kepuasan
+    hari_lengkap: 14
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: laporan, wajib: true}]
