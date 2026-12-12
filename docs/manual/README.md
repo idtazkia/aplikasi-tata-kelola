@@ -17,6 +17,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Strategi dan Indikator](11-strategi.md) | VMTS, RIP, Renstra, dan Renop beserta tautannya, indikator dan target, capaian, temuan dan dugaan, penetapan, jejak sampai kegiatan, laporan capaian | Semua pegawai (membaca); pengelola rencana institusi dan unit; pembawa fungsi penjaminan mutu |
 | [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
 | [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca); pembawa fungsi penjaminan mutu; kepala program studi |
+| [Aplikasi Lain dan Permintaan Naskah](14-integrasi.md) | Mendaftarkan aplikasi kampus lain, kunci, izin, dan rahasia callback; naskah yang diminta aplikasi lain; draf keputusan kiriman; peristiwa yang gagal dikirim | Administrator sistem; administrator data organisasi; penanda tangan |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 
@@ -32,8 +33,8 @@ Bab impor sejarah dan koreksi salah input untuk administrator data organisasi be
 | Auditor | Menilai butir periksa, mencatat temuan, dan (ketua auditor) memfinalkan laporan dan memverifikasi penutupan KTS unit yang diauditnya |
 | Perekam kegiatan | Mencatat kegiatan unit yang haknya diberikan administrator sistem |
 | Pejabat pada rute persetujuan | Mengusulkan, mempertimbangkan, atau memutuskan perubahan sesuai jabatan yang dijalankan hari ini. Bila perubahan dibawa SK, putusan pejabat penerbit adalah tanda tangannya di Tawqi. Wewenang ini mengikuti pemegang jabatan, tanpa pemberian peran |
-| Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Mengalokasikan nomor naskah, mengelola kode register. Menyusun, menetapkan, dan mencatat SK. Mencatat kegiatan unit mana pun dan mengelola jenis kegiatan. Mencatat program studi, pengajuan, izin, akreditasi, dan penutupan. Mengelola kewajiban, hari libur, dan arsip kalender akademik serta siklus terdahulu. Melihat data pribadi semua pegawai |
-| Administrator sistem | Memberi dan mencabut peran dan hak perekam kegiatan, memblokir akses, membaca jejak audit |
+| Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Mengalokasikan nomor naskah, mengelola kode register. Menyusun, menetapkan, dan mencatat SK. Mencatat kegiatan unit mana pun dan mengelola jenis kegiatan. Mencatat program studi, pengajuan, izin, akreditasi, dan penutupan. Mengelola kewajiban, hari libur, dan arsip kalender akademik serta siklus terdahulu. Memeriksa naskah dan draf keputusan yang dikirim aplikasi lain. Melihat data pribadi semua pegawai |
+| Administrator sistem | Memberi dan mencabut peran dan hak perekam kegiatan, memblokir akses, membaca jejak audit. Mendaftarkan aplikasi lain beserta kunci dan izinnya |
 
 Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi kiri dikelompokkan per bagian aplikasi; kelompok **Data organisasi** dan **Sistem** hanya tampil untuk pemegang peran administrator yang bersangkutan.
 

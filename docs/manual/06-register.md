@@ -6,6 +6,8 @@ Register memberi nomor naskah dinas STMIK Tazkia menurut format `{URUT}/{JENIS}-
 
 Menu **Cari nomor** menerima potongan nomor atau perihal, dengan saringan jenis, penerbit, klasifikasi, status, dan rentang tanggal. Hasil pencarian menampilkan penandatangan beserta jabatan yang dijalankannya pada tanggal naskah. Nomor tahun 2024–2026 yang dibaca dari naskah bertanda tangan tampil di tabel **Arsip nomor 2024–2026**, apa adanya, termasuk nomor yang dipakai lebih dari satu naskah.
 
+Naskah yang diminta aplikasi lain, misalnya surat keterangan mahasiswa, dapat bersifat tertutup. Nomor, jenis, dan tanggalnya tetap tampil, tetapi perihalnya tertulis **Tertutup** dan berkasnya tidak dapat dibuka, kecuali oleh administrator data organisasi dan penanda tangannya.
+
 ![Hasil pencarian](screenshots/register/cari.png)
 
 Bagi administrator, halaman ini juga mencantumkan **Nomor menunggu berkas**: nomor yang dicadangkan lebih dari 14 hari tanpa berkas bertanda tangan. Jumlahnya tampil di samping menu **Cari nomor**.
