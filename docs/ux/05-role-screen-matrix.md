@@ -74,8 +74,8 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 
 | Id | Screen | E | N | C | H | K | Q | P | A | O | S |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| ACT-1 | Daftar kegiatan | R |  | **R** | **R** |  |  |  |  | **R** |  |
-| ACT-2 | Kegiatan (rincian) | r | **w** | **w** | **w** |  | **r** |  |  | **W** |  |
+| ACT-1 | Daftar kegiatan | **R** |  | **R** | **R** |  |  |  |  | **R** |  |
+| ACT-2 | Kegiatan (rincian) | **r** | **w** | **w** | **w** |  | **r** |  |  | **W** |  |
 | ACT-3 | Daftarkan kegiatan | – |  | **w** | **w** |  |  |  |  | **W** |  |
 | ACT-4 | Ubah kegiatan | – | **w** | **w** | **w** |  |  |  |  | **W** |  |
 | ACT-5 | Susun naskah | – | **w** | **w** | **w** |  |  |  |  | **W** |  |
@@ -172,24 +172,24 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 
 ## 3. Needed against shown
 
-Menu entries each combination of roles sees today, against those it needs according to the bold cells:
-
-| Person | Roles | Entries shown | Of those, needed | Not needed | Screens needed in all |
+Menu entries each combination of roles sees today, against those it needs according to the bold | Person | Roles | Entries shown | Needed | Not needed | Screens needed in all |
 |---|---|:-:|:-:|:-:|:-:|
-| Lecturer or staff without a position | E | 36 | 9 | 27 | 11 |
-| Administrative staff of a unit | E, C | 36 | 11 | 25 | 20 |
-| Head of a unit or study program | E, N, C, H | 36 | 26 | 10 | 49 |
-| Ketua | E, N, C, H, K | 36 | 31 | 5 | 55 |
-| Head of quality assurance | E, N, C, H, Q | 36 | 34 | 2 | 64 |
-| Auditor without a position | E, A | 36 | 12 | 24 | 17 |
+| Lecturer or staff without a position | E | 36 | 10 | 26 | 13 |
+| Administrative staff of a unit | E, C | 36 | 12 | 25 | 20 |
+| Head of a unit or study program | E, N, C, H | 36 | 27 | 10 | 49 |
+| Ketua | E, N, C, H, K | 36 | 30 | 6 | 55 |
+| Head of quality assurance | E, N, C, H, Q | 36 | 35 | 2 | 64 |
+| Auditor without a position | E, A | 36 | 13 | 23 | 19 |
 | Secretariat | E, O | 51 | 32 | 19 | 51 |
-| System administrator | E, S | 40 | 13 | 27 | 17 |
+| System administrator | E, S | 40 | 14 | 26 | 19 |
+
+| 17 |
 
 - Hiding entries by role helps those who come rarely most: a lecturer needs a quarter of what is shown.
 - It helps heads and the quality assurance unit little. They need most of the menu, only not at the same time, so their problem is order and grouping, not access.
 - The secretariat's unneeded entries are mainly the reserve rights on quality, strategy, and accreditation.
 
-One entry is missing: a recorder who may draft decrees (DEC-3) does not get *Susun keputusan* in the menu, only a button on the decree list. The table counts it under screens, not under menu entries.
+One needed entry is missing today: a recorder who may draft decrees (DEC-3) reaches *Susun keputusan* only through a button on the decree list. It counts as needed above, so for recorders *shown* minus *not needed* is one less than *needed*.
 
 ## 4. Defects found while drawing the matrix
 
@@ -198,15 +198,25 @@ One entry is missing: a recorder who may draft decrees (DEC-3) does not get *Sus
 | 1 | ACT-6 | The preview of an internal document was open to every employee, while ACT-51 gives its text to the readers of evidence only | Fixed 12 Dec 2026, scenario TG-68 |
 | 2 | STR-4 | A unit's yearly plan that waits for the parent head's approval appears in no to-do list and sends no notification; the approver learns of it only by opening the plan. HOM-10 does not list it either | Open. Add it to HOM-10 and the home page |
 | 3 | STR-8 | An indicator whose value is due is not in the to-do list of the person in charge | Open, with 2 |
-| 4 | ACR-8 | Every employee sees the titles and file names in an export package; AKR-40 says packages follow the readers of each cited record. The files themselves are protected | Open: the product owner decides whether titles count |
+| 4 | ACR-8 | Every employee sees the titles and file names in an export package; AKR-40 says packages follow the readers of each cited record. The files themselves are protected | Decided (section 5, D5): titles count. Open until built |
 | 5 | ACT-3, ACT-4, ACT-5, PRG-3, ACR-2, OBL-5 | The form opens for anyone who types its address, or follows the menu in the case of ACT-3, and is refused only on saving. No data is at risk, but the user fills in a form for nothing. ACT-3 says so on the page, the others do not | Open: refuse on opening |
 
-## 5. Questions for the product owner
+## 5. Decisions of the product owner, 12 Dec 2026
 
-1. Are the bold cells right? The fastest check is to read one column at a time with a person who has that role.
-2. Should the secretariat keep its reserve rights on quality, strategy, and accreditation in the menu, or reach them only when a function has no holder?
-3. Should every employee keep reading indicators, audit findings, and monitoring results by default (no menu entry, still reachable by search and links), or should some of these be closed?
-4. Defect 4: may every employee see which documents are in an accreditation package?
+| # | Subject | Decision | Consequence |
+|---|---|---|---|
+| D1 | Bold cells | Accepted as the starting values, to be refined while the application is used | The marks become the permissions of each role, the bold cells its menu; both are data a system administrator edits ([Module 13](../modules/13-user-interface/requirements.md)) |
+| D2 | Ketua and Wakil Ketua | They use the application themselves, without a secretary | Approval pages are laid out for a phone first. No rule for acting through a secretary |
+| D3 | The secretariat's reserve rights on quality, strategy, accreditation | Stay, and appear in its menu only while nobody exercises the function | Module 13 |
+| D4 | Indicators, audit findings, monitoring results | Every employee gets a summary; the details close to people who are not involved | Changes reviewed requirements QC-71 and QC-72 (Module 13, UI-30 to UI-34) |
+| D5 | Titles in an accreditation package | Only quality assurance, the head of the program, and the administrator | Changes AKR-40 |
+| D6 | Interviews by assessors | Staff, lecturers, and students each get a page with the facts they may be asked about. Lecturers and students read it in SILINCAH, staff here | [Module 14](../modules/14-reference-data/requirements.md) |
+
+Three cells changed with D1:
+
+- **Ketua**: *Susun keputusan* and *Daftarkan kegiatan* leave the menu. The Ketua holds the recorder role through the position, so the recorder's menu entries are not added for K. The right stays, through the buttons on the lists.
+- **Employee**: *Daftar kegiatan* enters the menu and opens on the activities the person took part in; lecturers need that evidence for their workload reports.
+- **Planning**: the quality entries (QUA-1, QUA-3, QUA-6, QUA-8) are not given to P, which is what the matrix already says. Someone who also heads a unit still sees them, from H, because that unit is audited.
 
 ## 6. Input for the next step
 
@@ -218,3 +228,4 @@ The menu and the mockups start from these points:
 4. Imports and reference lists under administration, away from daily work.
 5. DEC-4 and STR-4 divided into steps.
 6. The screens on which N and K decide (ORG-9, DEC-2, QUA-4, STR-4) laid out for a phone first.
+7. The starting values of section 2, stored as data (D1).

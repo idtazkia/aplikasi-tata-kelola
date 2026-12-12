@@ -14,6 +14,7 @@ The application is one deployable unit divided into modules. A module owns its t
 | Quality cycle | Standards, monitoring, internal audit, findings, corrective actions, management review | Strategy, Activities, Obligations |
 | Accreditation | Instruments, item-to-statement mapping, readiness, assessment events, export packages | Strategy, Quality cycle, Activities, Study programs |
 | Access | Login, roles, audit trail | Organization (persons, positions) |
+| Reference data | Sheets of facts a unit declares for a date, with the signed document they rest on; interview material per round and audience | Activities, Register, Accreditation, Quality cycle, Integration |
 | Home page | Nothing: shows each person's work and the institution's calendar, which the modules supply through two shared interfaces | — |
 
 ```mermaid

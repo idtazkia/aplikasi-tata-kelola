@@ -1,0 +1,83 @@
+# Module 13: User interface — requirements
+
+Status: **draft for review by the product owner, 12 Dec 2026.** Based on the decisions D1 to D5 in [`docs/ux/05-role-screen-matrix.md`](../../ux/05-role-screen-matrix.md).
+
+## Problem
+
+Who may do what is written in the code, role by role, and the menu is fixed in the page layout. Everyone sees almost all of the menu: a lecturer gets 36 entries and needs 10. Changing it for one role takes a programmer and a release, while the right division is only found by using the application.
+
+The application has a page where a system administrator grants a person one of the two stored roles (`/akses`). It has no page that says what a role may do.
+
+## Roles, permissions, and records
+
+Three questions are kept apart:
+
+| Question | Answered by | Kept in |
+|---|---|---|
+| Which roles does this person have today? | Positions, functions, audit teams, and the two granted roles (`docs/ux/03-roles-and-features.md`) | Computed on every request (ACC-10); the two granted roles in `peran_orang` |
+| What may this role do? | Permissions of the role | Permissions are an enum in the code; role and permission are linked many to many in a table |
+| On which records? | The unit, the step, the state of the record | Code, covered by tests |
+
+Permissions are an enum because each one is a check in the code: a permission added on a page would do nothing. The link to roles is data because it is what changes with experience.
+
+The third question stays in code. A head of unit with the permission to answer findings answers those of their own unit, and only while the finding is open. Where a role reads all records and another only those of its unit, these are two permissions.
+
+## Requirements
+
+### Permissions of a role
+
+- **UI-01** Permissions are an enum: one per thing the code checks, such as reading a list, drafting a decree, reading the findings of one's own unit, reading all findings. Each names the menu entry it opens, if any. Roles are an enum as well, the ten of `docs/ux/03-roles-and-features.md`.
+- **UI-02** Role and permission are linked many to many in a table. Each link also states whether the entry appears in that role's menu, because a role may read more than it needs every day.
+- **UI-03** The matrix of `docs/ux/05-role-screen-matrix.md` gives the starting values, loaded once by a migration: the marks (W, w, R, r) give the permissions, the bold cells give the menu.
+- **UI-04** A system administrator edits the links on one page: permissions as rows, roles as columns, with three states: none, allowed, allowed and in the menu.
+- **UI-05** A person has the sum of the permissions of the roles they have on that day, and the sum of the menu entries. One exception for the menu only: the recorder's entries are not added for the Ketua (D1).
+- **UI-06** The menu entries of quality assurance and planning are added to the administrator of organization data while nobody exercises that function, and leave when somebody does (D3).
+- **UI-07** The permissions to edit this page and to grant roles cannot be taken from the system administrator, who could otherwise not undo a mistake.
+- **UI-08** Each change records who, when, the role, the permission, and the state before and after, in the audit trail. It applies from the next request.
+- **UI-09** Pages, forms, and the agent API check permissions, never a role by name. A page without its permission answers 403 and names the missing permission in the log.
+- **UI-09a** At startup the table and the enum are compared. A link to a permission or role the code does not know, or a permission no role has, stops the application with a message naming it.
+
+### Navigation
+
+- **UI-10** Entries are grouped by kind of work instead of by module, at most seven groups. The grouping is settled with the mockups.
+- **UI-11** One to-do list on the home page replaces looking in five places (home, notifications, approvals, my obligations, follow-ups). The separate lists stay as filters of the same list.
+- **UI-12** The to-do list gains what it lacks today: a unit's yearly plan waiting for approval, and an indicator whose value is due.
+- **UI-13** A form a person may not save is refused when it is opened, not when it is saved.
+- **UI-14** *Daftar kegiatan* opens on the activities the person took part in when they record for no unit, with a switch to all activities.
+- **UI-15** Pages on which an official decides (a change set, a decree under review, an audit plan, a yearly plan) are complete and usable at a width of 360 pixels.
+
+### Summary for every employee
+
+- **UI-20** One page, *Ringkasan kinerja*, per year: indicators with target, result, and outcome; number of audits held; number of findings per category and how many are closed; survey index per aspect; stage of each accreditation round; obligations met, late, and missed. Figures for the institution, and per unit where the figure exists.
+- **UI-21** The summary holds no text of a finding, no name of a person, and no comparison that identifies the respondent of a survey.
+
+### Closing the details
+
+- **UI-30** Audit reports, findings, corrective plans, monitoring judgements, and management reviews are read by: the unit concerned (its officials and recorders) and the units above it, the audit team for its auditees, the Ketua and Wakil Ketua, quality assurance, and the administrator of organization data. The owner of a follow-up reads the finding or decision it came from.
+- **UI-31** The rule holds wherever the text appears: pages, search, the follow-up list, references shown on other pages, the calendar, the agent API, and notifications.
+- **UI-32** To anyone else such a record answers as not found. A reference to it on a page they may read shows its kind and number only.
+- **UI-33** Standards, plans, indicators, targets, results, and survey results stay open to every employee.
+- **UI-34** Nothing written in these records before the change becomes readable by fewer people than the rule states: the unit concerned keeps its own history after its head changes.
+- **UI-35** The contents of an accreditation package, titles included, are read by quality assurance, the head of the program, and the administrator.
+
+## Out of scope
+
+| Item | Why |
+|---|---|
+| Adding a permission on a page | A permission is a check in the code (UI-01) |
+| Editing which records a role reaches | See *Roles, permissions, and records* |
+| Roles created by the administrator | The ten roles follow from facts the application holds; a new one needs a rule |
+| A menu chosen per person | Roles change with the position; personal menus would have to be maintained by hand |
+| Interview material | Module 14 |
+
+## Questions for the product owner
+
+| # | Question | Proposed answer |
+|---|---|---|
+| Q1 | Do an accreditation round's readiness, estimated score, and assessors' findings close as well? AKR-40 opens them to every employee today | Yes, to the readers of UI-35 plus the Ketua, Wakil Ketua, and the owners of cited evidence; the stage stays in the summary |
+
+## Decided in review
+
+| # | Subject | Decision |
+|---|---|---|
+| R1 | Where permissions live | Product owner, 12 Dec 2026: permissions as an enum in the code, or a table without a page; roles and permissions many to many in a table. This draft takes the enum. An earlier draft made only the menu editable and left all rights in code |

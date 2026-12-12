@@ -110,7 +110,7 @@ Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review
 ### Cycle report
 
 - **QC-70** A cycle report per academic year shows, per PPEPP stage, the records that show it ran: standards in force and their adoption; monitoring per period; audits with findings and closure rate; surveys with response rates; RTMs with decisions and their status; revisions. A stage with no record is listed as missing. It is the evidence of LAM INFOKOM criterion K1 (cited in Module 10) and the list of links for the ministry's SPMI reporting portal.
-- **QC-71** Every employee reads standards, audit reports once final, RTM decisions, and the cycle report. Self-assessment answers before the report is final are read by the auditee, the audit team, and `penjaminan_mutu`.
+- **QC-71** *(changed 12 Dec 2026, Module 13 UI-30 to UI-34: audit reports, findings, monitoring, and RTM close to people not involved; every employee reads a summary. Until that is built:)* Every employee reads standards, audit reports once final, RTM decisions, and the cycle report. Self-assessment answers before the report is final are read by the auditee, the audit team, and `penjaminan_mutu`.
 - **QC-72** An agent with a person's token reads standards, checklists, answers, findings, follow-ups, RTM inputs and decisions through the agent API, and files suspected findings of Module 8 (STR-15) on standards: duplicate statements, a statement whose indicator does not measure it, a statement contradicting a plan.
 
 ### Starting data

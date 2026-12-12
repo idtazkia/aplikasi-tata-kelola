@@ -27,7 +27,8 @@ Frequency and device are assumptions (marked *a*) until confirmed with a person 
 | Assessors and external auditors | Read evidence | Export packages on the accreditation site (Access review R1) |
 | The Foundation (Yayasan) | Issues decrees, approves standards | Its decisions are recorded here by an administrator or the quality assurance unit |
 | Partners, speakers, guests | Named as outside participants or parties | Entered as data only |
-| Students, alumni, employers | Subjects of satisfaction surveys | Only the results are recorded |
+| Students | Subjects of satisfaction surveys; interviewed by assessors | Survey results are recorded here; the interview page is shown in SILINCAH, which reads it from this application (Module 14) |
+| Alumni, employers | Subjects of satisfaction surveys | Only the results are recorded |
 
 Senate members are employees and sign in as such. The Senate's considerations are recorded as documents; there is no Senate screen.
 
@@ -36,7 +37,7 @@ Senate members are employees and sign in as such. The Senate's considerations ar
 | Stakeholder | Interest |
 |---|---|
 | Ministry, accreditation bodies | Set rules and formats; receive exports through their own portals |
-| Other applications (SILINCAH, Tawqi, later HRIS) | Read units and holders, send documents, sign. Served by the API (Module 11) |
+| Other applications (SILINCAH, Tawqi, later HRIS) | Read units, holders, and interview material, send documents, sign. Served by the API (Module 11) |
 | Whoever installs and operates the application | Deployment, backup, configuration. No screens beyond the system administrator's |
 | Developers and students reading the repository | Code and documents that can be followed |
 
@@ -58,4 +59,5 @@ Senate members are employees and sign in as such. The Senate's considerations ar
 ## To confirm
 
 - Frequency and device per group: ask one person of each group.
-- Whether the Ketua and Wakil Ketua will open the application themselves or work through a secretary. If a secretary does it, approvals need a rule; today nobody can approve on someone's behalf except a Plh or Plt.
+
+Confirmed 12 Dec 2026: the Ketua and the Wakil Ketua work in the application themselves, not through a secretary. Nobody approves on their behalf except a Plh or Plt.
