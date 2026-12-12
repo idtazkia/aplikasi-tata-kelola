@@ -218,7 +218,7 @@ class SkenarioPemegangTest {
                 "Sari Contoh", "sari@contoh.invalid", java.util.Set.of()));
             return null;
         });
-        assertThat(keputusan.ajukan(k).terkirim()).isTrue();
+        assertThat(keputusan.ajukan(k, "Uji tanpa telaah").terkirim()).isTrue();
         TawqiUji.tandatangani(TawqiUji.satuDokumen());
         JamUji.pada(LocalDateTime.of(2027, 1, 11, 10, 0));
         pengajuan.periksaTertunda();

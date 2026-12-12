@@ -402,7 +402,7 @@ class SkenarioMutuTest {
         sebagai("fajar");
         strategi.lampirkanKeputusan(versiStandar, k);
         sebagai("wati");
-        ditolak("standar_persetujuan_yayasan", () -> keputusan.ajukan(k));
+        ditolak("standar_persetujuan_yayasan", () -> keputusan.ajukan(k, "Uji tanpa telaah"));
         UUID yayasan = keputusan.catatEksternal(new LayananKeputusan.Eksternal("Yayasan Contoh", "07/YBC/2027", t("2027-02-20"),
             t("2027-02-20"), t("2027-02-21"), null, "Persetujuan Standar Mutu Contoh", null,
             List.of(new LayananKeputusan.Pembaca("semua_pegawai", null)), "yayasan.pdf", PDF));
@@ -410,7 +410,7 @@ class SkenarioMutuTest {
         strategi.catatPersetujuanYayasan(versiStandar, yayasan);
         assertThat(kueri.persetujuanYayasan(versiStandar)).isEqualTo("keputusan:" + yayasan);
         sebagai("wati");
-        ditolak("standar_pertimbangan_senat", () -> keputusan.ajukan(k));
+        ditolak("standar_pertimbangan_senat", () -> keputusan.ajukan(k, "Uji tanpa telaah"));
     }
 
     @Test

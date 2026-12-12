@@ -367,7 +367,7 @@ class TawqiTerpasangIT {
         // Joined after the decree (DEC-18); Tawqi signs the whole file.
         keputusan.tambahLampiran(id, "Susunan tim", "tim.pdf", PdfUji.halaman(
             PDRectangle.A4, 90, "susunan tim"));
-        assertThat(keputusan.ajukan(id).terkirim()).isTrue();
+        assertThat(keputusan.ajukan(id, "Uji tanpa telaah").terkirim()).isTrue();
         portal.tandatangani(dokumenTawqi("keputusan", id), "rina@contoh.invalid");
         tunggu("keputusan ditetapkan", () -> db.sql("select status from keputusan where id = ?").param(id)
             .query(String.class).single(), "ditetapkan"::equals);

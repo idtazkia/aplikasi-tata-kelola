@@ -73,11 +73,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
     /** Drafts a decree of the Ketua through the pages and returns to its edit page. */
     void susunDraf(String tentang) {
         page.navigate(url("/keputusan/baru"));
-        page.getByLabel("Penerbit").selectOption("KET");
-        page.getByLabel("Klasifikasi").selectOption("KP");
-        page.getByLabel("Tentang").fill(tentang);
-        page.getByLabel("Tempat penetapan").fill("Kota Contoh");
-        page.getByLabel("Mulai berlaku").fill("2027-01-11");
+        isiKepala(tentang);
         klik("Buat draf");
         assertThat(status()).hasText("Draf keputusan dibuat.");
         page.locator("#teks-menimbang").fill("bahwa laboratorium komputer memerlukan koordinator");
@@ -88,6 +84,19 @@ class KeputusanUiTest extends SejarahUiTestBase {
             Keputusan ini berlaku sejak tanggal ditetapkan.""");
         klik("Simpan diktum");
         assertThat(status()).hasText("Diktum disimpan.");
+    }
+
+    void isiKepala(String tentang) {
+        page.getByLabel("Penerbit").selectOption("KET");
+        page.getByLabel("Klasifikasi").selectOption("KP");
+        page.getByLabel("Tentang").fill(tentang);
+        page.getByLabel("Tempat penetapan").fill("Kota Contoh");
+        page.getByLabel("Mulai berlaku").fill("2027-01-11");
+    }
+
+    void tetapkanTanpaTelaah() {
+        page.getByLabel("Alasan tanpa telaah").fill("Penunjukan rutin");
+        klik("Tetapkan dan kirim ke Tawqi");
     }
 
     void tambahPembacaDraf(String pilihan) {
@@ -124,7 +133,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         org.assertj.core.api.Assertions.assertThat(pratinjau.status()).isEqualTo(200);
         org.assertj.core.api.Assertions.assertThat(pratinjau.headers().get("content-type")).startsWith("application/pdf");
 
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(status()).hasText("Keputusan 001/SK-KET/KP/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
             .hasText("001/SK-KET/KP/STMIK-TZK/2027");
@@ -151,14 +160,14 @@ class KeputusanUiTest extends SejarahUiTestBase {
     void penolakanDalamKataKata() {
         masukSebagaiAdmin();
         susunDraf("Keputusan tanpa pembaca");
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(page.getByRole(AriaRole.ALERT)).hasText("Pilih siapa yang dapat membaca keputusan ini.");
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
             .hasText("Draf: Keputusan tanpa pembaca");
 
         tambahPembacaDraf("semua_pegawai");
         TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", false);
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("Tawqi");
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1)))
             .hasText("Draf: Keputusan tanpa pembaca");
@@ -172,12 +181,78 @@ class KeputusanUiTest extends SejarahUiTestBase {
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Susun keputusan"))).isVisible();
     }
 
+    /** TK-80 to TK-83 and TK-89 on the pages: the unit drafts, the reviewer returns, then approves. */
+    @Test
+    void unitMenyusunDanPejabatMenelaah() {
+        akses.beriPeran(h.id("wati"), id.ac.tazkia.tatakelola.bersama.Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        masuk("lina@contoh.invalid");
+        page.navigate(url("/keputusan"));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Susun keputusan")).click();
+        isiKepala("Pedoman Praktikum");
+        klik("Buat draf");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        page.getByLabel("Unit penyusun").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Sistem Informasi"));
+        klik("Buat draf");
+        assertThat(status()).hasText("Draf keputusan dibuat.");
+        String draf = page.url();
+        String halaman = draf.replace("/ubah", "");
+        assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Tetapkan dan kirim ke Tawqi"))).hasCount(0);
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Perubahan data organisasi yang dibawa"))).hasCount(0);
+        page.locator("#teksDiktum").fill("Memberlakukan pedoman praktikum.");
+        klik("Simpan diktum");
+        tambahPembacaDraf("semua_pegawai");
+        klik("Kirim untuk ditelaah");
+        assertThat(page.getByRole(AriaRole.ALERT)).hasText("Pilih penelaah keputusan ini.");
+        page.getByLabel("Jabatan penelaah").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Kepala Lembaga Penjaminan Mutu"));
+        klik("Tambah penelaah");
+        assertThat(status()).hasText("Penelaah ditambahkan.");
+        klik("Kirim untuk ditelaah");
+        assertThat(status()).hasText("Keputusan dikirim untuk ditelaah.");
+        assertThat(page.locator("dl.data")).containsText("Ditelaah");
+        assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ubah draf"))).hasCount(0);
+        org.assertj.core.api.Assertions.assertThat(page.request().post(halaman + "/ajukan").status()).isEqualTo(403);
+
+        masuk("eko@contoh.invalid");
+        for (String jalur : List.of("", "/ubah", "/pratinjau")) {
+            org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + jalur).status()).as(jalur).isEqualTo(404);
+        }
+
+        masuk("fajar@contoh.invalid");
+        page.navigate(url("/"));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Telaah keputusan: Pedoman Praktikum")).click();
+        org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + "/pratinjau").status()).isEqualTo(200);
+        org.assertj.core.api.Assertions.assertThat(page.request().get(draf).status()).isEqualTo(403);
+        klik("Kembalikan");
+        assertThat(page.getByRole(AriaRole.ALERT)).hasText("Isi catatan tentang apa yang harus diperbaiki.");
+        page.getByLabel("Catatan (wajib bila dikembalikan)").fill("Sebutkan masa berlakunya");
+        klik("Kembalikan");
+        assertThat(status()).hasText("Hasil telaah dicatat.");
+        assertThat(page.locator("dl.data")).containsText("Sebutkan masa berlakunya");
+
+        masuk("lina@contoh.invalid");
+        page.navigate(draf);
+        assertThat(page.getByRole(AriaRole.ALERT).first()).containsText("Dikembalikan Fajar Contoh");
+        klik("Kirim untuk ditelaah");
+
+        masuk("fajar@contoh.invalid");
+        page.navigate(halaman);
+        klik("Setujui");
+        assertThat(page.locator("dl.data")).containsText("Selesai ditelaah");
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Telaah").setExact(true))).containsText("Disetujui");
+
+        masuk(ADMIN);
+        page.navigate(halaman);
+        klik("Tetapkan dan kirim ke Tawqi");
+        assertThat(status()).hasText("Keputusan 001/SK-KET/KP/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
+        org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + "/pratinjau").status()).isEqualTo(404);
+    }
+
     @Test
     void penandaTanganMenolak() {
         masukSebagaiAdmin();
         susunDraf("Keputusan yang dikembalikan");
         tambahPembacaDraf("semua_pegawai");
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(status()).containsText("dikirim ke Tawqi");
         kirim(TawqiUji.tolak(TawqiUji.satuDokumen(), "SIGNER_REJECTED", "Tanggal salah"));
 
@@ -186,7 +261,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         assertThat(tabelPengajuan()).containsText("Tanggal salah");
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ubah draf")).click();
         assertThat(page.getByRole(AriaRole.ALERT).first()).hasText("Dikembalikan penanda tangan: Tanggal salah");
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(status()).hasText("Keputusan 002/SK-KET/KP/STMIK-TZK/2027 dikirim ke Tawqi untuk ditandatangani.");
     }
 
@@ -196,7 +271,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         susunDraf("Keputusan saat Tawqi tidak tersedia");
         tambahPembacaDraf("semua_pegawai");
         TawqiUji.gagalkanAjukan(1);
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(page.getByRole(AriaRole.ALERT)).containsText(
             "Nomor 001/SK-KET/KP/STMIK-TZK/2027 dicadangkan, tetapi pengiriman ke Tawqi gagal");
         assertThat(tabelPengajuan()).containsText("Gagal dikirim");
@@ -206,7 +281,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         susunDraf("Keputusan yang ditarik");
         tambahPembacaDraf("semua_pegawai");
         TawqiUji.gagalkanAjukan(1);
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("002/SK-KET/KP/STMIK-TZK/2027");
         klik("Tarik dan batalkan nomor");
         assertThat(status()).hasText("Pengajuan ditarik; nomornya dibatalkan dan keputusan kembali menjadi draf.");
@@ -221,7 +296,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         page.locator("#pembacaDraf").selectOption("jabatan:" + h.id("wk1"));
         klik("Tambah pembaca");
         assertThat(status()).hasText("Pembaca ditambahkan.");
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         kirim(TawqiUji.tandatangani(TawqiUji.satuDokumen()));
         String alamat = page.url();
 
@@ -361,7 +436,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         masukSebagaiAdmin();
         susunDraf("Keputusan yang dicabut");
         tambahPembacaDraf("semua_pegawai");
-        klik("Tetapkan dan kirim ke Tawqi");
+        tetapkanTanpaTelaah();
         kirim(TawqiUji.tandatangani(TawqiUji.satuDokumen()));
 
         susunDraf("Pencabutan keputusan");

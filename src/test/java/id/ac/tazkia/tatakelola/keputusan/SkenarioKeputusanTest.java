@@ -53,7 +53,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * The Decrees scenarios TK-01 to TK-70 (docs/modules/04-decrees/test-scenarios.md), against the
+ * The Decrees scenarios TK-01 to TK-89 (docs/modules/04-decrees/test-scenarios.md), against the
  * services and the stand-in Tawqi, on the fabricated history and the sample code lists, with Wati
  * Contoh as the administrator of organization data and the clock at 11 January 2027 09:00 Jakarta.
  * Webhooks go over HTTP to the running application, through its own security chain.
@@ -76,6 +76,8 @@ class SkenarioKeputusanTest {
     LayananKeputusan layanan;
     @Autowired
     KueriKeputusan kueri;
+    @Autowired
+    LayananTelaah telaah;
     @Autowired
     ImporKeputusan impor;
     @Autowired
@@ -202,7 +204,7 @@ class SkenarioKeputusanTest {
 
     /** Submits, signs in the stand-in Tawqi, and delivers the webhook. */
     UUID tetapkan(UUID id) {
-        assertThat(layanan.ajukan(id).terkirim()).isTrue();
+        assertThat(layanan.ajukan(id, "Uji tanpa telaah").terkirim()).isTrue();
         assertThat(kirim(TawqiUji.tandatangani(dokumenTawqi(id)))).isEqualTo(200);
         assertThat(layanan.baris(id).status()).isEqualTo("ditetapkan");
         return id;
@@ -326,19 +328,19 @@ class SkenarioKeputusanTest {
     void tk03TanpaPembacaDanSenatTanpaKodeTawqi() {
         UUID id = layanan.buatDraf(new LayananKeputusan.Draf("KET", "KP", "Tanpa pembaca", "Kota Contoh", t("2027-01-11"), null));
         layanan.simpanDiktum(id, List.of("Satu diktum."));
-        ditolak("pembaca_wajib", () -> layanan.ajukan(id));
+        ditolak("pembaca_wajib", () -> layanan.ajukan(id, "Uji tanpa telaah"));
         UUID senat = layanan.buatDraf(new LayananKeputusan.Draf("SEN", "AK", "Pertimbangan Senat", "Kota Contoh",
             t("2027-01-11"), null));
         layanan.simpanDiktum(senat, List.of("Satu diktum."));
         layanan.tambahPembaca(senat, new LayananKeputusan.Pembaca("semua_pegawai", null));
-        ditolak("penerbit_tanpa_kode_tawqi", () -> layanan.ajukan(senat));
+        ditolak("penerbit_tanpa_kode_tawqi", () -> layanan.ajukan(senat, "Uji tanpa telaah"));
         assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
         ditolak("tanggal_berlaku_wajib", () -> layanan.buatDraf(
             new LayananKeputusan.Draf("KET", "KP", "Tanpa tanggal", "Kota Contoh", null, null)));
         ditolak("diktum_wajib", () -> {
             UUID x = layanan.buatDraf(new LayananKeputusan.Draf("KET", "KP", "Tanpa diktum", "Kota Contoh", t("2027-01-11"), null));
             layanan.tambahPembaca(x, new LayananKeputusan.Pembaca("semua_pegawai", null));
-            layanan.ajukan(x);
+            layanan.ajukan(x, "Uji tanpa telaah");
         });
     }
 
@@ -347,7 +349,7 @@ class SkenarioKeputusanTest {
     @Test
     void tk10Ajukan() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
-        LayananKeputusan.Kiriman k = layanan.ajukan(id);
+        LayananKeputusan.Kiriman k = layanan.ajukan(id, "Uji tanpa telaah");
         assertThat(k.terkirim()).isTrue();
         assertThat(k.nomor()).isEqualTo("001/SK-KET/KP/STMIK-TZK/2027");
         assertThat(tugasBeranda("rina")).containsExactly("Tanda tangani: Keputusan 001/SK-KET/KP/STMIK-TZK/2027 tentang Penunjukan"
@@ -396,7 +398,7 @@ class SkenarioKeputusanTest {
     @Test
     void tk12KirimanGandaDanTandaSalah() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
-        layanan.ajukan(id);
+        layanan.ajukan(id, "Uji tanpa telaah");
         TawqiUji.Webhook w = TawqiUji.tandatangani(TawqiUji.satuDokumen());
         assertThat(kirim(w)).isEqualTo(200);
         assertThat(kirim(w)).isEqualTo(200);
@@ -404,7 +406,7 @@ class SkenarioKeputusanTest {
             .isEqualTo(1);
 
         UUID lain = draf("Keputusan kedua");
-        layanan.ajukan(lain);
+        layanan.ajukan(lain, "Uji tanpa telaah");
         TawqiUji.Webhook w2 = TawqiUji.tandatangani(dokumenTawqi(lain));
         assertThat(kirim(w2.isi(), "sha256=" + "0".repeat(64), "palsu-1")).isEqualTo(401);
         assertThat(kirim(w2.isi(), "tanpa-awalan", "palsu-2")).isEqualTo(401);
@@ -415,7 +417,7 @@ class SkenarioKeputusanTest {
     @Test
     void tk13DitolakPenandatangan() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
-        layanan.ajukan(id);
+        layanan.ajukan(id, "Uji tanpa telaah");
         UUID nomorPertama = layanan.baris(id).nomorId();
         assertThat(kirim(TawqiUji.tolak(TawqiUji.satuDokumen(), "SIGNER_REJECTED", "Tanggal salah"))).isEqualTo(200);
         Nomor n = register.nomor(nomorPertama);
@@ -428,14 +430,14 @@ class SkenarioKeputusanTest {
             .containsExactly("Perbaiki keputusan: Penunjukan Koordinator Laboratorium Komputer | Menunggu Anda");
         assertThat(tugasBeranda("wati")).isEmpty();
         assertThat(tugasBeranda("rina")).isEmpty();
-        assertThat(layanan.ajukan(id).nomor()).isEqualTo("002/SK-KET/KP/STMIK-TZK/2027");
+        assertThat(layanan.ajukan(id, "Uji tanpa telaah").nomor()).isEqualTo("002/SK-KET/KP/STMIK-TZK/2027");
         assertThat(dokumenTawqi(id).referensi).endsWith(":2");
     }
 
     @Test
     void tk14MasaJabatanBerakhir() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
-        layanan.ajukan(id);
+        layanan.ajukan(id, "Uji tanpa telaah");
         String nomor = layanan.baris(id).nomorTeks();
         impor("Ketua berhenti; Plt Ketua", "2027-01-11",
             new ItemPerubahan.Akhiri(h.id("ketua"), h.id("rina")),
@@ -457,7 +459,7 @@ class SkenarioKeputusanTest {
     void tk15TawqiTidakTersediaKirimUlangDanTarik() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
         TawqiUji.gagalkanAjukan(1);
-        LayananKeputusan.Kiriman k = layanan.ajukan(id);
+        LayananKeputusan.Kiriman k = layanan.ajukan(id, "Uji tanpa telaah");
         assertThat(k.terkirim()).isFalse();
         assertThat(k.galat()).contains("503");
         assertThat(nomor(id).status()).isEqualTo("dicadangkan");
@@ -469,7 +471,7 @@ class SkenarioKeputusanTest {
 
         UUID lain = draf("Keputusan yang ditarik");
         TawqiUji.gagalkanAjukan(1);
-        layanan.ajukan(lain);
+        layanan.ajukan(lain, "Uji tanpa telaah");
         UUID nomorLain = layanan.baris(lain).nomorId();
         layanan.tarik(lain);
         assertThat(register.nomor(nomorLain).status()).isEqualTo("batal");
@@ -480,7 +482,7 @@ class SkenarioKeputusanTest {
     @Test
     void tk16PemeriksaanBerkala() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
-        layanan.ajukan(id);
+        layanan.ajukan(id, "Uji tanpa telaah");
         TawqiUji.tandatangani(TawqiUji.satuDokumen());
         Pelaku.sebagai(akunSistem.tawqi(), () -> {
             layanan.periksaTertunda();
@@ -500,11 +502,11 @@ class SkenarioKeputusanTest {
     void tk17TawqiBelumSiap() {
         UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
         TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", false);
-        ditolak("tawqi_belum_aktivasi", () -> layanan.ajukan(id));
+        ditolak("tawqi_belum_aktivasi", () -> layanan.ajukan(id, "Uji tanpa telaah"));
         TawqiUji.posisi("ketua", "Ketua", null, null, false);
-        ditolak("tawqi_tanpa_pemegang", () -> layanan.ajukan(id));
+        ditolak("tawqi_tanpa_pemegang", () -> layanan.ajukan(id, "Uji tanpa telaah"));
         TawqiUji.posisi("ketua", "Ketua", "Budi Contoh", "budi@contoh.invalid", true);
-        ditolak("tawqi_pemegang_beda", () -> layanan.ajukan(id));
+        ditolak("tawqi_pemegang_beda", () -> layanan.ajukan(id, "Uji tanpa telaah"));
         assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
         assertThat(layanan.baris(id).status()).isEqualTo("draf");
     }
@@ -517,7 +519,7 @@ class SkenarioKeputusanTest {
             new ItemPerubahan.Angkat(h.id("ketua"), h.id("budi"), "plh", t("2027-01-22")));
         JamUji.pada(LocalDateTime.of(2027, 1, 20, 9, 0));
         UUID id = draf("Keputusan saat Ketua tidak hadir", "2027-01-20");
-        assertThatThrownBy(() -> layanan.ajukan(id)).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
+        assertThatThrownBy(() -> layanan.ajukan(id, "Uji tanpa telaah")).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
             assertThat(e.getAturan()).isEqualTo("plh_tidak_menandatangani_keputusan");
             assertThat(e.getMessage()).contains("Rina Contoh", "2027-01-22");
         });
@@ -528,7 +530,7 @@ class SkenarioKeputusanTest {
         TawqiUji.posisi("ketua", "Ketua", "Dr. Budi Contoh, M.Kom.", "budi@contoh.invalid", true);
         layanan.ubahDraf(id, new LayananKeputusan.Draf("KET", "KP", "Keputusan oleh Plt Ketua", "Kota Contoh",
             t("2027-02-01"), null));
-        assertThat(layanan.ajukan(id).terkirim()).isTrue();
+        assertThat(layanan.ajukan(id, "Uji tanpa telaah").terkirim()).isTrue();
         assertThat(layanan.baris(id).penandatanganNama()).isEqualTo("Dr. Budi Contoh, M.Kom.");
         assertThat(layanan.baris(id).penandatanganSebutan()).isEqualTo("Plt. Ketua");
     }
@@ -550,7 +552,7 @@ class SkenarioKeputusanTest {
         ditolak("berkas_bukan_pdf", () -> layanan.tambahLampiran(id, "x", "daftar.docx", new byte[] {'P', 'K', 3, 4}));
         assertThat(teksPdf(layanan.pratinjau(id))).contains("jadwal dua", "Lampiran 1 Keputusan");
 
-        layanan.ajukan(id);
+        layanan.ajukan(id, "Uji tanpa telaah");
         TawqiUji.Dokumen d = TawqiUji.satuDokumen();
         periksaGabungan(d, "Rina Contoh, M.Kom.");
         impor("Ketua berhenti; Plt Ketua", "2027-01-11",
@@ -594,7 +596,7 @@ class SkenarioKeputusanTest {
         layanan.tambahLampiran(id, "Besar 1", "besar.pdf", PdfUji.denganData(acak));
         acak[0]++;
         layanan.tambahLampiran(id, "Besar 2", "besar.pdf", PdfUji.denganData(acak));
-        ditolak("naskah_terlalu_besar", () -> layanan.ajukan(id));
+        ditolak("naskah_terlalu_besar", () -> layanan.ajukan(id, "Uji tanpa telaah"));
         assertThat(layanan.baris(id).nomorId()).isNull();
         assertThat(db.sql("select count(*) from nomor where perihal like 'Penunjukan Koordinator%'").query(Integer.class)
             .single()).isZero();
@@ -623,7 +625,7 @@ class SkenarioKeputusanTest {
     @Test
     void tk21PenandatanganMenolak() {
         Perpus x = perpustakaan("semua_pegawai", null);
-        layanan.ajukan(x.keputusan());
+        layanan.ajukan(x.keputusan(), "Uji tanpa telaah");
         kirim(TawqiUji.tolak(TawqiUji.satuDokumen(), "SIGNER_REJECTED", "Ejaan nama salah"));
         assertThat(perubahan.status(x.perubahan())).isEqualTo("draf");
         assertThat(persetujuan.langkah(x.perubahan()).getLast().catatan()).isEqualTo("Ejaan nama salah");
@@ -643,7 +645,7 @@ class SkenarioKeputusanTest {
             new ItemPerubahan.Akhiri(h.id("wk1"), h.id("budi")),
             new ItemPerubahan.Angkat(h.id("wk1"), h.id("agus"), "definitif", t("2031-01-31")));
         persetujuan.ajukan(p);
-        ditolak("perubahan_belum_disetujui", () -> layanan.ajukan(k));
+        ditolak("perubahan_belum_disetujui", () -> layanan.ajukan(k, "Uji tanpa telaah"));
         putuskanSebagai("rina", p, "setuju", null, null);
         putuskanSebagai("gita", p, "setuju", null, "Pertimbangan Senat uji");
         persetujuan.putuskan(p, "setuju", null, "Surat Yayasan uji", admin());
@@ -664,9 +666,9 @@ class SkenarioKeputusanTest {
         layanan.tambahPembaca(k, new LayananKeputusan.Pembaca("semua_pegawai", null));
         UUID p = bawaPerubahan(k, "Pengangkatan Kepala Perpustakaan", "2027-01-15",
             new ItemPerubahan.Akhiri(h.id("kabag_perpus"), h.id("joko")));
-        ditolak("perubahan_belum_disetujui", () -> layanan.ajukan(k));
+        ditolak("perubahan_belum_disetujui", () -> layanan.ajukan(k, "Uji tanpa telaah"));
         persetujuan.ajukan(p);
-        ditolak("perubahan_belum_disetujui", () -> layanan.ajukan(k));
+        ditolak("perubahan_belum_disetujui", () -> layanan.ajukan(k, "Uji tanpa telaah"));
         ditolak("tanggal_berlaku_beda", () -> layanan.ubahDraf(k, new LayananKeputusan.Draf("KET", "KP",
             "Pengangkatan Kepala Perpustakaan", "Kota Contoh", t("2027-01-20"), null)));
     }
@@ -859,7 +861,7 @@ class SkenarioKeputusanTest {
         assertThat(db.sql("select keputusan_id from perubahan where id = ?").param(p).query(UUID.class).single()).isEqualTo(k);
         assertThat(db.sql("select orang_id from pelaksana_jabatan(?, ?)").params(sekretaris, t("2027-01-11"))
             .query(UUID.class).list()).containsExactly(rudi);
-        ditolak("keputusan_bukan_terbitan", () -> layanan.ajukan(k));
+        ditolak("keputusan_bukan_terbitan", () -> layanan.ajukan(k, "Uji tanpa telaah"));
     }
 
     byte[] zip(String yaml, String... pindaian) {
@@ -986,13 +988,267 @@ class SkenarioKeputusanTest {
             .containsExactly("akhiri");
     }
 
+    // --- Drafting by units and review
+
+    /** A complete draft of the SI study program by Lina, with its reviewers. */
+    UUID drafUnit(String tentang, String... penelaah) {
+        return sebagai("lina", () -> {
+            UUID id = layanan.buatDrafUnit(new LayananKeputusan.Draf("KET", "KP", tentang, "Kota Contoh", t("2027-01-11"), null),
+                h.id("si"));
+            layanan.simpanDiktum(id, List.of("Memberlakukan pedoman praktikum."));
+            layanan.tambahPembaca(id, new LayananKeputusan.Pembaca("semua_pegawai", null));
+            for (String j : penelaah) {
+                telaah.tambahPenelaah(id, "telaah", h.id(j));
+            }
+            return id;
+        });
+    }
+
+    <T> T sebagai(String ref, java.util.function.Supplier<T> kerja) {
+        return Pelaku.sebagai(uji.akun(h.id(ref)), kerja);
+    }
+
+    void kirimTelaah(String ref, UUID id) {
+        sebagai(ref, () -> {
+            telaah.kirim(id);
+            return null;
+        });
+    }
+
+    /** Decides the step of the position in the latest round, whether or not it is open. */
+    void telaahSebagai(String ref, UUID id, String jabatan, String hasil, String catatan, String rujukan) {
+        UUID langkah = db.sql("select id from telaah_keputusan where keputusan_id = ? and jabatan_id = ? order by putaran desc limit 1")
+            .params(id, h.id(jabatan)).query(UUID.class).single();
+        sebagai(ref, () -> {
+            telaah.putuskan(id, langkah, hasil, catatan, rujukan, pengguna(ref));
+            return null;
+        });
+    }
+
+    String status(UUID id) {
+        return layanan.baris(id).status();
+    }
+
+    int pemberitahuan(String ref, UUID id) {
+        return db.sql("select count(*) from pemberitahuan where orang_id = ? and rujukan = ?").params(h.id(ref), "keputusan:" + id)
+            .query(Integer.class).single();
+    }
+
+    @Test
+    void tk80UnitMenyusun() {
+        UUID id = drafUnit("Pedoman Praktikum");
+        assertThat(kueri.bolehSusun(pengguna("lina"), id)).isTrue();
+        assertThat(kueri.detail(id).unitPenyusun()).isEqualTo("Sistem Informasi");
+        assertThat(kueri.unitPenyusun(pengguna("lina"))).extracting(KueriKeputusan.Unit::id).contains(h.id("si")).doesNotContain(h.id("lpm"));
+        assertThat(kueri.unitPenyusun(pengguna("eko"))).isEmpty();
+        assertThat(kueri.bolehBaca(pengguna("eko"), id)).isFalse();
+        assertThat(kueri.daftar(pengguna("eko"), null, false)).isEmpty();
+        assertThat(kueri.daftar(pengguna("lina"), null, true)).extracting(KueriKeputusan.Ringkasan::id).containsExactly(id);
+        // A draft of no unit is the administrator's alone.
+        UUID milikAdmin = draf("Draf administrator");
+        assertThat(kueri.bolehSusun(pengguna("lina"), milikAdmin)).isFalse();
+        assertThat(kueri.bolehBaca(pengguna("lina"), milikAdmin)).isFalse();
+    }
+
+    @Test
+    void tk81Sampai82TelaahLaluPertimbanganLaluTandaTangan() {
+        UUID id = drafUnit("Pedoman Praktikum", "wk1", "kepala_lpm");
+        sebagai("lina", () -> {
+            telaah.tambahPenelaah(id, "pertimbangan", h.id("ketua_senat"));
+            return null;
+        });
+        kirimTelaah("lina", id);
+        assertThat(status(id)).isEqualTo("ditelaah");
+        assertThat(tugasBeranda("budi")).containsExactly("Telaah keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("fajar")).containsExactly("Telaah keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("gita")).isEmpty();
+        assertThat(pemberitahuan("budi", id)).isEqualTo(1);
+        assertThat(pemberitahuan("gita", id)).isZero();
+        ditolak("keputusan_bukan_draf", () -> layanan.simpanDiktum(id, List.of("Diubah selama ditelaah.")));
+        ditolak("keputusan_bukan_draf", () -> layanan.tambahPembaca(id, new LayananKeputusan.Pembaca("orang", h.id("eko"))));
+        ditolak("keputusan_bukan_draf", () -> telaah.tambahPenelaah(id, "telaah", h.id("wk2")));
+        ditolak("telaah_belum_selesai", () -> layanan.ajukan(id, null));
+
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        assertThat(tugasBeranda("budi")).isEmpty();
+        ditolak("telaah_tidak_menunggu", () -> telaahSebagai("gita", id, "ketua_senat", "setuju", null, "Notulen 1/2027"));
+        telaahSebagai("fajar", id, "kepala_lpm", "setuju", "Sudah sesuai standar", null);
+        assertThat(tugasBeranda("gita")).containsExactly("Catat pertimbangan keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(pemberitahuan("gita", id)).isEqualTo(1);
+        ditolak("telaah_pertimbangan_berujukan", () -> telaahSebagai("gita", id, "ketua_senat", "setuju", null, " "));
+        assertThat(status(id)).isEqualTo("ditelaah");
+        telaahSebagai("gita", id, "ketua_senat", "setuju", null, "Notulen Senat 1/2027");
+        assertThat(status(id)).isEqualTo("disetujui");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).contains("Tetapkan keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(kueri.detail(id).telaah()).extracting(KueriKeputusan.Telaah::nama)
+            .containsExactlyInAnyOrder("Budi Contoh", "Fajar Contoh", "Gita Contoh");
+
+        ditolak("telaah_sudah_selesai", () -> layanan.ajukan(id, "Mendesak"));
+        assertThat(layanan.ajukan(id, null).terkirim()).isTrue();
+        assertThat(kirim(TawqiUji.tandatangani(dokumenTawqi(id)))).isEqualTo(200);
+        assertThat(status(id)).isEqualTo("ditetapkan");
+        assertThat(layanan.baris(id).alasanTanpaTelaah()).isNull();
+    }
+
+    @Test
+    void tk83DikembalikanLaluPutaranBaru() {
+        UUID id = drafUnit("Pedoman Praktikum", "wk1", "kepala_lpm");
+        kirimTelaah("lina", id);
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        telaahSebagai("fajar", id, "kepala_lpm", "kembalikan", "Diktum belum menyebut masa berlaku", null);
+        LayananKeputusan.Baris k = layanan.baris(id);
+        assertThat(k.status()).isEqualTo("draf");
+        assertThat(k.alasanKembali()).isEqualTo("Diktum belum menyebut masa berlaku");
+        assertThat(k.dikembalikanOleh()).startsWith("Fajar Contoh, Kepala Lembaga Penjaminan Mutu");
+        assertThat(tugasBeranda("lina")).containsExactly("Perbaiki keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).noneMatch(x -> x.contains("Pedoman Praktikum"));
+
+        sebagai("lina", () -> {
+            layanan.simpanDiktum(id, List.of("Memberlakukan pedoman praktikum sampai 31 Agustus 2028."));
+            return null;
+        });
+        kirimTelaah("lina", id);
+        assertThat(layanan.baris(id).alasanKembali()).isNull();
+        telaahSebagai("fajar", id, "kepala_lpm", "setuju", null, null);
+        assertThat(status(id)).isEqualTo("ditelaah");
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        assertThat(status(id)).isEqualTo("disetujui");
+        assertThat(kueri.detail(id).telaah()).extracting(KueriKeputusan.Telaah::putaran).containsExactly(2, 2, 1, 1);
+        assertThat(db.sql("select kapasitas || ':' || aksi from jejak where objek_id = ? and aksi like '%telaah' order by waktu, id")
+            .param(id).query(String.class).list()).containsExactly("penyusun:kirim_telaah", "jabatan:setujui_telaah",
+            "jabatan:kembalikan_telaah", "penyusun:kirim_telaah", "jabatan:setujui_telaah", "jabatan:setujui_telaah");
+    }
+
+    @Test
+    void tk84PutusanTidakSah() {
+        UUID id = drafUnit("Pedoman Praktikum", "wk1", "kepala_lpm");
+        kirimTelaah("lina", id);
+        ditolak("telaah_kembali_bercatatan", () -> telaahSebagai("budi", id, "wk1", "kembalikan", "", null));
+        ditolak("telaah_hasil_sah", () -> telaahSebagai("budi", id, "wk1", "tolak", "x", null));
+        ditolak("bukan_penelaah", () -> telaahSebagai("eko", id, "wk1", "setuju", null, null));
+        ditolak("bukan_penelaah", () -> telaahSebagai("budi", id, "kepala_lpm", "setuju", null, null));
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        ditolak("telaah_tidak_menunggu", () -> telaahSebagai("budi", id, "wk1", "kembalikan", "Berubah pikiran", null));
+    }
+
+    @Test
+    void tk85PenelaahTidakSah() {
+        UUID tanpa = drafUnit("Tanpa penelaah");
+        ditolak("penelaah_wajib", () -> kirimTelaah("lina", tanpa));
+        UUID sendiri = drafUnit("Menelaah sendiri", "sekprodi_si");
+        ditolak("penelaah_pengirim", () -> kirimTelaah("lina", sendiri));
+        impor("Sekretaris LPM berhenti", "2027-01-10", new ItemPerubahan.Akhiri(h.id("sekretaris_lpm"), h.id("dewi")));
+        UUID kosong = drafUnit("Jabatan kosong", "wk1", "sekretaris_lpm");
+        ditolak("penelaah_tanpa_pejabat", () -> kirimTelaah("lina", kosong));
+        assertThat(status(kosong)).isEqualTo("draf");
+        assertThat(kueri.detail(kosong).telaah()).isEmpty();
+        ditolak("penelaah_unik", () -> telaah.tambahPenelaah(kosong, "pertimbangan", h.id("wk1")));
+        ditolak("penelaah_jabatan_wajib", () -> telaah.tambahPenelaah(kosong, "telaah", null));
+        telaah.hapusPenelaah(kosong, kueri.detail(kosong).penelaah().stream()
+            .filter(x -> x.jabatan().startsWith("Sekretaris")).findFirst().orElseThrow().id());
+        kirimTelaah("lina", kosong);
+        assertThat(status(kosong)).isEqualTo("ditelaah");
+
+        // The sender takes over the reviewing position afterwards: still not their step to decide.
+        impor("Lina menjabat Plh Wakil Ketua I", "2027-01-11",
+            new ItemPerubahan.CatatKetidakhadiran(h.id("wk1"), h.id("budi"), t("2027-01-20")),
+            new ItemPerubahan.Angkat(h.id("wk1"), h.id("lina"), "plh", t("2027-01-20")));
+        ditolak("pengirim_tidak_menelaah", () -> telaahSebagai("lina", kosong, "wk1", "setuju", null, null));
+        assertThat(tugasBeranda("lina")).noneMatch(x -> x.startsWith("Telaah"));
+    }
+
+    @Test
+    void tk86TanpaTelaah() {
+        UUID unit = drafUnit("Pedoman Praktikum", "wk1");
+        ditolak("telaah_wajib", () -> layanan.ajukan(unit, "Mendesak"));
+        UUID admin = draf("Penunjukan Koordinator");
+        ditolak("alasan_tanpa_telaah_wajib", () -> layanan.ajukan(admin, " "));
+        assertThat(nomorDialokasikan()).isZero();
+        assertThat(layanan.ajukan(admin, "Penunjukan rutin").terkirim()).isTrue();
+        assertThat(layanan.baris(admin).alasanTanpaTelaah()).isEqualTo("Penunjukan rutin");
+        assertThat(db.sql("select uraian from jejak where aksi = 'ajukan_keputusan'").query(String.class).single())
+            .endsWith("Tanpa telaah: Penunjukan rutin");
+    }
+
+    int nomorDialokasikan() {
+        return db.sql("select count(*) from nomor where rujukan_dokumen like 'keputusan:%'").query(Integer.class).single();
+    }
+
+    @Test
+    void tk87DibukaKembali() {
+        UUID id = drafUnit("Pedoman Praktikum", "wk1");
+        ditolak("keputusan_tidak_ditelaah", () -> telaah.buka(id, "Belum dikirim"));
+        kirimTelaah("lina", id);
+        ditolak("alasan_wajib", () -> telaah.buka(id, " "));
+        sebagai("lina", () -> {
+            telaah.buka(id, "Salah lampiran");
+            return null;
+        });
+        assertThat(status(id)).isEqualTo("draf");
+        assertThat(layanan.baris(id).dikembalikanOleh()).isEqualTo("Lina Contoh");
+        assertThat(tugasBeranda("budi")).isEmpty();
+        kirimTelaah("lina", id);
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        int sebelum = pemberitahuan("lina", id);
+        telaah.buka(id, "Penerbitnya keliru");
+        assertThat(layanan.baris(id).dikembalikanOleh()).isEqualTo("Wati Contoh");
+        assertThat(pemberitahuan("lina", id)).isEqualTo(sebelum + 1);
+        ditolak("telaah_wajib", () -> layanan.ajukan(id, null));
+    }
+
+    @Test
+    void tk88DitolakPenandaTanganDitelaahLagi() {
+        UUID id = drafUnit("Pedoman Praktikum", "wk1");
+        kirimTelaah("lina", id);
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        layanan.ajukan(id, null);
+        kirim(TawqiUji.tolak(dokumenTawqi(id), "SIGNER_REJECTED", "Tanggal salah"));
+        assertThat(status(id)).isEqualTo("draf");
+        assertThat(layanan.baris(id).dikembalikanOleh()).isEqualTo("penanda tangan");
+        assertThat(tugasBeranda("lina")).containsExactly("Perbaiki keputusan: Pedoman Praktikum | Menunggu Anda");
+        ditolak("telaah_wajib", () -> layanan.ajukan(id, null));
+        kirimTelaah("lina", id);
+        telaahSebagai("budi", id, "wk1", "setuju", null, null);
+        assertThat(layanan.ajukan(id, null).nomor()).startsWith("002/");
+    }
+
+    @Test
+    void tk89PembacaSelamaTelaah() {
+        UUID id = draf("Keputusan untuk semua pegawai");
+        telaah.tambahPenelaah(id, "telaah", h.id("kepala_lpm"));
+        telaah.kirim(id);
+        assertThat(kueri.bolehBaca(pengguna("fajar"), id)).isTrue();
+        assertThat(kueri.bolehSusun(pengguna("fajar"), id)).isFalse();
+        assertThat(kueri.bolehBaca(pengguna("eko"), id)).isFalse();
+        ditolak("keputusan_masih_draf", () -> layanan.perlebarPembaca(id, new LayananKeputusan.Pembaca("orang", h.id("eko")), "x"));
+        telaahSebagai("fajar", id, "kepala_lpm", "setuju", null, null);
+        assertThat(kueri.bolehBaca(pengguna("eko"), id)).isFalse();
+        layanan.ajukan(id, null);
+        assertThat(kueri.bolehBaca(pengguna("eko"), id)).isTrue();
+
+        UUID terbatas = layanan.buatDraf(new LayananKeputusan.Draf("KET", "KP", "Terbatas", "Kota Contoh", t("2027-01-11"), null));
+        layanan.simpanDiktum(terbatas, List.of("Satu diktum."));
+        layanan.tambahPembaca(terbatas, new LayananKeputusan.Pembaca("orang", h.id("nina")));
+        telaah.tambahPenelaah(terbatas, "telaah", h.id("kepala_lpm"));
+        telaah.kirim(terbatas);
+        telaahSebagai("fajar", terbatas, "kepala_lpm", "setuju", null, null);
+        layanan.ajukan(terbatas, null);
+        assertThat(kueri.bolehBaca(pengguna("fajar"), terbatas)).isTrue();
+        assertThat(kueri.bolehBaca(pengguna("nina"), terbatas)).isTrue();
+        assertThat(kueri.bolehBaca(pengguna("eko"), terbatas)).isFalse();
+        // What a drafter may cite is what they may read.
+        assertThat(kirim(TawqiUji.tandatangani(dokumenTawqi(terbatas)))).isEqualTo(200);
+        assertThat(kueri.pilihan(pengguna("eko"))).isEmpty();
+        assertThat(kueri.pilihan(admin())).extracting(KueriKeputusan.Ringkasan::id).containsExactly(terbatas);
+    }
+
     // --- Audit
 
     @Test
     void tk70JejakAudit() {
         UUID a = tetapkan(draf("Keputusan A"));
         UUID ditolakSk = draf("Keputusan yang ditolak");
-        layanan.ajukan(ditolakSk);
+        layanan.ajukan(ditolakSk, "Uji tanpa telaah");
         TawqiUji.Webhook tolak = TawqiUji.tolak(dokumenTawqi(ditolakSk), "SIGNER_REJECTED", "Perlu diperbaiki");
         kirim(tolak);
         UUID b = draf("Pencabutan Keputusan A");

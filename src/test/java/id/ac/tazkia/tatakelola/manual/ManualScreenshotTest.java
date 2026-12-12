@@ -99,6 +99,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     @Autowired
     LayananKeputusan keputusan;
     @Autowired
+    id.ac.tazkia.tatakelola.keputusan.LayananTelaah telaah;
+    @Autowired
     LayananJenisKegiatan jenisKegiatan;
     @Autowired
     LayananKegiatan kegiatan;
@@ -354,7 +356,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
             keputusan.simpanDiktum(lab, List.of("Menunjuk Joko Contoh sebagai Koordinator Laboratorium Komputer.",
                 "Koordinator bertanggung jawab kepada Wakil Ketua I.", "Keputusan ini berlaku sejak tanggal ditetapkan."));
             keputusan.tambahPembaca(lab, new LayananKeputusan.Pembaca("semua_pegawai", null));
-            keputusan.ajukan(lab);
+            keputusan.ajukan(lab, "Penunjukan rutin");
             UUID kalender = keputusan.buatDraf(new LayananKeputusan.Draf("KET", "AK",
                 "Kalender Akademik Semester Genap 2026/2027", "Kota Contoh", LocalDate.of(2027, 2, 1), null));
             keputusan.simpanDiktum(kalender, List.of("Menetapkan kalender akademik sebagaimana tercantum dalam lampiran."));
@@ -375,6 +377,18 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/keputusan/" + id[0]));
         manualScreenshot("keputusan/detail");
+
+        Pelaku.sebagai(wati, () -> {
+            telaah.tambahPenelaah(id[1], "telaah", h.id("wk1"));
+            telaah.tambahPenelaah(id[1], "telaah", h.id("kepala_lpm"));
+            telaah.tambahPenelaah(id[1], "pertimbangan", h.id("ketua_senat"));
+            telaah.kirim(id[1]);
+            return null;
+        });
+        masuk("fajar@contoh.invalid");
+        page.navigate(url("/keputusan/" + id[1]));
+        manualScreenshot("keputusan/telaah");
+        masuk("wati@contoh.invalid");
 
         page.navigate(url("/keputusan/eksternal"));
         manualScreenshot("keputusan/eksternal");

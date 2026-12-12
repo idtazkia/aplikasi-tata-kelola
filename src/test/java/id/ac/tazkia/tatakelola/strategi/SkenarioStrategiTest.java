@@ -202,7 +202,7 @@ class SkenarioStrategiTest {
     }
 
     void tetapkan(UUID k) {
-        assertThat(keputusan.ajukan(k).terkirim()).isTrue();
+        assertThat(keputusan.ajukan(k, "Uji tanpa telaah").terkirim()).isTrue();
         String ref = "tatakelola:keputusan:" + k + ":";
         TawqiUji.Dokumen d = TawqiUji.dokumen().stream().filter(x -> x.referensi.startsWith(ref)).reduce((a, b) -> b).orElseThrow();
         assertThat(kirim(TawqiUji.tandatangani(d))).isEqualTo(200);
@@ -533,7 +533,7 @@ class SkenarioStrategiTest {
     void ts40Ts41AdopsiRenstra() {
         UUID k = draf("Penetapan Renstra 2027-2031", "2027-03-15");
         layanan.lampirkanKeputusan(v("RENSTRA-2027"), k);
-        assertThatThrownBy(() -> keputusan.ajukan(k)).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
+        assertThatThrownBy(() -> keputusan.ajukan(k, "Uji tanpa telaah")).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
             assertThat(e.getAturan()).isEqualTo("rencana_belum_selaras");
             assertThat(e.getMessage()).contains("S2");
         });

@@ -37,7 +37,7 @@ public final class DataUji {
                      peringatan_kegiatan, riwayat_tindak_lanjut, tindak_lanjut, bukti, penanda_naskah, naskah_kegiatan,
                      perekam_unit, dasar_kegiatan, peserta_kegiatan, koreksi_kegiatan, artefak_kegiatan, kegiatan,
                      artefak_jenis_kegiatan, jenis_kegiatan, jenis_artefak, token_api, kepala_unit, penanda_pengajuan,
-                     tautan_ditolak, kiriman_tawqi, pengajuan_tawqi, pembaca_keputusan, keputusan_dokumen,
+                     tautan_ditolak, telaah_keputusan, penelaah_keputusan, kiriman_tawqi, pengajuan_tawqi, pembaca_keputusan, keputusan_dokumen,
                      relasi_keputusan, lampiran_keputusan, diktum, keputusan_bagian, keputusan, revisi_dokumen, dokumen_terkendali, naskah_masuk, nomor_arsip, nomor, register,
                      izin_penerbit, penerbit, jenis_dokumen, subjenis_surat, klasifikasi,
                      jenis_naskah, pemberitahuan, langkah_persetujuan, rute_persetujuan, jejak, blokir_masuk, peran_orang, koreksi, kebijakan_pelaksana, ketidakhadiran,

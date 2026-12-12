@@ -622,7 +622,7 @@ class SkenarioIntegrasiTest {
         UUID id = minta(kalender("k-1"));
         UUID sk = permintaan.baris(id).keputusanId();
         keputusan.tambahPembaca(sk, new LayananKeputusan.Pembaca("semua_pegawai", null));
-        assertThat(keputusan.ajukan(sk).terkirim()).isTrue();
+        assertThat(keputusan.ajukan(sk, "Uji tanpa telaah").terkirim()).isTrue();
         assertThat(teksPdf(TawqiUji.satuDokumen().pdf)).contains("Statuta STMIK Contoh", "Awal kuliah", "13 September 2027",
             "Lampiran Keputusan Ketua Institut Contoh Nomor 001/SK-KET/AK/STMIK-TZK/2027");
         assertThat(akhiri(id, "tarik", "Salah").teks("aturan")).isEqualTo("naskah_menunggu_tidak_ditarik");
@@ -638,7 +638,7 @@ class SkenarioIntegrasiTest {
         keputusan.simpanDiktum(pencabut, List.of("Mencabut kalender."));
         keputusan.tambahPembaca(pencabut, new LayananKeputusan.Pembaca("semua_pegawai", null));
         keputusan.tambahRelasi(pencabut, sk, "mencabut", null);
-        keputusan.ajukan(pencabut);
+        keputusan.ajukan(pencabut, "Uji tanpa telaah");
         webhook(TawqiUji.tandatangani(TawqiUji.dokumen().getLast()));
         Jawab k = baca("/naskah/" + id);
         assertThat(k.teks("status")).isEqualTo("dicabut");
@@ -654,7 +654,7 @@ class SkenarioIntegrasiTest {
         UUID sk = permintaan.baris(id).keputusanId();
         keputusan.tambahPembaca(sk, new LayananKeputusan.Pembaca("semua_pegawai", null));
         permintaan.tolak(id, "Tanggal libur belum lengkap");
-        ditolak("permintaan_sudah_berakhir", () -> keputusan.ajukan(sk));
+        ditolak("permintaan_sudah_berakhir", () -> keputusan.ajukan(sk, "Uji tanpa telaah"));
         ditolak("permintaan_tidak_diperiksa", () -> permintaan.tolak(id, "lagi"));
         assertThat(baca("/naskah/" + id).teks("alasan")).isEqualTo("Tanggal libur belum lengkap");
         Map<String, Object> tertutup = kalender("k-2");

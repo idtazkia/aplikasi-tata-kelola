@@ -521,7 +521,7 @@ class SkenarioKegiatanTest {
         keputusan.simpanBagian(id, "mengingat", List.of(new LayananKeputusan.Bagian("Statuta STMIK Contoh", null)));
         keputusan.simpanDiktum(id, List.of("Menetapkan " + tentang + "."));
         keputusan.tambahPembaca(id, new LayananKeputusan.Pembaca("semua_pegawai", null));
-        assertThat(keputusan.ajukan(id).terkirim()).isTrue();
+        assertThat(keputusan.ajukan(id, "Uji tanpa telaah").terkirim()).isTrue();
         String ref = "tatakelola:keputusan:" + id + ":";
         TawqiUji.Dokumen d = TawqiUji.dokumen().stream().filter(x -> x.referensi.startsWith(ref)).findFirst().orElseThrow();
         assertThat(kirim(TawqiUji.tandatangani(d))).isEqualTo(200);
@@ -551,7 +551,7 @@ class SkenarioKegiatanTest {
         keputusan.simpanDiktum(pencabut, List.of("Mencabut keputusan tentang Tim Auditor Mutu Internal."));
         keputusan.tambahPembaca(pencabut, new LayananKeputusan.Pembaca("semua_pegawai", null));
         keputusan.tambahRelasi(pencabut, sk, "mencabut", null);
-        assertThat(keputusan.ajukan(pencabut).terkirim()).isTrue();
+        assertThat(keputusan.ajukan(pencabut, "Uji tanpa telaah").terkirim()).isTrue();
         String ref = "tatakelola:keputusan:" + pencabut + ":";
         assertThat(kirim(TawqiUji.tandatangani(TawqiUji.dokumen().stream().filter(x -> x.referensi.startsWith(ref))
             .findFirst().orElseThrow()))).isEqualTo(200);
