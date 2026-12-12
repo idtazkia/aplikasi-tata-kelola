@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
+import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.naskah.WebhookTawqi;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -7,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
@@ -29,10 +31,50 @@ import tools.jackson.databind.json.JsonMapper;
 public final class TawqiUji {
 
     public static final String KUNCI_API = "kunci-uji";
+    public static final String KUNCI_PEMEGANG = "kunci-pemegang-uji";
     public static final String RAHASIA = "rahasia-uji";
 
     /** A position as Tawqi holds it; {@code email} null for no holder in term. */
     public record Posisi(String kode, String judul, String nama, String email, boolean aktif) {
+    }
+
+    /** A Plh in term beside the holder of the position. */
+    public record Plh(String nama, String email, boolean aktif) {
+    }
+
+    /** A holder appointed through the admin API; {@code status} as Tawqi's. */
+    public static final class Pemegang {
+        public final String id = UUID.randomUUID().toString();
+        public final JsonNode metadata;
+        public final byte[] sk;
+        public volatile String nip;
+        public volatile String nidn;
+        public volatile String status = "PENDING_ACTIVATION";
+        public volatile String alasanAkhir;
+        public volatile String alasanKoreksi;
+
+        Pemegang(JsonNode metadata, byte[] sk) {
+            this.metadata = metadata;
+            this.sk = sk;
+            this.nip = teks("nip");
+            this.nidn = teks("nidn");
+        }
+
+        public String teks(String medan) {
+            return metadata.hasNonNull(medan) ? metadata.get(medan).asString() : null;
+        }
+
+        public boolean plh() {
+            return metadata.get("acting").asBoolean();
+        }
+
+        LocalDate mulai() {
+            return LocalDate.parse(teks("termStart"));
+        }
+
+        LocalDate sampai() {
+            return LocalDate.parse(teks("termEnd"));
+        }
     }
 
     /** A submitted document. */
@@ -101,6 +143,10 @@ public final class TawqiUji {
 
     private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static final Map<String, Posisi> POSISI = new ConcurrentHashMap<>();
+    private static final Map<String, Plh> PLH = new ConcurrentHashMap<>();
+    private static final List<Pemegang> PEMEGANG = java.util.Collections.synchronizedList(new ArrayList<>());
+    private static final List<Map<String, Object>> DARURAT = java.util.Collections.synchronizedList(new ArrayList<>());
+    private static volatile int gagalAdmin;
     private static final Map<String, Dokumen> DOKUMEN = new ConcurrentHashMap<>();
     private static final List<String> PANGGILAN = java.util.Collections.synchronizedList(new ArrayList<>());
     private static volatile int gagalAjukan;
@@ -126,6 +172,10 @@ public final class TawqiUji {
 
     public static void kosongkan() {
         POSISI.clear();
+        PLH.clear();
+        PEMEGANG.clear();
+        DARURAT.clear();
+        gagalAdmin = 0;
         DOKUMEN.clear();
         PANGGILAN.clear();
         gagalAjukan = 0;
@@ -137,6 +187,49 @@ public final class TawqiUji {
 
     public static void hapusPosisi(String kode) {
         POSISI.remove(kode);
+    }
+
+    /** The position's acting holder in term today. */
+    public static void plh(String kode, String nama, String email, boolean aktif) {
+        PLH.put(kode, new Plh(nama, email, aktif));
+    }
+
+    public static void hapusPlh(String kode) {
+        PLH.remove(kode);
+    }
+
+    /** Every admin API call answers {@code status} (401, 503), until 0. */
+    public static void gagalkanAdmin(int status) {
+        gagalAdmin = status;
+    }
+
+    /** Holders appointed through the admin API, in order. */
+    public static List<Pemegang> pemegang() {
+        return List.copyOf(PEMEGANG);
+    }
+
+    /** The official activates: the holding in term today becomes the one that signs. */
+    public static void aktivasi(Pemegang p) {
+        p.status = "ACTIVE";
+        if (p.plh()) {
+            plh(p.teks("position"), p.teks("displayName"), p.teks("email"), true);
+        } else {
+            posisi(p.teks("position"), POSISI.get(p.teks("position")).judul(), p.teks("displayName"), p.teks("email"), true);
+        }
+    }
+
+    /** Ended on Tawqi's admin pages with an emergency reason. */
+    public static void akhiriDarurat(Pemegang p, String alasan) {
+        p.status = "ENDED";
+        p.alasanAkhir = alasan;
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("at", java.time.Instant.now(JamUji.JAM).toString());
+        m.put("actor", "admin@contoh.invalid");
+        m.put("change", "end");
+        m.put("entityType", "PositionHolder");
+        m.put("entityId", p.id);
+        m.put("reason", alasan);
+        DARURAT.add(m);
     }
 
     /** The next {@code n} submissions answer 503. */
@@ -235,6 +328,10 @@ public final class TawqiUji {
             String jalur = x.getRequestURI().getPath();
             String metode = x.getRequestMethod();
             PANGGILAN.add(metode + " " + jalur);
+            if (jalur.startsWith("/api/v1/admin/")) {
+                layaniAdmin(x, metode, jalur.substring("/api/v1/admin".length()));
+                return;
+            }
             if (!KUNCI_API.equals(x.getRequestHeaders().getFirst("X-API-Key"))) {
                 masalah(x, 401, "Missing, unknown or revoked API key");
                 return;
@@ -289,6 +386,97 @@ public final class TawqiUji {
         }
     }
 
+    private static final Pattern PEMEGANG_ID = Pattern.compile("/holders/([^/]+)(/end|/identifiers)?");
+
+    /** The admin API as an API client with holder-admin reaches it (Tawqi PositionService, release 2026.12.12). */
+    private static synchronized void layaniAdmin(HttpExchange x, String metode, String jalur) throws IOException {
+        if (!("Bearer " + KUNCI_PEMEGANG).equals(x.getRequestHeaders().getFirst("Authorization"))) {
+            masalah(x, 401, "Missing, unknown or revoked token");
+            return;
+        }
+        if (gagalAdmin != 0) {
+            masalah(x, gagalAdmin, "Refused by the test");
+            return;
+        }
+        Matcher m = PEMEGANG_ID.matcher(jalur);
+        if (metode.equals("GET") && jalur.equals("/manual-overrides")) {
+            java.time.Instant.parse(x.getRequestURI().getQuery().substring("since=".length()));
+            json(x, 200, List.copyOf(DARURAT));
+        } else if (metode.equals("POST") && jalur.equals("/appointments")) {
+            angkat(x);
+        } else if (m.matches()) {
+            Pemegang p = PEMEGANG.stream().filter(h -> h.id.equals(m.group(1))).findFirst().orElse(null);
+            if (p == null) {
+                masalah(x, 404, "Unknown holder");
+            } else if (metode.equals("GET") && m.group(2) == null) {
+                json(x, 200, pemegangJson(p));
+            } else if (p.status.equals("ENDED")) {
+                masalah(x, 409, "Holder already ended");
+            } else {
+                JsonNode isi = JSON.readTree(x.getRequestBody().readAllBytes());
+                if ("/end".equals(m.group(2))) {
+                    p.status = "ENDED";
+                    p.alasanAkhir = isi.get("reason").asString();
+                } else {
+                    p.nip = isi.get("nip").asString();
+                    p.nidn = isi.hasNonNull("nidn") ? isi.get("nidn").asString() : null;
+                    p.alasanKoreksi = isi.get("reason").asString();
+                }
+                json(x, 200, pemegangJson(p));
+            }
+        } else {
+            masalah(x, 403, "Not a holder endpoint");
+        }
+    }
+
+    private static void angkat(HttpExchange x) throws IOException {
+        Map<String, byte[]> bagian = multipart(x);
+        Pemegang baru = new Pemegang(JSON.readTree(bagian.get("metadata")), bagian.get("skFile"));
+        for (String wajib : List.of("position", "email", "displayName", "nip", "skNumber", "skDate", "termStart", "termEnd",
+                "emailNamedInSk", "acting")) {
+            if (!baru.metadata.hasNonNull(wajib)) {
+                masalah(x, 400, wajib + " is required");
+                return;
+            }
+        }
+        if (!POSISI.containsKey(baru.teks("position"))) {
+            masalah(x, 404, "Unknown position " + baru.teks("position"));
+            return;
+        }
+        for (Pemegang p : PEMEGANG) {
+            if (!p.status.equals("ENDED") && p.teks("position").equals(baru.teks("position")) && java.util.Arrays.equals(p.sk, baru.sk)) {
+                json(x, 200, pemegangJson(p));
+                return;
+            }
+        }
+        if (!baru.metadata.get("emailNamedInSk").asBoolean()) {
+            masalah(x, 400, "The email must be named in the SK");
+        } else if (!baru.sampai().isAfter(baru.mulai())) {
+            masalah(x, 400, "termEnd must be after termStart");
+        } else if (baru.sampai().isBefore(LocalDate.now(JamUji.JAM))) {
+            masalah(x, 400, "termEnd is in the past");
+        } else if (PEMEGANG.stream().anyMatch(p -> !p.status.equals("ENDED") && p.teks("position").equals(baru.teks("position"))
+            && p.plh() == baru.plh() && !baru.mulai().isAfter(p.sampai()) && !baru.sampai().isBefore(p.mulai()))) {
+            masalah(x, 409, "Term overlaps another holder of " + baru.teks("position"));
+        } else {
+            PEMEGANG.add(baru);
+            json(x, 201, pemegangJson(baru));
+        }
+    }
+
+    private static Map<String, Object> pemegangJson(Pemegang p) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", p.id);
+        for (String medan : List.of("position", "email", "displayName", "skNumber", "skDate", "termStart", "termEnd")) {
+            m.put(medan, p.teks(medan));
+        }
+        m.put("nip", p.nip);
+        m.put("nidn", p.nidn);
+        m.put("acting", p.plh());
+        m.put("status", p.status);
+        return m;
+    }
+
     private static synchronized void ajukan(HttpExchange x) throws IOException {
         if (gagalAjukan > 0) {
             gagalAjukan--;
@@ -321,7 +509,10 @@ public final class TawqiUji {
         }
         for (JsonNode s : penanda) {
             Posisi p = POSISI.get(s.get("username").asString());
-            if (p == null || p.email() == null || !p.aktif()) {
+            Plh plh = PLH.get(s.get("username").asString());
+            boolean siap = s.get("acting").asBoolean() ? plh != null && plh.aktif()
+                : p != null && p.email() != null && p.aktif();
+            if (!siap) {
                 masalah(x, 403, "Signer without an active certificate or outside the term of office");
                 return;
             }
@@ -343,6 +534,12 @@ public final class TawqiUji {
             h.put("email", p.email());
             h.put("activated", p.aktif());
             m.put("holder", h);
+        }
+        Plh plh = PLH.get(p.kode());
+        if (plh == null) {
+            m.put("actingHolder", null);
+        } else {
+            m.put("actingHolder", Map.of("name", plh.nama(), "email", plh.email(), "activated", plh.aktif()));
         }
         return m;
     }

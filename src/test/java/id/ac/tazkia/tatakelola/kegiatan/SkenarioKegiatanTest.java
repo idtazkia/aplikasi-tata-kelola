@@ -789,20 +789,29 @@ class SkenarioKegiatanTest {
         st.put("petugas", List.of(h.id("dewi").toString()));
         st.put("tugas", "Melaksanakan audit mutu internal");
         st.put("waktu", "15 Januari 2027");
-        UUID n = naskah.buatDraf(k, new LayananNaskahKegiatan.Draf("surat_tugas", st, "LPM", "PM", List.of(h.id("ketua"))));
-        ditolak("plh_tidak_menandatangani", () -> naskah.ajukan(n));
+        UUID n = naskah.buatDraf(k, new LayananNaskahKegiatan.Draf("surat_tugas", st, "KET", "PM", List.of(h.id("ketua"))));
+        // The Plh is not in Tawqi yet: refused, and the absent Ketua is not asked instead.
+        ditolak("tawqi_tanpa_pemegang", () -> naskah.ajukan(n));
+        TawqiUji.plh("ketua", "Budi Contoh, M.Kom.", "budi@contoh.invalid", false);
+        ditolak("tawqi_belum_aktivasi", () -> naskah.ajukan(n));
+        assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
+        assertThat(TawqiUji.dokumen()).isEmpty();
+
+        TawqiUji.plh("ketua", "Budi Contoh, M.Kom.", "budi@contoh.invalid", true);
+        assertThat(naskah.ajukan(n).terkirim()).isTrue();
         Map<String, Object> u = new LinkedHashMap<>();
         u.put("tempat", "Kota Contoh");
         u.put("kepada", List.of("Auditor mutu internal"));
         u.put("waktu", "15 Januari 2027");
         u.put("acara", "Pembukaan AMI");
-        UUID n2 = naskah.buatDraf(k, new LayananNaskahKegiatan.Draf("undangan", u, "LPM", "PM", List.of(h.id("ketua"))));
-        assertThatThrownBy(() -> naskah.ajukan(n2)).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
-            assertThat(e.getAturan()).isEqualTo("plh_tidak_menandatangani");
-            assertThat(e.getMessage()).contains("Rina Contoh").contains("tidak hadir sampai");
+        UUID n2 = naskah.buatDraf(k, new LayananNaskahKegiatan.Draf("undangan", u, "LPM", "PM",
+            List.of(h.id("ketua"), h.id("kepala_lpm"))));
+        assertThat(naskah.ajukan(n2).terkirim()).isTrue();
+        assertThat(TawqiUji.dokumen()).hasSize(2).allSatisfy(d -> {
+            assertThat(d.metadata.get("signers").get(0).get("acting").asBoolean()).isTrue();
+            assertThat(teksPdf(d.pdf)).contains("Plh. Ketua", "Budi Contoh, M.Kom.").doesNotContain("Rina Contoh");
         });
-        assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
-        assertThat(TawqiUji.dokumen()).isEmpty();
+        assertThat(TawqiUji.dokumen().getLast().metadata.get("signers").get(1).get("acting").asBoolean()).isFalse();
     }
 
     @Test

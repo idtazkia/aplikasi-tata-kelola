@@ -206,27 +206,6 @@ final class PortalTawqi implements AutoCloseable {
         throw new IllegalStateException("Jabatan " + kodeJabatan + " tanpa pemegang aktif di /admin/positions: " + posisi);
     }
 
-    /**
-     * Appoints a holder through the admin API with the appointment decree's PDF, as tata-kelola will
-     * push appointments made by decree (review R13). Today in real time: Tawqi's clock is real.
-     */
-    static void angkat(String kodeJabatan, String email, String namaTampil, String nip, String nomorSk, byte[] pdf) {
-        java.time.LocalDate hariIni = java.time.LocalDate.now();
-        String metadata = JsonMapper.builder().build().writeValueAsString(java.util.Map.of(
-            "position", kodeJabatan, "email", email, "displayName", namaTampil, "nip", nip,
-            "skNumber", nomorSk, "skDate", hariIni.toString(), "termStart", hariIni.toString(),
-            "termEnd", hariIni.plusYears(4).toString(), "emailNamedInSk", true));
-        String batas = "batas" + java.util.UUID.randomUUID();
-        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
-        o.writeBytes(("--" + batas + "\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n"
-            + metadata + "\r\n--" + batas + "\r\nContent-Disposition: form-data; name=\"skFile\"; filename=\"sk.pdf\"\r\n"
-            + "Content-Type: application/pdf\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        o.writeBytes(pdf);
-        o.writeBytes(("\r\n--" + batas + "--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        kirim("POST", "/admin/appointments", HttpRequest.BodyPublishers.ofByteArray(o.toByteArray()),
-            "multipart/form-data; boundary=" + batas);
-    }
-
     private static String kirim(String metode, String jalur, HttpRequest.BodyPublisher isi, String jenis) {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(API + jalur))
             .header("Authorization", "Bearer " + TOKEN_ADMIN);

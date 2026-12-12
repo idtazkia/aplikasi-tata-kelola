@@ -56,7 +56,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  * (docker/tawqi-uji, Tawqi developer guide "Sandbox for client CI"), started before the run:
  *
  * <pre>
- * cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.11.3 docker compose up -d --wait
+ * cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.12 docker compose up -d --wait
  * ./mvnw -B -Ptawqi-terpasang verify
  * docker compose down -v
  * </pre>
@@ -101,6 +101,8 @@ class TawqiTerpasangIT {
             () -> "http://localhost:" + TestcontainersConfig.OIDC.getMappedPort(8080) + "/default");
         r.add("tatakelola.tawqi.url", () -> PortalTawqi.API);
         r.add("tatakelola.tawqi.kunci-api", () -> PortalTawqi.KUNCI_API);
+        // The sandbox pack cannot grant holder-admin; its admin token reaches the same endpoints.
+        r.add("tatakelola.tawqi.kunci-pemegang", () -> PortalTawqi.TOKEN_ADMIN);
         r.add("tatakelola.tawqi.rahasia-webhook", () -> PortalTawqi.RAHASIA_WEBHOOK);
         r.add("tatakelola.tawqi.url-callback", () -> "http://host.docker.internal:" + PORT + "/tawqi/webhook");
     }
@@ -118,6 +120,10 @@ class TawqiTerpasangIT {
     @Autowired
     LayananAkses akses;
     @Autowired
+    id.ac.tazkia.tatakelola.organisasi.LayananKoreksi koreksi;
+    @Autowired
+    id.ac.tazkia.tatakelola.naskah.KlienTawqi tawqi;
+    @Autowired
     LayananJenisKegiatan jenis;
     @Autowired
     LayananKegiatan layanan;
@@ -129,6 +135,8 @@ class TawqiTerpasangIT {
     LayananKeputusan keputusan;
     @Autowired
     id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan;
+    @Autowired
+    id.ac.tazkia.tatakelola.naskah.LayananPemegang pemegang;
 
     static PortalTawqi portal;
     ImporSejarah.Hasil h;
@@ -232,6 +240,40 @@ class TawqiTerpasangIT {
         return naskah.baris(n).status();
     }
 
+    /** First day of a term in force both for Tawqi, whose clock is real, and here (11 January 2027). */
+    static LocalDate mulaiBersama() {
+        LocalDate disini = LocalDate.of(2027, 1, 11);
+        return LocalDate.now().isBefore(disini) ? LocalDate.now() : disini;
+    }
+
+    static LocalDate sampaiBersama() {
+        return mulaiBersama().plusYears(4);
+    }
+
+    /** Last day of an absence that contains both clocks' today. */
+    static LocalDate sampaiPlh() {
+        LocalDate disini = LocalDate.of(2027, 1, 11);
+        return (LocalDate.now().isAfter(disini) ? LocalDate.now() : disini).plusDays(10);
+    }
+
+    /** Enacts a change of holders, completes the appointment of the new one, and sends it to Tawqi. */
+    void angkatDanKirim(String judul, String jabatan, String orang, String nomorSk,
+                        id.ac.tazkia.tatakelola.organisasi.ItemPerubahan... item) {
+        UUID pelaku = Pelaku.wajib();
+        DataUji.pasangPelaku(db);
+        perubahan.berlakukanLangsung(new id.ac.tazkia.tatakelola.organisasi.Perubahan(null, judul, mulaiBersama(), "hari", "sk",
+            "SK uji pengangkatan", "impor"), List.of(item));
+        Pelaku.tetapkan(pelaku);
+        UUID baru = pemegang.daftar().stream().map(id.ac.tazkia.tatakelola.naskah.LayananPemegang.Baris::pemegang)
+            .filter(p -> p.jabatanId().equals(h.id(jabatan)) && p.orangId().equals(h.id(orang))).findFirst().orElseThrow().id();
+        pemegang.catatDokumen(baru, nomorSk, mulaiBersama(), "sk.pdf",
+            ("%PDF-1.4\n% " + nomorSk + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        pemegang.konfirmasiSurel(baru);
+        assertThat(pemegang.kirimSekarang()).as(() -> pemegang.daftar().toString())
+            .isEqualTo(new id.ac.tazkia.tatakelola.naskah.LayananPemegang.Hasil(1, 0, null));
+        assertThat(pemegang.kirimSekarang().terkirim()).isZero();
+    }
+
     // --- Scenarios
 
     /** TG-41 to TG-43: three signers in ANY_ORDER, signed in reverse order through the portal. */
@@ -329,14 +371,45 @@ class TawqiTerpasangIT {
     }
 
     /**
+     * TP-04, TP-10 and TP-13 against Tawqi: the Plh of the Ketua is sent beside Rina, activates, and
+     * signs a surat tugas as the acting holder; an NIP correction and the early end are accepted.
+     */
+    @Test
+    @Order(6)
+    void plhMenandatangani() {
+        angkatDanKirim("Plh Ketua", "ketua", "nina", "020/ST/UJI/2027",
+            new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.CatatKetidakhadiran(h.id("ketua"), h.id("rina"), sampaiPlh()),
+            new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Angkat(h.id("ketua"), h.id("nina"), "plh", sampaiPlh()));
+        Map<String, Object> isi = new LinkedHashMap<>();
+        isi.put("tempat", "Kota Contoh");
+        isi.put("petugas", List.of(h.id("dewi").toString()));
+        isi.put("tugas", "Melaksanakan audit mutu internal");
+        isi.put("waktu", "15 Januari 2027");
+        UUID n = naskah.buatDraf(rtm(), new LayananNaskahKegiatan.Draf("surat_tugas", isi, "KET", "PM", List.of(h.id("ketua"))));
+        assertThatThrownBy(() -> naskah.ajukan(n)).isInstanceOfSatisfying(PerubahanDitolak.class,
+            e -> assertThat(e.getAturan()).isEqualTo("tawqi_belum_aktivasi"));
+        portal.aktivasi("nina@contoh.invalid");
+        assertThat(naskah.ajukan(n).terkirim()).isTrue();
+        portal.tandatangani(dokumenTawqi("naskah", n), "nina@contoh.invalid");
+        tunggu("surat tugas ditandatangani", () -> statusNaskah(n), "ditandatangani"::equals);
+
+        koreksi.koreksi("orang", h.id("nina"), "nip", "T-0099", "Salah ketik");
+        assertThat(pemegang.kirimSekarang()).isEqualTo(new id.ac.tazkia.tatakelola.naskah.LayananPemegang.Hasil(1, 0, null));
+        assertThat(pemegang.perubahanDarurat()).isEmpty();
+        // Left in term in the sandbox, so ended there for the tests that follow.
+        tawqi.akhiri(pemegang.daftar().stream().filter(b -> b.pemegang().orangId().equals(h.id("nina"))).findFirst()
+            .orElseThrow().pemegang().tawqiId(), "Akhir skenario");
+    }
+
+    /**
      * TG-45 and TG-45b against Tawqi: the Plt's holding of kaprodi.si is ended in Tawqi while a
      * document waits; the document waits with its number. The successor (Eko) is appointed here by
-     * change set and in Tawqi by its admin API, activates through the portal, and the waiting
+     * change set, sent to Tawqi by this application, activates through the portal, and the waiting
      * document is sent again with the same number and signed. Last, since it changes the sandbox
      * for the rest of the run (until compose down -v).
      */
     @Test
-    @Order(6)
+    @Order(7)
     void pemegangBerakhir() {
         UUID k = rtm();
         UUID n = beritaAcara(k, "kepala_lpm", "kps_si");
@@ -350,17 +423,11 @@ class TawqiTerpasangIT {
         assertThat(db.sql("select status from nomor where id = ?").param(naskah.baris(n).nomorId()).query(String.class)
             .single()).isEqualTo("dicadangkan");
 
-        // The successor, here: a change set ending Sari's Plt holding and appointing Eko.
-        UUID dewi = Pelaku.wajib();
-        DataUji.pasangPelaku(db);
-        perubahan.berlakukanLangsung(new id.ac.tazkia.tatakelola.organisasi.Perubahan(null, "Koordinator SI definitif",
-                LocalDate.of(2027, 1, 11), "hari", "sk", "SK uji pengangkatan", "impor"),
-            List.of(new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Akhiri(h.id("kps_si"), h.id("sari")),
-                new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Angkat(h.id("kps_si"), h.id("eko"), "definitif", null)));
-        Pelaku.tetapkan(dewi);
-        // In Tawqi, by its admin API with the decree's PDF; not yet activated, so the document still waits.
-        PortalTawqi.angkat("kaprodi.si", "eko@contoh.invalid", "Eko Contoh, M.T.", "T-0001", "010/SK/UJI/2027",
-            "%PDF-1.4\n% sk pengangkatan uji\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        // The successor: a change set ending Sari's Plt holding and appointing Eko, sent to Tawqi with
+        // the decree's PDF. Not yet activated, so the document still waits.
+        angkatDanKirim("Koordinator SI definitif", "kps_si", "eko", "010/SK/UJI/2027",
+            new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Akhiri(h.id("kps_si"), h.id("sari")),
+            new id.ac.tazkia.tatakelola.organisasi.ItemPerubahan.Angkat(h.id("kps_si"), h.id("eko"), "definitif", sampaiBersama()));
         pengajuan.cobaSemua();
         assertThat(naskah.tertunda(n)).hasValueSatisfying(x -> assertThat(x.tertundaKarena()).contains("mengaktifkan"));
         assertThat(dokumenTawqi("naskah", n)).isEqualTo(dok);

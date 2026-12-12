@@ -28,6 +28,7 @@ tatakelola:
   # The stand-in Tawqi (TawqiUji) sets url; tests call the poll themselves.
   tawqi:
     kunci-api: kunci-uji
+    kunci-pemegang: kunci-pemegang-uji
     rahasia-webhook: rahasia-uji
     url-callback: https://tatakelola.contoh.invalid/tawqi/webhook
     jenis-dokumen:
@@ -39,6 +40,7 @@ tatakelola:
       kalender_akademik: KALENDER_TATA_KELOLA
     periksa-setelah: 30m
     jadwal-periksa: "-"
+    jadwal-pemegang: "-"
   # Tests call the daily check themselves.
   kegiatan:
     media-diizinkan: [application/pdf, image/jpeg, image/png, audio/mpeg, video/mp4]

@@ -371,10 +371,25 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/keputusan/eksternal"));
         manualScreenshot("keputusan/eksternal");
 
+        Pelaku.sebagai(wati, () -> {
+            perubahan.berlakukanLangsung(new Perubahan(null, "Plh Ketua", LocalDate.of(2027, 1, 11), "hari", "bukti_lain",
+                "Surat tugas", "impor"), List.of(
+                new ItemPerubahan.CatatKetidakhadiran(h.id("ketua"), h.id("rina"), LocalDate.of(2027, 1, 20)),
+                new ItemPerubahan.Angkat(h.id("ketua"), h.id("budi"), "plh", LocalDate.of(2027, 1, 20))));
+            UUID plh = pemegang.daftar().stream().filter(b -> b.pemegang().plh()).findFirst().orElseThrow().pemegang().id();
+            pemegang.catatDokumen(plh, "001/ST-KET/KP/STMIK-TZK/2027", LocalDate.of(2027, 1, 10), "surat.pdf",
+                "%PDF-1.4\n% surat contoh\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            pemegang.konfirmasiSurel(plh);
+            pemegang.kirimSekarang();
+            return null;
+        });
         page.navigate(url("/keputusan/tawqi"));
         manualScreenshot("keputusan/tawqi");
         TawqiUji.kosongkan();
     }
+
+    @Autowired
+    id.ac.tazkia.tatakelola.naskah.LayananPemegang pemegang;
 
     @Test
     void kegiatan() throws Exception {

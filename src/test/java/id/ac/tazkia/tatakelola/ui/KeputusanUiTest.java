@@ -298,6 +298,60 @@ class KeputusanUiTest extends SejarahUiTestBase {
         budi.navigate(url("/keputusan/tawqi"));
         assertThat(budi.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Pemeriksaan Tawqi"))).hasCount(0);
     }
+
+    /** TP-16: a Plh's letter, the confirmed email, the run; an emergency change made in Tawqi. */
+    @Test
+    void kirimPemegangKeTawqi() {
+        masukSebagaiAdmin();
+        perubahanLangsung("Plh Ketua", new ItemPerubahan.CatatKetidakhadiran(h.id("ketua"), h.id("rina"), LocalDate.of(2027, 1, 20)),
+            new ItemPerubahan.Angkat(h.id("ketua"), h.id("budi"), "plh", LocalDate.of(2027, 1, 20)));
+        page.navigate(url("/keputusan/tawqi"));
+        Locator baris = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Pemegang jabatan penanda tangan"))
+            .getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHasText("Plh. Ketua"));
+        assertThat(baris).containsText("Belum lengkap");
+        assertThat(baris).containsText("dokumen pengangkatan belum ada");
+        baris.getByText("Catat surat pengangkatan").click();
+        baris.getByLabel("Nomor surat").fill("001/ST/UJI/2027");
+        baris.getByLabel("Tanggal surat").fill("2027-01-10");
+        baris.getByLabel("Berkas surat (PDF)").setInputFiles(new FilePayload("surat.pdf", "application/pdf", PDF));
+        baris.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Simpan surat")).click();
+        assertThat(status()).hasText("Surat pengangkatan dicatat.");
+        assertThat(baris).containsText("surel budi@contoh.invalid pada dokumen belum dikonfirmasi");
+        APIResponse surat = page.request().get(page.url() + "/pemegang/"
+            + baris.getByRole(AriaRole.LINK).getAttribute("href").replaceAll(".*/pemegang/", ""));
+        org.assertj.core.api.Assertions.assertThat(surat.body()).isEqualTo(PDF);
+        baris.getByRole(AriaRole.CHECKBOX).check();
+        baris.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Konfirmasi surel")).click();
+        assertThat(baris).containsText("Siap dikirim");
+        TawqiUji.gagalkanAdmin(503);
+        klik("Kirim ke Tawqi sekarang");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("Pengiriman berhenti");
+        TawqiUji.gagalkanAdmin(0);
+        klik("Kirim ke Tawqi sekarang");
+        assertThat(status()).hasText("1 perubahan pemegang jabatan dikirim ke Tawqi.");
+        assertThat(baris).containsText("Terkirim");
+
+        baris.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Kirim ulang")).click();
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("masih tercatat di Tawqi");
+        TawqiUji.akhiriDarurat(TawqiUji.pemegang().getFirst(), "Ponsel hilang");
+        page.navigate(url("/keputusan/tawqi"));
+        Locator darurat = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Perubahan darurat di Tawqi"));
+        assertThat(darurat).containsText("Mengakhiri");
+        assertThat(darurat).containsText("Ponsel hilang");
+        baris.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Kirim ulang")).click();
+        assertThat(status()).hasText("1 perubahan pemegang jabatan dikirim ke Tawqi.");
+
+        Page eko = halamanLain();
+        masuk(eko, "eko@contoh.invalid");
+        org.assertj.core.api.Assertions.assertThat(eko.navigate(url("/keputusan/tawqi")).status()).isEqualTo(403);
+    }
+
+    void perubahanLangsung(String judul, ItemPerubahan... item) {
+        id.ac.tazkia.tatakelola.DataUji.pasangPelaku(db);
+        perubahan.berlakukanLangsung(new Perubahan(null, judul, LocalDate.of(2027, 1, 11), "hari", "bukti_lain",
+            "Dokumen uji", "impor"), List.of(item));
+    }
+
     Locator bagian(String judul) {
         return page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName(judul).setExact(true));
     }
