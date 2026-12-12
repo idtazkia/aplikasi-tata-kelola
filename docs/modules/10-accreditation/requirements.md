@@ -85,7 +85,7 @@ Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review
 
 ### Reading
 
-- **AKR-40** *(changed 12 Dec 2026, Module 13 UI-35: the titles in a package close too. Until that is built:)* Every employee reads instruments, rounds, readiness, and findings. Packages and restricted documents follow the readers of each cited record.
+- **AKR-40** *(changed 12 Dec 2026, Module 13 UI-35 and UI-36: the titles in a package, readiness, scores, and findings close too. Until that is built:)* Every employee reads instruments, rounds, readiness, and findings. Packages and restricted documents follow the readers of each cited record.
 - **AKR-41** The state of a round and an item's evidence can be cited by reference (`akreditasi:<id>`), for the LED and for the quality cycle report.
 
 ### Starting data

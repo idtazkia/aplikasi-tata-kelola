@@ -1,6 +1,6 @@
 # Module 13: User interface — requirements
 
-Status: **draft for review by the product owner, 12 Dec 2026.** Based on the decisions D1 to D5 in [`docs/ux/05-role-screen-matrix.md`](../../ux/05-role-screen-matrix.md).
+Status: **reviewed by the product owner, 12 Dec 2026.** Based on the decisions D1 to D5 in [`docs/ux/05-role-screen-matrix.md`](../../ux/05-role-screen-matrix.md).
 
 ## Problem
 
@@ -28,7 +28,7 @@ The third question stays in code. A head of unit with the permission to answer f
 
 - **UI-01** Permissions are an enum: one per thing the code checks, such as reading a list, drafting a decree, reading the findings of one's own unit, reading all findings. Each names the menu entry it opens, if any. Roles are an enum as well, the ten of `docs/ux/03-roles-and-features.md`.
 - **UI-02** Role and permission are linked many to many in a table. Each link also states whether the entry appears in that role's menu, because a role may read more than it needs every day.
-- **UI-03** The matrix of `docs/ux/05-role-screen-matrix.md` gives the starting values, loaded once by a migration: the marks (W, w, R, r) give the permissions, the bold cells give the menu. Where D4 and D5 close something the code still opens today, the decision counts, not the mark (UI-30 to UI-35).
+- **UI-03** The matrix of `docs/ux/05-role-screen-matrix.md` gives the starting values, loaded once by a migration: the marks (W, w, R, r) give the permissions, the bold cells give the menu. Where D4 and D5 close something the code still opens today, the decision counts, not the mark (UI-30 to UI-36).
 - **UI-04** A system administrator edits the links on one page: permissions as rows, roles as columns, with three states: none, allowed, allowed and in the menu.
 - **UI-05** A person has the sum of the permissions of the roles they have on that day, and the sum of the menu entries. One exception for the menu only: the recorder's entries are not added for the Ketua (D1).
 - **UI-06** The menu entries of quality assurance and planning are added to the administrator of organization data while nobody exercises that function, and leave when somebody does (D3).
@@ -59,6 +59,7 @@ The third question stays in code. A head of unit with the permission to answer f
 - **UI-33** Standards, plans, indicators, targets, results, and survey results stay open to every employee.
 - **UI-34** Nothing written in these records before the change becomes readable by fewer people than the rule states: the unit concerned keeps its own history after its head changes.
 - **UI-35** The contents of an accreditation package, titles included, are read by quality assurance, the head of the program, and the administrator.
+- **UI-36** Readiness, estimated score, and assessors' findings of an accreditation round are read by the readers of UI-35, the Ketua and Wakil Ketua, and the owners of evidence cited in the round (R2).
 
 ## Out of scope
 
@@ -70,14 +71,9 @@ The third question stays in code. A head of unit with the permission to answer f
 | A menu chosen per person | Roles change with the position; personal menus would have to be maintained by hand |
 | Interview material | Module 14 |
 
-## Questions for the product owner
-
-| # | Question | Proposed answer |
-|---|---|---|
-| Q1 | Do an accreditation round's readiness, estimated score, and assessors' findings close as well? AKR-40 opens them to every employee today | Yes, to the readers of UI-35 plus the Ketua, Wakil Ketua, and the owners of cited evidence; the stage stays in the summary |
-
 ## Decided in review
 
 | # | Subject | Decision |
 |---|---|---|
-| R1 | Where permissions live | Product owner, 12 Dec 2026: permissions as an enum in the code, or a table without a page; roles and permissions many to many in a table. This draft takes the enum. An earlier draft made only the menu editable and left all rights in code |
+| R1 | Where permissions live | Product owner, 12 Dec 2026: permissions as an enum in the code, or a table without a page; roles and permissions many to many in a table. The enum is taken. An earlier draft made only the menu editable and left all rights in code |
+| R2 | Accreditation rounds | Readiness, estimated score, and assessors' findings close as well (UI-36); the summary shows the stage only |

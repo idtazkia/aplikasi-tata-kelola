@@ -1,6 +1,6 @@
 # Module 14: Reference data and interview material — requirements
 
-Status: **draft for review by the product owner, 12 Dec 2026.** Based on decision D6 in [`docs/ux/05-role-screen-matrix.md`](../../ux/05-role-screen-matrix.md).
+Status: **reviewed by the product owner, 12 Dec 2026.** Based on decision D6 in [`docs/ux/05-role-screen-matrix.md`](../../ux/05-role-screen-matrix.md).
 
 ## Problem
 
@@ -39,7 +39,7 @@ This application does not become the inventory of rooms, assets, or books. Weeks
 - **RUJ-04** A published sheet is not edited. A change is a new version with its own date and source; earlier versions stay readable with the occasion that used them.
 - **RUJ-05** A new sheet may start from the labels of an earlier one. The earlier values are shown beside the empty fields and are not filled in, so that every value is entered for the new date.
 - **RUJ-06** A sheet holds no personal data. HR declares numbers of people, not names.
-- **RUJ-07** Published sheets are read by every employee, and can be cited as evidence by an audit checklist item and an accreditation item (`rujukan:<id>`).
+- **RUJ-07** Published sheets are read by every employee all year (R2), and can be cited as evidence by an audit checklist item and an accreditation item (`rujukan:<id>`).
 
 ### Asking for data
 
@@ -75,9 +75,9 @@ This application does not become the inventory of rooms, assets, or books. Weeks
 | Accounts for students here | None; D6 |
 | Recording what was asked in an interview | The assessment's berita acara (AKR-20) |
 
-## Questions for the product owner
+## Decided in review
 
-| # | Question | Proposed answer |
+| # | Subject | Decision |
 |---|---|---|
-| Q1 | Who signs a sheet's memo? | The head of the unit that owns the facts |
-| Q2 | May every employee read the published sheets all year, or only during the occasion? | All year; they hold no personal data and spare people from asking |
+| R1 | Signer of a sheet's memo | The head of the unit that owns the facts (RUJ-03) |
+| R2 | Reading published sheets | Every employee, all year (RUJ-07) |
