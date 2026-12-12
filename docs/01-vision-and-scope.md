@@ -31,6 +31,8 @@ Institutional facts are stored once, as data, with the period during which each 
 | Accreditors and auditors | Trace from a standard to its evidence and back |
 | Other applications (academic system, digital signing, HR) | Read organization structure and position holders; get document numbers |
 
+Who of them uses a screen, in which role: [`docs/ux/`](ux/README.md) (12 Dec 2026).
+
 ## In scope
 
 - Organization structure as a tree of typed units, with history.
