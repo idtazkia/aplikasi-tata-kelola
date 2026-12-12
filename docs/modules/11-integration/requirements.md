@@ -90,6 +90,19 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 - **INT-43** Code lists used in requests: types, issuers, classifications, and which issuer may use which type.
 - **INT-44** Changes to units, positions and holders are announced through the same callbacks, so a consumer does not have to poll. The event names what changed; the consumer reads the new state.
 
+### Found by the first consumer
+
+The API was compared with SILINCAH's document feature from the SILINCAH side on 12 Dec 2026, by reading, without a test call. Every kind of document and every block can be expressed. Missing around them, none built yet:
+
+- **INT-50** A preview: the same body as a request returns the PDF marked as a draft. Nothing is stored and no number is given. Without it the approvers in SILINCAH cannot see what they approve, and its own templates cannot be retired.
+- **INT-51** An optional `subjek` (`nama`, `pengenal`, `labelPengenal`) names whom the document is about. Tawqi's verification page shows it to anyone who scans the code. Today the title is sent in its place, so a third party who checks an enrolment letter does not see whose it is. Whether a closed letter (`tertutup`) may show it: open, Q7.
+- **INT-52** A decree may take effect on the day it is signed. The sender then says so instead of giving a date, since it cannot know the day.
+- **INT-53** The status of a document gives Tawqi's document code and verification address once it has them.
+- **INT-54** An attachment of a decree carries the decree's number and date.
+- **INT-55** The guide states that an empty table cell is allowed.
+
+Two differences in print are left as they are unless the product owner asks otherwise (Q8): the signer's NIP is not printed, and a letter has no "Lampiran" line.
+
 ## Out of scope
 
 | Item | Where |
@@ -100,7 +113,7 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 
 ## Questions for the product owner
 
-All answered on 12 Dec 2026; see `review.md`.
+Q1 to Q6 answered on 12 Dec 2026; see `review.md`. Q7 and Q8 are open.
 
 | # | Question | Answer |
 |---|---|---|
@@ -110,3 +123,5 @@ All answered on 12 Dec 2026; see `review.md`.
 | Q4 | Callbacks over HTTPS, or Kafka? | HTTPS (R3) |
 | Q5 | Who may read a student's letter here? | The administrator and the signer (R4) |
 | Q6 | How long are signed files kept? | Without limit for now (R5) |
+| Q7 | May the verification page show the student's name and NIM for a closed letter? | Proposed: yes. Whoever scans the code holds the letter, which names the student already |
+| Q8 | Should the signer's NIP and a "Lampiran" line be printed? | Proposed: the line yes, when there are attachments; the NIP no, because the signature already identifies the signer |

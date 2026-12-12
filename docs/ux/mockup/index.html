@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Tata Kelola</title>
+<style>
+:root{--biru:#1E3C8E;--biru-muda:#e8eefb;--abu:#f4f5f7;--garis:#d9dce3;--teks:#1d1d1f;--redup:#5a5f6b;--merah:#b42318;--merah-muda:#fdecea;--hijau:#1f7a3d;--hijau-muda:#edf7f0;--kuning:#8a6100;--kuning-muda:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--teks);background:#c9ced9}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--biru)}
+:focus-visible{outline:3px solid #f0a202;outline-offset:2px}
+h1{font-size:1.35rem;margin:0 0 .75rem;line-height:1.3}
+h2{font-size:1.1rem;margin:1.75rem 0 .5rem}
+p{margin:.5rem 0}
+.alat{background:#22252e;color:#fff;padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;font-size:.9rem}
+.alat strong{font-weight:600}
+.alat label{display:flex;gap:.5rem;align-items:center}
+.alat select,.alat button{background:#fff;color:#1d1d1f;border:0;border-radius:4px;padding:.35rem .6rem}
+.alat button[aria-pressed=true]{background:#f0a202}
+.alat .ket{color:#c3c8d4}
+.app{background:#fff;min-height:calc(100vh - 3rem);container:app/inline-size;position:relative;margin:0 auto}
+.app.ponsel{width:min(100%,390px);min-height:780px;margin:1rem auto;border-radius:8px;overflow:clip}
+.kepala{background:var(--biru);color:#fff;display:flex;gap:.75rem;align-items:center;padding:.6rem 1rem;position:sticky;top:0;z-index:5}
+.kepala a{color:#fff;text-decoration:none}
+.kepala .merek{font-weight:600}
+.kepala .cari{flex:1;max-width:26rem;margin-left:1rem}
+.kepala .cari input{width:100%;border:0;border-radius:4px;padding:.4rem .7rem;background:#fff;color:#1d1d1f}
+.kepala .kanan{margin-left:auto;display:flex;gap:1rem;align-items:center}
+.kepala .orang{font-size:.9rem;text-align:right;line-height:1.25}
+.kepala .orang small{display:block;opacity:.85}
+.tombol-menu{display:none;background:none;border:1px solid #ffffff88;color:#fff;border-radius:4px;padding:.3rem .7rem;min-height:2.5rem}
+.hitung{background:var(--merah);color:#fff;border-radius:99px;padding:0 .45rem;font-size:.75rem;display:inline-block;min-width:1.3rem;text-align:center}
+.badan{display:grid;grid-template-columns:15.5rem minmax(0,1fr)}
+.menu{background:var(--abu);border-right:1px solid var(--garis);padding:.75rem;min-height:calc(100vh - 6rem)}
+.menu ul{list-style:none;margin:0;padding:0}
+.menu a{display:block;padding:.35rem .6rem;border-radius:4px;color:var(--teks);text-decoration:none}
+.menu a:hover{background:var(--garis)}
+.menu a[aria-current]{background:var(--biru);color:#fff}
+.menu summary{cursor:pointer;font-weight:600;padding:.45rem .6rem;font-size:.95rem}
+.menu details{border-top:1px solid var(--garis);padding:.15rem 0}
+.menu .total{font-size:.8rem;color:var(--redup);padding:.6rem;margin:0;border-top:1px solid var(--garis)}
+main{padding:1.25rem 1.5rem 3rem;min-width:0}
+.redup{color:var(--redup);font-size:.9rem}
+.saring{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .75rem}
+.saring button{border:1px solid var(--garis);background:#fff;border-radius:99px;padding:.25rem .8rem;min-height:2.25rem}
+.saring button[aria-pressed=true]{background:var(--biru);color:#fff;border-color:var(--biru)}
+.tugas{list-style:none;margin:0;padding:0;border-top:1px solid var(--garis)}
+.tugas li{display:grid;grid-template-columns:8.5rem minmax(0,1fr) auto;gap:.25rem 1rem;padding:.65rem .25rem;border-bottom:1px solid var(--garis);align-items:start}
+.tugas .kapan{font-weight:600;font-size:.9rem}
+.tugas .kapan small{display:block;font-weight:400;color:var(--redup)}
+.tugas .telat .kapan,.tugas li.telat .kapan{color:var(--merah)}
+.tugas li.kini .kapan{color:var(--kuning)}
+.tugas li.tunggu .kapan{color:var(--biru)}
+.tugas .apa b{display:block}
+.tombol{background:var(--biru);color:#fff;border:1px solid var(--biru);border-radius:4px;padding:.4rem 1rem;text-decoration:none;display:inline-block;min-height:2.5rem}
+.tombol.dua{background:#fff;color:var(--biru)}
+.tombol.kecil{padding:.2rem .7rem;min-height:2rem;font-size:.9rem}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--garis);padding:.45rem .5rem;text-align:left;vertical-align:top}
+th{background:var(--abu);font-weight:600}
+td.angka,th.angka{text-align:right;font-variant-numeric:tabular-nums}
+.gulir{overflow-x:auto}
+.bulan{table-layout:fixed}
+.bulan td,.bulan th{border:1px solid var(--garis);padding:.25rem;font-size:.8rem}
+.bulan td{height:5rem}
+.bulan .luar{background:var(--abu)}
+.bulan time{display:block;text-align:right}
+.bulan .kini time{font-weight:700;color:var(--biru)}
+.acara{display:block;border-radius:3px;padding:.05rem .3rem;margin-top:.15rem;line-height:1.3;background:var(--biru-muda);color:var(--biru)}
+.acara.w{background:var(--kuning-muda);color:#6b4b00}.acara.a{background:#efe9fb;color:#5b3a9e}.acara.l{background:none;color:var(--merah)}.acara.x{background:#e3f4f6;color:#0b5c66}
+.bulan .nama-hari{display:none}
+.tanda{font-size:.85rem;padding:.05rem .45rem;border-radius:3px;white-space:nowrap}
+.tanda.b{background:var(--hijau-muda);color:var(--hijau)}.tanda.k{background:var(--kuning-muda);color:var(--kuning)}.tanda.m{background:var(--merah-muda);color:var(--merah)}.tanda.i{background:var(--biru-muda);color:var(--biru)}
+/* permissions */
+.izin{font-size:.9rem}
+.izin th,.izin td{padding:.2rem .3rem}
+.izin thead th{position:sticky;top:0;z-index:1;vertical-align:bottom}
+.izin th.p{text-align:center;font-size:.78rem;width:5.4rem}
+.izin td.p{text-align:center}
+.izin tbody th{font-weight:400;background:#fff}
+.izin tbody tr.k th{background:var(--abu);font-weight:600}
+.sel{width:4.6rem;min-height:1.9rem;border-radius:4px;border:1px solid var(--garis);background:#fff;color:var(--redup);font-size:.8rem;padding:0}
+.sel[data-n="1"]{background:var(--biru-muda);color:var(--biru);border-color:#b9c8ef}
+.sel[data-n="2"]{background:var(--biru);color:#fff;border-color:var(--biru)}
+.sel.ubah{box-shadow:0 0 0 2px #f0a202}
+.sel:disabled{opacity:.75;cursor:not-allowed}
+.kotak-gulir{max-height:34rem;overflow:auto;border:1px solid var(--garis)}
+.bar-simpan{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--biru);padding:.75rem 0;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.pilih-peran{display:none}
+/* decree */
+.naskah{border:1px solid var(--garis);padding:1rem 1.25rem;max-width:46rem}
+.naskah h3{font-size:1rem;margin:1rem 0 .25rem}
+.naskah ol{margin:.25rem 0;padding-left:1.4rem}
+.naskah mark{background:#fff0b8}
+dl.data{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;margin:.5rem 0 1rem}
+dl.data dt{color:var(--redup)}dl.data dd{margin:0}
+.putus{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--biru);padding:.75rem 0;max-width:46rem}
+.putus .baris{display:flex;gap:.75rem}
+.putus .baris .tombol{flex:1;min-height:2.9rem}
+.putus textarea{width:100%;border:1px solid var(--garis);border-radius:4px;padding:.5rem;margin:.25rem 0 .6rem;min-height:5rem}
+.pesan{padding:.5rem .75rem;border-left:4px solid var(--hijau);background:var(--hijau-muda)}
+.catatan{border-left:4px solid #f0a202;background:#fff9ea;padding:.5rem .75rem;font-size:.9rem;margin:0 0 1rem;max-width:60rem}
+.fakta{margin:0;padding:0;list-style:none;border-top:1px solid var(--garis)}
+.fakta li{padding:.55rem 0;border-bottom:1px solid var(--garis);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem}
+.fakta b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.fakta small{grid-column:1/-1;color:var(--redup)}
+.sempit{max-width:46rem}
+@container app (max-width:52rem){
+ .tombol-menu{display:block}
+ .badan{display:block}
+ .menu{display:none;min-height:0;border-right:0;border-bottom:1px solid var(--garis)}
+ .menu.buka{display:block}
+ .menu a{padding:.6rem}
+ .menu summary{padding:.65rem .6rem}
+ .kepala .cari{display:none}
+ .kepala .orang{display:none}
+ .kepala a{white-space:nowrap}
+ .tanda{white-space:normal;display:inline-block}
+ th,td{padding:.4rem .35rem}
+ main{padding:1rem 1rem 2rem}
+ .tugas li{grid-template-columns:minmax(0,1fr) auto}
+ .tugas .kapan{grid-column:1/-1}.tugas .kapan small{display:inline;margin-left:.4rem}
+ .bulan,.bulan tbody,.bulan tr,.bulan td{display:block}
+ .bulan thead,.bulan td.kosong,.bulan td.luar{display:none}
+ .bulan td{height:auto;border-width:0 0 1px;padding:.5rem 0;font-size:.95rem}
+ .bulan time{text-align:left}.bulan .nama-hari{display:inline}
+ .pilih-peran{display:block;margin-bottom:.75rem}
+ .izin .p{display:none}.izin .p.aktif{display:table-cell}
+ .izin thead{display:none}
+ .sel{min-height:2.5rem;width:5.5rem}
+ .naskah{padding:.75rem}
+}
+</style>
+</head>
+<body>
+<div class="alat">
+ <strong>Mockup</strong>
+ <label>Lihat sebagai <select id="siapa"></select></label>
+ <button id="lebar" aria-pressed="false">Lebar ponsel</button>
+ <span class="ket">Semua nama dan angka rekaan. Bilah ini tidak ada di aplikasi.</span>
+</div>
+<div class="app" id="app">
+ <div class="kepala">
+  <button class="tombol-menu" id="tmenu" aria-expanded="false" aria-controls="menu">Menu</button>
+  <a class="merek" href="#HOM-1">Tata Kelola</a>
+  <form class="cari" onsubmit="return false"><input type="search" aria-label="Cari" placeholder="Cari orang, keputusan, nomor, kegiatan"></form>
+  <div class="kanan"><a href="#HOM-4">Pemberitahuan <span class="hitung">2</span></a><div class="orang"><span id="nama"></span><small id="jabatan"></small></div></div>
+ </div>
+ <div class="badan"><nav class="menu" id="menu" aria-label="Menu utama"></nav><main id="isi" tabindex="-1"></main></div>
+</div>
+<script>
+const IZIN={"HOM-1": ["Beranda", {"E": 2}], "HOM-4": ["Pemberitahuan", {"E": 2}], "HOM-5": ["Token API", {"E": 1, "O": 2}], "ORG-1": ["Struktur organisasi", {"E": 2}], "ORG-3": ["Orang", {"E": 2}], "ORG-5": ["Fakta tanpa SK", {"E": 1, "O": 2}], "ORG-6": ["Tugas persetujuan", {"E": 1, "N": 2, "K": 2, "W": 2}], "ORG-7": ["Perubahan organisasi", {"O": 2}], "ORG-11": ["Impor sejarah", {"O": 2}], "ORG-12": ["Jenis unit", {"O": 2}], "REG-1": ["Cari nomor", {"E": 2, "O": 2}], "REG-3": ["Dokumen terkendali", {"E": 2, "O": 2}], "REG-4": ["Alokasikan nomor", {"O": 2}], "REG-5": ["Naskah masuk", {"O": 2}], "REG-6": ["Kode register", {"O": 2}], "REG-7": ["Impor register", {"O": 2}], "DEC-1": ["Daftar keputusan", {"E": 2, "C": 2, "O": 2}], "DEC-3": ["Susun keputusan", {"C": 2, "O": 2}], "DEC-5": ["Catat keputusan pihak luar", {"O": 2}], "DEC-6": ["Impor arsip keputusan", {"O": 2}], "DEC-7": ["Tautan arsip", {"O": 2}], "DEC-8": ["Pemeriksaan Tawqi", {"O": 2}], "ACT-1": ["Daftar kegiatan", {"E": 2, "C": 2, "H": 2, "O": 2, "W": 2}], "ACT-3": ["Daftarkan kegiatan", {"C": 2, "H": 2, "O": 2}], "ACT-7": ["Tindak lanjut", {"E": 1, "N": 2, "H": 2, "Q": 2, "W": 2}], "ACT-9": ["Laporan kegiatan", {"E": 1, "H": 2, "K": 2, "Q": 2, "W": 2}], "ACT-10": ["Jenis kegiatan", {"O": 2}], "PRG-1": ["Program studi", {"E": 1, "H": 2, "K": 2, "Q": 2, "O": 2, "W": 2}], "PRG-3": ["Catat usulan", {"O": 2}], "PRG-4": ["Akreditasi institusi", {"E": 1, "K": 2, "Q": 2, "O": 2, "W": 2}], "PRG-5": ["Laporan program studi", {"E": 1, "K": 2, "Q": 2, "O": 2, "W": 2}], "STR-1": ["Visi dan misi", {"E": 2}], "STR-2": ["Rencana", {"E": 1, "H": 2, "K": 2, "Q": 2, "P": 2, "O": 1, "W": 2}], "STR-7": ["Indikator", {"E": 1, "H": 2, "K": 2, "Q": 2, "P": 2, "O": 1, "W": 2}], "STR-9": ["Laporan capaian", {"E": 1, "H": 2, "K": 2, "Q": 2, "P": 2, "W": 2}], "STR-10": ["Temuan rantai rencana", {"E": 1, "H": 1, "Q": 2, "P": 2, "O": 1}], "QUA-1": ["Standar mutu", {"E": 1, "H": 2, "Q": 2, "A": 2, "O": 1, "W": 2}], "QUA-2": ["Monev", {"K": 2, "Q": 2, "O": 1, "W": 2}], "QUA-3": ["Audit mutu internal", {"H": 2, "K": 2, "Q": 2, "A": 2, "O": 1, "W": 2}], "QUA-6": ["Temuan audit", {"H": 2, "Q": 2, "A": 2, "O": 1, "W": 2}], "QUA-8": ["Survei kepuasan", {"E": 1, "H": 2, "K": 2, "Q": 2, "O": 1, "W": 2}], "QUA-9": ["Rapat tinjauan manajemen", {"K": 2, "Q": 2, "O": 1, "W": 2}], "QUA-11": ["Laporan siklus", {"K": 2, "Q": 2, "O": 1, "W": 2}], "ACR-1": ["Pengajuan akreditasi", {"H": 2, "K": 2, "Q": 2, "O": 1, "W": 2}], "ACR-4": ["Instrumen", {"E": 1, "Q": 2, "O": 1}], "OBL-1": ["Kewajiban saya", {"E": 1, "N": 2, "H": 2, "W": 2}], "OBL-2": ["Jatuh tempo", {"E": 1, "H": 2, "Q": 2, "W": 2}], "OBL-3": ["Daftar kewajiban", {"E": 1, "Q": 2, "O": 2}], "OBL-7": ["Laporan kewajiban", {"E": 1, "H": 2, "K": 2, "Q": 2, "W": 2}], "OBL-8": ["Kalender dan hari libur", {"E": 2, "O": 2}], "INT-1": ["Permintaan naskah", {"O": 2}], "SYS-1": ["Akses", {"S": 2}], "SYS-3": ["Jejak audit", {"S": 2}], "SYS-4": ["Perekam kegiatan", {"S": 2}], "SYS-5": ["Aplikasi lain", {"S": 2}], "NEW-1": ["Ringkasan kinerja", {"E": 2}], "NEW-2": ["Data rujukan", {"E": 1, "C": 2, "H": 2, "Q": 2}], "NEW-3": ["Bahan wawancara", {"E": 2, "Q": 2}], "NEW-4": ["Peran dan izin", {"S": 2}]};
+const KELOMPOK=[["", ["HOM-1", "NEW-1", "NEW-3"]], ["Cari", ["ORG-3", "ORG-1", "DEC-1", "REG-1", "REG-3", "ACT-1", "STR-1", "OBL-8"]], ["Pekerjaan unit", ["ACT-3", "DEC-3", "ACT-7", "NEW-2", "STR-2", "STR-7"]], ["Mutu dan akreditasi", ["QUA-1", "QUA-2", "QUA-3", "QUA-6", "QUA-8", "QUA-9", "PRG-1", "ACR-1", "PRG-4", "ACR-4", "OBL-2", "OBL-3", "STR-10"]], ["Laporan", ["ACT-9", "STR-9", "OBL-7", "PRG-5", "QUA-11"]], ["Sekretariat", ["ORG-7", "REG-4", "REG-5", "DEC-5", "PRG-3", "INT-1", "ORG-5", "DEC-8"]], ["Pengaturan", ["SYS-1", "NEW-4", "SYS-4", "SYS-5", "SYS-3", "REG-6", "ORG-12", "ACT-10", "HOM-5"]], ["Pemuatan data awal", ["ORG-11", "REG-7", "DEC-6", "DEC-7"]]];
+const PERAN={E:'Pegawai',N:'Pejabat yang disebut',C:'Perekam unit',H:'Kepala unit',K:'Ketua',W:'Wakil Ketua',Q:'Penjaminan mutu',P:'Perencanaan',A:'Auditor',O:'Data organisasi',S:'Admin sistem'};
+const ORANG=[
+ ['Dosen','Putri Contoh','Dosen','E'],
+ ['Staf unit','Dimas Contoh','Staf Bagian Umum','EC'],
+ ['Kepala program studi','Rina Contoh','Koordinator Program Studi','ENCH'],
+ ['Ketua','Ahmad Contoh','Ketua','ENCHK'],
+ ['Wakil Ketua','Galuh Contoh','Wakil Ketua I','ENCW'],
+ ['Kepala LPM','Fajar Contoh','Kepala LPM','ENCHQ'],
+ ['Pemegang fungsi perencanaan','Wulan Contoh','Staf Perencanaan','ENCP'],
+ ['Auditor','Hadi Contoh','Dosen, auditor','EA'],
+ ['Sekretariat','Sari Contoh','Sekretariat','EO'],
+ ['Admin sistem','Bagus Contoh','Admin sistem','ES']];
+const AWAL=JSON.parse(JSON.stringify(IZIN));
+let aku=ORANG[0], ubahan=0, saring='semua', putusan=null, peranAktif='E', dibuka={}, kelWawancara=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function tingkat(id){ // sum over the roles; the recorder's entries are not added for the Ketua
+  let t=0; for(const r of aku[3]){ let v=IZIN[id][1][r]||0; if(r==='C'&&aku[3].includes('K')&&v===2) v=1; t=Math.max(t,v);} return t; }
+function menu(){
+  const kini=location.hash.slice(1)||'HOM-1'; let n=0,h='';
+  for(const [g,ids] of KELOMPOK){
+    const e=ids.filter(i=>tingkat(i)===2); if(!e.length) continue; n+=e.length;
+    const ul='<ul>'+e.map(i=>`<li><a href="#${i}"${i===kini?' aria-current="page"':''}>${esc(IZIN[i][0])}${i==='HOM-1'?` <span class="hitung">${tugasku().length}</span>`:''}</a></li>`).join('')+'</ul>';
+    const buka=dibuka[g]??(e.includes(kini)||g==='Cari'||g==='Pekerjaan unit');
+    h+=g?`<details data-g="${g}"${buka?' open':''}><summary>${g}</summary>${ul}</details>`:ul;
+  }
+  $('#menu').innerHTML=h+`<p class="total">${n} menu untuk peran ini</p>`;
+  document.querySelectorAll('#menu details').forEach(d=>d.ontoggle=()=>dibuka[d.dataset.g]=d.open);
+}
+const TUGAS=[
+ ['2','telat','Terlambat 3 hari','12 Jan','Tanggapi temuan audit 03/2026','Dokumen RPS semester ganjil belum lengkap','Tindak lanjut','Tanggapi','QUA-6'],
+ ['24','tunggu','Menunggu Anda','sejak 13 Jan','Telaah rancangan SK Tim Penyusun Kurikulum','Diajukan Sari Contoh, penelaah ke-2 dari 2','Persetujuan','Telaah','DEC-2'],
+ ['3','tunggu','Menunggu Anda','sejak 11 Jan','Setujui rencana audit mutu internal 2027','7 unit, 4 auditor','Persetujuan','Buka','QUA-3'],
+ ['3','tunggu','Menunggu Anda','sejak 14 Jan','Setujui rencana tahunan Bagian Umum','Versi 2, 9 kegiatan','Persetujuan','Buka','STR-2'],
+ ['12','kini','Hari ini','15 Jan','Lengkapi bukti Rapat Koordinasi Sarana','Kurang: daftar hadir, notulen','Kegiatan','Lengkapi','ACT-1'],
+ ['1','nanti','5 hari lagi','20 Jan','Isi data rujukan: ruang dan kapasitas','Diminta LPM untuk asesmen lapangan 8 Feb','Data rujukan','Isi','NEW-2'],
+ ['2','nanti','7 hari lagi','22 Jan','Laporkan nilai indikator: rasio dosen dan mahasiswa','Periode Ganjil 2026/2027','Kewajiban','Laporkan','STR-7'],
+ ['5','tunggu','Menunggu Anda','sejak 10 Jan','Periksa 6 bukti akreditasi program studi','Diajukan Rina Contoh','Persetujuan','Periksa','ACR-1'],
+ ['5','nanti','5 hari lagi','20 Jan','Data rujukan: 2 dari 5 unit belum mengisi','Asesmen lapangan 8 Feb','Data rujukan','Lihat','NEW-2'],
+ ['7','nanti','12 hari lagi','27 Jan','Lengkapi hasil audit Perpustakaan','11 dari 18 butir sudah dinilai','Kewajiban','Lanjutkan','QUA-3'],
+ ['6','nanti','9 hari lagi','24 Jan','Isi target 2027 untuk 4 indikator','Rencana strategis 2025-2029','Kewajiban','Isi','STR-7'],
+ ['8','telat','Terlambat 1 hari','14 Jan','Unggah naskah untuk nomor 012/S-WK1/AK/2027','Nomor dicadangkan 7 hari lalu','Register','Unggah','REG-1'],
+ ['8','tunggu','Menunggu Anda','sejak 13 Jan','Periksa SK kalender akademik dari SILINCAH','Masuk sebagai rancangan','Persetujuan','Periksa','INT-1'],
+ ['9','nanti','14 hari lagi','29 Jan','Ganti kunci API SILINCAH','Masa berlaku berakhir','Sistem','Buka','SYS-5']];
+const urut={telat:0,kini:1,tunggu:2,nanti:3};
+function tugasku(){return TUGAS.filter(t=>t[0].includes(ORANG.indexOf(aku))).sort((a,b)=>urut[a[1]]-urut[b[1]]);}
+const ACARA={1:[['l','Tahun Baru']],4:[['a','Kuliah semester genap dimulai']],6:[['','Rapat pimpinan']],8:[['','Rapat koordinasi SPMI']],12:[['w','Tanggapan temuan audit']],15:[['w','Laporan monev'],['','Rapat koordinasi sarana']],19:[['a','Batas perubahan KRS']],20:[['w','Data rujukan unit']],22:[['w','Nilai indikator']],27:[['','Audit Perpustakaan']],29:[['x','Pendaftaran akreditasi']]};
+function beranda(){
+  const semua=tugasku(), jenis=['semua',...new Set(semua.map(t=>t[6]))]; if(!jenis.includes(saring)) saring='semua';
+  const t=semua.filter(x=>saring==='semua'||x[6]===saring);
+  let h=`<h1>Tugas saya</h1>`;
+  if(!semua.length) h+=`<p class="redup">Tidak ada tugas sampai 30 hari ke depan.</p>`;
+  else h+=(jenis.length>2?`<div class="saring" role="group" aria-label="Saring tugas">${jenis.map(j=>`<button data-s="${j}" aria-pressed="${j===saring}">${j==='semua'?'Semua':j} ${j==='semua'?semua.length:semua.filter(x=>x[6]===j).length}</button>`).join('')}</div>`:'')
+   +`<ul class="tugas">${t.map(x=>`<li class="${x[1]}"><span class="kapan">${x[2]}<small>${x[3]}</small></span><span class="apa"><b>${x[4]}</b><span class="redup">${x[5]}</span></span><a class="tombol kecil ${x[1]==='nanti'?'dua':''}" href="#${x[8]}" aria-label="${x[7]}: ${x[4]}">${x[7]}</a></li>`).join('')}</ul>`;
+  const hari=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']; let b='',d=-3;
+  for(let m=0;m<5;m++){b+='<tr>';for(let k=0;k<7;k++,d++){const ok=d>=1&&d<=31,a=ok&&ACARA[d]||[];b+=`<td class="${ok?'':'luar'} ${a.length?'':'kosong'} ${d===15?'kini':''}">${ok?`<time><span class="nama-hari">${hari[k]}, </span>${d}<span class="nama-hari"> Januari</span></time>`:''}${a.map(x=>`<span class="acara ${x[0]}">${x[1]}</span>`).join('')}</td>`;}b+='</tr>';}
+  return h+`<h2>Kalender Januari 2027</h2><table class="bulan"><thead><tr>${hari.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table>`;
+}
+function izin(){
+  const kol=Object.keys(PERAN), nm=['tidak','boleh','menu'];
+  let b='';
+  for(const [g,ids] of [...KELOMPOK,['Di luar menu kiri',['HOM-4','ORG-6','OBL-1']]]){
+    b+=`<tr class="k"><th colspan="${kol.length+1}" scope="rowgroup">${g||'Selalu di atas'}</th></tr>`;
+    for(const i of ids) b+=`<tr><th scope="row">${esc(IZIN[i][0])}</th>${kol.map(r=>{const v=IZIN[i][1][r]||0,kunci=r==='S'&&(i==='NEW-4'||i==='SYS-1');return `<td class="p ${r===peranAktif?'aktif':''}"><button class="sel ${v!==(AWAL[i][1][r]||0)?'ubah':''}" data-n="${v}" data-i="${i}" data-r="${r}" ${kunci?'disabled title="Izin ini tidak dapat dicabut dari admin sistem"':''} aria-label="${esc(IZIN[i][0])}, ${PERAN[r]}: ${nm[v]}">${v?nm[v]:'–'}</button></td>`}).join('')}</tr>`;
+  }
+  return `<h1>Peran dan izin</h1>
+  <p class="sempit">Klik sel untuk mengganti nilainya. <b>boleh</b>: peran dapat membuka halaman, tetapi halaman itu tidak tampil di menunya. <b>menu</b>: peran dapat membuka halaman dan halaman itu tampil di menu. Data unit mana yang dapat dibaca tetap mengikuti jabatan.</p>
+  <div class="pilih-peran"><label>Peran <select id="pperan">${kol.map(r=>`<option value="${r}" ${r===peranAktif?'selected':''}>${PERAN[r]}</option>`).join('')}</select></label></div>
+  <div class="kotak-gulir"><table class="izin"><thead><tr><th>Halaman</th>${kol.map(r=>`<th class="p">${PERAN[r]}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table></div>
+  <div class="bar-simpan"><button class="tombol" id="simpan" ${ubahan?'':'disabled'}>Simpan perubahan</button><button class="tombol dua" id="batal" ${ubahan?'':'disabled'}>Batalkan</button><span class="redup">${ubahan?ubahan+' sel berubah dan belum disimpan':'Belum ada perubahan'}</span></div>`;
+}
+function telaah(){
+  const penelaah=[2,4].includes(ORANG.indexOf(aku));
+  return `<div class="sempit"><h1>SK tentang Tim Penyusun Kurikulum 2027</h1>
+  ${putusan?`<p class="pesan" role="status">${putusan}</p>`:''}
+  <dl class="data"><dt>Status</dt><dd><span class="tanda i">${putusan?'Telaah selesai':(penelaah?'Menunggu telaah Anda':'Menunggu telaah')}</span></dd><dt>Disusun oleh</dt><dd>Sari Contoh, 12 Jan 2027</dd><dt>Penelaah 1</dt><dd>Kepala LPM, setuju 13 Jan</dd><dt>Penelaah 2</dt><dd>${penelaah?esc(aku[2]):'Koordinator Program Studi'}</dd><dt>Penanda tangan</dt><dd>Ketua</dd></dl>
+  <p class="redup">Bagian yang berubah sejak telaah sebelumnya diberi latar kuning.</p>
+  <article class="naskah">
+   <h3>Menimbang</h3><ol type="a"><li>bahwa kurikulum program studi ditinjau paling lambat setiap empat tahun;</li><li>bahwa peninjauan memerlukan tim yang ditetapkan Ketua;</li></ol>
+   <h3>Mengingat</h3><ol><li>Statuta;</li><li>Pedoman Penyusunan Kurikulum;</li></ol>
+   <h3>Memutuskan</h3><ol><li>Menetapkan Tim Penyusun Kurikulum 2027 dengan susunan sebagaimana tercantum dalam lampiran.</li><li><mark>Tim menyerahkan rancangan kurikulum kepada Ketua paling lambat 30 Juni 2027.</mark></li><li>Keputusan ini berlaku sejak tanggal ditetapkan.</li></ol>
+   <h3>Lampiran: susunan tim</h3><div class="gulir"><table><thead><tr><th>Nama</th><th>Kedudukan</th></tr></thead><tbody><tr><td>Rina Contoh</td><td>Ketua tim</td></tr><tr><td>Putri Contoh</td><td>Sekretaris</td></tr><tr><td><mark>Hadi Contoh</mark></td><td>Anggota</td></tr></tbody></table></div>
+  </article>
+  ${putusan?'<p><a class="tombol dua" href="#HOM-1">Kembali ke tugas saya</a></p>':!penelaah?'':`<div class="putus" id="putus"><div class="baris"><button class="tombol dua" id="kembali">Kembalikan</button><button class="tombol" id="setuju">Setujui</button></div></div>`}</div>`;
+}
+const F=(l,v,s)=>`<li><span>${l}</span><b>${v}</b><small>${s}</small></li>`;
+function wawancara(){
+  const k=['Tenaga kependidikan','Dosen','Mahasiswa'], lpm=aku[3].includes('Q'); if(!lpm) kelWawancara=0;
+  const isi=[
+   `<h2>Ruang dan kapasitas</h2><ul class="fakta">${F('Ruang kuliah','8','Memo Bagian Umum 004/MEMO-BU/UM/2027, per 20 Jan 2027')}${F('Kapasitas seluruh ruang kuliah','280 kursi','Memo Bagian Umum 004/MEMO-BU/UM/2027, per 20 Jan 2027')}${F('Laboratorium komputer','2 ruang, 60 komputer','Memo Bagian Umum 004/MEMO-BU/UM/2027, per 20 Jan 2027')}</ul><h2>Perpustakaan</h2><ul class="fakta">${F('Judul buku','1.240','Memo Perpustakaan 002/MEMO-PUS/UM/2027, per 18 Jan 2027')}</ul><h2>SOP untuk pekerjaan Anda</h2><ul><li><a href="#REG-3">SOP Pemeliharaan Sarana, revisi 02</a></li><li><a href="#REG-3">SOP Peminjaman Ruang, revisi 01</a></li></ul>`,
+   `<h2>Visi program studi</h2><p>Menjadi program studi contoh yang menghasilkan lulusan siap bekerja.</p><h2>Capaian 2026</h2><ul class="fakta">${F('Rasio dosen dan mahasiswa','1 : 24','Target 1 : 30. Indikator prodi, Ganjil 2026/2027')}${F('Penelitian per dosen','1,2 per tahun','Target 1,0. Indikator prodi, 2026')}</ul><h2>Temuan asesmen sebelumnya dan tindak lanjutnya</h2><p>Deskripsi tugas unit belum lengkap. Sudah ditetapkan dalam SK struktur organisasi, 2 Nov 2026.</p>`,
+   `<h2>Visi program studi</h2><p>Menjadi program studi contoh yang menghasilkan lulusan siap bekerja.</p><h2>Layanan untuk mahasiswa</h2><ul><li>Bimbingan akademik: dosen wali, setiap awal semester</li><li>Beasiswa dan konseling: Bagian Kemahasiswaan</li></ul><h2>Hasil survei kepuasan dan perbaikannya</h2><ul class="fakta">${F('Layanan akademik','3,4 dari 4','Survei Des 2026')}${F('Sarana','3,0 dari 4','Survei Des 2026. Perbaikan: 20 komputer laboratorium diganti Jan 2027')}</ul>`];
+  return `<div class="sempit"><h1>Bahan wawancara asesmen lapangan</h1><p class="redup">Program Studi Contoh. Wawancara 8 Februari 2027. Tampil 25 Januari sampai 9 Februari 2027.</p>
+  ${lpm?`<div class="saring" role="group" aria-label="Kelompok">${k.map((x,i)=>`<button data-k="${i}" aria-pressed="${i===kelWawancara}">${x}</button>`).join('')}</div>${kelWawancara?'<p class="catatan">Kelompok ini membacanya di SILINCAH. Di sini hanya LPM yang melihatnya.</p>':''}`:''}
+  <p>Halaman ini memuat data dan sumbernya. Jawablah pertanyaan asesor sesuai pengalaman Anda sendiri.</p>${isi[kelWawancara]}</div>`;
+}
+function ringkasan(){
+  const baris=[['Rasio dosen dan mahasiswa','1 : 30','1 : 24','b','Mencapai'],['Penelitian per dosen','1,0','1,2','b','Melampaui'],['Kepuasan mahasiswa','3,5','3,2','k','Belum mencapai'],['Lulus tepat waktu','70%','–','i','Belum ada nilai']];
+  return `<h1>Ringkasan kinerja 2026</h1><p class="redup sempit">Dapat dibaca semua pegawai. Uraian temuan dan hasil audit hanya dibaca unit yang bersangkutan, pimpinan, dan LPM.</p>
+  <h2>Indikator</h2><div class="gulir sempit"><table><thead><tr><th>Indikator</th><th class="angka">Target</th><th class="angka">Capaian</th><th>Hasil</th></tr></thead><tbody>${baris.map(b=>`<tr><td>${b[0]}</td><td class="angka">${b[1]}</td><td class="angka">${b[2]}</td><td><span class="tanda ${b[3]}">${b[4]}</span></td></tr>`).join('')}</tbody></table></div>
+  <h2>Audit mutu internal</h2><div class="gulir sempit"><table><thead><tr><th>Kategori temuan</th><th class="angka">Jumlah</th><th class="angka">Selesai</th></tr></thead><tbody><tr><td>Mayor</td><td class="angka">2</td><td class="angka">1</td></tr><tr><td>Minor</td><td class="angka">9</td><td class="angka">7</td></tr><tr><td>Observasi</td><td class="angka">14</td><td class="angka">14</td></tr></tbody></table></div>
+  <h2>Kewajiban</h2><p>48 terpenuhi, 3 terlambat, 1 terlewat.</p><h2>Akreditasi</h2><p>Program Studi Contoh: pendaftaran. Institusi: terakreditasi sampai 2031.</p>`;
+}
+function rujukan(){
+  return `<h1>Data rujukan</h1><p class="redup sempit">Diminta LPM untuk asesmen lapangan 8 Februari 2027, batas pengisian 20 Januari.</p><div class="gulir"><table><thead><tr><th>Unit</th><th>Data</th><th>Keadaan</th><th>Sumber</th></tr></thead><tbody>
+  <tr><td>Bagian Umum</td><td>Ruang dan kapasitas</td><td><span class="tanda b">Terbit</span></td><td>004/MEMO-BU/UM/2027</td></tr><tr><td>Perpustakaan</td><td>Koleksi</td><td><span class="tanda b">Terbit</span></td><td>002/MEMO-PUS/UM/2027</td></tr><tr><td>SDM</td><td>Jumlah pegawai</td><td><span class="tanda i">Menunggu tanda tangan</span></td><td>Kepala Bagian SDM</td></tr><tr><td>Sistem informasi</td><td>Jaringan dan server</td><td><span class="tanda m">Belum diisi</span></td><td>–</td></tr><tr><td>Keuangan</td><td>Anggaran per program studi</td><td><span class="tanda m">Belum diisi</span></td><td>–</td></tr></tbody></table></div>`;
+}
+const HAL={'HOM-1':beranda,'NEW-4':izin,'DEC-2':telaah,'NEW-3':wawancara,'NEW-1':ringkasan,'NEW-2':rujukan};
+function gambar(fokus){
+  const id=location.hash.slice(1)||'HOM-1'; menu(); $('#nama').textContent=aku[1]; $('#jabatan').textContent=aku[2];
+  const gulir=$('.kotak-gulir')?.scrollTop;
+  if(id==='NEW-4'&&!tingkat(id)) $('#isi').innerHTML='<h1>Halaman tidak dapat dibuka</h1><p>Peran Anda tidak memiliki izin untuk halaman ini. Pilih <b>Admin sistem</b> pada bilah mockup untuk mencobanya.</p>';
+  else if(HAL[id]) $('#isi').innerHTML=HAL[id]();
+  else $('#isi').innerHTML=`<h1>${esc(IZIN[id]?IZIN[id][0]:'Halaman')}</h1><p class="catatan sempit">Halaman ini belum digambar dalam mockup. Isinya mengikuti halaman yang sudah ada di aplikasi.</p>`;
+  if(gulir&&$('.kotak-gulir')) $('.kotak-gulir').scrollTop=gulir;
+  if(fokus) $('#isi').focus({preventScroll:true});
+}
+function hitungUbahan(){ubahan=0;for(const i in IZIN)for(const r in PERAN)if((IZIN[i][1][r]||0)!==(AWAL[i][1][r]||0))ubahan++;}
+$('#siapa').innerHTML=ORANG.map((o,i)=>`<option value="${i}">${o[0]}</option>`).join('');
+$('#siapa').onchange=e=>{aku=ORANG[e.target.value];putusan=null;saring='semua';dibuka={};gambar();};
+$('#lebar').onclick=e=>{const p=$('#app').classList.toggle('ponsel');e.target.setAttribute('aria-pressed',p);};
+$('#tmenu').onclick=()=>{const b=$('#menu').classList.toggle('buka');$('#tmenu').setAttribute('aria-expanded',b);};
+$('#isi').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){saring=b.dataset.s;gambar();}
+  else if(b.dataset.k){kelWawancara=+b.dataset.k;gambar();}
+  else if(b.dataset.i){const {i,r}=b.dataset;IZIN[i][1][r]=((IZIN[i][1][r]||0)+1)%3;hitungUbahan();gambar();$(`.sel[data-i="${i}"][data-r="${r}"]`).focus({preventScroll:true});}
+  else if(b.id==='simpan'){for(const i in IZIN)AWAL[i][1]={...IZIN[i][1]};ubahan=0;gambar();$('#isi').insertAdjacentHTML('afterbegin','<p class="pesan" role="status">Perubahan disimpan dan dicatat di jejak audit.</p>');}
+  else if(b.id==='batal'){for(const i in IZIN)IZIN[i][1]={...AWAL[i][1]};ubahan=0;gambar();}
+  else if(b.id==='setuju'){putusan='Anda menyetujui rancangan ini. Sekretariat dapat mengajukannya untuk ditandatangani.';gambar(true);scrollTo(0,0);}
+  else if(b.id==='kembali'){$('#putus').innerHTML='<label for="alasan">Apa yang perlu diperbaiki?</label><textarea id="alasan"></textarea><p id="kurang" class="redup" role="alert"></p><div class="baris"><button class="tombol dua" id="urung">Batal</button><button class="tombol" id="kirim">Kirim ke penyusun</button></div>';$('#alasan').focus();}
+  else if(b.id==='urung'){gambar();}
+  else if(b.id==='kirim'){if(!$('#alasan').value.trim()){$('#kurang').textContent='Tulis dahulu bagian yang perlu diperbaiki.';$('#alasan').focus();return;}putusan='Rancangan dikembalikan kepada Sari Contoh beserta catatan Anda.';gambar(true);scrollTo(0,0);}
+});
+$('#isi').addEventListener('change',e=>{if(e.target.id==='pperan'){peranAktif=e.target.value;gambar();}});
+addEventListener('hashchange',()=>{$('#menu').classList.remove('buka');$('#tmenu').setAttribute('aria-expanded','false');gambar(true);scrollTo(0,0);});
+gambar();
+</script>
+</body>
+</html>

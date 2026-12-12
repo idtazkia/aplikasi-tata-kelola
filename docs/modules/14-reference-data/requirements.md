@@ -66,6 +66,26 @@ This application does not become the inventory of rooms, assets, or books. Weeks
 - **RUJ-33** SILINCAH decides which lecturer or student sees which program's material. It sends no name or student number here.
 - **RUJ-34** The answer holds no link that needs an account here. A document is linked only when it is in the public zone of the accreditation site (AKR-31).
 
+### Contract of the endpoint
+
+Draft, revised after a technical review from the SILINCAH side on 12 Dec 2026. Nothing is built or scheduled there yet.
+
+```http
+GET /api/v1/integrasi/bahan-wawancara?tanggal=2027-01-25
+GET /api/v1/integrasi/bahan-wawancara/{id}
+```
+
+- **RUJ-40** The list holds everything published and not withdrawn whose last day is on or after `tanggal`, including material that starts later. Whatever a consumer holds that is not in the list is to be deleted there.
+- **RUJ-41** Fields: `id`, `versi`, `status`, `kelompok` (`dosen`, `mahasiswa`), `prodiId`, `kodePddikti`, `judul`, `kegiatan`, `mulai`, `selesai`, `diterbitkanPada`, `bagian: [{judul, blok}]`. `mulai` and `selesai` are dates in Asia/Jakarta, both included.
+- **RUJ-42** `kodePddikti` is always present. Material for lecturers or students of a program without a PDDikti code cannot be published.
+- **RUJ-43** A replacement keeps its `id` and raises `versi`. A consumer ignores a version that is not higher than its own, because callbacks can arrive out of order.
+- **RUJ-44** Withdrawn material answers 200 with `status: ditarik` and no `bagian`, so that 404 means unknown only.
+- **RUJ-45** One program and group may have several materials at the same time, one per occasion.
+- **RUJ-46** Blocks: `paragraf`, `daftar`, and `tabel` as in the document API, and `fakta`: `label`, `nilai`, `satuan` (may be null), `perTanggal`, `sumber`. `nilai` is text in Indonesian notation, printed as it is. Text holds no markup.
+- **RUJ-47** `sumber` is `{judul, nomor, tautan}`; `nomor` and `tautan` may be null, `tautan` only for a document in the public zone (RUJ-34). `tabel` in this endpoint carries `perTanggal` and `sumber` as well, null when it states no fact.
+- **RUJ-48** A table in interview material has at most four columns, since it is read on a phone.
+- **RUJ-49** Events `bahan-wawancara.terbit`, `.diganti`, `.ditarik` carry `id`, `versi`, `status`, `kodePddikti`, and `kelompok`. The consumer then reads the material by its `id`.
+
 ## Out of scope
 
 | Item | Where |

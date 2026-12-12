@@ -77,3 +77,9 @@ The third question stays in code. A head of unit with the permission to answer f
 |---|---|---|
 | R1 | Where permissions live | Product owner, 12 Dec 2026: permissions as an enum in the code, or a table without a page; roles and permissions many to many in a table. The enum is taken. An earlier draft made only the menu editable and left all rights in code |
 | R2 | Accreditation rounds | Readiness, estimated score, and assessors' findings close as well (UI-36); the summary shows the stage only |
+
+## Open after the mockup
+
+| # | Question | Proposed answer |
+|---|---|---|
+| Q1 | A Wakil Ketua has no role of their own and would see a recorder's menu. Add an eleventh role? | Yes: what the Ketua and a head of unit read, held through the position |
