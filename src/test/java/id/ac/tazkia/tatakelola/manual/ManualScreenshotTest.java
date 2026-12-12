@@ -43,6 +43,9 @@ import id.ac.tazkia.tatakelola.ui.PlaywrightTestBase;
 import id.ac.tazkia.tatakelola.strategi.KueriStrategi;
 import id.ac.tazkia.tatakelola.strategi.LayananStrategi;
 import id.ac.tazkia.tatakelola.strategi.RantaiUji;
+import id.ac.tazkia.tatakelola.mutu.LayananAudit;
+import id.ac.tazkia.tatakelola.mutu.LayananMutu;
+import id.ac.tazkia.tatakelola.mutu.KueriMutu;
 import java.math.BigDecimal;
 import java.io.IOException;
 import java.io.InputStream;
@@ -103,6 +106,12 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     KueriStrategi kueriStrategi;
     @Autowired
     PemeriksaKewajiban pemeriksaKewajiban;
+    @Autowired
+    LayananAudit audit;
+    @Autowired
+    LayananMutu mutu;
+    @Autowired
+    KueriMutu kueriMutu;
 
     ImporSejarah.Hasil h;
 
@@ -638,5 +647,159 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/strategi/capaian?periode=2027&tanggal=2027-03-01"));
         manualScreenshot("strategi/capaian");
+    }
+
+    @Test
+    void mutu() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        for (String berkas : List.of("/kegiatan/jenis-kegiatan.yaml", "/strategi/jenis-kegiatan-strategi.yaml",
+            "/mutu/jenis-kegiatan-mutu.yaml")) {
+            try (InputStream in = getClass().getResourceAsStream(berkas)) {
+                jenisKegiatan.impor(in.readAllBytes());
+            }
+        }
+        perubahan.berlakukanLangsung(new Perubahan(null, "Fungsi perencanaan dan kepala TI", LocalDate.of(2027, 1, 1), "hari", "sk",
+            "SOTK", "impor"), List.of(
+                new ItemPerubahan.TugaskanFungsi("perencanaan", h.id("stmik"), null, h.id("wk1"), null),
+                new ItemPerubahan.TetapkanKepalaUnit(h.id("ti"), h.id("kps_ti"))));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        JamUji.pada(LocalDateTime.of(2027, 3, 1, 9, 0));
+        // Each person signs in once first: the account the sign-in creates is the one the records below are entered by.
+        for (String orang : List.of("wati", "rina", "dedi", "sari", "nina", "tono", "dewi", "fajar")) {
+            masuk(orang + "@contoh.invalid");
+        }
+        PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
+        RantaiUji r = new RantaiUji(strategi, kueriStrategi, h, ref -> uji.akun(h.id(ref)))
+            .muat("/strategi/rantai-contoh.yaml", LocalDate.of(2027, 1, 1));
+        UUID fajar = uji.akun(h.id("fajar"));
+        UUID versi = Pelaku.sebagai(fajar, () -> {
+            UUID v = strategi.buatRencana(new LayananStrategi.IsianRencana("standar", h.id("stmik"), "STANDAR-CONTOH",
+                "Buku Standar Mutu Contoh", null, null, false));
+            strategi.tambahStandar(v, "A.1", "Standar proses pembelajaran", 1, "sn_dikti");
+            UUID a11 = strategi.tambahButirStandar(v, "A.1", "A.1.1", "Dosen tetap memiliki sertifikat kompetensi", 2,
+                new LayananStrategi.Abcd("Dosen tetap", "memiliki sertifikat kompetensi", "sesuai bidang ajar", "45 persen"));
+            strategi.kutipIndikator(v, a11, "IND-SERTIFIKASI", "iku");
+            strategi.rujukStandar(a11, "regulasi", "Peraturan Contoh 1/2025 Pasal 3");
+            strategi.tautkan(a11, "VMTS-STMIK", "T1", "Dosen bersertifikat membimbing lulusan siap kerja");
+            strategi.tambahStandar(v, "B.1", "Standar kerja sama", 3, "melampaui");
+            UUID b11 = strategi.tambahButirStandar(v, "B.1", "B.1.1", "Sekurang-kurangnya satu MoU industri baru setiap tahun", 4,
+                new LayananStrategi.Abcd("Institusi", "menandatangani MoU industri baru", "setiap tahun", "sekurang-kurangnya satu"));
+            strategi.kutipIndikator(v, b11, "IND-MOU", "iku");
+            for (String unit : List.of("ti", "si")) {
+                strategi.tetapkanTarget(v, new LayananStrategi.IsianTarget("IND-SERTIFIKASI", h.id(unit), "2027", new BigDecimal("45"), null));
+            }
+            return v;
+        });
+        page.navigate(url("/strategi/versi/" + versi));
+        manualScreenshot("mutu/standar");
+
+        // The pages below show the book and the chain in force; their adoption is described in the Strategy chapter.
+        DataUji.pasangPelaku(db);
+        db.sql("""
+                update versi_rencana set status = 'berlaku', berlaku = daterange('2027-01-01', null), disetujui_oleh = ?,
+                       disetujui_pada = '2027-01-01' where status = 'draf'""").param(h.id("rina")).update();
+        for (String[] c : List.of(new String[] {"ti", "50"}, new String[] {"si", "30"})) {
+            Pelaku.sebagai(uji.akun(h.id("wati")), () -> strategi.laporCapaian(new LayananStrategi.IsianCapaian("IND-SERTIFIKASI",
+                h.id(c[0]), "2027", new BigDecimal(c[1]), null, List.of(), "rekap.pdf", "%PDF-1.4\n% rekap\n".getBytes(StandardCharsets.US_ASCII),
+                false)));
+        }
+
+        byte[] pdf = "%PDF-1.4\n% mou\n".getBytes(StandardCharsets.US_ASCII);
+        UUID ami = Pelaku.sebagai(fajar, () -> audit.buatAudit(new LayananAudit.IsianAudit("AMI-2027", "2026/2027",
+            "Memeriksa ketercapaian standar pembelajaran dan kerja sama", "STANDAR-CONTOH", LocalDate.of(2026, 9, 1),
+            LocalDate.of(2027, 8, 31), false)));
+        UUID[] x = Pelaku.sebagai(fajar, () -> {
+            UUID ti = audit.tambahAuditi(ami, new LayananAudit.IsianAuditi(h.id("ti"), LocalDate.of(2027, 4, 15), LocalDate.of(2027, 4, 15),
+                List.of("A.1", "B.1"), "Ruang prodi TI", "luring"));
+            UUID si = audit.tambahAuditi(ami, new LayananAudit.IsianAuditi(h.id("si"), LocalDate.of(2027, 4, 16), LocalDate.of(2027, 4, 16),
+                List.of("A.1", "B.1"), "Ruang prodi SI", "luring"));
+            audit.tetapkanAuditor(ti, h.id("nina"), "ketua");
+            audit.tetapkanAuditor(ti, h.id("tono"), "anggota");
+            audit.tetapkanAuditor(si, h.id("dewi"), "ketua");
+            audit.tetapkanAuditor(si, h.id("nina"), "anggota");
+            UUID k1 = audit.tambahButir(ami, new LayananAudit.IsianButir("K-01", "A.1.1", "Apakah dosen tetap mengikuti PkM yang tuntas?",
+                "aplikasi", "kegiatan_lengkap", "{\"jenis\": [\"pkm\"]}", null));
+            UUID k2 = audit.tambahButir(ami, new LayananAudit.IsianButir("K-02", "B.1.1", "Apakah ada MoU industri baru tahun ini?",
+                "unggah", null, null, "MoU bertanda tangan dengan mitra"));
+            audit.ajukan(ami);
+            return new UUID[] {ti, si, k1, k2};
+        });
+        Pelaku.sebagai(uji.akun(h.id("rina")), () -> {
+            audit.setujui(ami);
+            return null;
+        });
+        Pelaku.sebagai(uji.akun(h.id("dedi")), () -> {
+            audit.jawab(x[0], x[2], false, "Belum ada PkM pada semester ini", List.of(), null);
+            audit.jawab(x[0], x[3], true, "MoU dengan mitra contoh", List.of(), new LayananAudit.Berkas("mou.pdf", pdf));
+            return null;
+        });
+        page.navigate(url("/mutu/audit"));
+        manualScreenshot("mutu/audit-daftar");
+
+        JamUji.pada(LocalDateTime.of(2027, 4, 15, 13, 0));
+        // The clock moved past the session's lifetime.
+        masuk("fajar@contoh.invalid");
+        UUID kts = Pelaku.sebagai(uji.akun(h.id("nina")), () -> {
+            audit.nilai(x[0], x[2], "belum_mencapai");
+            audit.nilai(x[0], x[3], "mencapai");
+            UUID t = audit.catatTemuan(x[0], new LayananAudit.IsianTemuan("A.1.1", "kts_minor",
+                "Tidak ada dosen tetap TI yang mengikuti PkM pada periode audit", "PkM tidak masuk rencana kerja prodi",
+                "Butir sertifikasi tidak didukung kegiatan", "Masukkan PkM dosen ke Renop prodi", List.of()));
+            audit.catatTemuan(x[0], new LayananAudit.IsianTemuan("B.1.1", "praktik_baik", "MoU dengan mitra industri disertai rencana magang",
+                null, null, null, List.of()));
+            return t;
+        });
+        page.navigate(url("/mutu/auditi/" + x[0]));
+        manualScreenshot("mutu/auditi");
+        Pelaku.sebagai(uji.akun(h.id("dedi")), () -> {
+            kueriMutu.temuanAuditi(x[0]).forEach(t -> audit.terimaTemuan(t.id()));
+            return null;
+        });
+        Pelaku.sebagai(uji.akun(h.id("nina")), () -> {
+            audit.finalkanLaporan(x[0]);
+            return null;
+        });
+        Pelaku.sebagai(uji.akun(h.id("dedi")), () -> audit.catatRtl(kts, "Masukkan dua PkM dosen tetap ke Renop TI semester genap",
+            LocalDate.of(2027, 6, 30)));
+        page.navigate(url("/mutu/audit/" + ami));
+        manualScreenshot("mutu/audit");
+        page.navigate(url("/mutu/temuan/" + kts));
+        manualScreenshot("mutu/temuan");
+        page.navigate(url("/mutu/temuan"));
+        manualScreenshot("mutu/temuan-daftar");
+
+        UUID monev = Pelaku.sebagai(fajar, () -> {
+            UUID k = mutu.buatMonev(new LayananMutu.IsianKegiatan(h.id("lpm"), "Monev capaian standar 2027", LocalDate.of(2027, 4, 20),
+                LocalDate.of(2027, 4, 20), "Ruang LPM", "luring", h.id("fajar"), List.of(), "dicatat", null), "2027");
+            mutu.analisis(k, "IND-SERTIFIKASI", h.id("si"), "Dosen baru belum mengikuti uji kompetensi", "Daftarkan dosen SI ke uji kompetensi",
+                h.id("kps_si"), LocalDate.of(2027, 9, 30));
+            mutu.catatSurvei(new LayananMutu.IsianKegiatan(h.id("lpm"), "Survei kepuasan mahasiswa 2026/2027", LocalDate.of(2027, 4, 20),
+                LocalDate.of(2027, 5, 4), "Daring", "daring", h.id("fajar"), List.of(), "dicatat", null),
+                new LayananMutu.IsianSurvei("mahasiswa", "2026/2027", 47, 25));
+            mutu.buatRtm(new LayananMutu.IsianKegiatan(h.id("stmik"), "Rapat Tinjauan Manajemen 2027", LocalDate.of(2027, 7, 20),
+                LocalDate.of(2027, 7, 20), "Ruang rapat", "luring", h.id("fajar"), List.of(h.id("rina"), h.id("budi")), "dicatat", null),
+                LocalDate.of(2026, 9, 1), LocalDate.of(2027, 7, 19));
+            return k;
+        });
+        page.navigate(url("/mutu/monev?periode=2027"));
+        manualScreenshot("mutu/monev");
+        page.navigate(url("/mutu/survei"));
+        manualScreenshot("mutu/survei");
+        UUID rtm = db.sql("select kegiatan_id from rtm").query(UUID.class).single();
+        page.navigate(url("/mutu/rtm/" + rtm));
+        manualScreenshot("mutu/rtm");
+
+        DataUji.pasangPelaku(db);
+        UUID kalender = UUID.randomUUID();
+        db.sql("insert into kalender_akademik (id, tahun_akademik, kegiatan_id, berlaku_sejak) values (?, '2026/2027', ?, '2026-06-01')")
+            .params(kalender, monev).update();
+        db.sql("""
+                insert into tanggal_kalender (kalender_id, semester, acuan, tanggal) values
+                    (?, 'ganjil', 'mulai_semester', '2026-09-01'), (?, 'genap', 'akhir_semester', '2027-08-31')""")
+            .params(kalender, kalender).update();
+        page.navigate(url("/mutu/siklus?tahun=2026/2027"));
+        manualScreenshot("mutu/siklus");
     }
 }
