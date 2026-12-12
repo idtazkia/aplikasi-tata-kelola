@@ -8,9 +8,10 @@
 <div layout:fragment="isi" th:with="k=${d.k()}">
     <h1 th:text="|Draf: ${k.tentang()}|">Draf keputusan</h1>
     <p th:if="${k.alasanKembali()}" class="penolakan" role="alert"
-       th:text="|Dikembalikan penanda tangan: ${k.alasanKembali()}|"></p>
+       th:text="|Dikembalikan ${k.dikembalikanOleh()}: ${k.alasanKembali()}|"></p>
     <p th:each="b : ${d.dasarTidakBerlaku()}" class="penolakan" role="alert"
        th:text="|Dasar hukum tidak berlaku: ${b.teks()}|"></p>
+    <p th:if="${d.unitPenyusun()}" class="subjudul" th:text="|Disusun ${d.unitPenyusun()}|"></p>
     <p class="aksi">
         <a class="tombol sekunder" th:href="@{/keputusan/{id}/pratinjau(id=${k.id()})}" target="_blank">Pratinjau PDF</a>
         <a class="tombol sekunder" th:href="@{/keputusan/{id}(id=${k.id()})}">Lihat</a>
@@ -68,11 +69,11 @@
         </form>
     </section>
 
-    <section aria-labelledby="judul-perubahan">
+    <section th:if="${admin or d.perubahanJudul() != null}" aria-labelledby="judul-perubahan">
         <h2 id="judul-perubahan">Perubahan data organisasi yang dibawa</h2>
         <th:block th:if="${d.perubahanJudul()}">
             <p th:text="|${d.perubahanJudul()} (${d.perubahanStatus()})|"></p>
-            <form method="post" th:action="@{/keputusan/{id}/perubahan/lepas(id=${k.id()})}">
+            <form th:if="${admin}" method="post" th:action="@{/keputusan/{id}/perubahan/lepas(id=${k.id()})}">
                 <button type="submit" class="tombol sekunder">Lepas</button></form>
         </th:block>
         <form th:unless="${d.perubahanJudul()}" method="post" th:action="@{/keputusan/{id}/perubahan(id=${k.id()})}">
@@ -148,11 +149,39 @@
         </form>
     </section>
 
-    <section aria-labelledby="judul-ajukan">
-        <h2 id="judul-ajukan">Tetapkan</h2>
-        <p class="keterangan">Nomor dicadangkan, naskah disusun, lalu dikirim ke Tawqi untuk ditandatangani pejabat penerbit.</p>
+    <section aria-labelledby="judul-telaah">
+        <h2 id="judul-telaah">Telaah</h2>
+        <p class="keterangan">Semua penelaah membaca bersamaan. Pertimbangan, misalnya dari Senat, dicatat setelah semua telaah disetujui.
+            Selama ditelaah, isi keputusan tidak dapat diubah.</p>
+        <ul>
+            <li th:each="x : ${d.penelaah()}"><span th:text="|${x.jabatan()} (${@label.peranTelaah(x.peran())})|"></span>
+                <form method="post" th:action="@{/keputusan/{id}/penelaah/{x}/hapus(id=${k.id()},x=${x.id()})}" class="sebaris">
+                    <button type="submit" class="tombol bahaya kecil">Hapus</button></form></li>
+        </ul>
+        <form method="post" th:action="@{/keputusan/{id}/penelaah(id=${k.id()})}">
+            <label for="jabatanPenelaah">Jabatan penelaah</label>
+            <select id="jabatanPenelaah" name="jabatan">
+                <option value="">—</option>
+                <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option>
+            </select>
+            <label for="peranPenelaah">Peran</label>
+            <select id="peranPenelaah" name="peran">
+                <option value="telaah">Telaah</option>
+                <option value="pertimbangan">Pertimbangan (dengan notulen rapat)</option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah penelaah</button></div>
+        </form>
+        <form method="post" th:action="@{/keputusan/{id}/telaah(id=${k.id()})}">
+            <div class="aksi"><button type="submit" class="tombol">Kirim untuk ditelaah</button></div></form>
+    </section>
+
+    <section th:if="${admin and k.unitPenyusunId() == null}" aria-labelledby="judul-ajukan">
+        <h2 id="judul-ajukan">Tetapkan tanpa telaah</h2>
+        <p class="keterangan">Nomor dicadangkan, naskah disusun, lalu dikirim ke Tawqi untuk ditandatangani pejabat penerbit. Alasannya tercatat.</p>
         <form method="post" th:action="@{/keputusan/{id}/ajukan(id=${k.id()})}">
-            <button type="submit" class="tombol">Tetapkan dan kirim ke Tawqi</button></form>
+            <label for="alasanTanpaTelaah">Alasan tanpa telaah</label>
+            <input id="alasanTanpaTelaah" type="text" name="alasanTanpaTelaah">
+            <div class="aksi"><button type="submit" class="tombol">Tetapkan dan kirim ke Tawqi</button></div></form>
     </section>
 </div>
 </body>

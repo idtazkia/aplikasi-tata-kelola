@@ -14,6 +14,7 @@
             <span th:if="${k.status() == 'ditetapkan' or k.status() == 'dicatat'}"
                   th:text="${d.berlaku()} ? 'Berlaku hari ini' : 'Tidak berlaku hari ini'"></span></dd>
         <dt>Asal</dt><dd th:text="${@label.asalKeputusan(k.asal())}"></dd>
+        <th:block th:if="${d.unitPenyusun()}"><dt>Penyusun</dt><dd th:text="${d.unitPenyusun()}"></dd></th:block>
         <dt>Penerbit</dt><dd th:text="${d.penerbit()}"></dd>
         <th:block th:if="${k.klas()}"><dt>Klasifikasi</dt><dd th:text="${k.klas()}"></dd></th:block>
         <th:block th:if="${k.agenda()}"><dt>Nomor agenda</dt><dd th:text="${k.agenda()}"></dd></th:block>
@@ -26,12 +27,60 @@
             <dd th:text="|${k.penandatanganNama()}, ${k.penandatanganSebutan()}|"></dd></th:block>
         <th:block th:if="${k.berkasSha256()}"><dt>Berkas</dt>
             <dd><a th:href="@{/keputusan/{id}/berkas(id=${k.id()})}" th:text="${k.berkasNama()}"></a></dd></th:block>
-        <th:block th:if="${k.alasanKembali()}"><dt>Dikembalikan</dt><dd th:text="${k.alasanKembali()}"></dd></th:block>
+        <th:block th:if="${k.alasanKembali()}"><dt>Dikembalikan</dt><dd
+                th:text="|${k.dikembalikanOleh()}: ${k.alasanKembali()}|"></dd></th:block>
+        <th:block th:if="${admin and k.alasanTanpaTelaah() != null}"><dt>Tanpa telaah</dt><dd th:text="${k.alasanTanpaTelaah()}"></dd></th:block>
         <th:block th:if="${d.perubahanJudul()}"><dt>Perubahan yang dibawa</dt>
             <dd th:text="|${d.perubahanJudul()} (${d.perubahanStatus()})|"></dd></th:block>
     </dl>
-    <p th:if="${admin and k.status() == 'draf' and k.asal() == 'diterbitkan'}">
-        <a class="tombol" th:href="@{/keputusan/{id}/ubah(id=${k.id()})}">Ubah draf</a></p>
+    <p th:if="${k.disiapkan() and k.asal() == 'diterbitkan'}" class="aksi">
+        <a th:if="${penyusun and k.status() == 'draf'}" class="tombol" th:href="@{/keputusan/{id}/ubah(id=${k.id()})}">Ubah draf</a>
+        <a class="tombol sekunder" th:href="@{/keputusan/{id}/pratinjau(id=${k.id()})}" target="_blank">Pratinjau PDF</a></p>
+
+    <section th:each="g : ${giliran}" class="keputusan" th:attr="aria-labelledby=|giliran-${g.id()}|">
+        <h2 th:id="|giliran-${g.id()}|" th:text="|${@label.peranTelaah(g.peran())} Anda sebagai ${g.sebagai()}|"></h2>
+        <form method="post" th:action="@{/keputusan/{id}/telaah/{l}(id=${k.id()},l=${g.id()})}">
+            <th:block th:if="${g.peran() == 'pertimbangan'}">
+                <label th:for="|rujukan-${g.id()}|">Rujukan notulen rapat</label>
+                <input th:id="|rujukan-${g.id()}|" type="text" name="rujukan"></th:block>
+            <label th:for="|catatan-${g.id()}|">Catatan (wajib bila dikembalikan)</label>
+            <textarea th:id="|catatan-${g.id()}|" name="catatan" rows="4"></textarea>
+            <div class="aksi">
+                <button type="submit" name="hasil" value="setuju" class="tombol">Setujui</button>
+                <button type="submit" name="hasil" value="kembalikan" class="tombol sekunder">Kembalikan</button>
+            </div>
+        </form>
+    </section>
+
+    <section th:if="${admin and k.status() == 'disetujui'}" aria-labelledby="judul-ajukan">
+        <h2 id="judul-ajukan">Tetapkan</h2>
+        <p class="keterangan">Nomor dicadangkan, naskah disusun, lalu dikirim ke Tawqi untuk ditandatangani pejabat penerbit.</p>
+        <form method="post" th:action="@{/keputusan/{id}/ajukan(id=${k.id()})}">
+            <button type="submit" class="tombol">Tetapkan dan kirim ke Tawqi</button></form>
+    </section>
+
+    <section th:if="${(admin or penyusun or k.disiapkan()) and !d.telaah().isEmpty()}" aria-labelledby="judul-telaah">
+        <h2 id="judul-telaah">Telaah</h2>
+        <table>
+            <thead><tr><th>Putaran</th><th>Penelaah</th><th>Peran</th><th>Hasil</th><th>Catatan</th><th>Waktu</th></tr></thead>
+            <tbody>
+            <tr th:each="x : ${d.telaah()}">
+                <td th:text="${x.putaran()}"></td>
+                <td th:text="${x.nama() != null} ? |${x.nama()}, ${x.sebutan()}| : ${x.jabatan()}"></td>
+                <td th:text="${@label.peranTelaah(x.peran())}"></td>
+                <td th:text="${x.hasil() != null} ? ${@label.hasilTelaah(x.hasil())} : 'Belum ada'"></td>
+                <td><span th:text="${x.catatan()}"></span><span th:if="${x.rujukan()}" class="rujukan" th:text="|Notulen: ${x.rujukan()}|"></span></td>
+                <td th:text="${x.waktu() != null} ? ${@tgl.waktu(x.waktu())} : ''"></td>
+            </tr>
+            </tbody>
+        </table>
+        <form th:if="${penyusun and (k.status() == 'ditelaah' or k.status() == 'disetujui')}" method="post"
+              th:action="@{/keputusan/{id}/buka(id=${k.id()})}">
+            <label for="alasanBuka">Alasan membuka kembali (telaah diulang dari awal)</label>
+            <input id="alasanBuka" type="text" name="alasan">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Buka kembali sebagai draf</button></div>
+        </form>
+    </section>
 
     <section th:unless="${d.masuk().isEmpty()}" aria-labelledby="judul-masuk">
         <h2 id="judul-masuk">Diubah atau dicabut</h2>
@@ -95,7 +144,7 @@
         <ol><li th:each="b : ${d.bagian('tembusan')}" th:text="${b.teks()}"></li></ol>
     </section>
 
-    <th:block th:if="${admin}">
+    <th:block th:if="${admin or penyusun or k.disiapkan()}">
         <section aria-labelledby="judul-pembaca">
             <h2 id="judul-pembaca">Pembaca</h2>
             <table>
@@ -109,7 +158,7 @@
                 </tr>
                 </tbody>
             </table>
-            <form th:if="${k.status() != 'draf'}" method="post" th:action="@{/keputusan/{id}/pembaca(id=${k.id()})}">
+            <form th:if="${admin and !k.disiapkan()}" method="post" th:action="@{/keputusan/{id}/pembaca(id=${k.id()})}">
                 <p class="keterangan">Pembaca hanya dapat ditambah, tidak dapat dikurangi.</p>
                 <div th:replace="~{keputusan/pilih-pembaca :: pilih('lebarPembaca')}"></div>
                 <label for="alasanPembaca">Alasan</label>
@@ -118,6 +167,8 @@
             </form>
         </section>
 
+    </th:block>
+    <th:block th:if="${admin}">
         <section th:unless="${d.pengajuan().isEmpty()}" aria-labelledby="judul-tawqi">
             <h2 id="judul-tawqi">Pengajuan ke Tawqi</h2>
             <table>

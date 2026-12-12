@@ -64,9 +64,19 @@ public class Label {
 
     private static final Map<String, String> STATUS_KEPUTUSAN = Map.of(
         "draf", "Draf",
+        "ditelaah", "Ditelaah",
+        "disetujui", "Selesai ditelaah",
         "menunggu_tanda_tangan", "Menunggu tanda tangan",
         "ditetapkan", "Ditetapkan",
         "dicatat", "Dicatat");
+
+    private static final Map<String, String> PERAN_TELAAH = Map.of(
+        "telaah", "Telaah",
+        "pertimbangan", "Pertimbangan");
+
+    private static final Map<String, String> HASIL_TELAAH = Map.of(
+        "setuju", "Disetujui",
+        "kembalikan", "Dikembalikan");
 
     private static final Map<String, String> ASAL_KEPUTUSAN = Map.of(
         "diterbitkan", "Diterbitkan di sini",
@@ -257,6 +267,14 @@ public class Label {
 
     public String statusKeputusan(String kode) {
         return dari(STATUS_KEPUTUSAN, kode, "status keputusan");
+    }
+
+    public String peranTelaah(String kode) {
+        return dari(PERAN_TELAAH, kode, "peran telaah");
+    }
+
+    public String hasilTelaah(String kode) {
+        return dari(HASIL_TELAAH, kode, "hasil telaah");
     }
 
     public String asalKeputusan(String kode) {

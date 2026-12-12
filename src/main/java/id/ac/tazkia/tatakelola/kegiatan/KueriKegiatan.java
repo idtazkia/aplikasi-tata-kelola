@@ -326,7 +326,8 @@ public class KueriKegiatan {
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "keputusan" -> db.sql("""
                     select coalesce(k.nomor_teks, 'Draf') || ' tentang ' || k.tentang,
-                           case when k.status in ('draf', 'menunggu_tanda_tangan') then k.status
+                           case when k.status in ('draf', 'ditelaah', 'disetujui') then 'draf'
+                                when k.status = 'menunggu_tanda_tangan' then k.status
                                 when k.id in (select keputusan_berlaku(?::date)) then 'berlaku'
                                 else 'tidak_berlaku' end
                     from keputusan k where k.id = ?""").params(t, b.id())

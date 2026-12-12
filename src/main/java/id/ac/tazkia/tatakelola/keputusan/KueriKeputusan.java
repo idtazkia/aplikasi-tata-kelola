@@ -19,7 +19,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Reading decrees (design sections 4 to 8). Every query for a person other than the
- * administrator filters through {@code boleh_baca_keputusan}; drafts are the administrator's only.
+ * administrator filters through {@link #BOLEH_BACA}: until a decree goes to its signer, only those
+ * who work on it read it (DEC-68).
  */
 @Service
 public class KueriKeputusan {
@@ -54,10 +55,24 @@ public class KueriKeputusan {
     public record DokumenTampil(UUID id, String uraian) {
     }
 
+    /** A position that will review the draft (DEC-61). */
+    public record Penelaah(UUID id, String peran, String jabatan) {
+    }
+
+    /** A step of a review round; {@code hasil} null while it waits. */
+    public record Telaah(UUID id, int putaran, String peran, String jabatan, String hasil, String nama, String sebutan,
+                         String catatan, String rujukan, OffsetDateTime waktu) {
+    }
+
+    /** A unit a person drafts for. */
+    public record Unit(UUID id, String nama) {
+    }
+
     public record Detail(LayananKeputusan.Baris k, String penerbit, boolean berlaku, List<BagianTampil> bagian,
                          List<DiktumTampil> diktum, List<Lampiran> lampiran, List<Relasi> keluar, List<Relasi> masuk,
                          List<PembacaTampil> pembaca, List<Pengajuan> pengajuan, List<DokumenTampil> dokumen,
-                         String perubahanJudul, String perubahanStatus) {
+                         String perubahanJudul, String perubahanStatus, String unitPenyusun, List<Penelaah> penelaah,
+                         List<Telaah> telaah) {
 
         public List<BagianTampil> bagian(String jenis) {
             return bagian.stream().filter(b -> b.jenis().equals(jenis)).toList();
@@ -114,48 +129,79 @@ public class KueriKeputusan {
         if (p.orangId() == null) {
             return false;
         }
-        return db.sql("""
-                select exists (select 1 from keputusan where id = ? and status <> 'draf'
-                               and boleh_baca_keputusan(id, ?, ?))""")
-            .params(id, p.orangId(), hariIni()).query(Boolean.class).single();
+        return db.sql("select exists (select 1 from keputusan k where k.id = :id and " + BOLEH_BACA + ")")
+            .param("id", id).param("orang", p.orangId()).param("t", hariIni()).query(Boolean.class).single();
     }
+
+    /** Whether the user drafts this decree (DEC-60): the administrator, or a drafter of its unit. */
+    public boolean bolehSusun(Pengguna p, UUID id) {
+        if (admin(p)) {
+            return true;
+        }
+        return p.orangId() != null && db.sql("""
+                select coalesce((select boleh_catat_kegiatan(unit_penyusun_id, ?, ?) from keputusan
+                                 where id = ? and unit_penyusun_id is not null), false)""")
+            .params(p.orangId(), hariIni(), id).query(Boolean.class).single();
+    }
+
+    /** Units the user drafts for today; every unit for the administrator. */
+    public List<Unit> unitPenyusun(Pengguna p) {
+        return db.sql("""
+                select u.id, n.nama from unit u join unit_nama n on n.unit_id = u.id and n.berlaku @> :t::date
+                where u.berlaku @> :t::date
+                  and (cast(:admin as boolean) or boleh_catat_kegiatan(u.id, cast(:orang as uuid), :t::date))
+                order by n.nama""")
+            .param("t", hariIni()).param("admin", admin(p)).param("orang", p.orangId()).query(Unit.class).list();
+    }
+
+    /**
+     * Who reads decree {@code k} besides the administrator: its drafting unit and the persons who
+     * reviewed it, always; its reviewers while it is under review; its readers once it is sent to its signer.
+     */
+    private static final String BOLEH_BACA = """
+            ((k.status not in ('draf', 'ditelaah', 'disetujui') and boleh_baca_keputusan(k.id, :orang, :t::date))
+             or (k.unit_penyusun_id is not null and boleh_catat_kegiatan(k.unit_penyusun_id, :orang, :t::date))
+             or exists (select 1 from telaah_keputusan l where l.keputusan_id = k.id
+                        and (l.orang_id = :orang
+                             or (k.status in ('ditelaah', 'disetujui')
+                                 and l.putaran = (select max(x.putaran) from telaah_keputusan x where x.keputusan_id = k.id)
+                                 and exists (select 1 from pelaksana_jabatan(l.jabatan_id, :t) x where x.orang_id = :orang)))))""";
 
     private static final String KOLOM = """
             select k.id, k.asal, k.status, coalesce(k.nomor_teks, '') as nomor, k.tentang,
                    coalesce(k.penerbit_luar, (select n.nama from penerbit pn
                                                cross join lateral nama_jabatan_pada(pn.jabatan_id,
-                                                   coalesce(k.tanggal_ditetapkan, ?::date)) n
+                                                   coalesce(k.tanggal_ditetapkan, :t::date)) n
                                                where pn.kode = k.penerbit)) as penerbit,
                    k.tanggal_ditetapkan, k.tanggal_berlaku, k.berlaku_sampai,
-                   k.id in (select keputusan_berlaku(?::date)) as berlaku
+                   k.id in (select keputusan_berlaku(:t::date)) as berlaku
             from keputusan k
             """;
 
+    private List<Ringkasan> terbaca(Pengguna p, String syarat, String urutan) {
+        if (!admin(p) && p.orangId() == null) {
+            return List.of();
+        }
+        JdbcClient.StatementSpec q = db.sql(KOLOM + "where " + syarat + (admin(p) ? "" : " and " + BOLEH_BACA) + urutan)
+            .param("t", hariIni());
+        return (admin(p) ? q : q.param("orang", p.orangId())).query(Ringkasan.class).list();
+    }
+
     /** DEC-22: decrees the user may read; {@code teks} matches subject, number, or issuer. */
     public List<Ringkasan> daftar(Pengguna p, String teks, boolean hanyaBerlaku) {
-        LocalDate t = hariIni();
-        String pola = teks == null || teks.isBlank() ? null : "%" + teks.strip().toLowerCase() + "%";
-        List<Ringkasan> semua = db.sql(KOLOM + """
-                where (cast(? as boolean) or (k.status <> 'draf' and boleh_baca_keputusan(k.id, ?, ?::date)))
-                order by k.tanggal_ditetapkan desc nulls first, k.dibuat_pada desc""")
-            .params(t, t, admin(p), p.orangId(), t).query(Ringkasan.class).list();
-        return semua.stream()
-            // Drafts and decrees awaiting signature are not yet in force, but are still work in hand.
-            .filter(r -> !hanyaBerlaku || r.berlaku() || r.status().equals("draf")
+        String pola = teks == null || teks.isBlank() ? null : teks.strip().toLowerCase();
+        return terbaca(p, "true", " order by k.tanggal_ditetapkan desc nulls first, k.dibuat_pada desc").stream()
+            // Drafts, reviews and decrees awaiting signature are not yet in force, but are still work in hand.
+            .filter(r -> !hanyaBerlaku || r.berlaku() || LayananKeputusan.DISIAPKAN.contains(r.status())
                 || r.status().equals("menunggu_tanda_tangan"))
-            .filter(r -> pola == null || (r.tentang() + " " + r.nomor() + " " + r.penerbit()).toLowerCase()
-                .contains(pola.substring(1, pola.length() - 1)))
+            .filter(r -> pola == null || (r.tentang() + " " + r.nomor() + " " + r.penerbit()).toLowerCase().contains(pola))
             .toList();
     }
 
     public Detail detail(UUID id) {
         LocalDate t = hariIni();
-        LayananKeputusan.Baris k = db.sql("""
-                select id, asal, status, penerbit, penerbit_luar, klas, tentang, tempat, tanggal_berlaku, berlaku_sampai,
-                       nomor_id, nomor_teks, tanggal_ditetapkan, penandatangan_orang_id, penandatangan_nama,
-                       penandatangan_sebutan, perubahan_id, draf_sha256, berkas_sha256, berkas_nama, alasan_kembali, agenda
-                from keputusan where id = ?""").param(id).query(LayananKeputusan.Baris.class).single();
-        Ringkasan r = db.sql(KOLOM + "where k.id = ?").params(t, t, id).query(Ringkasan.class).single();
+        LayananKeputusan.Baris k = db.sql(LayananKeputusan.KOLOM_BARIS).param(id).query(LayananKeputusan.Baris.class).single();
+        Ringkasan r = db.sql(KOLOM + "where k.id = :id").param("t", t).param("id", id).query(Ringkasan.class).single();
         List<BagianTampil> bagian = db.sql("""
                 select b.jenis, b.urutan, b.teks, b.merujuk_keputusan_id as merujuk, m.nomor_teks as merujuk_nomor,
                        case when m.id is null then null else m.id in (select keputusan_berlaku(?::date)) end as merujuk_berlaku
@@ -212,15 +258,24 @@ public class KueriKeputusan {
             judul = (String) p.get("judul");
             status = (String) p.get("status");
         }
+        String unit = k.unitPenyusunId() == null ? null
+            : db.sql("select nama from nama_unit_pada(?, ?)").params(k.unitPenyusunId(), t).query(String.class).single();
+        List<Penelaah> penelaah = db.sql("""
+                select id, peran, (select nama from nama_jabatan_pada(jabatan_id, ?)) as jabatan
+                from penelaah_keputusan where keputusan_id = ? order by peran desc, dibuat_pada, id""")
+            .params(t, id).query(Penelaah.class).list();
+        List<Telaah> telaah = db.sql("""
+                select id, putaran, peran, (select n.nama from nama_jabatan_pada(jabatan_id, dibuat_pada::date) n) as jabatan,
+                       hasil, nama, sebutan, catatan, rujukan, waktu
+                from telaah_keputusan where keputusan_id = ? order by putaran desc, peran desc, dibuat_pada, id""")
+            .param(id).query(Telaah.class).list();
         return new Detail(k, r.penerbit(), r.berlaku(), bagian, diktum, lampiran, keluar, masuk, pembaca, pengajuan,
-            dokumen, judul, status);
+            dokumen, judul, status, unit, penelaah, telaah);
     }
 
-    /** Decrees set or recorded, for choosing what a draft amends, revokes, or cites. */
-    public List<Ringkasan> pilihan() {
-        LocalDate t = hariIni();
-        return db.sql(KOLOM + "where k.status in ('ditetapkan', 'dicatat') order by k.tanggal_ditetapkan desc")
-            .params(t, t).query(Ringkasan.class).list();
+    /** Decrees set or recorded that the user may read, for choosing what a draft amends, revokes, or cites. */
+    public List<Ringkasan> pilihan(Pengguna p) {
+        return terbaca(p, "k.status in ('ditetapkan', 'dicatat')", " order by k.tanggal_ditetapkan desc");
     }
 
     /** DEC-23: within {@code tatakelola.keputusan.peringatan-hari} of an end. */

@@ -165,7 +165,7 @@ public class KeadaanBukti {
         return switch (b.jenis()) {
             case "keputusan" -> strategi.admin(akun) || db.sql("""
                     select exists (select 1 from akun a join keputusan k on k.id = ?
-                                   where a.id = ? and k.status <> 'draf' and boleh_baca_keputusan(k.id, a.orang_id, ?))""")
+                                   where a.id = ? and k.status in ('menunggu_tanda_tangan', 'ditetapkan', 'dicatat') and boleh_baca_keputusan(k.id, a.orang_id, ?))""")
                 .params(b.id(), akun, t).query(Boolean.class).single();
             case "kegiatan" -> kegiatan.bolehBacaBukti(b.id(), akun, t);
             case "bukti" -> kegiatan.bolehBacaBukti(kegiatan.kegiatanBukti(b.id()), akun, t);

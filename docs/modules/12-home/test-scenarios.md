@@ -17,7 +17,7 @@ IDs are prefixed `TB`. TB-01 to TB-15 start from the Module 7 starting point (ob
 | TB-16 | The year in January, before any occurrence exists | Audit on 30 June, review meeting 30 days after it, maintenance every three months, the survey chain from the academic calendar, all planned; nothing stored |
 | TB-17 | A planned date whose occurrence is then created; the survey completed early | Shown once, as the occurrence; the survey report counts from the completion |
 | TB-20 | Approval step; document waiting for a signature | In the list of the person who acts for the position, not of others |
-| TB-21 | Decree returned; not received by Tawqi; near its end; number reserved too long | In the administrator's list only |
+| TB-21 | Decree returned; not received by Tawqi; near its end; number reserved too long | In the administrator's list only; a unit's returned draft in the list of its sender and the unit's head (TK-83) |
 | TB-22 | Request of another application to check or held up; failed callback | In the administrator's list only |
 | TB-23 | Accreditation within the longest reminder; ended | Unit's head and quality assurance; the administrator too once ended |
 | TB-24 | Audit: plan submitted, approved, finding recorded, report final, closure submitted | Ketua; auditee's head and team; auditee's head; auditee's head with the RTL date; lead auditor |

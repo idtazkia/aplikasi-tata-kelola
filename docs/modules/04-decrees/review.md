@@ -45,3 +45,19 @@ The design draft marked four choices the requirements left open.
 **Changed.** DEC-12 restated; design A1 reduced to one rule (Plh refused, Plt allowed) and the budget flag removed. ORG-12d in Module 1 notes the revision for decrees. A2 (the signer's rejection returns the change set), A3 (decisions belong to the decree as a whole), and A4 (a change set carried by a decree waits for the signature, with the `keputusan_id` link and the `disetujui` status in Module 1) stand. The design is decided.
 
 **Lesson.** The analyst carried a policy over from an earlier module's requirement without checking it against the case it constrains. ORG-12d was written when no module issued documents; applied to decrees, the Plt restriction would block the work a Plt is appointed to do. A rule copied forward is a proposal again in its new context.
+
+## R5. Units draft, and a review comes before the signer
+
+Asked whether the application can draft and approve decrees, the analyst found that a decree with a change set passes an approval route, while one without, such as a decree that puts an SOP into force, went from the administrator straight to the signer, and that only the administrator could draft. The proposal: the unit drafts, named reviewers approve or return with comments, the Senate's consideration is recorded where needed, then the signer.
+
+> Yes, both, start with the review step
+
+**Response.** DEC-60 to DEC-68. The analyst settled these points, which the answer did not cover; the product owner may change any of them:
+
+- Reviewers are chosen per decree. Nothing in the application says which subject needs whom.
+- Reviews run in parallel; the Senate considers after them.
+- The sender reviews nothing. With few officials holding several positions, the same person may head the drafting unit and the reviewing position; someone else must then review.
+- A new round asks every reviewer again, also after a small correction.
+- The administrator may skip the review of a draft of no unit with a reason. Drafts sent by other applications are of this kind.
+
+**Lesson.** The approval route was designed for changes to data, and the module took for granted that a decree carries one. Many decrees change no data here; for those the only check was the signature.

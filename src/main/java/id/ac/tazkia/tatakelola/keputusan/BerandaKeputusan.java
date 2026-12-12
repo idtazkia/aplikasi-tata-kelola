@@ -10,27 +10,48 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-/** Home page of the administrator: decrees the signer returned, decrees Tawqi did not get, and decrees near an end (HOM-11). */
+/**
+ * Home page (HOM-11): for reviewers, the decrees waiting for them; for a drafting unit, its decrees that
+ * came back; for the administrator, decrees to send to the signer, returned drafts of no unit, decrees
+ * Tawqi did not get, and decrees near an end.
+ */
 @Component
 class BerandaKeputusan implements SumberTugas {
 
     private final JdbcClient db;
     private final KueriKeputusan kueri;
+    private final LayananTelaah telaah;
 
-    BerandaKeputusan(JdbcClient db, KueriKeputusan kueri) {
+    BerandaKeputusan(JdbcClient db, KueriKeputusan kueri, LayananTelaah telaah) {
         this.db = db;
         this.kueri = kueri;
+        this.telaah = telaah;
     }
 
     @Override
     public List<Tugas> tugas(Pengguna p, LocalDate t, LocalDate batas) {
-        if (!p.boleh(Peran.ADMIN_ORGANISASI)) {
-            return List.of();
-        }
-        List<Tugas> hasil = new ArrayList<>(db.sql("""
-                select id, tentang, alasan_kembali from keputusan where status = 'draf' and alasan_kembali is not null order by dibuat_pada""")
+        boolean admin = p.boleh(Peran.ADMIN_ORGANISASI);
+        List<Tugas> hasil = new ArrayList<>(telaah.tugas(p).stream()
+            .map(x -> new Tugas((x.peran().equals("telaah") ? "Telaah keputusan: " : "Catat pertimbangan keputusan: ") + x.tentang(),
+                "Sebagai " + x.sebagai(), null, "/keputusan/" + x.keputusanId())).toList());
+        // A unit's draft goes back to whoever sent it and to the unit's head, not to everyone who may draft.
+        hasil.addAll(db.sql("""
+                select id, tentang, alasan_kembali, dikembalikan_oleh from keputusan
+                where status = 'draf' and alasan_kembali is not null
+                  and case when unit_penyusun_id is null then :admin
+                           else telaah_diajukan_oleh = :akun
+                                or :orang in (select orang_id from pelaksana_jabatan(kepala_unit_pada(unit_penyusun_id, :t), :t)) end
+                order by dibuat_pada""").param("admin", admin).param("akun", p.akunId()).param("orang", p.orangId(), java.sql.Types.OTHER)
+            .param("t", t)
             .query((rs, i) -> new Tugas("Perbaiki keputusan: " + rs.getString("tentang"),
-                "Ditolak penanda tangan: " + rs.getString("alasan_kembali"), null, "/keputusan/" + rs.getObject("id", UUID.class))).list());
+                "Dikembalikan " + rs.getString("dikembalikan_oleh") + ": " + rs.getString("alasan_kembali"), null,
+                "/keputusan/" + rs.getObject("id", UUID.class))).list());
+        if (!admin) {
+            return hasil;
+        }
+        hasil.addAll(db.sql("select id, tentang from keputusan where status = 'disetujui' order by dibuat_pada")
+            .query((rs, i) -> new Tugas("Tetapkan keputusan: " + rs.getString("tentang"), "Telaahnya selesai", null,
+                "/keputusan/" + rs.getObject("id", UUID.class))).list());
         hasil.addAll(db.sql("""
                 select k.id, k.nomor_teks from keputusan k
                 where k.status = 'menunggu_tanda_tangan'

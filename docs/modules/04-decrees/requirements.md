@@ -25,6 +25,8 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 | Actor | Does |
 |---|---|
 | Administrator of organization data | Drafts a decree, attaches its decisions, submits it for signing, records an external decree, imports the archive |
+| Drafting unit: whoever may record for the unit (Module 5, R2) | Drafts a decree for the unit, names its reviewers, sends it for review, corrects it when it is returned (DEC-60) |
+| Reviewer: whoever exercises a named position | Approves the text or returns it with comments, before it is signed (DEC-62) |
 | Signer (the official exercising the issuing position, ORG-12b) | Signs or rejects in Tawqi; never signs in this application |
 | Readers of a decree | Read the decrees given to them (DEC-50) |
 | Officials on the approval route (Module 1) | Approve the change set a decree carries, before it is signed |
@@ -61,6 +63,20 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 - **DEC-15** Tawqi is unavailable: nothing is issued, the failure is shown to the administrator and logged; no retry in the background and no unsigned issue (Tawqi developer guide, Errors).
 - **DEC-16** A decree signed in error is revoked in Tawqi with a reason (`POST /documents/{id}/revoke`) only together with the decree that revokes it (DEC-20); the verify page then shows it as revoked.
 - **DEC-17** The PDF is rendered with Typst from the decree template in this repository. The template's letterhead is generic (an invented institution); an installation supplies its own letterhead from its installation repository (ADR-0002), and the application refuses to start when the configured letterhead is missing (R1).
+
+### Drafting by units and review
+
+Added 12 Dec 2026 (review R5). A change set has its approval route (DEC-31); the text of a decree had no check between the administrator and the signer.
+
+- **DEC-60** A unit drafts its own decrees. Whoever may record activities for a unit (officials of the unit or of a unit above it, and persons granted the recorder role) drafts for it, reads its drafts, and edits them; the administrator drafts for any unit or for none, and edits every draft. Change sets stay with the administrator, and so do allocation of the number and submission for signing.
+- **DEC-61** A draft names its reviewers as positions, each with one of two roles: *telaah* (checks the text) or *pertimbangan* (a body, the Senate, considers it in a meeting). There is no default list.
+- **DEC-62** Sending a draft for review locks it. All reviews are open at once; considerations open after every review is approved, so the body considers the final text. Each step is decided by whoever exercises the position that day, a Plh included, as approval or as return with a comment. A consideration names the minutes of the meeting.
+- **DEC-63** One return ends the round and makes the decree a draft again, with the comment shown. Sent again, it starts a new round in which every reviewer decides anew, since the text may have changed. Earlier rounds stay visible.
+- **DEC-64** The person who sent the decree for review decides none of its steps. A draft whose reviewer could only be its sender is refused when it is sent, and so is one whose reviewer position nobody who can sign in exercises.
+- **DEC-65** A decree is submitted for signing after its review. The administrator may submit a draft of no unit without one, stating why; the reason is kept with the decree and in the audit trail. A unit's draft is always reviewed.
+- **DEC-66** The drafting unit or the administrator takes a decree back from review, or from an approved review, with a reason. It is a draft again and needs a new round.
+- **DEC-67** A decree rejected by its signer is a draft again (DEC-14) and needs a new round, or a new reason.
+- **DEC-68** Until it is sent to its signer, a decree is read by the administrator, its drafting unit, and its reviewers, not by the readers chosen for it. The drafting unit, and the persons who decided a step, read it afterwards too. A unit that drafts sees only the decrees it may read when it cites, amends, or revokes one.
 
 ### Amendment, revocation, validity
 

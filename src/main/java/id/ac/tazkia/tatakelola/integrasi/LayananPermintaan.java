@@ -415,7 +415,7 @@ public class LayananPermintaan implements PemilikPengajuan {
 
     private void wajibDrafKeputusan(Baris p) {
         String status = db.sql("select status from keputusan where id = ?").param(p.keputusanId()).query(String.class).single();
-        if (!status.equals("draf")) {
+        if (!List.of("draf", "ditelaah", "disetujui").contains(status)) {
             throw new PerubahanDitolak("naskah_menunggu_tidak_ditarik",
                 "Keputusan ini sudah diajukan untuk ditandatangani; berakhir dengan tanda tangan atau penolakan.");
         }

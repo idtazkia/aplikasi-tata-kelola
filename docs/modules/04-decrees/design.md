@@ -22,7 +22,9 @@ The clause label (KESATU, KEDUA, …) is derived from `urutan` when rendering, s
 
 | Status | Meaning | Next |
 |---|---|---|
-| `draf` | Editable; no number, no date (DEC-03) | `menunggu_tanda_tangan` when submitted |
+| `draf` | Editable; no number, no date (DEC-03) | `ditelaah` when sent for review; `menunggu_tanda_tangan` when submitted without one |
+| `ditelaah` | Under review, not editable (DEC-62) | `disetujui` when every step is approved; `draf` when returned or taken back |
+| `disetujui` | Review finished, not editable | `menunggu_tanda_tangan` when submitted; `draf` when taken back |
 | `menunggu_tanda_tangan` | Number allocated, PDF rendered and submitted (DEC-10) | `ditetapkan` on `SIGNED`; `draf` on the signer's rejection or a withdrawn failed send |
 | `ditetapkan` | Signed, file stored, decisions taken effect | — (revoked or amended only by another decree) |
 | `dicatat` | External or archive decree recorded with its file | — |
@@ -175,6 +177,22 @@ After the import, `/keputusan/tautan` lists Module 1 change sets whose `keterang
 
 The tests run against a stand-in Tawqi in test sources (`TawqiUji`): a plain JDK HTTP server started once for every test context, as the OIDC stand-in is, so that service tests without a web server reach it too. It implements the calls this module makes, keeps submissions in memory, and lets a test sign or reject a document and build the webhook with a correct HMAC, which the test then delivers to `/tawqi/webhook`. The real contract is checked against Tawqi's staging installation by hand before go-live (Tawqi developer guide, Testing).
 
+## 10. Drafting by units and review (DEC-60 to DEC-68, R5)
+
+**Who drafts.** `keputusan.unit_penyusun_id` is set when the draft is made and does not change. A drafter passes `boleh_catat_kegiatan` for that unit, the rule Module 5 uses for its records, so a unit has one list of people who write for it. `KueriKeputusan.bolehSusun` answers it and the controller asks it on every request that changes a draft. The URL rules name the drafting paths that are open to a signed-in person; every other path that writes stays the administrator's.
+
+**Reviewers.** `penelaah_keputusan` is the list on the draft. `LayananTelaah.kirim` copies it into `telaah_keputusan`, one row per position and round. The list can then change between rounds without changing what an earlier round says. The rounds have no status of their own: a step is open when it belongs to the latest round, the decree is `ditelaah`, and it is undecided; a consideration also needs every review of the round decided.
+
+**Checks when sent.** The same completeness checks as submission (clauses, readers), and `AkibatKeputusan.periksaSebelumAjukan`, so a plan that cannot be adopted is refused before anyone reads it. The plan's draft is locked while the decree is under review (Module 8).
+
+**Parallel, not in sequence.** Reviewers read independently and one return is enough to send the decree back; a sequence would add each official's waiting time to the next.
+
+**Decisions** lock the decree's row first, so two reviewers deciding at once follow each other and the last one closes the round.
+
+**Submission.** `ajukan(id, alasanTanpaTelaah)` takes a `disetujui` decree without a reason, or a `draf` decree of no unit with one. `alasan_tanpa_telaah` is cleared when the decree returns to draft.
+
+**Not merged with Module 1's route.** The route of a change set is fixed per kind of change by the statute; reviewers of a text are chosen per decree. A decree that carries a change set passes both, in any order, before it is submitted.
+
 ## Configuration
 
 | Setting | Meaning |
@@ -190,8 +208,9 @@ The tests run against a stand-in Tawqi in test sources (`TawqiUji`): a plain JDK
 |---|---|---|
 | `/keputusan` | Anyone signed in | Decrees they may read, in force or all, search by subject, number, issuer, date |
 | `/keputusan/{id}` | Readers | Parts, decisions, relations, status, signed PDF, history of its subject |
-| `/keputusan/baru`, `/keputusan/{id}/ubah` | Administrator | Draft: issuer, subject, classification, parts, clauses, attachments, change set, relations, controlled documents, readers |
-| `/keputusan/{id}/pratinjau` | Administrator | The PDF as it would be rendered, marked as a draft |
+| `/keputusan/baru`, `/keputusan/{id}/ubah` | Administrator, drafting unit | Draft: issuer, subject, classification, parts, clauses, attachments, change set, relations, controlled documents, readers |
+| `/keputusan/{id}/telaah`, `/keputusan/{id}/telaah/{langkah}`, `/keputusan/{id}/buka` | Drafting unit; reviewer; drafting unit | Send for review; decide a step; take back |
+| `/keputusan/{id}/pratinjau` | Readers of the draft | The PDF as it would be rendered, marked as a draft |
 | `/keputusan/{id}/ajukan` | Administrator | Submit for approval or signing |
 | `/keputusan/{id}/pembaca` | Administrator | Widen the readers with a reason |
 | `/keputusan/eksternal` | Administrator | Record an external decree |
@@ -210,6 +229,8 @@ The tests run against a stand-in Tawqi in test sources (`TawqiUji`): a plain JDK
 | `relasi_keputusan` | Amends and revokes |
 | `keputusan_dokumen` | Controlled-document revisions a decree adopts |
 | `pembaca_keputusan` | Who may read a decree |
+| `penelaah_keputusan` | Positions that will review a draft |
+| `telaah_keputusan` | Review steps, by round |
 | `pengajuan_tawqi` | One submission round to Tawqi |
 | `kiriman_tawqi` | Webhook deliveries received, by delivery ID |
 | `asal` | `diterbitkan`, `eksternal`, `arsip` |

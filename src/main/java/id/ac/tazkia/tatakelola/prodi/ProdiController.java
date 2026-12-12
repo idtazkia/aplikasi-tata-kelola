@@ -75,14 +75,14 @@ class ProdiController {
         boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
         model.addAttribute("admin", admin);
         if (admin) {
-            pilihan(model);
+            pilihan(pengguna, model);
         }
         return "prodi/detail";
     }
 
     @GetMapping("/prodi/baru")
-    String baru(Model model) {
-        pilihan(model);
+    String baru(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        pilihan(pengguna, model);
         return "prodi/baru";
     }
 
@@ -193,7 +193,7 @@ class ProdiController {
         UUID unit = kueri.institusi(hariIni());
         model.addAttribute("akreditasi", kueri.akreditasiUnit(unit, hariIni()));
         model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
-        pilihan(model);
+        pilihan(pengguna, model);
         return "prodi/institusi";
     }
 
@@ -227,11 +227,11 @@ class ProdiController {
 
     // --- Helpers
 
-    private void pilihan(Model model) {
+    private void pilihan(Pengguna pengguna, Model model) {
         LocalDate t = hariIni();
         model.addAttribute("daftarUnit", organisasi.struktur(t));
         model.addAttribute("daftarOrang", organisasi.orang().stream().filter(o -> o.jenis().equals("pegawai")).toList());
-        model.addAttribute("daftarKeputusan", keputusan.pilihan());
+        model.addAttribute("daftarKeputusan", keputusan.pilihan(pengguna));
         model.addAttribute("daftarMasuk", agenda.masuk(t.getYear()));
         model.addAttribute("daftarLembaga", kueri.lembaga());
         model.addAttribute("daftarJenjang", List.of("D3", "D4", "S1", "S2", "S3", "profesi"));

@@ -7,9 +7,9 @@
 <body>
 <div layout:fragment="isi">
     <h1>Keputusan</h1>
-    <p th:if="${admin}" class="aksi">
+    <p th:if="${penyusun}" class="aksi">
         <a class="tombol" th:href="@{/keputusan/baru}">Susun keputusan</a>
-        <a class="tombol sekunder" th:href="@{/keputusan/eksternal}">Catat keputusan pihak luar</a>
+        <a th:if="${admin}" class="tombol sekunder" th:href="@{/keputusan/eksternal}">Catat keputusan pihak luar</a>
     </p>
     <form method="get" th:action="@{/keputusan}" role="search">
         <label for="cari">Cari tentang, nomor, atau penerbit</label>

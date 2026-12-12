@@ -74,6 +74,23 @@ Joko has held Kepala Perpustakaan concurrently since March 2026, after Maya resi
 | TK-41 | Readers: the SI study program unit; Dedi is appointed Koordinator in March, replacing Sari | From the appointment Dedi reads it and Sari no longer does |
 | TK-42 | Wati widens TK-40's readers to all employees with reason "Diumumkan pada rapat dosen" | Eko reads it; the widening is recorded with Wati and the reason; there is no way to remove a reader |
 
+## Drafting by units and review
+
+Lina Contoh exercises Sekretaris Program Studi SI and drafts for that unit.
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TK-80 | Lina drafts for the SI study program and edits it; Eko opens it; Lina drafts for another unit, and for none | Hers is made; Eko gets "not found"; the others refused |
+| TK-81 | Lina names Wakil Ketua I and Kepala LPM as reviewers and the Ketua Senat for consideration, and sends it | Locked; Budi and Fajar are told and have it on their home page; Gita does not yet; nobody can edit it |
+| TK-82 | Budi and Fajar approve, then Gita records the Senate's consideration, first without minutes | Gita's turn comes after the second approval; without minutes refused; then the review is finished and Wati's home page says so. Wati submits it without a reason and Tawqi signs it |
+| TK-83 | Fajar returns it with a comment; Lina corrects it and sends it again | Draft again with the comment and who wrote it; Budi's approval of the first round does not count in the second; both rounds shown |
+| TK-84 | Returned without a comment; decided by someone who does not exercise the position, twice, or before its turn | Refused |
+| TK-85 | Sent without reviewers; with a reviewer position that only the sender exercises; with a vacant one | Refused |
+| TK-86 | Wati submits a unit's draft without review; a draft of no unit without a reason, then with one | Refused; refused; submitted, the reason kept |
+| TK-87 | Lina takes a decree back from review, then Wati one whose review is finished; without a reason | Drafts again, needing a new round; refused |
+| TK-88 | The signer rejects a reviewed decree | Draft again; submission refused until a new review |
+| TK-89 | Readers chosen for a decree under review; reviewers after it is set | Chosen readers do not see it until it is sent to the signer; the persons who reviewed it still read it |
+
 ## External decrees and the archive
 
 | ID | Scenario | Expected |

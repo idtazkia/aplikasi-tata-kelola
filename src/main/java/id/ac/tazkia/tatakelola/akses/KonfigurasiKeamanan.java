@@ -102,11 +102,19 @@ class KonfigurasiKeamanan {
                 .requestMatchers("/perubahan/**", "/impor/**", "/jenis-unit/**", "/organisasi/unit/*/koreksi-nama",
                     "/organisasi/orang/*/koreksi", "/organisasi/orang/*/hapus").hasAuthority(Peran.ADMIN_ORGANISASI)
                 // Decrees: every signed-in person lists and reads what they may read; the controller answers
-                // 404 for the rest (Module 4 design section 6). Writing is the administrator's.
-                .requestMatchers("/keputusan/baru", "/keputusan/eksternal", "/keputusan/impor", "/keputusan/tautan",
+                // 404 for the rest (Module 4 design section 6). A drafting unit writes its drafts and a
+                // reviewer decides a step, both checked by the controller and LayananTelaah (section 10).
+                // Every other path that writes is the administrator's.
+                .requestMatchers("/keputusan/eksternal", "/keputusan/impor", "/keputusan/tautan",
                     "/keputusan/tawqi", "/keputusan/tawqi/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 .requestMatchers(HttpMethod.GET, "/keputusan", "/keputusan/*", "/keputusan/*/berkas",
-                    "/keputusan/*/lampiran/*").authenticated()
+                    "/keputusan/*/lampiran/*",
+                    "/keputusan/*/pratinjau").authenticated()
+                .requestMatchers("/keputusan/baru", "/keputusan/*/ubah", "/keputusan/*/bagian/*", "/keputusan/*/mengingat",
+                    "/keputusan/*/diktum", "/keputusan/*/lampiran", "/keputusan/*/lampiran/*/hapus", "/keputusan/*/relasi",
+                    "/keputusan/*/relasi/*/hapus", "/keputusan/*/dokumen", "/keputusan/*/pembaca/tambah",
+                    "/keputusan/*/pembaca/*/hapus", "/keputusan/*/penelaah", "/keputusan/*/penelaah/*/hapus",
+                    "/keputusan/*/telaah", "/keputusan/*/telaah/*", "/keputusan/*/buka").authenticated()
                 .requestMatchers("/keputusan/**").hasAuthority(Peran.ADMIN_ORGANISASI)
                 // Activities: the services check the recorder rule (Module 5 design section 3); the type lists
                 // are the administrator's.
