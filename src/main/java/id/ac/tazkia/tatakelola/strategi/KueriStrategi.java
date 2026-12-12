@@ -122,8 +122,8 @@ public class KueriStrategi {
     public record Kutipan(UUID id, UUID rencanaId, String kode, String dokumen) {
     }
 
-    private static final Map<String, Integer> PERINGKAT_RENCANA = Map.of("vmts", 0, "rip", 1, "renstra", 2, "renop", 3);
-    private static final Set<String> TANPA_INDUK_BEBAS = Set.of("nilai", "fase");
+    private static final Map<String, Integer> PERINGKAT_RENCANA = Map.of("vmts", 0, "rip", 1, "renstra", 2, "standar", 2, "renop", 3);
+    private static final Set<String> TANPA_INDUK_BEBAS = Set.of("nilai", "fase", "standar");
 
     private final JdbcClient db;
     private final Clock jam;
@@ -639,7 +639,56 @@ public class KueriStrategi {
                 }
             }
         }
+        if (v.jenis().equals("standar")) {
+            temuanStandar(v, daftar, hasil);
+        }
         return hasil;
+    }
+
+    /**
+     * Gaps of a standards version (Module 9 QC-05), reported without blocking adoption: a statement
+     * without an indicator; a standard no checklist item covers in an audit year of this book; an
+     * indicator of a statement with no realization in the last full year.
+     */
+    private void temuanStandar(Versi v, List<Pernyataan> daftar, List<Temuan> hasil) {
+        Set<UUID> berindikator = indikatorRencana(v.id()).stream().map(IndikatorRencana::pernyataanId).collect(Collectors.toSet());
+        for (Pernyataan p : daftar) {
+            if (p.jenis().equals("butir_standar") && !berindikator.contains(p.id())) {
+                hasil.add(new Temuan("butir_tanpa_indikator", "pernyataan:" + p.id(),
+                    p.kode() + " belum diukur indikator apa pun.", false));
+            }
+        }
+        List<Map<String, Object>> tahun = db.sql("""
+                select distinct a.tahun_akademik from audit_mutu a where a.rencana_standar_id = ? and a.status = 'disetujui'
+                order by a.tahun_akademik""").param(v.rencanaId()).query().listOfRows();
+        for (Map<String, Object> th : tahun) {
+            String ta = (String) th.get("tahun_akademik");
+            for (Pernyataan p : daftar) {
+                if (!p.jenis().equals("standar")) {
+                    continue;
+                }
+                boolean diliput = db.sql("""
+                        select exists (select 1 from butir_periksa b join audit_mutu a on a.id = b.audit_id
+                                       where a.rencana_standar_id = ? and a.tahun_akademik = ? and a.status = 'disetujui'
+                                         and (b.pernyataan_kode = ? or b.pernyataan_kode like ? || '.%'))""")
+                    .params(v.rencanaId(), ta, p.kode(), p.kode()).query(Boolean.class).single();
+                if (!diliput) {
+                    hasil.add(new Temuan("standar_tanpa_butir_periksa", "pernyataan:" + p.id(),
+                        "Standar " + p.kode() + " tidak diperiksa butir audit mana pun pada tahun akademik " + ta + ".", false));
+                }
+            }
+        }
+        if (v.status().equals("berlaku")) {
+            String lalu = String.valueOf(hariIni().getYear() - 1);
+            for (IndikatorRencana x : indikatorRencana(v.id())) {
+                boolean ada = db.sql("select exists (select 1 from capaian_indikator where indikator_kode = ? and periode like ? || '%')")
+                    .params(x.indikatorKode(), lalu).query(Boolean.class).single();
+                if (!ada) {
+                    hasil.add(new Temuan("indikator_tanpa_capaian_tahun", "indikator:" + x.indikatorKode(),
+                        x.indikatorKode() + " tidak memiliki capaian tahun " + lalu + ".", false));
+                }
+            }
+        }
     }
 
     private void temuanTarget(Versi v, List<Target> sendiri, List<Temuan> hasil) {
@@ -1020,7 +1069,7 @@ public class KueriStrategi {
 
     // --- Who may do what (A7)
 
-    UUID lembaga(LocalDate t) {
+    public UUID lembaga(LocalDate t) {
         return db.sql("""
                 select u.id from unit u join jenis_unit ju on ju.id = u.jenis_unit_id
                 where ju.kode = 'institusi' and u.berlaku @> ?::date""").param(t).query(UUID.class).optional()
@@ -1062,7 +1111,15 @@ public class KueriStrategi {
     /** Maintainers of a plan (A7): the institution's maintainers for its plans; a unit's head for the unit's. */
     public boolean pengelolaRencana(UUID akun, UUID rencana) {
         Rencana r = rencana(rencana);
+        if (r.jenis().equals("standar")) {
+            return pengelolaStandar(akun);
+        }
         return r.unitId().equals(lembaga(hariIni())) ? pengelolaLembaga(akun) : kepala(akun, r.unitId());
+    }
+
+    /** The standards book is maintained by quality assurance and the administrator (Module 9 B7). */
+    public boolean pengelolaStandar(UUID akun) {
+        return admin(akun) || pembawaMutu(akun);
     }
 
     /** Who judges a suspected finding: maintainers of a plan it concerns, or quality assurance (A7). */

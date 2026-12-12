@@ -35,7 +35,7 @@ The clock stands at 1 March 2027 09:00, Jakarta. Rina Contoh is the Ketua; Gita 
 | TQ-04 | A.1.1 and the Renstra's S1 cite `IND-SERTIFIKASI` | One indicator: its page lists both the Renstra and the standard |
 | TQ-05 | Eko tries to edit the draft | Refused: not a maintainer |
 | TQ-06 | The draft is attached to a decree and submitted for signature without the Yayasan's approval named | Refused: the Yayasan's approval is required for a standards version |
-| TQ-07 | The Yayasan's approval (an incoming letter in the agenda) is named; the decree's change set goes to the Senat step without minutes cited | The Senat step refuses to approve without a reference to its minutes |
+| TQ-07 | The Yayasan's approval (recorded as an external decree, DEC-40) is named; the decree's change set goes to the Senat step without minutes cited | The Senat step refuses to approve without a reference to its minutes |
 | TQ-08 | The Senat step approves citing minutes; the Ketua signs in Tawqi | The version is in force from the decree's effective date; the earlier version, if any, ends the day before |
 | TQ-09 | The book in force is recorded as an archive version with its decree | In force from the decree's date; adoption gate not applied; gaps still listed |
 | TQ-10 | A new draft revises A.1.2 and cites finding `2027-AMI-TI-01` as its reason; A.1.1 is revised without a reason | A.1.2 shows the finding; A.1.1 is listed as revised without a reason (QC-60) |
@@ -116,7 +116,7 @@ The clock stands at 1 March 2027 09:00, Jakarta. Rina Contoh is the Ketua; Gita 
 | TQ-91 | The clock reaches 20 Jul 2027 | Inputs frozen; the period's computed indicators closed (Module 8) |
 | TQ-92 | After the freeze a realization is corrected | The RTM still shows the value it read; the indicator page shows the correction |
 | TQ-93 | The RTM decides: extend `-02`'s due date by 60 days; assign a new action citing `IND-MOU` | The extension is recorded against `-02`, beyond its category's maximum, with the RTM as basis; the action is a follow-up of the RTM with what it answers |
-| TQ-94 | An extension of a finding is entered outside an RTM | Refused beyond the category's maximum |
+| TQ-94 | The auditee moves an RTL's due date outside an RTM | Allowed within the category's maximum; refused beyond it (`rtl_melewati_batas`) |
 | TQ-95 | The next RTM is opened | Lists every decision of the previous RTM still open |
 | TQ-96 | The RTM's minutes are not final after the type's days | The RTM is overdue (Module 5) |
 
@@ -133,7 +133,7 @@ The clock stands at 1 March 2027 09:00, Jakarta. Rina Contoh is the Ketua; Gita 
 | ID | Scenario | Expected |
 |---|---|---|
 | TQ-110 | An agent with Fajar's token records a past audit as archive: an auditee with one auditor, a report dated 30 Apr 2025, a KTS minor with an RTL due 19 Jun 2025 | Recorded as it happened: neither the team rule, the notice, nor the RTL time is applied; the finding is open and overdue |
-| TQ-111 | An agent with Eko's token records an audit | Refused (403) |
+| TQ-111 | An agent with Eko's token records an audit | Refused (422, `bukan_pengelola_mutu`) |
 | TQ-112 | An agent reads an audit, its findings, follow-ups, and the RTM's inputs | Returned with codes and references |
 | TQ-113 | An agent files a suspected duplicate on two standard statements | A suspected finding of Module 8 waiting for a person to judge |
 | TQ-114 | The API guide lists every endpoint the controller serves | Guide and controller agree |

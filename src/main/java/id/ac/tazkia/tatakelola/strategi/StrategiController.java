@@ -85,11 +85,11 @@ class StrategiController {
     // --- Plans
 
     @GetMapping("/strategi")
-    String daftar(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("daftar", kueri.rencana());
+    String daftar(@RequestParam(required = false) String jenis, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        model.addAttribute("daftar", kueri.rencana().stream().filter(r -> jenis == null || jenis.isBlank() || r.jenis().equals(jenis)).toList());
         model.addAttribute("pengelola", kueri.pengelolaLembaga(pengguna.akunId()));
         model.addAttribute("daftarUnit", organisasi.struktur(hariIni()));
-        model.addAttribute("daftarJenis", List.of("vmts", "rip", "renstra", "renop"));
+        model.addAttribute("daftarJenis", List.of("vmts", "rip", "renstra", "renop", "standar"));
         return "strategi/daftar";
     }
 

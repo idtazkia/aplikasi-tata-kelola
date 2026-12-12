@@ -105,7 +105,7 @@
             </tr>
             </tbody>
         </table>
-        <details th:if="${ubah}">
+        <details th:if="${ubah and v.jenis() != 'standar'}">
             <summary>Tambah pernyataan</summary>
             <form method="post" th:action="@{/strategi/versi/{id}/pernyataan(id=${v.id()})}">
                 <label for="jenis">Jenis</label>
@@ -131,6 +131,8 @@
             </form>
         </details>
     </section>
+
+    <th:block th:if="${v.jenis() == 'standar'}" th:replace="~{strategi/standar :: bagian}"></th:block>
 
     <section aria-labelledby="judul-indikator">
         <h2 id="judul-indikator">Indikator dan target</h2>

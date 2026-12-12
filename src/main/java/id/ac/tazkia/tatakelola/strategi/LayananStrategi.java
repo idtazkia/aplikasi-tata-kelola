@@ -107,10 +107,17 @@ public class LayananStrategi {
             wajib(i.arsip(), "rencana_arsip_wajib", "Nyatakan apakah rencana dicatat dari arsip.");
             boolean lembaga = i.unitId().equals(kueri.lembaga(hariIni()));
             UUID akun = Pelaku.wajib();
-            if (lembaga ? !kueri.pengelolaLembaga(akun) : !kueri.kepala(akun, i.unitId())) {
+            boolean standar = i.jenis().equals("standar");
+            if (standar && !lembaga) {
+                throw new PerubahanDitolak("standar_lembaga", "Buku standar mutu adalah milik institusi.");
+            }
+            if (standar ? !kueri.pengelolaStandar(akun) : lembaga ? !kueri.pengelolaLembaga(akun) : !kueri.kepala(akun, i.unitId())) {
                 throw bukanPengelola();
             }
-            if (!i.jenis().equals("vmts") && (i.mulai() == null || i.sampai() == null || i.sampai() < i.mulai())) {
+            if (standar && (i.mulai() != null || i.sampai() != null)) {
+                throw new PerubahanDitolak("standar_tanpa_periode", "Buku standar mutu tidak memiliki periode; versinya berlaku sejak ditetapkan.");
+            }
+            if (!i.jenis().equals("vmts") && !standar && (i.mulai() == null || i.sampai() == null || i.sampai() < i.mulai())) {
                 throw new PerubahanDitolak("rencana_tahun_wajib", "Tahun awal dan akhir rencana wajib diisi, berurutan.");
             }
             if (i.jenis().equals("renop") && !i.mulai().equals(i.sampai())) {
@@ -147,9 +154,15 @@ public class LayananStrategi {
                 UUID id = Uuid7.baru();
                 peta.put(p.id(), id);
                 db.sql("""
-                        insert into pernyataan (id, versi_rencana_id, jenis, kode, teks, urutan, jabatan_id, mulai, selesai)
-                        values (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
-                    .params(id, baru, p.jenis(), p.kode(), p.teks(), p.urutan(), p.jabatanId(), p.mulai(), p.selesai()).update();
+                        insert into pernyataan (id, versi_rencana_id, jenis, kode, teks, urutan, jabatan_id, mulai, selesai,
+                                                induk_kode, kelompok, abcd)
+                        select ?, ?, jenis, kode, teks, urutan, jabatan_id, mulai, selesai, induk_kode, kelompok, abcd
+                        from pernyataan where id = ?""")
+                    .params(id, baru, p.id()).update();
+                db.sql("""
+                        insert into rujukan_standar (id, pernyataan_id, jenis, rujukan)
+                        select gen_random_uuid(), ?, jenis, rujukan from rujukan_standar where pernyataan_id = ?""")
+                    .params(id, p.id()).update();
             }
             for (KueriStrategi.Turunan t : kueri.turunan(asal)) {
                 db.sql("""
@@ -555,10 +568,25 @@ public class LayananStrategi {
         return hasil;
     }
 
+    /**
+     * Closes a period when an RTM reads it (STR-24, Module 9 B6): the RTM's freeze, checked by the
+     * quality module; a period already closed or not yet ended is left as it is.
+     */
+    public void tutupPeriodeUntukRtm(String kode, String periode) {
+        if (kueri.periodeTertutup(kode, periode) || !kueri.periode(kode, periode).akhir().isBefore(hariIni())) {
+            return;
+        }
+        tutup(kode, periode);
+    }
+
     /** Stores the computed values of a period and closes it (A4): later changes in other modules do not move them. */
     public void tutupPeriode(String kode, String periode) {
+        wajibPengelolaLembaga();
+        tutup(kode, periode);
+    }
+
+    private void tutup(String kode, String periode) {
         jalankan(() -> {
-            wajibPengelolaLembaga();
             KueriStrategi.Indikator ind = kueri.riwayatIndikator(kode).stream().reduce((a, b) -> b)
                 .orElseThrow(() -> new PerubahanDitolak("indikator_tidak_ada", "Indikator " + kode + " tidak ada."));
             periksaFormatPeriode(ind.jenisPeriode(), periode);
@@ -780,6 +808,24 @@ public class LayananStrategi {
      */
     void gerbang(UUID versi) {
         List<String> alasan = new ArrayList<>();
+        KueriStrategi.Versi v = kueri.versi(versi);
+        if (v.jenis().equals("standar")) {
+            String yayasan = db.sql("select persetujuan_yayasan from versi_rencana where id = ?").param(versi)
+                .query(String.class).optional().orElse(null);
+            if (yayasan == null) {
+                throw new PerubahanDitolak("standar_persetujuan_yayasan",
+                    "Versi buku standar " + v.rencanaKode() + " belum mencantumkan persetujuan Yayasan (Permendiktisaintek 39/2025 Pasal 64 ayat 3).");
+            }
+            boolean dipertimbangkan = v.keputusanId() != null && db.sql("""
+                    select exists (select 1 from keputusan k join item_perubahan i on i.perubahan_id = k.perubahan_id
+                                   where k.id = ? and i.jenis = 'berlakukan_standar' and i.isi ->> 'versi' = ?)""")
+                .params(v.keputusanId(), versi.toString()).query(Boolean.class).single();
+            if (!dipertimbangkan) {
+                throw new PerubahanDitolak("standar_pertimbangan_senat",
+                    "Keputusan yang menetapkan " + v.rencanaKode() + " harus membawa perubahan berlakukan_standar untuk versi ini, "
+                        + "agar Senat mempertimbangkannya pada rute persetujuan.");
+            }
+        }
         int baru = kemiripan(versi, false);
         if (baru > 0) {
             alasan.add("Pemeriksaan kemiripan menemukan " + baru + " dugaan baru; jalankan pemeriksaan, lalu nilai dugaannya.");
@@ -889,6 +935,102 @@ public class LayananStrategi {
         }
     }
 
+    // --- Standards (Module 9 QC-01 to QC-04, B1, B2)
+
+    /** A standard of a standards version: {@code kelompok} sn_dikti or melampaui. */
+    public UUID tambahStandar(UUID versi, String kode, String teks, Integer urutan, String kelompok) {
+        return jalankan(() -> {
+            KueriStrategi.Versi v = wajibDraf(versi);
+            wajibStandar(v);
+            wajib(kode, "pernyataan_kode_wajib", "Kode pernyataan wajib diisi.");
+            wajib(teks, "pernyataan_teks_wajib", "Teks pernyataan wajib diisi.");
+            wajib(urutan, "pernyataan_urutan_wajib", "Urutan pernyataan wajib diisi.");
+            wajib(kelompok, "standar_kelompok_wajib", "Kelompok standar (SN-Dikti atau melampaui) wajib diisi.");
+            UUID id = Uuid7.baru();
+            db.sql("""
+                    insert into pernyataan (id, versi_rencana_id, jenis, kode, teks, urutan, kelompok)
+                    values (?, ?, 'standar', ?, ?, ?, ?)""").params(id, versi, kode.strip(), teks.strip(), urutan, kelompok).update();
+            return id;
+        });
+    }
+
+    /** The ABCD parts of a standard statement (QC-01); each optional, as the source gives them. */
+    public record Abcd(String audience, String behavior, String condition, String degree) {
+    }
+
+    /** A statement of a standard; {@code indukKode} names a standard of the same version. */
+    public UUID tambahButirStandar(UUID versi, String indukKode, String kode, String teks, Integer urutan, Abcd abcd) {
+        return jalankan(() -> {
+            KueriStrategi.Versi v = wajibDraf(versi);
+            wajibStandar(v);
+            wajib(indukKode, "butir_standar_induk_wajib", "Standar tempat pernyataan ini berada wajib diisi.");
+            wajib(kode, "pernyataan_kode_wajib", "Kode pernyataan wajib diisi.");
+            wajib(teks, "pernyataan_teks_wajib", "Teks pernyataan wajib diisi.");
+            wajib(urutan, "pernyataan_urutan_wajib", "Urutan pernyataan wajib diisi.");
+            if (!db.sql("select exists (select 1 from pernyataan where versi_rencana_id = ? and kode = ? and jenis = 'standar')")
+                    .params(versi, indukKode.strip()).query(Boolean.class).single()) {
+                throw new PerubahanDitolak("butir_standar_induk_tidak_ada",
+                    "Standar " + indukKode.strip() + " tidak ada pada versi ini.");
+            }
+            UUID id = Uuid7.baru();
+            db.sql("""
+                    insert into pernyataan (id, versi_rencana_id, jenis, kode, teks, urutan, induk_kode, abcd)
+                    values (?, ?, 'butir_standar', ?, ?, ?, ?, ?::jsonb)""")
+                .params(id, versi, kode.strip(), teks.strip(), urutan, indukKode.strip(), abcd == null ? null : json.writeValueAsString(abcd))
+                .update();
+            return id;
+        });
+    }
+
+    /** The regulation or accreditation criterion a standard statement serves (QC-04). */
+    public void rujukStandar(UUID pernyataan, String jenis, String rujukan) {
+        jalankan(() -> {
+            KueriStrategi.Pernyataan p = kueri.satuPernyataan(pernyataan);
+            wajibStandar(wajibDraf(p.versiId()));
+            wajib(jenis, "rujukan_standar_jenis_wajib", "Jenis rujukan (regulasi atau akreditasi) wajib diisi.");
+            wajib(rujukan, "rujukan_standar_isi", "Rujukan wajib diisi.");
+            db.sql("insert into rujukan_standar (id, pernyataan_id, jenis, rujukan) values (?, ?, ?, ?)")
+                .params(Uuid7.baru(), pernyataan, jenis, rujukan.strip()).update();
+            return null;
+        });
+    }
+
+    /** What moved a statement changed in a draft (QC-60): a finding, an RTM decision, a benchmarking, a statement, or a regulation. */
+    public void catatAlasanRevisi(UUID pernyataan, String rujukan, String catatan) {
+        jalankan(() -> {
+            KueriStrategi.Pernyataan p = kueri.satuPernyataan(pernyataan);
+            wajibStandar(wajibDraf(p.versiId()));
+            wajib(rujukan, "alasan_revisi_rujukan_isi", "Sebutkan temuan, keputusan RTM, kegiatan, atau regulasi yang mendasari perubahan.");
+            db.sql("insert into alasan_revisi (id, pernyataan_id, rujukan, catatan) values (?, ?, ?, ?)")
+                .params(Uuid7.baru(), pernyataan, rujukan.strip(), kosong(catatan)).update();
+            return null;
+        });
+    }
+
+    /** B2: the Yayasan's approval, a recorded external decree or letter (DEC-40), named on the draft. */
+    public void catatPersetujuanYayasan(UUID versi, UUID keputusanEksternal) {
+        jalankan(() -> {
+            KueriStrategi.Versi v = wajibDraf(versi);
+            wajibStandar(v);
+            String asal = db.sql("select asal from keputusan where id = ?").param(keputusanEksternal).query(String.class).optional()
+                .orElseThrow(() -> new PerubahanDitolak("keputusan_tidak_ada", "Keputusan " + keputusanEksternal + " tidak ada."));
+            if (!asal.equals("eksternal")) {
+                throw new PerubahanDitolak("persetujuan_yayasan_eksternal",
+                    "Persetujuan Yayasan dicatat sebagai keputusan atau surat dari luar (Yayasan).");
+            }
+            db.sql("update versi_rencana set persetujuan_yayasan = ? where id = ?").params("keputusan:" + keputusanEksternal, versi).update();
+            jejak.catat("persetujuan_yayasan", "penjaminan_mutu", "versi_rencana", versi,
+                "Mencatat persetujuan Yayasan atas " + v.rencanaKode());
+            return null;
+        });
+    }
+
+    private static void wajibStandar(KueriStrategi.Versi v) {
+        if (!v.jenis().equals("standar")) {
+            throw new PerubahanDitolak("bukan_buku_standar", "Hanya buku standar mutu yang memiliki standar dan pernyataan standar.");
+        }
+    }
+
     // --- Quotations (STR-30)
 
     public UUID tambahKutipan(UUID rencana, String kode, String dokumen) {
@@ -951,7 +1093,11 @@ public class LayananStrategi {
     }
 
     private String kapasitas(UUID rencana) {
-        return kueri.rencana(rencana).unitId().equals(kueri.lembaga(hariIni())) ? "perencanaan" : "kepala_unit";
+        KueriStrategi.Rencana r = kueri.rencana(rencana);
+        if (r.jenis().equals("standar")) {
+            return "penjaminan_mutu";
+        }
+        return r.unitId().equals(kueri.lembaga(hariIni())) ? "perencanaan" : "kepala_unit";
     }
 
     private UUID orang() {

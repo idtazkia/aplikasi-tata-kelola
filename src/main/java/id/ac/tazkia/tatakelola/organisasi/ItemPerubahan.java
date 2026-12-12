@@ -41,6 +41,7 @@ import java.util.UUID;
     @JsonSubTypes.Type(value = ItemPerubahan.AkhiriAnggota.class, name = "akhiri_anggota"),
     @JsonSubTypes.Type(value = ItemPerubahan.TugaskanFungsi.class, name = "tugaskan_fungsi"),
     @JsonSubTypes.Type(value = ItemPerubahan.AkhiriFungsi.class, name = "akhiri_fungsi"),
+    @JsonSubTypes.Type(value = ItemPerubahan.BerlakukanStandar.class, name = "berlakukan_standar"),
 })
 public sealed interface ItemPerubahan {
 
@@ -126,4 +127,11 @@ public sealed interface ItemPerubahan {
      */
     record TetapkanRute(List<String> jenisItem, UUID jabatanSasaran, UUID usul, UUID pertimbangan, UUID putusan)
         implements ItemPerubahan {}
+
+    /**
+     * A version of the standards book adopted by the decree carrying this change set (Module 9 B2).
+     * It changes no organization fact: it puts the version on the change set's approval route, so the
+     * Senat considers it (Permendiktisaintek 39/2025 Pasal 64 ayat 3) before the Ketua signs.
+     */
+    record BerlakukanStandar(UUID versi) implements ItemPerubahan {}
 }

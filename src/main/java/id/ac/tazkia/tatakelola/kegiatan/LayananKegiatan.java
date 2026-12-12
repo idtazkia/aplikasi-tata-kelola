@@ -63,9 +63,14 @@ public class LayananKegiatan {
     private final PenyimpananBerkas penyimpanan;
     private final KueriKegiatan kueri;
     private final PengaturanKegiatan pengaturan;
+    private final List<VerifikasiTindakLanjut> verifikasi;
+    private final List<SyaratFinal> syaratFinal;
 
     LayananKegiatan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, PenyimpananBerkas penyimpanan,
-                    KueriKegiatan kueri, PengaturanKegiatan pengaturan) {
+                    KueriKegiatan kueri, PengaturanKegiatan pengaturan, List<VerifikasiTindakLanjut> verifikasi,
+                    List<SyaratFinal> syaratFinal) {
+        this.verifikasi = verifikasi;
+        this.syaratFinal = syaratFinal;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -101,6 +106,31 @@ public class LayananKegiatan {
             simpanPeserta(id, d.peserta());
             simpanDasar(id, d.dasar());
             jejak.catat("daftarkan_kegiatan", kapasitas(), "kegiatan", id,
+                "Mendaftarkan kegiatan " + d.judul().strip() + " (" + d.jenis() + ", " + d.mulai() + ")");
+            return id;
+        });
+    }
+
+    /**
+     * Registers an activity on behalf of another module's decision (Module 9: the AMI activity of an
+     * auditee, created when the Ketua approves the audit plan). The calling module has checked who acts.
+     */
+    public UUID daftarkanUntuk(Daftar d, String kapasitas) {
+        return jalankan(() -> {
+            periksaDaftar(d);
+            UUID id = Uuid7.baru();
+            db.sql("""
+                    insert into kegiatan (id, unit_id, jenis, judul, mulai, selesai, tempat, moda, uraian, penanggung_jawab,
+                        didaftarkan_tanggal, alasan_terlambat, asal, rekonstruksi)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+                .params(id, d.unitId(), d.jenis(), d.judul().strip(), d.mulai(), d.selesai(), d.tempat().strip(), d.moda(),
+                    kosong(d.uraian()), d.penanggungJawab(), hariIni(), kosong(d.alasanTerlambat()), d.asal(),
+                    d.rekonstruksi())
+                .update();
+            salinArtefak(id, d.jenis(), d.mulai());
+            simpanPeserta(id, d.peserta());
+            simpanDasar(id, d.dasar());
+            jejak.catat("daftarkan_kegiatan", kapasitas, "kegiatan", id,
                 "Mendaftarkan kegiatan " + d.judul().strip() + " (" + d.jenis() + ", " + d.mulai() + ")");
             return id;
         });
@@ -278,6 +308,9 @@ public class LayananKegiatan {
             wajibPerekam(k);
             String berkasArtefak = artefak(jenisArtefak);
             String status = !berkasArtefak.equals("dokumen") || akhir ? "final" : "draf";
+            if (status.equals("final")) {
+                syaratFinal.forEach(x -> x.periksa(kegiatan, jenisArtefak));
+            }
             Isi x = isi == null ? new Isi(null, null, null, null) : isi;
             UUID id = Uuid7.baru();
             db.sql("""
@@ -330,6 +363,7 @@ public class LayananKegiatan {
             if (!b.get("sumber").equals("berkas") || !b.get("status").equals("draf")) {
                 throw new PerubahanDitolak("bukti_bukan_draf", "Hanya berkas berstatus draf yang ditandai final.");
             }
+            syaratFinal.forEach(x -> x.periksa(k.id(), (String) b.get("jenis_artefak")));
             db.sql("""
                     update bukti set status = 'final', isi_tanggal = ?, isi_nomor = ?, isi_penandatangan = ?, isi_ringkasan = ?,
                         final_tanggal = ?
@@ -374,14 +408,80 @@ public class LayananKegiatan {
             }
             KueriKegiatan.Status s = statusRujukan(rujukan.strip());
             if (!t.status().equals("terbuka")) {
-                throw new PerubahanDitolak("tindak_lanjut_sudah_selesai", "Tindak lanjut ini sudah ditutup.");
+                throw new PerubahanDitolak("tindak_lanjut_sudah_selesai", "Tindak lanjut ini sudah ditutup atau menunggu verifikasi.");
             }
+            boolean diverifikasi = verifikasi.stream().anyMatch(v -> v.perlu(id));
             db.sql("""
-                    update tindak_lanjut set status = 'selesai', ditutup_pada = ?, catatan_tutup = ?, ditutup_dengan = ?
-                    where id = ?""").params(OffsetDateTime.now(jam), catatan.strip(), rujukan.strip(), id).update();
-            riwayat(id, "tutup", catatan.strip(), rujukan.strip());
+                    update tindak_lanjut set status = ?, ditutup_pada = ?, catatan_tutup = ?, ditutup_dengan = ?
+                    where id = ?""").params(diverifikasi ? "menunggu_verifikasi" : "selesai", OffsetDateTime.now(jam),
+                catatan.strip(), rujukan.strip(), id).update();
+            riwayat(id, diverifikasi ? "ajukan_tutup" : "tutup", catatan.strip(), rujukan.strip());
             jejak.catat("tutup_tindak_lanjut", kap, "tindak_lanjut", id,
                 "Menutup tindak lanjut %s dengan %s: %s".formatted(t.uraian(), s.judul(), catatan.strip()));
+            return null;
+        });
+    }
+
+    /**
+     * A follow-up recorded by another module on an activity it created (Module 9: an RTL, an RTM
+     * decision, a monitoring action): the calling module has checked who may record it.
+     * {@code menjawab} is what it answers (QC-51), or null.
+     */
+    public UUID catatTindakLanjutUntuk(UUID kegiatan, String uraian, UUID jabatan, LocalDate tenggat, String menjawab,
+                                       String kapasitas) {
+        return jalankan(() -> {
+            Baris k = baris(kegiatan);
+            wajib(uraian, "tindak_lanjut_uraian_wajib", "Uraian tindak lanjut wajib diisi.");
+            if (jabatan == null || tenggat == null) {
+                throw new PerubahanDitolak("tindak_lanjut_lengkap", "Pemilik dan tenggat tindak lanjut wajib diisi.");
+            }
+            UUID id = Uuid7.baru();
+            db.sql("""
+                    insert into tindak_lanjut (id, kegiatan_id, uraian, jabatan_id, tenggat, status, menjawab)
+                    values (?, ?, ?, ?, ?, 'terbuka', ?)""")
+                .params(id, kegiatan, uraian.strip(), jabatan, tenggat, menjawab).update();
+            jejak.catat("catat_tindak_lanjut", kapasitas, "tindak_lanjut", id,
+                "Mencatat tindak lanjut " + uraian.strip() + " dari " + k.judul());
+            return id;
+        });
+    }
+
+    /**
+     * Ends the wait of a closure (Module 9 B5): accepted, the follow-up is closed; returned, it is
+     * open again with the reason. The calling module has checked who verifies.
+     */
+    public void putuskanVerifikasi(UUID id, boolean diterima, String catatan, String kapasitas) {
+        jalankan(() -> {
+            KueriKegiatan.TindakLanjut t = kueri.tindakLanjut(id);
+            if (!t.status().equals("menunggu_verifikasi")) {
+                throw new PerubahanDitolak("tindak_lanjut_tidak_menunggu", "Tindak lanjut ini tidak menunggu verifikasi.");
+            }
+            if (!diterima) {
+                wajib(catatan, "verifikasi_kembali_beralasan", "Alasan pengembalian wajib diisi.");
+            }
+            if (diterima) {
+                db.sql("update tindak_lanjut set status = 'selesai' where id = ?").param(id).update();
+            } else {
+                db.sql("""
+                        update tindak_lanjut set status = 'terbuka', ditutup_pada = null, catatan_tutup = null, ditutup_dengan = null
+                        where id = ?""").param(id).update();
+            }
+            String teks = catatan == null || catatan.isBlank() ? "Diterima" : catatan.strip();
+            riwayat(id, diterima ? "terima" : "kembalikan", teks, null);
+            jejak.catat(diterima ? "terima_tindak_lanjut" : "kembalikan_tindak_lanjut", kapasitas, "tindak_lanjut", id,
+                (diterima ? "Menerima penutupan " : "Mengembalikan penutupan ") + t.uraian() + ": " + teks);
+            return null;
+        });
+    }
+
+    /** A due date moved by a decision of another module (Module 9: an RTM extending a finding). */
+    public void ubahTenggat(UUID id, LocalDate tenggat, String alasan, String rujukan, String kapasitas) {
+        jalankan(() -> {
+            KueriKegiatan.TindakLanjut t = kueri.tindakLanjut(id);
+            db.sql("update tindak_lanjut set tenggat = ? where id = ?").params(tenggat, id).update();
+            riwayat(id, "perpanjang", alasan.strip(), rujukan);
+            jejak.catat("perpanjang_tindak_lanjut", kapasitas, "tindak_lanjut", id,
+                "Memindahkan tenggat " + t.uraian() + " ke " + tenggat + ": " + alasan.strip());
             return null;
         });
     }

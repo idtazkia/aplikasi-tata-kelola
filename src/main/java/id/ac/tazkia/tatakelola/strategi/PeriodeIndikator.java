@@ -10,9 +10,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
  * Academic periods take their dates from the academic calendar in force (Module 7); a year without
  * a calendar is refused, not guessed.
  */
-record PeriodeIndikator(String teks, LocalDate mulai, LocalDate akhir) {
+public record PeriodeIndikator(String teks, LocalDate mulai, LocalDate akhir) {
 
-    static PeriodeIndikator dari(JdbcClient db, String jenis, String teks) {
+    public static PeriodeIndikator dari(JdbcClient db, String jenis, String teks) {
         if (teks == null) {
             throw new PerubahanDitolak("periode_wajib", "Periode wajib diisi.");
         }

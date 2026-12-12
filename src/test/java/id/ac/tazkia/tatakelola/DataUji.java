@@ -22,7 +22,9 @@ public final class DataUji {
     public static void kosongkan(JdbcClient db) {
         JamUji.reset();
         db.sql("""
-            truncate masalah_strategi, kutipan_pernyataan, dugaan_rantai, periode_tertutup, capaian_indikator, target_indikator,
+            truncate masalah_mutu, putusan_rtm_temuan, masukan_rtm, rtm, survei, monev, penilaian_monev, temuan_audit,
+                     jawaban_periksa, butir_periksa, auditor_auditi, auditi, audit_mutu, batas_temuan_standar, alasan_revisi,
+                     rujukan_standar, masalah_strategi, kutipan_pernyataan, dugaan_rantai, periode_tertutup, capaian_indikator, target_indikator,
                      indikator_rencana, indikator, turunan, pernyataan, versi_rencana, rencana,
                      masalah_kewajiban, pemberitahuan_jatuh_tempo, jatuh_tempo, kewajiban, tanggal_kalender,
                      kalender_akademik, hari_libur, tahun_libur,
@@ -40,6 +42,11 @@ public final class DataUji {
                      pemegang_jabatan, urutan_plh, garis_lapor, jabatan_unit, jabatan_nama, jabatan, orang_gelar,
                      unit_pendahulu, unit_induk, unit_nama, unit, aturan_induk, jenis_unit, item_perubahan,
                      perubahan, akun, orang""").update();
+        // Policy rows seeded by the migration (QC-31, QC-42): back to the seed.
+        db.sql("delete from kebijakan_temuan where lower(berlaku) > date '2024-01-01'").update();
+        db.sql("update kebijakan_temuan set berlaku = daterange('2024-01-01', null)").update();
+        db.sql("delete from kebijakan_survei where lower(berlaku) > date '2024-01-01'").update();
+        db.sql("update kebijakan_survei set berlaku = daterange('2024-01-01', null)").update();
     }
 
     /**

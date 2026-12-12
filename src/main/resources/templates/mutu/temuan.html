@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Temuan audit</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Temuan ${t.kode()}|"></h1>
+    <p><a th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="|${t.auditKode()}: ${t.unit()}|"></a></p>
+    <dl>
+        <dt>Kategori</dt><dd th:text="${@label.mutu(t.kategori())}"></dd>
+        <dt>Kriteria</dt><dd th:text="${t.pernyataanKode()}"></dd>
+        <dt>Kondisi</dt><dd th:text="${t.kondisi()}"></dd>
+        <dt th:if="${t.akarPenyebab()}">Akar penyebab</dt><dd th:if="${t.akarPenyebab()}" th:text="${t.akarPenyebab()}"></dd>
+        <dt th:if="${t.akibat()}">Akibat</dt><dd th:if="${t.akibat()}" th:text="${t.akibat()}"></dd>
+        <dt th:if="${t.rekomendasi()}">Rekomendasi</dt><dd th:if="${t.rekomendasi()}" th:text="${t.rekomendasi()}"></dd>
+        <dt>Konfirmasi</dt><dd th:text="${@label.mutu(t.statusKonfirmasi())}"></dd>
+        <dt th:if="${batas}">Tenggat RTL paling lambat</dt><dd th:if="${batas}" th:text="${@tgl.hari(batas)}"></dd>
+    </dl>
+    <section th:if="${t.kategori() != 'praktik_baik'}" aria-labelledby="judul-rtl">
+        <h2 id="judul-rtl">Rencana tindak lanjut</h2>
+        <th:block th:if="${t.tindakLanjutId()}">
+            <p><a th:href="@{/tindak-lanjut/{id}(id=${t.tindakLanjutId()})}" th:text="${t.tindakLanjut()}"></a></p>
+            <p th:text="|Tenggat ${@tgl.hari(t.tenggat())}; status ${@label.statusTindakLanjut(t.statusTindakLanjut())}|"></p>
+            <table th:unless="${riwayat.isEmpty()}" aria-label="Riwayat RTL">
+                <thead><tr><th>Waktu</th><th>Aksi</th><th>Catatan</th><th>Oleh</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${riwayat}">
+                    <td th:text="${@tgl.waktu(r.waktu())}"></td><td th:text="${r.aksi()}"></td>
+                    <td th:text="${r.catatan()}"></td><td th:text="${r.oleh()}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <details th:if="${kepala and t.statusTindakLanjut() == 'terbuka'}">
+                <summary>Ubah tenggat</summary>
+                <form method="post" th:action="@{/mutu/temuan/{id}/tenggat(id=${t.id()})}">
+                    <label for="tenggatBaru">Tenggat baru</label>
+                    <input id="tenggatBaru" type="date" name="tenggat">
+                    <label for="alasanTenggat">Alasan</label>
+                    <input id="alasanTenggat" type="text" name="alasan">
+                    <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
+                </form>
+            </details>
+            <form th:if="${t.statusTindakLanjut() == 'menunggu_verifikasi'}" method="post"
+                  th:action="@{/mutu/temuan/{id}/verifikasi(id=${t.id()})}">
+                <label for="catatanVerifikasi">Catatan verifikasi</label>
+                <input id="catatanVerifikasi" type="text" name="catatan">
+                <div class="aksi">
+                    <button type="submit" name="diterima" value="true" class="tombol">Terima penutupan</button>
+                    <button type="submit" name="diterima" value="false" class="tombol sekunder">Kembalikan</button>
+                </div>
+            </form>
+        </th:block>
+        <form th:if="${t.tindakLanjutId() == null and x.laporanFinalPada() != null and (kepala or pengelola)}" method="post"
+              th:action="@{/mutu/temuan/{id}/rtl(id=${t.id()})}">
+            <label for="tindakan">Tindakan</label>
+            <textarea id="tindakan" name="tindakan" rows="2"></textarea>
+            <label for="tenggat">Tenggat</label>
+            <input id="tenggat" type="date" name="tenggat">
+            <div class="aksi"><button type="submit" class="tombol">Catat RTL</button></div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

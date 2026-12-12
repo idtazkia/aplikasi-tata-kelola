@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Temuan audit</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Temuan audit</h1>
+    <p class="keterangan">Temuan dari laporan audit yang sudah final.</p>
+    <form method="get" th:action="@{/mutu/temuan}">
+        <label for="audit">Audit</label>
+        <select id="audit" name="audit">
+            <option value="">Semua</option>
+            <option th:each="a : ${daftarAudit}" th:value="${a.id()}" th:text="${a.kode()}" th:selected="${a.id() == audit}"></option>
+        </select>
+        <label for="unit">Unit</label>
+        <select id="unit" name="unit">
+            <option value="">Semua</option>
+            <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unit}"></option>
+        </select>
+        <label for="kategori">Kategori</label>
+        <select id="kategori" name="kategori">
+            <option value="">Semua</option>
+            <option th:each="k : ${ {'kts_mayor','kts_minor','observasi','praktik_baik'} }" th:value="${k}" th:text="${@label.mutu(k)}"
+                    th:selected="${k == kategori}"></option>
+        </select>
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Tidak ada temuan.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Temuan audit">
+        <thead><tr><th>Kode</th><th>Unit</th><th>Kategori</th><th>Kondisi</th><th>RTL</th><th>Tenggat</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="t : ${daftar}">
+            <td><a th:href="@{/mutu/temuan/{id}(id=${t.id()})}" th:text="${t.kode()}"></a></td>
+            <td th:text="${t.unit()}"></td>
+            <td th:text="${@label.mutu(t.kategori())}"></td>
+            <td th:text="${t.kondisi()}"></td>
+            <td th:text="${t.tindakLanjut() ?: (t.kategori() == 'praktik_baik' ? '' : 'Belum ada')}"></td>
+            <td th:text="${t.tenggat() == null ? '' : @tgl.hari(t.tenggat())}"></td>
+            <td><span th:if="${t.statusTindakLanjut()}" class="status" th:classappend="${t.statusTindakLanjut()}"
+                      th:text="${@label.statusTindakLanjut(t.statusTindakLanjut())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+    <h2>Batas hari RTL per kategori</h2>
+    <table aria-label="Batas hari RTL">
+        <thead><tr><th>Kategori</th><th>Batas hari</th><th>Berlaku</th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${kebijakan}">
+            <td th:text="${@label.mutu(k.kategori())}"></td>
+            <td th:text="${k.batasHari()}"></td>
+            <td th:text="|${@tgl.hari(k.mulai())} – ${k.sampai() == null ? 'sekarang' : @tgl.hari(k.sampai())}|"></td>
+        </tr>
+        </tbody>
+    </table>
+    <details th:if="${pengelola}">
+        <summary>Ubah batas hari</summary>
+        <form method="post" th:action="@{/mutu/kebijakan-temuan}">
+            <label for="kategoriBatas">Kategori</label>
+            <select id="kategoriBatas" name="kategori">
+                <option th:each="k : ${ {'kts_mayor','kts_minor','observasi'} }" th:value="${k}" th:text="${@label.mutu(k)}"></option>
+            </select>
+            <label for="batasHari">Batas hari</label>
+            <input id="batasHari" type="number" name="batasHari">
+            <label for="mulaiBatas">Berlaku sejak</label>
+            <input id="mulaiBatas" type="date" name="mulai">
+            <div class="aksi"><button type="submit" class="tombol">Simpan</button></div>
+        </form>
+    </details>
+</div>
+</body>
+</html>

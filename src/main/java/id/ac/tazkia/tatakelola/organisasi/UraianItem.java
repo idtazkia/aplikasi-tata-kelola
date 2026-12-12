@@ -97,6 +97,7 @@ public class UraianItem {
                 n.dari(i.cakupan()), n.dari(i.unit() != null ? i.unit() : i.jabatan() != null ? i.jabatan() : i.badan()));
             case ItemPerubahan.AkhiriFungsi i -> "Akhiri fungsi %s untuk %s".formatted(i.fungsi().replace('_', ' '), n.dari(i.cakupan()));
             case ItemPerubahan.UbahKebijakanPelaksana i -> "Batas hari Plh menjadi " + i.batasHariPlh();
+            case ItemPerubahan.BerlakukanStandar i -> "Memberlakukan versi buku standar mutu " + i.versi();
             case ItemPerubahan.TetapkanRute i -> "Rute persetujuan %s%s: diusulkan %s%s, diputuskan %s".formatted(
                 i.jenisItem().stream().map(j -> FormulirItem.SEMUA.get(j) == null ? j : FormulirItem.SEMUA.get(j).judul())
                     .collect(Collectors.joining(", ")),

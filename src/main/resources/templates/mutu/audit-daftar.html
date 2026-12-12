@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Audit mutu internal</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Audit mutu internal</h1>
+    <p th:if="${daftar.isEmpty()}">Belum ada rencana audit.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Rencana audit">
+        <thead><tr><th>Kode</th><th>Tahun akademik</th><th>Buku standar</th><th>Periode yang diaudit</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${daftar}">
+            <td><a th:href="@{/mutu/audit/{id}(id=${a.id()})}" th:text="${a.kode()}"></a></td>
+            <td th:text="${a.tahunAkademik()}"></td>
+            <td th:text="${a.rencanaStandarKode()}"></td>
+            <td th:text="|${@tgl.hari(a.tinjauanMulai())} – ${@tgl.hari(a.tinjauanSampai())}|"></td>
+            <td><span class="status" th:classappend="${a.status()}" th:text="${@label.mutu(a.status())}"></span>
+                <span th:if="${a.arsip()}" class="keterangan">arsip</span></td>
+        </tr>
+        </tbody>
+    </table>
+    <th:block th:if="${pengelola}">
+        <h2>Buat rencana audit</h2>
+        <form method="post" th:action="@{/mutu/audit}">
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" name="kode">
+            <label for="tahunAkademik">Tahun akademik (2026/2027)</label>
+            <input id="tahunAkademik" type="text" name="tahunAkademik">
+            <label for="tujuan">Tujuan</label>
+            <textarea id="tujuan" name="tujuan" rows="2"></textarea>
+            <label for="rencanaStandarKode">Buku standar</label>
+            <select id="rencanaStandarKode" name="rencanaStandarKode">
+                <option th:each="b : ${daftarStandar}" th:value="${b.kode()}" th:text="|${b.kode()} ${b.judul()}|"></option>
+            </select>
+            <label for="tinjauanMulai">Periode yang diaudit, dari</label>
+            <input id="tinjauanMulai" type="date" name="tinjauanMulai">
+            <label for="tinjauanSampai">sampai</label>
+            <input id="tinjauanSampai" type="date" name="tinjauanSampai">
+            <label><input type="checkbox" name="arsip" value="true"> Dicatat dari dokumen arsip</label>
+            <div class="aksi"><button type="submit" class="tombol">Buat draf</button></div>
+        </form>
+    </th:block>
+</div>
+</body>
+</html>

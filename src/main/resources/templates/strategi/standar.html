@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="bagian" aria-labelledby="judul-standar" th:with="isi=${@kueriMutu.standarVersi(v.id())}">
+    <h2 id="judul-standar">Standar dan pernyataan standar</h2>
+    <p th:with="y=${@kueriMutu.persetujuanYayasan(v.id())}"
+       th:text="${y == null ? 'Persetujuan yayasan belum dicatat.' : 'Persetujuan yayasan: ' + @rujukan.judul(y)}"></p>
+    <p th:if="${isi.isEmpty()}">Belum ada standar.</p>
+    <table th:unless="${isi.isEmpty()}" aria-label="Standar">
+        <thead><tr><th>Kode</th><th>Jenis</th><th>Rincian</th><th>Rujukan</th><th>Alasan perubahan</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${isi}">
+            <td th:text="${p.kode()}"></td>
+            <td th:text="${p.jenis() == 'standar' ? (p.kelompok() == 'sn_dikti' ? 'Standar SN Dikti' : 'Standar melampaui SN Dikti') : 'Pernyataan dari ' + p.indukKode()}"></td>
+            <td><th:block th:if="${p.jenis() == 'butir_standar'}">
+                <span th:text="|A: ${p.audience()}; B: ${p.behavior()}; C: ${p.condition()}; D: ${p.degree()}|"></span></th:block></td>
+            <td><ul><li th:each="r : ${p.rujukan()}" th:text="${r}"></li></ul>
+                <details th:if="${ubah}">
+                    <summary>Tambah rujukan</summary>
+                    <form method="post" th:action="@{/mutu/standar/{v}/pernyataan/{id}/rujukan(v=${v.id()},id=${p.id()})}">
+                        <label th:for="|jenisRujukan-${p.id()}|">Jenis</label>
+                        <select th:id="|jenisRujukan-${p.id()}|" name="jenis">
+                            <option value="regulasi">Regulasi</option>
+                            <option value="akreditasi">Akreditasi</option>
+                        </select>
+                        <label th:for="|rujukan-${p.id()}|">Rujukan</label>
+                        <input th:id="|rujukan-${p.id()}|" type="text" name="rujukan">
+                        <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
+                    </form>
+                </details></td>
+            <td><ul><li th:each="r : ${p.alasan()}" th:text="${r}"></li></ul>
+                <details th:if="${ubah and v.nomor() > 1}">
+                    <summary>Catat alasan</summary>
+                    <form method="post" th:action="@{/mutu/standar/{v}/pernyataan/{id}/alasan(v=${v.id()},id=${p.id()})}">
+                        <label th:for="|alasanRujukan-${p.id()}|">Rujukan (temuan:..., tindak_lanjut:..., kegiatan:..., regulasi)</label>
+                        <input th:id="|alasanRujukan-${p.id()}|" type="text" name="rujukan">
+                        <label th:for="|alasanCatatan-${p.id()}|">Catatan</label>
+                        <input th:id="|alasanCatatan-${p.id()}|" type="text" name="catatan">
+                        <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
+                    </form>
+                </details></td>
+        </tr>
+        </tbody>
+    </table>
+    <th:block th:if="${ubah}">
+        <details>
+            <summary>Tambah standar</summary>
+            <form method="post" th:action="@{/mutu/standar/{v}/standar(v=${v.id()})}">
+                <label for="kodeStandar">Kode</label>
+                <input id="kodeStandar" type="text" name="kode">
+                <label for="teksStandar">Nama standar</label>
+                <textarea id="teksStandar" name="teks" rows="2"></textarea>
+                <label for="urutanStandar">Urutan</label>
+                <input id="urutanStandar" type="number" name="urutan">
+                <label for="kelompok">Kelompok</label>
+                <select id="kelompok" name="kelompok">
+                    <option value="sn_dikti">SN Dikti</option>
+                    <option value="melampaui">Melampaui SN Dikti</option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Tambah pernyataan standar</summary>
+            <form method="post" th:action="@{/mutu/standar/{v}/butir(v=${v.id()})}">
+                <label for="indukKode">Kode standar induk</label>
+                <input id="indukKode" type="text" name="indukKode">
+                <label for="kodeButir">Kode</label>
+                <input id="kodeButir" type="text" name="kode">
+                <label for="teksButir">Pernyataan</label>
+                <textarea id="teksButir" name="teks" rows="2"></textarea>
+                <label for="urutanButir">Urutan</label>
+                <input id="urutanButir" type="number" name="urutan">
+                <label for="audience">Audience (siapa)</label>
+                <input id="audience" type="text" name="audience">
+                <label for="behavior">Behavior (melakukan apa)</label>
+                <input id="behavior" type="text" name="behavior">
+                <label for="condition">Condition (dalam keadaan apa)</label>
+                <input id="condition" type="text" name="condition">
+                <label for="degree">Degree (seberapa)</label>
+                <input id="degree" type="text" name="degree">
+                <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
+            </form>
+        </details>
+    </th:block>
+    <form th:if="${pengelola and v.draf()}" method="post" th:action="@{/mutu/standar/{v}/yayasan(v=${v.id()})}">
+        <label for="keputusanYayasan">ID keputusan yayasan (dicatat sebagai keputusan eksternal)</label>
+        <input id="keputusanYayasan" type="text" name="keputusan">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Catat persetujuan yayasan</button></div>
+    </form>
+</section>
+</body>
+</html>

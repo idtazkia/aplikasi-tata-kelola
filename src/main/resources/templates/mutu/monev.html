@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Monev</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Monitoring dan evaluasi</h1>
+    <p class="keterangan">Capaian indikator standar mutu per unit dan periode. Baris yang belum mencapai target atau dinilai
+        menyimpang perlu analisis dan tindak lanjut sebelum laporan monev periode itu final.</p>
+    <h2>Laporan monev</h2>
+    <p th:if="${laporan.isEmpty()}">Belum ada laporan monev.</p>
+    <table th:unless="${laporan.isEmpty()}" aria-label="Laporan monev">
+        <thead><tr><th>Kegiatan</th><th>Periode</th><th>Tanggal</th><th>Kelengkapan</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${laporan}">
+            <td><a th:href="@{/kegiatan/{id}(id=${l.kegiatanId()})}" th:text="${l.judul()}"></a></td>
+            <td><a th:href="@{/mutu/monev(periode=${l.periode()})}" th:text="${l.periode()}"></a></td>
+            <td th:text="${@tgl.hari(l.mulai())}"></td>
+            <td th:text="${@label.kelengkapan(l.kelengkapan())}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <form method="get" th:action="@{/mutu/monev}">
+        <label for="periode">Periode (2026, 2026/2027, 20261)</label>
+        <input id="periode" type="text" name="periode" th:value="${periode}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <th:block th:if="${baris}">
+        <p th:if="${baris.isEmpty()}">Tidak ada target indikator standar pada periode ini.</p>
+        <table th:unless="${baris.isEmpty()}" aria-label="Hasil monev">
+            <thead><tr><th>Indikator</th><th>Unit</th><th>Target</th><th>Capaian</th><th>Hasil</th><th>Analisis dan tindak lanjut</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${baris}">
+                <td th:text="|${b.indikatorKode()} ${b.indikatorNama()}|"></td>
+                <td th:text="${b.unit()}"></td>
+                <td th:text="${b.target() ?: b.targetPeringkat()}"></td>
+                <td th:text="${b.nilai() ?: (b.peringkat() ?: 'Belum ada')}"></td>
+                <td><span th:if="${b.hasil()}" th:text="${@label.mutu(b.hasil())}"></span>
+                    <strong th:if="${b.menyimpang()}" th:text="|${@label.mutu('menyimpang')}: ${b.alasanMenyimpang()}|"></strong>
+                    <form th:if="${pengelola}" method="post" th:action="@{/mutu/monev/menyimpang}">
+                        <input type="hidden" name="indikator" th:value="${b.indikatorKode()}">
+                        <input type="hidden" name="unitId" th:value="${b.unitId()}">
+                        <input type="hidden" name="periode" th:value="${b.periode()}">
+                        <input type="hidden" name="menyimpang" th:value="${!b.menyimpang()}">
+                        <th:block th:unless="${b.menyimpang()}">
+                            <label th:for="|alasan-${b.indikatorKode()}-${b.unitId()}|">Alasan menyimpang</label>
+                            <input th:id="|alasan-${b.indikatorKode()}-${b.unitId()}|" type="text" name="alasan">
+                        </th:block>
+                        <button type="submit" class="tombol sekunder" th:text="${b.menyimpang() ? 'Cabut penilaian menyimpang' : 'Nilai menyimpang'}"></button>
+                    </form>
+                </td>
+                <td>
+                    <span th:if="${b.analisis()}" th:text="${b.analisis()}"></span>
+                    <a th:if="${b.tindakLanjutId()}" th:href="@{/tindak-lanjut/{id}(id=${b.tindakLanjutId()})}"
+                       th:text="|Tindak lanjut (${@label.statusTindakLanjut(b.statusTindakLanjut())})|"></a>
+                    <details th:if="${pengelola and b.perluTindakan() and b.tindakLanjutId() == null and kegiatanMonev != null}">
+                        <summary>Catat analisis</summary>
+                        <form method="post" th:action="@{/mutu/monev/{k}/analisis(k=${kegiatanMonev})}">
+                            <input type="hidden" name="periode" th:value="${b.periode()}">
+                            <input type="hidden" name="indikator" th:value="${b.indikatorKode()}">
+                            <input type="hidden" name="unitId" th:value="${b.unitId()}">
+                            <label th:for="|analisis-${b.indikatorKode()}-${b.unitId()}|">Analisis</label>
+                            <textarea th:id="|analisis-${b.indikatorKode()}-${b.unitId()}|" name="analisis" rows="2"></textarea>
+                            <label th:for="|tindakan-${b.indikatorKode()}-${b.unitId()}|">Tindak lanjut</label>
+                            <input th:id="|tindakan-${b.indikatorKode()}-${b.unitId()}|" type="text" name="tindakan">
+                            <label th:for="|jabatan-${b.indikatorKode()}-${b.unitId()}|">Pemilik</label>
+                            <select th:id="|jabatan-${b.indikatorKode()}-${b.unitId()}|" name="jabatanId">
+                                <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option>
+                            </select>
+                            <label th:for="|tenggat-${b.indikatorKode()}-${b.unitId()}|">Tenggat</label>
+                            <input th:id="|tenggat-${b.indikatorKode()}-${b.unitId()}|" type="date" name="tenggat">
+                            <div class="aksi"><button type="submit" class="tombol">Simpan</button></div>
+                        </form>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+    <details th:if="${pengelola}">
+        <summary>Daftarkan laporan monev</summary>
+        <form method="post" th:action="@{/mutu/monev}">
+            <label for="periodeBaru">Periode</label>
+            <input id="periodeBaru" type="text" name="periode">
+            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
+            <div class="aksi"><button type="submit" class="tombol">Daftarkan</button></div>
+        </form>
+    </details>
+</div>
+</body>
+</html>

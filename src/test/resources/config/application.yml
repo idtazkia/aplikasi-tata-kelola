@@ -52,3 +52,13 @@ tatakelola:
     ambang-kemiripan: 0.6
   kewajiban:
     jadwal-periksa: "-"
+  mutu:
+    jenis-kegiatan:
+      ami: ami
+      rtm: rtm
+      monev: monev
+      survei: survei_kepuasan
+      benchmarking: benchmarking
+    hari-rtl: 14
+    hari-pemberitahuan: 7
+    jadwal-periksa: "-"

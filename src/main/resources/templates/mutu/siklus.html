@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Laporan siklus SPMI</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Laporan siklus SPMI</h1>
+    <form method="get" th:action="@{/mutu/siklus}">
+        <label for="tahun">Tahun akademik (2026/2027)</label>
+        <input id="tahun" type="text" name="tahun" th:value="${tahun}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <th:block th:if="${s}">
+        <p th:text="|${s.tahunAkademik()}: ${@tgl.hari(s.mulai())} – ${@tgl.hari(s.akhir())}.|"></p>
+        <p th:unless="${s.tahapKosong().isEmpty()}"><strong>Tahap tanpa catatan:</strong>
+            <span th:each="k, st : ${s.tahapKosong()}" th:text="|${@label.mutu(k)}${st.last ? '' : ', '}|"></span></p>
+
+        <h2>Penetapan</h2>
+        <p th:if="${s.standar().isEmpty()}">Tidak ada buku standar yang berlaku.</p>
+        <ul><li th:each="x : ${s.standar()}" th:text="|${x.kode()} versi ${x.nomor()}, berlaku ${@tgl.hari(x.berlakuMulai())}${x.keputusan() == null ? '' : ', ' + x.keputusan()}|"></li></ul>
+
+        <h2>Pelaksanaan</h2>
+        <p th:if="${s.monev().isEmpty()}">Tidak ada laporan monev.</p>
+        <ul><li th:each="x : ${s.monev()}"><a th:href="@{/kegiatan/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
+            <span th:text="|(${x.periode()}, ${@label.kelengkapan(x.kelengkapan())})|"></span></li></ul>
+
+        <h2>Evaluasi</h2>
+        <p th:if="${s.audit().isEmpty()}">Tidak ada audit mutu internal.</p>
+        <ul><li th:each="x : ${s.audit()}"><a th:href="@{/mutu/audit/{id}(id=${x.id()})}" th:text="${x.kode()}"></a>
+            <span th:text="|: ${x.auditi()} unit, ${x.temuan()} temuan, ${x.ditutup()} ditutup|"></span></li></ul>
+        <p th:if="${s.survei().isEmpty()}">Tidak ada survei kepuasan.</p>
+        <ul><li th:each="x : ${s.survei()}" th:text="|${x.judul()} (${@label.mutu(x.kelompok())}): respons ${x.tingkat()}%${x.kurang() ? ', di bawah minimum ' + x.minimum() + '%' : ''}|"></li></ul>
+
+        <h2>Pengendalian</h2>
+        <p th:if="${s.rtm().isEmpty()}">Tidak ada RTM.</p>
+        <ul><li th:each="x : ${s.rtm()}"><a th:href="@{/mutu/rtm/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
+            <span th:text="|: ${x.putusan()} putusan, ${x.terbuka()} belum selesai|"></span></li></ul>
+
+        <h2>Peningkatan</h2>
+        <p th:if="${s.revisi().isEmpty()}">Tidak ada revisi buku standar.</p>
+        <ul><li th:each="x : ${s.revisi()}" th:text="|${x.kode()} versi ${x.nomor()} (${@label.strategi(x.status())}): ${x.berubah()} pernyataan berubah, ${x.tanpaAlasan()} tanpa alasan|"></li></ul>
+        <p th:if="${s.benchmarking().isEmpty()}">Tidak ada benchmarking.</p>
+        <ul><li th:each="x : ${s.benchmarking()}"><a th:href="@{/kegiatan/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
+            <span th:text="${x.tindakLanjut() == 0 ? ': tanpa tindak lanjut' : ': ' + x.tindakLanjut() + ' tindak lanjut'}"></span></li></ul>
+    </th:block>
+</div>
+</body>
+</html>

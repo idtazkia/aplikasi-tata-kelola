@@ -197,6 +197,16 @@ class PenerapanItem {
                         .update();
                 }
             }
+            case ItemPerubahan.BerlakukanStandar i -> {
+                // Changes no organization fact (Module 9 B2); the version comes into force through the decree's signature.
+                boolean draf = db.sql("""
+                    select exists (select 1 from versi_rencana v join rencana r on r.id = v.rencana_id
+                                   where v.id = ? and r.jenis = 'standar' and v.status in ('draf', 'diajukan', 'berlaku'))""")
+                    .param(i.versi()).query(Boolean.class).single();
+                if (!draf) {
+                    throw new PerubahanDitolak("berlakukan_standar_versi", "Versi " + i.versi() + " bukan draf buku standar mutu.");
+                }
+            }
             case ItemPerubahan.UbahKebijakanPelaksana i -> {
                 db.sql("""
                     update kebijakan_pelaksana set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?

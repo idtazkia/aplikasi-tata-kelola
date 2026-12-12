@@ -47,7 +47,7 @@ public class KueriKegiatan {
 
     public record TindakLanjut(UUID id, UUID kegiatanId, String kegiatan, String uraian, UUID jabatanId, String jabatan,
                                LocalDate tenggat, String status, String catatanTutup, String ditutupDengan,
-                               OffsetDateTime ditutupPada) {
+                               OffsetDateTime ditutupPada, String menjawab) {
 
         public String tautanTutup() {
             return ditutupDengan == null ? null : Rujukan.halaman(ditutupDengan);
@@ -174,7 +174,7 @@ public class KueriKegiatan {
         }
         if (c.tindakLanjutTerbuka() != null) {
             sql.append(c.tindakLanjutTerbuka() ? " and" : " and not")
-                .append(" exists (select 1 from tindak_lanjut tl where tl.kegiatan_id = k.id and tl.status = 'terbuka')");
+                .append(" exists (select 1 from tindak_lanjut tl where tl.kegiatan_id = k.id and tl.status <> 'selesai')");
         }
         sql.append(" order by k.mulai desc, k.judul");
         return db.sql(sql.toString()).params(q).query(Ringkas.class).list();
@@ -261,9 +261,15 @@ public class KueriKegiatan {
         select tl.id, tl.kegiatan_id, k.judul as kegiatan, tl.uraian, tl.jabatan_id,
                coalesce((select nama from nama_jabatan_pada(tl.jabatan_id, :t)),
                         (select nama from nama_jabatan_pada(tl.jabatan_id, tl.dibuat_pada::date))) as jabatan,
-               tl.tenggat, tl.status, tl.catatan_tutup, tl.ditutup_dengan, tl.ditutup_pada
+               tl.tenggat, tl.status, tl.catatan_tutup, tl.ditutup_dengan, tl.ditutup_pada, tl.menjawab
         from tindak_lanjut tl join kegiatan k on k.id = tl.kegiatan_id
         """;
+
+    /** Follow-ups not closed and past their due date, from every source (ACT-50; Module 9 RTM input). */
+    public List<TindakLanjut> tindakLanjutLewat(LocalDate t) {
+        return db.sql(TINDAK_LANJUT + " where tl.status <> 'selesai' and tl.tenggat < :t2 and k.dibatalkan_pada is null order by tl.tenggat, tl.id")
+            .param("t", hariIni()).param("t2", t).query(TindakLanjut.class).list();
+    }
 
     public TindakLanjut tindakLanjut(UUID id) {
         return db.sql(TINDAK_LANJUT + " where tl.id = :id").param("t", hariIni()).param("id", id)
@@ -279,11 +285,11 @@ public class KueriKegiatan {
     /** Open follow-ups owned by the positions the person exercises today; all of them for the administrator. */
     public List<TindakLanjut> tindakLanjutTerbuka(UUID akun) {
         if (adminOrganisasi(akun)) {
-            return db.sql(TINDAK_LANJUT + " where tl.status = 'terbuka' order by tl.tenggat").param("t", hariIni())
+            return db.sql(TINDAK_LANJUT + " where tl.status <> 'selesai' order by tl.tenggat").param("t", hariIni())
                 .query(TindakLanjut.class).list();
         }
         return db.sql(TINDAK_LANJUT + """
-                 where tl.status = 'terbuka'
+                 where tl.status <> 'selesai'
                    and exists (select 1 from akun a join pelaksana_jabatan(tl.jabatan_id, :t) x on x.orang_id = a.orang_id
                                where a.id = :akun)
                  order by tl.tenggat""").param("t", hariIni()).param("akun", akun).query(TindakLanjut.class).list();
@@ -350,6 +356,12 @@ public class KueriKegiatan {
                     from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id join rencana r on r.id = v.rencana_id
                     where p.id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "temuan" -> db.sql("""
+                    select t.kode || ' ' || t.kategori, coalesce(tl.status, t.status_konfirmasi)
+                    from temuan_audit t left join tindak_lanjut tl on tl.id = t.tindak_lanjut_id where t.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "audit" -> db.sql("select kode || ' ' || tahun_akademik, status from audit_mutu where id = ?").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };
         return s.orElseThrow(() -> new IllegalArgumentException("rujukan tidak ada: " + rujukan));
@@ -375,7 +387,7 @@ public class KueriKegiatan {
             + " and status_bukti(b.id, :t) = 'draf') order by k.mulai").params(q).query(Ringkas.class).list();
         List<TindakLanjut> lewat = db.sql(TINDAK_LANJUT + """
                  where k.unit_id = :unit and k.selesai >= :dari and k.mulai <= :sampai
-                   and tl.status = 'terbuka' and tl.tenggat < :t order by tl.tenggat""")
+                   and tl.status <> 'selesai' and tl.tenggat < :t order by tl.tenggat""")
             .params(q).query(TindakLanjut.class).list();
         List<Ringkas> tanpaTl = db.sql(dasar + " " + """
                  and jk.butuh_tindak_lanjut and status_kegiatan(k.id, :t) = 'terlaksana'

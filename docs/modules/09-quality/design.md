@@ -25,8 +25,8 @@ New second-tier findings, added to `KueriStrategi.temuan` for `standar` versions
 
 | Table | Columns |
 |---|---|
-| `audit_mutu` | `id`, `kode` (`AMI-2026`), `tahun_akademik`, `tujuan`, `status` (`draf`, `diajukan`, `disetujui`, `selesai`), `disetujui_oleh`, `disetujui_pada`, `keputusan_tim_id` (the decree appointing the team, Module 4), `versi_standar_id` (the standards version audited against), audit columns |
-| `auditi` | `id`, `audit_id`, `unit_id`, `mulai`, `selesai`, `kegiatan_id` (the AMI activity of Module 5, created at approval), `standar` (codes in scope), `laporan_final_pada` |
+| `audit_mutu` | `id`, `kode` (`AMI-2026`), `tahun_akademik`, `tujuan`, `tinjauan` (the period whose records the evidence searches read), `rencana_standar_id` (the standards book; a code is valid when any non-cancelled version holds it), `status` (`draf`, `diajukan`, `disetujui`), `catatan_kembali`, `disetujui_oleh`, `disetujui_pada`, `keputusan_tim_id` (the decree appointing the team, Module 4), `arsip` (QC-81) |
+| `auditi` | `id`, `audit_id`, `unit_id`, `mulai`, `selesai`, `tempat`, `moda`, `kegiatan_id` (the AMI activity of Module 5, created at approval), `standar` (codes in scope), `laporan_final_pada` |
 | `auditor_auditi` | `auditi_id`, `orang_id`, `peran` (`ketua`, `anggota`) |
 
 **B3. One-step approval of the audit plan by the Ketua.** `penjaminan_mutu` submits; whoever exercises the Ketua position approves or returns with a note, as a unit's Renop (Module 8 A6). At approval the application checks QC-20 (a lead and at least one more auditor per auditee) and QC-21 (no auditor holds a position in, is a member of, or heads through the reporting line, the auditee on its dates) and refuses naming auditee and person; creates the AMI activity per auditee (type from configuration); and notifies the auditee's head, refusing dates fewer than 7 days ahead (QC-22).
@@ -100,7 +100,7 @@ Decisions are follow-ups of the RTM activity (ACT-40) with `tindak_lanjut.menjaw
 | `tatakelola.mutu.hari-rtl` | Working days for the RTL after the report (14, SOP/TAZ/009) |
 | `tatakelola.mutu.hari-pemberitahuan` | Days of notice before a visit (7) |
 
-A missing setting stops the application at start, naming it; a type code not in `jenis_kegiatan` does too.
+A missing setting stops the application at start, naming it. Activity types are data entered after start (Module 5), so a type code not in `jenis_kegiatan` is refused when an activity of it is registered (rule `jenis_kegiatan_mutu_tidak_ada`, naming the setting), not at start. `tatakelola.mutu.jadwal-periksa` sets the daily check: a finding with no RTL after `hari-rtl` working days is notified once to the auditee's head and quality assurance, and an RTM whose start date is reached has its inputs frozen.
 
 ## Pages
 

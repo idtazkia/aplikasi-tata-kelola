@@ -132,6 +132,7 @@ public class Label {
 
     static final Map<String, String> STATUS_TINDAK_LANJUT = Map.of(
         "terbuka", "Terbuka",
+        "menunggu_verifikasi", "Menunggu verifikasi",
         "selesai", "Selesai");
 
     /** A signer's status as Tawqi reports it. */
@@ -272,7 +273,10 @@ public class Label {
     /** Codes of the Strategy module (Module 8): plan and statement kinds, statuses, findings, methods. */
     static final Map<String, String> STRATEGI = Map.ofEntries(
         Map.entry("vmts", "VMTS"), Map.entry("rip", "Rencana Induk Pengembangan"), Map.entry("renstra", "Rencana Strategis"),
-        Map.entry("renop", "Rencana Operasional"),
+        Map.entry("renop", "Rencana Operasional"), Map.entry("standar", "Standar"),
+        Map.entry("butir_standar", "Pernyataan standar"), Map.entry("butir_tanpa_indikator", "Pernyataan tanpa indikator"),
+        Map.entry("standar_tanpa_butir_periksa", "Standar tanpa butir periksa"),
+        Map.entry("indikator_tanpa_capaian_tahun", "Indikator tanpa capaian tahun lalu"),
         Map.entry("draf", "Draf"), Map.entry("diajukan", "Diajukan"), Map.entry("berlaku", "Berlaku"),
         Map.entry("digantikan", "Digantikan"), Map.entry("batal", "Batal"),
         Map.entry("visi", "Visi"), Map.entry("misi", "Misi"), Map.entry("tujuan", "Tujuan"), Map.entry("nilai", "Tata nilai"),
@@ -299,6 +303,29 @@ public class Label {
         Map.entry("tahun", "Tahun"), Map.entry("tahun_akademik", "Tahun akademik"), Map.entry("semester", "Semester"),
         Map.entry("iku", "IKU"), Map.entry("ikt", "IKT"),
         Map.entry("pddikti", "PDDikti"), Map.entry("sister", "SISTER"), Map.entry("silincah", "SILINCAH"), Map.entry("hris", "HRIS"));
+
+    /** Codes of the Quality cycle module (Module 9). */
+    static final Map<String, String> MUTU = Map.ofEntries(
+        Map.entry("draf", "Draf"), Map.entry("diajukan", "Diajukan"), Map.entry("disetujui", "Disetujui"),
+        Map.entry("ketua", "Ketua auditor"), Map.entry("anggota", "Anggota"),
+        Map.entry("aplikasi", "Catatan aplikasi"), Map.entry("unggah", "Berkas unggahan"),
+        Map.entry("melampaui", "Melampaui"), Map.entry("mencapai", "Mencapai"), Map.entry("belum_mencapai", "Belum mencapai"),
+        Map.entry("menyimpang", "Menyimpang"),
+        Map.entry("kts_mayor", "KTS mayor"), Map.entry("kts_minor", "KTS minor"), Map.entry("observasi", "Observasi"),
+        Map.entry("praktik_baik", "Praktik baik"),
+        Map.entry("diusulkan", "Diusulkan"), Map.entry("diterima", "Diterima"), Map.entry("disanggah", "Disanggah"),
+        Map.entry("diputuskan", "Diputuskan"),
+        Map.entry("terima_rtl", "RTL diterima"), Map.entry("perpanjang", "Tenggat diperpanjang"), Map.entry("eskalasi", "Eskalasi"),
+        Map.entry("mahasiswa", "Mahasiswa"), Map.entry("dosen", "Dosen"), Map.entry("tendik", "Tenaga kependidikan"),
+        Map.entry("alumni", "Alumni"), Map.entry("pengguna", "Pengguna lulusan"), Map.entry("mitra", "Mitra"),
+        Map.entry("sn_dikti", "SN Dikti"), Map.entry("melampaui_sn", "Melampaui SN Dikti"),
+        Map.entry("penetapan", "Penetapan"), Map.entry("pelaksanaan", "Pelaksanaan"), Map.entry("evaluasi", "Evaluasi"),
+        Map.entry("pengendalian", "Pengendalian"), Map.entry("peningkatan", "Peningkatan"),
+        Map.entry("luring", "Luring"), Map.entry("daring", "Daring"), Map.entry("hibrida", "Hibrida"));
+
+    public String mutu(String kode) {
+        return dari(MUTU, kode, "mutu");
+    }
 
     public String strategi(String kode) {
         return dari(STRATEGI, kode, "strategi");

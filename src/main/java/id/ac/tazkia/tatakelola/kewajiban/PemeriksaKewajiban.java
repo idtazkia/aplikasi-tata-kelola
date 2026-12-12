@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.kewajiban;
 
 import id.ac.tazkia.tatakelola.bersama.AkunSistem;
 import id.ac.tazkia.tatakelola.bersama.FormatTanggal;
+import id.ac.tazkia.tatakelola.bersama.HariKerja;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
@@ -63,8 +64,11 @@ public class PemeriksaKewajiban {
     private final Jejak jejak;
     private final FormatTanggal tgl;
 
+    private final HariKerja hariKerja;
+
     PemeriksaKewajiban(JdbcClient db, Clock jam, LayananKegiatan kegiatan, Pemberitahuan pemberitahuan, AkunSistem akun,
-                       Jejak jejak, FormatTanggal tgl) {
+                       Jejak jejak, FormatTanggal tgl, HariKerja hariKerja) {
+        this.hariKerja = hariKerja;
         this.db = db;
         this.jam = jam;
         this.kegiatan = kegiatan;
@@ -273,26 +277,13 @@ public class PemeriksaKewajiban {
 
     /** N working days after a date (OBL-12); empty when a year's holidays are not entered (TK-16). */
     private Optional<LocalDate> tambahHariKerja(LocalDate dari, int n) {
-        LocalDate d = dari;
-        int dihitung = 0;
-        Map<Integer, Boolean> adaTahun = new HashMap<>();
-        while (dihitung < n) {
-            d = d.plusDays(1);
-            int y = d.getYear();
-            boolean ada = adaTahun.computeIfAbsent(y, x -> db.sql("select exists (select 1 from tahun_libur where tahun = ?)")
-                .param(x).query(Boolean.class).single());
-            if (!ada) {
-                masalah("libur:" + y, "Hari libur tahun %d belum ditetapkan; tenggat dalam hari kerja tidak dapat dihitung.".formatted(y),
-                    admin());
-                return Optional.empty();
-            }
-            boolean libur = d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY
-                || db.sql("select exists (select 1 from hari_libur where tanggal = ?)").param(d).query(Boolean.class).single();
-            if (!libur) {
-                dihitung++;
-            }
+        HariKerja.Hasil h = hariKerja.tambah(dari, n);
+        if (h.tahunTanpaLibur() != null) {
+            masalah("libur:" + h.tahunTanpaLibur(), "Hari libur tahun %d belum ditetapkan; tenggat dalam hari kerja tidak dapat dihitung."
+                .formatted(h.tahunTanpaLibur()), admin());
+            return Optional.empty();
         }
-        return Optional.of(d);
+        return Optional.of(h.tanggal());
     }
 
     // --- Occurrences and their planned activities (A3, OBL-23)

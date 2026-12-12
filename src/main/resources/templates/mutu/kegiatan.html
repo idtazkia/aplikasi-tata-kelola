@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="medan">
+    <label for="unitId">Unit</label>
+    <select id="unitId" name="unitId">
+        <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+    </select>
+    <label for="judul">Judul kegiatan</label>
+    <input id="judul" type="text" name="judul">
+    <label for="mulai">Mulai</label>
+    <input id="mulai" type="date" name="mulai">
+    <label for="selesai">Selesai</label>
+    <input id="selesai" type="date" name="selesai">
+    <label for="tempat">Tempat</label>
+    <input id="tempat" type="text" name="tempat">
+    <label for="moda">Moda</label>
+    <select id="moda" name="moda">
+        <option value="luring">Luring</option>
+        <option value="daring">Daring</option>
+        <option value="hibrida">Hibrida</option>
+    </select>
+    <label for="penanggungJawab">Penanggung jawab</label>
+    <select id="penanggungJawab" name="penanggungJawab">
+        <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
+    </select>
+    <label for="alasanTerlambat">Alasan terlambat didaftarkan (bila sudah dimulai)</label>
+    <input id="alasanTerlambat" type="text" name="alasanTerlambat">
+</th:block>
+</body>
+</html>

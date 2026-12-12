@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Survei kepuasan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Survei kepuasan</h1>
+    <p class="keterangan">Kuesioner dan jawaban responden tetap di alat yang mengumpulkannya; aplikasi ini mencatat kelompok,
+        periode, populasi, dan jumlah responden. Indeks per aspek dicatat sebagai capaian indikator.</p>
+    <p th:if="${daftar.isEmpty()}">Belum ada survei.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Survei kepuasan">
+        <thead><tr><th>Kegiatan</th><th>Kelompok</th><th>Periode</th><th>Populasi</th><th>Responden</th><th>Tingkat respons</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${daftar}">
+            <td><a th:href="@{/kegiatan/{id}(id=${s.kegiatanId()})}" th:text="${s.judul()}"></a></td>
+            <td th:text="${@label.mutu(s.kelompok())}"></td>
+            <td th:text="${s.periode()}"></td>
+            <td th:text="${s.populasi()}"></td>
+            <td th:text="${s.responden()}"></td>
+            <td><span th:text="|${s.tingkat()}%|"></span>
+                <strong th:if="${s.kurang()}" th:text="|di bawah minimum ${s.minimum()}%|"></strong></td>
+        </tr>
+        </tbody>
+    </table>
+    <details th:if="${pengelola}">
+        <summary>Catat survei</summary>
+        <form method="post" th:action="@{/mutu/survei}">
+            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
+            <label for="kelompok">Kelompok responden</label>
+            <select id="kelompok" name="kelompok">
+                <option th:each="k : ${ {'mahasiswa','dosen','tendik','alumni','pengguna','mitra'} }" th:value="${k}" th:text="${@label.mutu(k)}"></option>
+            </select>
+            <label for="periode">Periode</label>
+            <input id="periode" type="text" name="periode">
+            <label for="populasi">Populasi</label>
+            <input id="populasi" type="number" name="populasi">
+            <label for="responden">Responden</label>
+            <input id="responden" type="number" name="responden">
+            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
+        </form>
+    </details>
+</div>
+</body>
+</html>

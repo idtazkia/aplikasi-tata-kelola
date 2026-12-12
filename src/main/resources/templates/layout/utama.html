@@ -89,6 +89,16 @@
             <li><a th:href="@{/strategi/capaian}" th:attr="aria-current=${halaman == 'strategi-capaian'} ? 'page'">Laporan capaian</a></li>
             <li><a th:href="@{/strategi/temuan}" th:attr="aria-current=${halaman == 'strategi-temuan'} ? 'page'">Temuan</a></li>
         </ul>
+        <p class="kelompok">Mutu</p>
+        <ul>
+            <li><a th:href="@{/strategi(jenis='standar')}" th:attr="aria-current=${halaman == 'mutu-standar'} ? 'page'">Standar mutu</a></li>
+            <li><a th:href="@{/mutu/monev}" th:attr="aria-current=${halaman == 'mutu-monev'} ? 'page'">Monev</a></li>
+            <li><a th:href="@{/mutu/audit}" th:attr="aria-current=${halaman == 'mutu-audit'} ? 'page'">Audit mutu internal</a></li>
+            <li><a th:href="@{/mutu/temuan}" th:attr="aria-current=${halaman == 'mutu-temuan'} ? 'page'">Temuan audit</a></li>
+            <li><a th:href="@{/mutu/survei}" th:attr="aria-current=${halaman == 'mutu-survei'} ? 'page'">Survei kepuasan</a></li>
+            <li><a th:href="@{/mutu/rtm}" th:attr="aria-current=${halaman == 'mutu-rtm'} ? 'page'">Rapat tinjauan manajemen</a></li>
+            <li><a th:href="@{/mutu/siklus}" th:attr="aria-current=${halaman == 'mutu-siklus'} ? 'page'">Laporan siklus</a></li>
+        </ul>
         <p class="kelompok">Kewajiban</p>
         <ul>
             <li><a th:href="@{/kewajiban/saya}" th:attr="aria-current=${halaman == 'kewajiban-saya'} ? 'page'">Kewajiban saya</a></li>
