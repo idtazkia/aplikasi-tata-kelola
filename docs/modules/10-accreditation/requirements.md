@@ -1,20 +1,20 @@
 # Module 10: Accreditation — requirements
 
-Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review.md` (R1 to R4).
+Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review.md` (R1 to R4); corrected against the sources while designing (R5).
 
 ## Sources
 
 | Source | Used for |
 |---|---|
 | `rujukan/akreditasi/lam-infokom-iaps-2.1-checklist.json` (from the LAM's xlsx) | The evidence list of LAM INFOKOM IAPS 2.1, S1: 56 items in five criteria (K1 Budaya Mutu 25, K2 Relevansi Pendidikan 14, K3 Penelitian 7, K4 PkM 5, K5 Akuntabilitas 5); 30 items institution-wide, 26 per program. Each item: indicator code (1.a … 5.a), sub-criterion, indicator, evidence description. No scoring |
-| `akreditasi/laminfokom-iaps-2.1/{si,ti}/instrumen-terakreditasi-*.xlsx` (the LAM's form, filled) | The 15 scored indicators of IAPS 2.1 with their keys: K1 a–e and K5 a score 4 if met, 1 if not; ratios score by bands (lecturers to students ≤ 1:60 → 4; doctorate share > 50% → 4; JFA > 30% → 4; research, publication, PkM per DTPR ≥ 1.0 → 4, and so on). A program above 200 is *Terakreditasi*. Evidence is linked by 35 Google Drive and 3–4 shortened links per program |
+| `akreditasi/laminfokom-iaps-2.1/{si,ti}/instrumen-terakreditasi-*.xlsx` (the LAM's form, filled) | The 15 scored indicators of IAPS 2.1 with their keys: K1 a–e and K5 a score 4 if met, 1 if not; ratios score by bands (lecturers to students ≤ 1:60 → 4; doctorate share > 50% → 4; JFA > 30% → 4; research, publication, PkM per DTPR ≥ 1.0 → 4, and so on). A program above 200 is *Terakreditasi*, but the form states no weights, so the total cannot be derived from it. Evidence is linked by 35 Google Drive and 3–4 shortened links per program |
 | `rujukan/akreditasi/lam-infokom-s1-{matriks-penilaian,led-template,lkps-template}.pdf`, `lam-infokom-naskah-akademik.pdf`, `lam-infokom-prosedur-baku.pdf`, SE 02/2026 and 03/2026 | IAPS 2.0 for the next full accreditation: 80 butir weighted out of 400 in six criteria plus external conditions, profile, and supplement, each criterion in PPEPP elements, rubric 1–4; ranks Unggul ≥ 361, Baik Sekali ≥ 301, Baik ≥ 200; 31 LKPS tables over TS-2..TS; LED chapters per criterion in PPEPP order. Process: submission in SALAM, desk assessment (AK) by two assessors, field assessment (AL) of three days ending in a berita acara, validation, plenary decision; from 2026 one cycle a year (Feb registration, May submission, Jun AK, Jul AL, Aug decision). The official 2.0 matrix contradicts itself (80 or 82 butir; some weights differ between its sections) |
 | `perban-pt-13-2025-iaps-5.0.pdf`, `perban-pt-36-2025-iaps-5.1.pdf` | BAN-PT instruments, for the institution's accreditation and for programs no LAM covers |
 | `registri/pemetaan-bukti.json`, `tools/typesetting/scripts/stage-submissions.py`, `tools/scripts/akreditasi/build_checklist_report.py` | Today's evidence mapping: 78 documents mapped to (program, criterion, item, slot) targets, 158 slot references; documents for the institution are mapped once per program. Staging copies the PDFs into folders; an item is *SELESAI* when its folder holds any PDF |
-| `akreditasi/laminfokom-iaps-2.1/{si,ti}/CHECKLIST.md`, `CROSS-REFERENCE.md`, `DOCUMENT-TODO.md`, `OPERATIONAL-DATA-TODO.md`, `CATATAN-TINDAK-LANJUT.md` | Four status trackers kept by hand: 44 of 56 done; 0 done, 49 in progress; 82 of 82 unchecked; 32 not done. Notes from the field assessment of Aug 2026 with about ten open points |
+| `akreditasi/laminfokom-iaps-2.1/{si,ti}/CHECKLIST.md`, `CROSS-REFERENCE.md`, `DOCUMENT-TODO.md`, `OPERATIONAL-DATA-TODO.md`, `CATATAN-TINDAK-LANJUT.md` | Four status trackers kept by hand: 44 of 56 done; 0 done, 49 in progress; 82 of 82 unchecked; 32 not done. Working notes of 16 Aug 2026 with about ten open points |
 | `akreditasi/rekap-pddikti/` | Computed evidence: student–lecturer ratio, doctorate share, JFA, cohort status, from a PDDikti snapshot of 18 May 2026 and the lecturer list |
-| `kegiatan/2026-10-08-al-laminfokom-{si,ti}/` | The field assessment of 8 Oct 2026: assessors' assignment letter, rundown, signed berita acara with findings per criterion (TI: indicators and targets not adopted, SOTK without job descriptions), a draft follow-up table |
-| `akreditasi/sk/`, `tata-kelola/legalitas/historical-legal-status.md` | Decisions: institution BAN-PT 184/2026 *Terakreditasi* to 14 Apr 2027 (certificate only, the decree is missing); SI 296 and TI 286/LAM-INFOKOM/2026 *Baik* to 31 Dec 2027 |
+| `kegiatan/2026-10-08-al-laminfokom-{si,ti}/` | The field assessment of 8 Oct 2026: assessors' assignment letter, rundown, signed berita acara with findings per criterion (TI: indicators and targets not adopted, SOTK without job descriptions), a draft follow-up table. It belongs to batch 1 of 2027, whose decision has not arrived |
+| `akreditasi/sk/`, `tata-kelola/legalitas/historical-legal-status.md` | Decisions: institution BAN-PT 184/2026 *Terakreditasi* to 14 Apr 2027 (certificate only, the decree is missing); SI 296 (25 Jun 2026) and TI 286 (11 Jun 2026)/LAM-INFOKOM *Baik* to 31 Dec 2027 |
 | `registri/dokumen-publik.json`, `tools/situs-akreditasi/` | The accreditation site: 106 documents, 104 public, 2 restricted and not uploaded (diplomas, UU PDP); grouped by category, not by item; a document's address is built from its sequence number and name, so renaming changes it |
 | `akreditasi/ban-pt/led-2025/` | An empty folder tree for a BAN-PT LED by weighted section, and a plan of LED roles |
 | Modules 4 (decrees, external decrees), 5 (activities, evidence, references, follow-ups), 6 (accreditation decisions per program and institution, PRG-31 to PRG-34, reminders), 8 (indicators, attainment), 9 (standards, audits, RTM, cycle report; checklist item structure) | What this module reuses |
@@ -50,6 +50,7 @@ Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review
 | Item | A line of an instrument asking for evidence; institution-wide or per program |
 | Scored indicator | An item, or group of items, with a scoring key and a weight; its score adds to the total |
 | Accreditation round (*pengajuan*) | One accreditation of one unit under one instrument: submission, AK, AL, decision |
+| Batch (*gelombang*) | Rounds under one instrument prepared together, sharing the institution-wide evidence and the period it covers (SI and TI, batch 1 of 2027) |
 | Package | The evidence of one round as exported for assessors: per item, the cited records with permanent addresses |
 
 ## Requirements
@@ -58,7 +59,7 @@ Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review
 
 - **AKR-01** An instrument records its accreditor (Module 6 `lembaga_akreditasi`), name, version, level, the scheme it serves, the rank thresholds of its total, and its criteria in order. Instruments are data: a new version is loaded, not coded.
 - **AKR-02** An item records its number, criterion, indicator code, sub-criterion, indicator text, evidence description, scope (institution or program), and its evidence kind as audit checklist items do (QC-23): records of this application found by a named search, or a document held outside described for upload.
-- **AKR-03** A scored indicator records its weight, its scoring key (bands of a figure, met / not met, or a rubric read by a person), and the items it rests on. A figure comes from a Module 8 indicator (the ratio, the doctorate share, research per DTPR), so it has one definition and one value per period.
+- **AKR-03** A scored indicator records its weight where the instrument states one, its scoring key (bands of a figure, met / not met, or a rubric read by a person), and the items it rests on. A figure comes from a Module 8 indicator (the ratio, the doctorate share, research per DTPR), so it has one definition and one value per period.
 - **AKR-04** An instrument item may cite the standard statements and indicators that answer it (Module 8, Module 9): the item-to-statement mapping. An item no statement answers is listed.
 
 ### Evidence and readiness
@@ -66,7 +67,7 @@ Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review
 - **AKR-10** Evidence for an item in a round is a list of references to records (`keputusan:`, `kegiatan:`, `dokumen:`, `pernyataan:`, `indikator:`, `temuan:`, `prodi:`, Module 5 A7), not a copy of a file. A document held outside is uploaded once as evidence of an activity and cited from there.
 - **AKR-11** Institution-wide evidence is mapped once and appears in the package of every program round that uses the instrument.
 - **AKR-12** Readiness of an item in a round is one of: *no evidence*; *evidence not final* (a cited activity incomplete, a decree not yet signed, a controlled document superseded); *to review* (every cited record final); *accepted* by the quality unit, with who and when (R1); *returned* with a note; *structurally absent* with a reason (no cycle has run yet), shown apart from gaps. Any change to the cited evidence returns an accepted item to *to review*.
-- **AKR-13** A readiness report per round lists items by criterion with state, evidence, owner, and the estimated score of each scored indicator and of the total against the rank thresholds, labelled as an estimate (R2): band keys computed from figures, met / not met and rubric keys scored by the reviewer at acceptance. Nobody edits a status by hand.
+- **AKR-13** A readiness report per round lists items by criterion with state, evidence, owner, and the estimated score of each scored indicator and of the total against the rank thresholds, labelled as an estimate (R2): band keys computed from figures, met / not met and rubric keys scored by the reviewer. A total is shown only when every scored indicator has a weight and a score; otherwise the report names what is missing (R5). Nobody edits a status by hand.
 - **AKR-14** A figure used by a scored indicator shows its value, period, source, and the band it falls in; a figure with no value for the period is a gap, not a zero.
 - **AKR-15** The program's head cites evidence for program items of the program's round; the quality unit for institution items and for any item; only the quality unit accepts or returns (R4).
 
@@ -90,8 +91,8 @@ Status: **reviewed by the product owner, 12 Dec 2026.** The review is in `review
 ### Starting data
 
 - **AKR-50** LAM INFOKOM IAPS 2.1 (56 items, 15 scored indicators) is loaded from the checklist and the LAM's form; IAPS 2.0 (80 butir, weights out of 400) when the next full accreditation is prepared.
-- **AKR-51** The 78 mappings of `pemetaan-bukti.json` are loaded as evidence of the 2026 rounds of SI and TI, each source file resolved to the record that holds it (decree, activity evidence, controlled document); a file with no record is reported, not loaded.
-- **AKR-52** The 2026 rounds of SI and TI are recorded as archive: AL of 8 Oct 2026 with its berita acara and findings, decisions 296 and 286/2026.
+- **AKR-51** The 78 mappings of `pemetaan-bukti.json` are loaded as evidence of the rounds of SI and TI, each source file resolved to the record that holds it (decree, activity evidence, controlled document); a file with no record is reported, not loaded.
+- **AKR-52** Two batches of SI and TI are recorded as archive: the one decided in June 2026 (296 and 286), and batch 1 of 2027 with its field assessment of 8 Oct 2026, berita acara and findings, left open until the decision arrives (R5). Which batch the 78 mappings belong to is settled when they are loaded.
 
 ### Test data
 
