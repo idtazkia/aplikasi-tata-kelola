@@ -16,13 +16,15 @@ Menu **Susun keputusan** membuat draf dari penerbit, klasifikasi, tentang, tempa
 |---|---|
 | Menimbang, mengingat, memperhatikan, tembusan | Satu butir per baris. SK lain di aplikasi ini dapat ditambahkan sebagai dasar hukum; dasar hukum yang tidak berlaku lagi ditandai |
 | Diktum | Satu diktum per baris. Label KESATU, KEDUA, dan seterusnya mengikuti urutan baris |
-| Lampiran | Berkas PDF dengan judul |
+| Lampiran | Berkas PDF dengan judul. Word dan Excel disimpan dahulu sebagai PDF |
 | Perubahan data organisasi yang dibawa | Draf perubahan pada rute persetujuan. Tanggal berlakunya harus sama dengan tanggal berlaku SK |
 | Mengubah atau mencabut | SK yang sudah ditetapkan, seluruhnya atau satu diktum |
 | Dokumen terkendali yang diberlakukan | Dokumen baru atau revisi dokumen yang ada; kodenya diberikan saat SK ditetapkan |
 | Pembaca | Semua pegawai, jabatan, unit, atau orang. Penanda tangan, orang yang disebut dalam perubahan, dan administrator selalu dapat membaca |
 
-**Pratinjau PDF** menyusun naskah bertanda DRAF tanpa nomor.
+Lampiran digabungkan di belakang SK menjadi satu berkas PDF, sehingga tanda tangan mencakup keduanya. Di tepi atas setiap halaman lampiran tercetak nomor dan tanggal SK. Berkas yang dikunci kata sandi, rusak, memuat kolom isian, atau sudah bertanda tangan digital ditolak. Cetak berkas seperti itu ke PDF, lalu unggah hasilnya.
+
+**Pratinjau PDF** menyusun naskah bertanda DRAF tanpa nomor, lengkap dengan lampirannya.
 
 ![Draf keputusan](screenshots/keputusan/draf.png)
 
@@ -36,6 +38,7 @@ Menu **Susun keputusan** membuat draf dari penerbit, klasifikasi, tentang, tempa
 | Perubahan yang dibawa belum disetujui semua langkah sebelum langkah penanda tangan | Tunggu persetujuan pada rute |
 | Jabatan penerbit belum memiliki kode Tawqi, misalnya Ketua Senat | SK penerbit itu belum dapat ditetapkan melalui aplikasi sampai jabatannya disiapkan di Tawqi dan kodenya dicatat di sini |
 | Jabatan penerbit sedang dijalankan Plh | Plh tidak menandatangani SK; tunggu pemegang jabatan hadir, atau angkat Plt |
+| Ukuran naskah beserta lampirannya melebihi batas Tawqi, 20 MB | Perkecil berkas lampiran, misalnya pindai dengan resolusi lebih rendah |
 | Pemegang jabatan di Tawqi berbeda, kosong, atau belum aktivasi | Lihat **Pemeriksaan Tawqi** dan minta administrator Tawqi memperbaikinya |
 
 Sesudah dikirim, SK berstatus **Menunggu tanda tangan**. Bila Tawqi tidak dapat dihubungi, nomor tetap dicadangkan dan halaman SK menampilkan **Kirim ulang** dan **Tarik dan batalkan nomor**.

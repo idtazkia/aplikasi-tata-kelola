@@ -78,6 +78,7 @@
 
     <section th:unless="${d.lampiran().isEmpty()}" aria-labelledby="judul-lampiran">
         <h2 id="judul-lampiran">Lampiran</h2>
+        <p class="keterangan">Tergabung dalam PDF keputusan; tautan di bawah membuka berkas asalnya.</p>
         <ol>
             <li th:each="l : ${d.lampiran()}"><a th:href="@{/keputusan/{id}/lampiran/{l}(id=${k.id()},l=${l.id()})}"
                     th:text="${l.judul()}"></a></li>

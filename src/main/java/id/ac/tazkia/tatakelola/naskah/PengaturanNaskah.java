@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.util.unit.DataSize;
 import org.springframework.validation.annotation.Validated;
 
 /**
@@ -26,7 +27,7 @@ public final class PengaturanNaskah {
     /**
      * The Tawqi client. {@code jenisDokumen}: Tawqi's document type per kind of document
      * ({@code keputusan}, {@code undangan}, {@code surat_tugas}, {@code berita_acara},
-     * {@code notulen}), each granted to the API key. {@code jadwalPeriksa} is the poll's cron
+     * {@code notulen}), each granted to the API key. {@code ukuranMaks}: the largest file Tawqi accepts. {@code jadwalPeriksa} is the poll's cron
      * expression; "-" turns the poll off, as tests do, which call it themselves.
      * {@code kunciPemegang}: the key of the client allowed to send position holders, on the schedule
      * {@code jadwalPemegang} (tawqi-integration.md, "Credential").
@@ -35,7 +36,7 @@ public final class PengaturanNaskah {
     @ConfigurationProperties("tatakelola.tawqi")
     public record Tawqi(@NotBlank String url, @NotBlank String kunciApi, @NotBlank String rahasiaWebhook,
                         @NotBlank String urlCallback, @NotEmpty Map<String, String> jenisDokumen,
-                        @NotNull Duration periksaSetelah, @NotBlank String jadwalPeriksa,
+                        @NotNull Duration periksaSetelah, @NotNull DataSize ukuranMaks, @NotBlank String jadwalPeriksa,
                         @NotBlank String kunciPemegang, @NotBlank String jadwalPemegang) {
 
         /** Tawqi's document type for a kind; a kind without one is a configuration error. */

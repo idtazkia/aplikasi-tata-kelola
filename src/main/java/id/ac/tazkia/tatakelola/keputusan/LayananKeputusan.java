@@ -9,6 +9,8 @@ import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
 import id.ac.tazkia.tatakelola.naskah.LayananPengajuan;
 import id.ac.tazkia.tatakelola.naskah.PemilikPengajuan;
+import id.ac.tazkia.tatakelola.naskah.PengaturanNaskah;
+import id.ac.tazkia.tatakelola.naskah.PenggabungLampiran;
 import id.ac.tazkia.tatakelola.naskah.PenyusunNaskah;
 import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
@@ -35,6 +37,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.unit.DataSize;
 
 /**
  * Decrees: drafting, setting and signing through Tawqi, outcomes, external decrees (DEC-01 to
@@ -89,13 +92,16 @@ public class LayananKeputusan implements PemilikPengajuan {
     private final KlienTawqi tawqi;
     private final LayananPengajuan pengajuan;
     private final PenyusunNaskah penyusun;
+    private final PenggabungLampiran penggabung;
+    private final DataSize ukuranMaks;
     private final FormatTanggal tgl;
     private final java.util.List<AkibatKeputusan> akibat;
 
     LayananKeputusan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, PenyimpananBerkas berkas,
                      LayananRegister register, LayananAgenda agenda, LayananPerubahan perubahan,
                      LayananPersetujuan persetujuan, KlienTawqi tawqi, LayananPengajuan pengajuan,
-                     PenyusunNaskah penyusun, FormatTanggal tgl, java.util.List<AkibatKeputusan> akibat) {
+                     PenyusunNaskah penyusun, PenggabungLampiran penggabung, PengaturanNaskah.Tawqi pengaturan,
+                     FormatTanggal tgl, java.util.List<AkibatKeputusan> akibat) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -108,6 +114,8 @@ public class LayananKeputusan implements PemilikPengajuan {
         this.tawqi = tawqi;
         this.pengajuan = pengajuan;
         this.penyusun = penyusun;
+        this.penggabung = penggabung;
+        this.ukuranMaks = pengaturan.ukuranMaks();
         this.tgl = tgl;
         this.akibat = akibat;
     }
@@ -204,6 +212,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     public void tambahLampiran(UUID id, String judul, String nama, byte[] isi) {
         wajib(judul, "judul_wajib", "Isi judul lampiran.");
         wajibPdf(nama, isi);
+        PenggabungLampiran.periksa(nama, isi);
         jalankan(() -> {
             wajibDraf(id);
             int urutan = db.sql("select coalesce(max(urutan), 0) + 1 from lampiran_keputusan where keputusan_id = ?")
@@ -341,14 +350,14 @@ public class LayananKeputusan implements PemilikPengajuan {
             .params(Uuid7.baru(), id, p.jenis(), jabatan, unit, orang, alasan).update();
     }
 
-    /** The PDF as it would be rendered today, marked as a draft, with no number. */
+    /** The PDF as it would be rendered today, attachments included, marked as a draft, with no number. */
     public byte[] pratinjau(UUID id) {
         Baris k = baris(id);
         LocalDate t = hariIni();
         Optional<Pelaksana> p = pelaksana(k.penerbit(), t).stream().findFirst();
-        return penyusun.susun("keputusan", data(k, t, "…", "…",
+        return susun(data(k, t, "…", "…",
             p.map(Pelaksana::sebutan).orElse(namaJabatanPenerbit(k.penerbit(), t)),
-            p.map(Pelaksana::namaLengkap).orElse("…")), true).pdf();
+            p.map(Pelaksana::namaLengkap).orElse("…")), k.id(), true).pdf();
     }
 
     // --- Setting and signing (DEC-10 to DEC-16)
@@ -439,8 +448,22 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     /** The decree as it goes to its signer: number, date set, signer's name. */
     private PenyusunNaskah.Hasil susun(Baris k, String nomor, LocalDate ditetapkan, LayananPengajuan.Penandatangan ttd) {
-        return penyusun.susun("keputusan",
-            data(k, ditetapkan, nomor, tgl.hari(ditetapkan), ttd.sebutan(), ttd.namaLengkap()), false);
+        PenyusunNaskah.Hasil h = susun(data(k, ditetapkan, nomor, tgl.hari(ditetapkan), ttd.sebutan(), ttd.namaLengkap()),
+            k.id(), false);
+        if (h.pdf().length > ukuranMaks.toBytes()) {
+            throw new PerubahanDitolak("naskah_terlalu_besar", ("Naskah beserta lampirannya berukuran %.1f MB; Tawqi menerima "
+                + "paling besar %d MB. Perkecil berkas lampirannya.").formatted(h.pdf().length / 1048576.0, ukuranMaks.toMegabytes()));
+        }
+        return h;
+    }
+
+    /** The decree and its attachments as one file, so one signature covers both (DEC-18). */
+    private PenyusunNaskah.Hasil susun(Map<String, Object> data, UUID id, boolean draf) {
+        PenyusunNaskah.Hasil h = penyusun.susun("keputusan", data, draf);
+        List<byte[]> lampiran = db.sql("select berkas_sha256 from lampiran_keputusan where keputusan_id = ? order by urutan")
+            .param(id).query(String.class).list().stream().map(berkas::baca).toList();
+        return new PenyusunNaskah.Hasil(penggabung.gabung(h.pdf(), lampiran, (String) data.get("jabatan"),
+            (String) data.get("nomor"), (String) data.get("tanggal")), h.kotak());
     }
 
     @Override

@@ -30,7 +30,7 @@ public class PenyusunNaskah {
 
     /** The templates in resources/naskah: a decree and the internal documents of activities. */
     public static final List<String> TEMPLAT = List.of("keputusan", "undangan", "surat_tugas", "berita_acara", "notulen",
-        "kalender_akademik", "permintaan", "lampiran");
+        "kalender_akademik", "permintaan", "lampiran", "identitas_lampiran");
     /** Imported by templates, not rendered itself. */
     private static final String PUSTAKA = "blok";
     private static final long BATAS_DETIK = 60;
@@ -75,7 +75,7 @@ public class PenyusunNaskah {
         return h;
     }
 
-    /** A document nobody signs by itself: the attachment of a decree. */
+    /** A document nobody signs by itself: an attachment of a decree, or the strips on its pages. */
     public byte[] susunTanpaTanda(String jenis, Map<String, Object> data) {
         return kompilasi(jenis, data, false).pdf();
     }

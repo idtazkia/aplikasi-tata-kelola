@@ -42,7 +42,7 @@ An application acts through its own row in `akun` (`sistem` = `app:<kode>`), so 
 | `tengah` | `teks`, `tebal` |
 | `tabel` | `kolom` (`judul`, `lebar`, `rata`), `baris` |
 
-Texts reach Typst as JSON strings, so nothing a sender writes is interpreted as markup. Attachments of a letter are printed on new pages after the signature, inside the signed file. Attachments of a decree are rendered to their own PDF and added to the draft, as the administrator's uploads are.
+Texts reach Typst as JSON strings, so nothing a sender writes is interpreted as markup. Attachments of a letter are printed on new pages after the signature, inside the signed file. Attachments of a decree are rendered to their own PDF and added to the draft, as the administrator's uploads are; on submission they are joined to the decree (DEC-18).
 
 ### Status
 

@@ -94,11 +94,10 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <!-- Reads the text of rendered decrees in tests (Module 4). -->
+            <!-- Joins attachments to a decree (Module 4 design section 3); tests read rendered text with it. -->
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>3.0.5</version>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.microsoft.playwright</groupId>

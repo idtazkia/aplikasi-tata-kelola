@@ -61,6 +61,7 @@
         <form method="post" th:action="@{/keputusan/{id}/lampiran(id=${k.id()})}" enctype="multipart/form-data">
             <label for="judulLampiran">Judul lampiran</label>
             <input id="judulLampiran" type="text" name="judul">
+            <p class="keterangan">Lampiran digabungkan di belakang keputusan dan ikut ditandatangani.</p>
             <label for="berkasLampiran">Berkas PDF</label>
             <input id="berkasLampiran" type="file" name="berkas" accept="application/pdf">
             <div class="aksi"><button type="submit" class="tombol sekunder">Tambah lampiran</button></div>

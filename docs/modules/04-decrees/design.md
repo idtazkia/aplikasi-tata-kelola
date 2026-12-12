@@ -83,6 +83,7 @@ The signature completes the route's last step when that step belongs to the issu
 | `tatakelola.tawqi.url-callback` | This application's public webhook URL, HTTPS |
 | `tatakelola.tawqi.jenis-dokumen` | Tawqi document type for decrees, as granted to the API key |
 | `tatakelola.tawqi.periksa-setelah` | Waiting time before a submission is polled |
+| `tatakelola.tawqi.ukuran-maks` | Largest file Tawqi accepts (`spring.servlet.multipart.max-file-size` there, 20 MB) |
 | `tatakelola.tawqi.jadwal-periksa` | Cron expression of the poll; `-` turns it off (tests call it directly) |
 
 All required, no defaults; the application does not start without them. The API key and secret live in the installation repository's secrets (ADR-0002).
@@ -92,6 +93,8 @@ All required, no defaults; the application does not start without them. The API 
 The template is `naskah/keputusan.typ` in this repository's resources, with a generic letterhead `naskah/kop/` (invented institution, placeholder logo). At startup both are copied to a working directory; `tatakelola.naskah.kop` names the letterhead directory to use, required, no default. Development and tests point it at the generic one; the installation repository supplies the institution's own `kop/` (`kop.typ` and its images) with the same entry function `kop(isi)`. A missing directory or a missing `kop.typ` stops the startup.
 
 Rendering writes the decree as JSON (`data.json`) next to the template and runs `typst compile --root <dir> --input data=data.json keputusan.typ out.pdf`, then `typst eval` for the signature box. The template places the box with `metadata` labelled `<ttd>` carrying `here().page()` and `here().position()`; the application converts the top-left position to Tawqi's bottom-left `signaturePlacement`. The box therefore follows the text wherever the signature block lands, rather than sitting at fixed coordinates the text could overrun.
+
+**Attachments (DEC-18).** `PenggabungLampiran` appends them with PDFBox after Typst has rendered the decree, so the signature box keeps its page number. Typst could place an attachment as an image, but then comments and the original page sizes are lost. Each attachment page is made 20 points taller at the edge shown on top, and a strip rendered by `identitas_lampiran.typ` goes there: attachment number, decree number and date, page of pages. Nothing on the page is covered or scaled. Links inside an attachment are dropped, since they lead to pages of its own file. The preview is joined the same way.
 
 `tatakelola.naskah.typst` names the Typst executable, required. CI installs Typst; the installation repository installs it on the server.
 
