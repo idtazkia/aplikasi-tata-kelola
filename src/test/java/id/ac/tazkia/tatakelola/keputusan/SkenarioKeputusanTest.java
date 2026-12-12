@@ -40,6 +40,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
@@ -517,6 +518,72 @@ class SkenarioKeputusanTest {
     }
 
     // --- Decisions as data
+
+    @Test
+    void tk19LampiranSatuNaskah() throws IOException {
+        UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
+        PDRectangle mendatar = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
+        layanan.tambahLampiran(id, "Jadwal", "jadwal.pdf", PdfUji.halaman(mendatar, 0, "jadwal satu", "jadwal dua"));
+        for (int putar : new int[] {90, 180, 270}) {
+            layanan.tambahLampiran(id, "Denah " + putar, "denah.pdf", PdfUji.halaman(PDRectangle.A4, putar, "denah " + putar));
+        }
+        ditolak("lampiran_terkunci", () -> layanan.tambahLampiran(id, "x", "kunci.pdf", PdfUji.terkunci()));
+        ditolak("lampiran_formulir", () -> layanan.tambahLampiran(id, "x", "formulir.pdf", PdfUji.formulir()));
+        ditolak("lampiran_tidak_terbaca", () -> layanan.tambahLampiran(id, "x", "rusak.pdf",
+            "%PDF-1.4\n% rusak\n".getBytes(StandardCharsets.US_ASCII)));
+        ditolak("berkas_bukan_pdf", () -> layanan.tambahLampiran(id, "x", "daftar.docx", new byte[] {'P', 'K', 3, 4}));
+        assertThat(teksPdf(layanan.pratinjau(id))).contains("jadwal dua", "Lampiran 1 Keputusan");
+
+        layanan.ajukan(id);
+        TawqiUji.Dokumen d = TawqiUji.satuDokumen();
+        periksaGabungan(d, "Rina Contoh, M.Kom.");
+        impor("Ketua berhenti; Plt Ketua", "2027-01-11",
+            new ItemPerubahan.Akhiri(h.id("ketua"), h.id("rina")),
+            new ItemPerubahan.Angkat(h.id("ketua"), h.id("budi"), "plt", null));
+        TawqiUji.posisi("ketua", "Ketua", "Dr. Budi Contoh, M.Kom.", "budi@contoh.invalid", true);
+        kirim(TawqiUji.tolak(d, "HOLDER_ENDED", "Pemegang jabatan berakhir"));
+        periksaGabungan(dokumenTawqi(id), "Dr. Budi Contoh, M.Kom.");
+    }
+
+    /** The decree first with its signature box, then five attachment pages, each naming the decree upright on top. */
+    void periksaGabungan(TawqiUji.Dokumen d, String penanda) throws IOException {
+        try (PDDocument pdf = Loader.loadPDF(d.pdf)) {
+            int awal = pdf.getNumberOfPages() - 5;
+            assertThat(d.kotak().get("page").asInt()).isBetween(1, awal);
+            List<String> isi = List.of("jadwal satu", "jadwal dua", "denah 90", "denah 180", "denah 270");
+            List<String> pita = List.of("Lampiran 1", "Lampiran 1", "Lampiran 2", "Lampiran 3", "Lampiran 4");
+            PDFTextStripper teks = new PDFTextStripper();
+            teks.setEndPage(awal);
+            assertThat(teks.getText(pdf)).contains(penanda, "Denah 270").doesNotContain("jadwal satu");
+            for (int i = 0; i < 5; i++) {
+                teks.setStartPage(awal + i + 1);
+                teks.setEndPage(awal + i + 1);
+                // The test's own text lies sideways on a rotated page; its letters come out on several lines.
+                assertThat(teks.getText(pdf).replaceAll("\\s", "")).contains(isi.get(i).replace(" ", ""));
+                assertThat(teks.getText(pdf)).contains(pita.get(i) + " Keputusan Ketua Institut Contoh Nomor "
+                    + "001/SK-KET/KP/STMIK-TZK/2027 tanggal 11 Januari 2027, halaman " + (i == 1 ? 2 : 1) + " dari " + (i < 2 ? 2 : 1));
+            }
+            // The landscape page keeps its width and grows by the strip only.
+            assertThat(pdf.getPage(awal).getMediaBox().getWidth()).isEqualTo(PDRectangle.A4.getHeight());
+            assertThat(pdf.getPage(awal).getMediaBox().getHeight()).isEqualTo(PDRectangle.A4.getWidth() + 20);
+        }
+    }
+
+    /** Above Tawqi's limit the decree is refused and takes no number (DEC-18). */
+    @Test
+    void tk19TerlaluBesar() {
+        UUID id = draf("Penunjukan Koordinator Laboratorium Komputer");
+        byte[] acak = new byte[11 * 1024 * 1024];
+        new java.util.Random(1).nextBytes(acak);
+        layanan.tambahLampiran(id, "Besar 1", "besar.pdf", PdfUji.denganData(acak));
+        acak[0]++;
+        layanan.tambahLampiran(id, "Besar 2", "besar.pdf", PdfUji.denganData(acak));
+        ditolak("naskah_terlalu_besar", () -> layanan.ajukan(id));
+        assertThat(layanan.baris(id).nomorId()).isNull();
+        assertThat(db.sql("select count(*) from nomor where perihal like 'Penunjukan Koordinator%'").query(Integer.class)
+            .single()).isZero();
+        assertThat(TawqiUji.dokumen()).isEmpty();
+    }
 
     @Test
     void tk20PerubahanBerlakuSetelahDitandatangani() {

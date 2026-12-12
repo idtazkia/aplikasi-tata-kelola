@@ -41,6 +41,7 @@ tatakelola:
       surat: SURAT_TATA_KELOLA
       memo: MEMO_TATA_KELOLA
     periksa-setelah: 30m
+    ukuran-maks: 20MB
     jadwal-periksa: "-"
     jadwal-pemegang: "-"
   # Tests call the daily check themselves.

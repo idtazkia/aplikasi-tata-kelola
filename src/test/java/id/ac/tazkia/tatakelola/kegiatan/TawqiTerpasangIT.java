@@ -9,6 +9,7 @@ import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
+import id.ac.tazkia.tatakelola.keputusan.PdfUji;
 import id.ac.tazkia.tatakelola.organisasi.ImporSejarah;
 import id.ac.tazkia.tatakelola.organisasi.LayananPersetujuan;
 import id.ac.tazkia.tatakelola.organisasi.LayananPerubahan;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -362,6 +364,9 @@ class TawqiTerpasangIT {
         keputusan.simpanBagian(id, "mengingat", List.of(new LayananKeputusan.Bagian("Statuta STMIK Contoh", null)));
         keputusan.simpanDiktum(id, List.of("Menetapkan Tim Auditor Mutu Internal."));
         keputusan.tambahPembaca(id, new LayananKeputusan.Pembaca("semua_pegawai", null));
+        // Joined after the decree (DEC-18); Tawqi signs the whole file.
+        keputusan.tambahLampiran(id, "Susunan tim", "tim.pdf", PdfUji.halaman(
+            PDRectangle.A4, 90, "susunan tim"));
         assertThat(keputusan.ajukan(id).terkirim()).isTrue();
         portal.tandatangani(dokumenTawqi("keputusan", id), "rina@contoh.invalid");
         tunggu("keputusan ditetapkan", () -> db.sql("select status from keputusan where id = ?").param(id)

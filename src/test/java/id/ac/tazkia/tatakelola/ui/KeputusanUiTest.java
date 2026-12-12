@@ -366,7 +366,8 @@ class KeputusanUiTest extends SejarahUiTestBase {
 
         susunDraf("Pencabutan keputusan");
         page.getByLabel("Judul lampiran").fill("Daftar koordinator");
-        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("lampiran.pdf", "application/pdf", PDF));
+        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("lampiran.pdf", "application/pdf",
+            id.ac.tazkia.tatakelola.keputusan.PdfUji.halaman(org.apache.pdfbox.pdmodel.common.PDRectangle.A4, 0, "daftar")));
         klik("Tambah lampiran");
         assertThat(status()).hasText("Lampiran ditambahkan.");
         assertThat(bagian("Lampiran")).containsText("Daftar koordinator");

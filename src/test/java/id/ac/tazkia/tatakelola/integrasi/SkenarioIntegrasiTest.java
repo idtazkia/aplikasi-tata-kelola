@@ -612,6 +612,8 @@ class SkenarioIntegrasiTest {
         UUID sk = permintaan.baris(id).keputusanId();
         keputusan.tambahPembaca(sk, new LayananKeputusan.Pembaca("semua_pegawai", null));
         assertThat(keputusan.ajukan(sk).terkirim()).isTrue();
+        assertThat(teksPdf(TawqiUji.satuDokumen().pdf)).contains("Statuta STMIK Contoh", "Awal kuliah", "13 September 2027",
+            "Lampiran Keputusan Ketua Institut Contoh Nomor 001/SK-KET/AK/STMIK-TZK/2027");
         assertThat(akhiri(id, "tarik", "Salah").teks("aturan")).isEqualTo("naskah_menunggu_tidak_ditarik");
         webhook(TawqiUji.tandatangani(TawqiUji.satuDokumen()));
         Jawab j = baca("/naskah/" + id);
