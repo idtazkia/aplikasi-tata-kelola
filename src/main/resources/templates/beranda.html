@@ -5,9 +5,90 @@
     <title>Beranda</title>
 </head>
 <body>
-<div layout:fragment="isi">
-    <h1>Beranda</h1>
-    <p>Aplikasi tata kelola institusi: struktur organisasi, jabatan, register naskah, SK, kegiatan dan bukti.</p>
+<div layout:fragment="isi" class="beranda">
+    <section class="tugas" aria-labelledby="judul-tugas">
+        <h1 id="judul-tugas">Tugas Anda<span class="lencana" th:unless="${tugas.isEmpty()}" th:text="${tugas.size()}"></span></h1>
+        <p class="keterangan" th:if="${tugas.isEmpty()}" th:text="|Tidak ada tugas sampai ${hariTugas} hari ke depan.|"></p>
+        <ol th:unless="${tugas.isEmpty()}" aria-label="Tugas">
+            <li th:each="x : ${tugas}" th:classappend="${x.desakan().name()}">
+                <a th:href="@{${x.tautan()}}" th:text="${x.judul()}"></a>
+                <span class="sisa"><strong th:text="${x.sisa()}"></strong><th:block th:if="${x.tenggat()}" th:text="|, ${@tgl.hari(x.tenggat())}|"></th:block></span>
+                <span class="rujukan" th:if="${x.keterangan()}" th:text="${x.keterangan()}"></span>
+            </li>
+        </ol>
+    </section>
+
+    <section class="kalender" aria-labelledby="judul-kalender">
+        <div class="kepala">
+            <h1 id="judul-kalender" th:text="${tahun != null ? 'Kalender ' + tahun : 'Kalender ' + @tgl.bulan(bulan)}"></h1>
+            <nav aria-label="Pilih waktu" th:if="${tahun == null}">
+                <a class="tombol sekunder" th:href="@{/(bulan=${bulan.minusMonths(1)},unit=${unit},jenis=${jenis})}" aria-label="Bulan sebelumnya">‹</a>
+                <a class="tombol sekunder" th:href="@{/(bulan=${bulanIni},unit=${unit},jenis=${jenis})}">Bulan ini</a>
+                <a class="tombol sekunder" th:href="@{/(bulan=${bulan.plusMonths(1)},unit=${unit},jenis=${jenis})}" aria-label="Bulan berikutnya">›</a>
+                <a class="tombol sekunder" th:href="@{/(tahun=${bulan.year},unit=${unit},jenis=${jenis})}">Satu tahun</a>
+            </nav>
+            <nav aria-label="Pilih waktu" th:if="${tahun != null}">
+                <a class="tombol sekunder" th:href="@{/(tahun=${tahun - 1},unit=${unit},jenis=${jenis})}" aria-label="Tahun sebelumnya">‹</a>
+                <a class="tombol sekunder" th:href="@{/(tahun=${tahun + 1},unit=${unit},jenis=${jenis})}" aria-label="Tahun berikutnya">›</a>
+                <a class="tombol sekunder" th:href="@{/(bulan=${bulanIni},unit=${unit},jenis=${jenis})}">Per bulan</a>
+            </nav>
+            <form method="get" th:action="@{/}" class="sebaris" aria-label="Saring kalender">
+                <input type="hidden" name="bulan" th:if="${tahun == null}" th:value="${bulan}">
+                <input type="hidden" name="tahun" th:if="${tahun != null}" th:value="${tahun}">
+                <select name="unit" aria-label="Unit">
+                    <option value="">Semua unit</option>
+                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unit}"></option>
+                </select>
+                <select name="jenis" aria-label="Jenis">
+                    <option value="">Semua jenis</option>
+                    <option th:each="j : ${daftarJenis}" th:value="${j.name()}" th:text="${j.nama()}" th:selected="${j == jenis}"></option>
+                </select>
+                <button type="submit" class="tombol sekunder">Tampilkan</button>
+            </form>
+        </div>
+
+        <table class="bulan" th:if="${tahun == null}" aria-labelledby="judul-kalender">
+            <thead><tr><th>Senin</th><th>Selasa</th><th>Rabu</th><th>Kamis</th><th>Jumat</th><th>Sabtu</th><th>Minggu</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${minggu}">
+                <td th:each="h : ${m}" th:classappend="|${h.dalamBulan() ? '' : 'luar'} ${h.hariIni() ? 'hari-ini' : ''} ${h.libur() ? 'merah' : ''} ${h.baris().isEmpty() ? 'kosong' : ''}|"
+                    th:attr="aria-current=${h.hariIni()} ? 'date'">
+                    <time th:datetime="${h.tanggal()}"><span class="angka" th:text="${h.tanggal().dayOfMonth}"></span><span
+                            class="lengkap" th:text="${@tgl.hari(h.tanggal())}"></span></time>
+                    <th:block th:each="b : ${h.baris()}"><th:block th:replace="~{:: baris(${b})}"></th:block></th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="tahun" th:if="${tahun != null}">
+            <section th:each="m : ${perBulan}" th:attr="aria-labelledby=|bulan-${m.bulan()}|">
+                <h2 th:id="|bulan-${m.bulan()}|"><a th:href="@{/(bulan=${m.bulan()},unit=${unit},jenis=${jenis})}" th:text="${@tgl.bulan(m.bulan())}"></a></h2>
+                <p class="keterangan" th:if="${m.baris().isEmpty()}">Tidak ada.</p>
+                <ul>
+                    <li th:each="b : ${m.baris()}">
+                        <span class="tanggal" th:text="${b.mulai() == b.selesai() ? @tgl.hariBulan(b.mulai()) : @tgl.hariBulan(b.mulai()) + '–' + @tgl.hariBulan(b.selesai())}"></span>
+                        <th:block th:replace="~{:: baris(${b})}"></th:block>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <ul class="legenda" aria-label="Keterangan warna">
+            <li th:each="j : ${daftarJenis}" th:unless="${j.name() == 'kewajiban'}"><span class="acara" th:classappend="${j.name()}" th:text="${j.nama()}"></span></li>
+            <li><span class="acara kewajiban direncanakan">Kewajiban direncanakan</span></li>
+            <li><span class="acara kewajiban">Kewajiban berjalan</span></li>
+            <li><span class="acara kewajiban terpenuhi">Kewajiban terpenuhi</span></li>
+            <li><span class="acara kewajiban terlewat">Kewajiban terlewat</span></li>
+        </ul>
+    </section>
 </div>
+
+<th:block th:fragment="baris(b)">
+    <a class="acara" th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:classappend="|${b.jenis().name()} ${b.status() ?: ''}|"
+       ><span th:text="${b.judul()}"></span><span class="unit-acara" th:if="${b.unit()}" th:text="${b.unit()}"></span><span class="tersembunyi"
+          th:if="${b.status()}" th:text="|, ${b.status() == 'direncanakan' ? 'Direncanakan' : @label.statusJatuhTempo(b.status())}|"></span></a>
+    <span class="acara" th:unless="${b.tautan()}" th:classappend="${b.jenis().name()}" th:text="${b.judul()}"></span>
+</th:block>
 </body>
 </html>

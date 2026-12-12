@@ -68,6 +68,7 @@ Status: **reviewed by the product owner, 11 Dec 2026.** The review is in `review
 - **OBL-21** An occurrence is fulfilled by an activity of the obligation's type, held by the occurrence's unit, linked to the occurrence. Its state follows the activity: *menunggu* (no activity yet), *berjalan* (activity registered), *terpenuhi* (activity complete, Module 5 ACT-30), *terlambat* (completed after the due date), *terlewat* (due date passed with no complete activity).
 - **OBL-22** An occurrence that no longer applies (the unit was dissolved, a semester was cancelled) is closed with a reason, not deleted.
 - **OBL-23** The activity for an occurrence is registered in advance, planned, in the unit with the owner as person in charge, a number of days before it is due, set per obligation and required (R2). The recorder then edits it as for any activity.
+- **OBL-24** Due dates after today that have no occurrence yet are worked out from the schedules and shown as planned, so a whole year can be read in advance; nothing is stored for them. A date that counts from a completion counts from the planned date until the real one is known. (Added 12 Dec 2026 for the calendar of Module 12.)
 
 ### Reminders and escalation
 

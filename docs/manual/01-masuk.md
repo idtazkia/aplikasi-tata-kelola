@@ -25,6 +25,8 @@ Jika salah satu syarat tidak terpenuhi, halaman masuk menampilkan alasannya.
 | Akses akun ini diblokir. | Hubungi administrator sistem |
 | Surel akun Google ini belum terverifikasi. | Verifikasi surel di akun Google |
 
+Setelah masuk, aplikasi membuka [Beranda](15-beranda.md): daftar tugas pengguna dan kalender institusi.
+
 ## Sesi
 
 Sesi berakhir setelah 30 menit tanpa aktivitas, dan paling lama 12 jam sejak masuk. Setelah sesi berakhir, halaman masuk menampilkan pesan "Sesi telah berakhir". Masuk kembali untuk melanjutkan.

@@ -136,6 +136,9 @@ class ModelPengguna {
     @ModelAttribute("halaman")
     String halaman(HttpServletRequest req) {
         String jalur = req.getRequestURI().substring(req.getContextPath().length());
+        if (jalur.equals("/")) {
+            return "beranda";
+        }
         return MENU.stream().filter(m -> jalur.equals(m.getKey()) || jalur.startsWith(m.getKey() + "/"))
             .map(Map.Entry::getValue).findFirst().orElse(null);
     }

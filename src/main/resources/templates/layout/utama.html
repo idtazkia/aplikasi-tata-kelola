@@ -28,6 +28,9 @@
          the longest matching prefix (ModelPengguna puts the path into the model). -->
     <nav th:if="${pengguna}" aria-label="Menu utama"
          th:with="admOrg=${pengguna.boleh('admin_organisasi')}, admSis=${pengguna.boleh('admin_sistem')}">
+        <ul>
+            <li><a th:href="@{/}" th:attr="aria-current=${halaman == 'beranda'} ? 'page'">Beranda</a></li>
+        </ul>
         <p class="kelompok">Organisasi</p>
         <ul>
             <li><a th:href="@{/organisasi}" th:attr="aria-current=${halaman == 'struktur'} ? 'page'">Struktur</a></li>

@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.bersama;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -41,5 +42,18 @@ public class FormatTanggal {
 
     public String hari(LocalDate tanggal) {
         return tanggal == null ? "" : TanggalBerpresisi.format(tanggal, "hari");
+    }
+
+    private static final DateTimeFormatter BULAN = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("id"));
+    private static final DateTimeFormatter HARI_BULAN = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("id"));
+
+    /** A month: Januari 2027. */
+    public String bulan(YearMonth bulan) {
+        return BULAN.format(bulan);
+    }
+
+    /** A day within a year already named on the page: 5 Jan. */
+    public String hariBulan(LocalDate tanggal) {
+        return HARI_BULAN.format(tanggal);
     }
 }

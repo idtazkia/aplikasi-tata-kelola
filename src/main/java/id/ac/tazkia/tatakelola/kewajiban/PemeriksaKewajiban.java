@@ -86,16 +86,8 @@ public class PemeriksaKewajiban {
     public void periksa() {
         Pelaku.sebagai(akun.penjadwal(), () -> {
             LocalDate t = LocalDate.now(jam);
-            List<Versi> semua = db.sql("""
-                    select id, kode, judul, sumber, jenis_kegiatan, unit_id, jenis_unit_id, hari_sebelum, hari_ingat, tempat, moda,
-                           jadwal, periode, bulan_ke, hari_ke, acuan, geser_hari, bulan_interval, tanggal_pertama, kewajiban_sebelum,
-                           hari_kerja, dijadwalkan_sejak, lower(berlaku) as mulai, upper(berlaku) as sampai
-                    from kewajiban order by kode, lower(berlaku)""").query(Versi.class).list();
-            Map<String, List<Versi>> perKode = new LinkedHashMap<>();
-            for (Versi v : semua) {
-                perKode.computeIfAbsent(v.kode(), k -> new ArrayList<>()).add(v);
-            }
-            for (List<Versi> versi : perKode.values()) {
+            List<Versi> semua = versi();
+            for (List<Versi> versi : perKode(semua).values()) {
                 for (Calon c : calon(versi, t)) {
                     for (UUID u : c.unit()) {
                         terapkan(c, u, t);
@@ -108,12 +100,124 @@ public class PemeriksaKewajiban {
         });
     }
 
+    private List<Versi> versi() {
+        return db.sql("""
+                select id, kode, judul, sumber, jenis_kegiatan, unit_id, jenis_unit_id, hari_sebelum, hari_ingat, tempat, moda,
+                       jadwal, periode, bulan_ke, hari_ke, acuan, geser_hari, bulan_interval, tanggal_pertama, kewajiban_sebelum,
+                       hari_kerja, dijadwalkan_sejak, lower(berlaku) as mulai, upper(berlaku) as sampai
+                from kewajiban order by kode, lower(berlaku)""").query(Versi.class).list();
+    }
+
+    private static Map<String, List<Versi>> perKode(List<Versi> semua) {
+        Map<String, List<Versi>> hasil = new LinkedHashMap<>();
+        for (Versi v : semua) {
+            hasil.computeIfAbsent(v.kode(), k -> new ArrayList<>()).add(v);
+        }
+        return hasil;
+    }
+
+    // --- Planned dates (OBL-24): the same schedules, without creating anything
+
+    /** A date that will become an occurrence once its lead time is reached. */
+    public record Rencana(String kode, String judul, UUID unitId, UUID jenisUnitId, String periode, LocalDate tanggal) {
+    }
+
+    /**
+     * Due dates from today to {@code sampai} that have no occurrence yet. One that counts from a
+     * completion not yet known counts from the planned date, so it moves when the real one differs.
+     * Left out, because nothing states them: academic dates of a year without a calendar, and
+     * working days in a year without holidays; the daily check tells whoever can enter those.
+     */
+    public List<Rencana> rencana(LocalDate sampai) {
+        LocalDate t = LocalDate.now(jam);
+        Map<String, List<Versi>> perKode = perKode(versi());
+        Map<String, List<Rencana>> hasil = new LinkedHashMap<>();
+        for (String kode : perKode.keySet()) {
+            rencana(kode, perKode, t, sampai, hasil, new java.util.LinkedHashSet<>());
+        }
+        return hasil.values().stream().flatMap(List::stream).toList();
+    }
+
+    private record Tersimpan(UUID unitId, UUID jenisUnitId, String periode, LocalDate tanggal, boolean terbuka) {
+    }
+
+    private List<Rencana> rencana(String kode, Map<String, List<Versi>> perKode, LocalDate t, LocalDate sampai,
+                                  Map<String, List<Rencana>> hasil, java.util.Set<String> jalur) {
+        if (hasil.containsKey(kode)) {
+            return hasil.get(kode);
+        }
+        if (!jalur.add(kode)) {
+            throw new IllegalStateException("kewajiban saling menunggu: " + jalur);
+        }
+        List<Versi> versi = perKode.get(kode);
+        List<Tersimpan> ada = tersimpan(kode, t);
+        Map<String, Rencana> baru = new LinkedHashMap<>();
+        List<Calon> calon = new ArrayList<>(versi.getLast().jadwal().equals("kalender") ? kalender(versi, sampai) : calon(versi, t));
+        switch (versi.getLast().jadwal()) {
+            case "interval" -> calon.addAll(intervalBerikut(versi, calon, ada, t, sampai));
+            case "sesudah" -> {
+                String sebelum = versi.getLast().kewajibanSebelum();
+                List<Tersimpan> acuan = new ArrayList<>(tersimpan(sebelum, t).stream().filter(Tersimpan::terbuka).toList());
+                rencana(sebelum, perKode, t, sampai, hasil, jalur).forEach(r ->
+                    acuan.add(new Tersimpan(r.unitId(), r.jenisUnitId(), r.periode(), r.tanggal(), true)));
+                for (Tersimpan a : acuan) {
+                    LocalDate dasar = a.tanggal().isBefore(t) ? t : a.tanggal();
+                    calonSesudah(versi, dasar, a.unitId(), a.jenisUnitId(), a.periode(), null, false).ifPresent(calon::add);
+                }
+            }
+            default -> { }
+        }
+        for (Calon c : calon) {
+            for (UUID u : c.unit()) {
+                if (!c.tanggal().isBefore(t) && !c.tanggal().isAfter(sampai)
+                        && ada.stream().noneMatch(x -> x.unitId().equals(u) && x.periode().equals(c.periode()))) {
+                    baru.putIfAbsent(u + "|" + c.periode(),
+                        new Rencana(kode, c.v().judul(), u, c.v().jenisUnitId(), c.periode(), c.tanggal()));
+                }
+            }
+        }
+        hasil.put(kode, List.copyOf(baru.values()));
+        return hasil.get(kode);
+    }
+
+    private List<Tersimpan> tersimpan(String kode, LocalDate t) {
+        return db.sql("""
+                select j.unit_id, w.jenis_unit_id, j.periode, j.tanggal,
+                       status_jatuh_tempo(j.id, ?) in ('menunggu', 'berjalan', 'terlewat') as terbuka
+                from jatuh_tempo j join kewajiban w on w.id = j.kewajiban_id where j.kode = ? order by j.tanggal""")
+            .params(t, kode).query(Tersimpan.class).list();
+    }
+
+    /** The repetitions after the next one, or after the one still open. */
+    private List<Calon> intervalBerikut(List<Versi> versi, List<Calon> berikut, List<Tersimpan> ada, LocalDate t, LocalDate sampai) {
+        List<Calon> hasil = new ArrayList<>();
+        Optional<Versi> kini = versiPada(versi, t);
+        if (kini.isEmpty()) {
+            return hasil;
+        }
+        for (UUID u : unit(kini.get(), t)) {
+            Optional<LocalDate> mulai = berikut.stream().filter(c -> c.unit().contains(u)).map(Calon::tanggal).findFirst()
+                .or(() -> ada.stream().filter(x -> x.unitId().equals(u)).map(Tersimpan::tanggal).reduce((a, b) -> b));
+            LocalDate d = mulai.orElse(null);
+            while (d != null && !d.isAfter(sampai)) {
+                LocalDate dasar = d;
+                Optional<Versi> v = versiPada(versi, dasar).filter(x -> x.jadwal().equals("interval"));
+                d = v.map(x -> dasar.plusMonths(x.bulanInterval())).orElse(null);
+                if (d != null) {
+                    LocalDate jatuh = d;
+                    versiPada(versi, jatuh).ifPresent(x -> hasil.add(new Calon(x, jatuh.toString(), jatuh, null, List.of(u))));
+                }
+            }
+        }
+        return hasil;
+    }
+
     // --- Due dates per schedule kind (A1)
 
     private List<Calon> calon(List<Versi> versi, LocalDate t) {
         Versi akhir = versi.getLast();
         return switch (akhir.jadwal()) {
-            case "kalender" -> kalender(versi, t);
+            case "kalender" -> kalender(versi, t.plusDays(CAKRAWALA_HARI));
             case "akademik" -> akademik(versi);
             case "interval" -> interval(versi, t);
             case "sesudah" -> sesudah(versi);
@@ -121,9 +225,8 @@ public class PemeriksaKewajiban {
         };
     }
 
-    private List<Calon> kalender(List<Versi> versi, LocalDate t) {
+    private List<Calon> kalender(List<Versi> versi, LocalDate batas) {
         Map<String, Calon> hasil = new LinkedHashMap<>();
-        LocalDate batas = t.plusDays(CAKRAWALA_HARI);
         for (Versi v : versi) {
             if (!v.jadwal().equals("kalender")) {
                 continue;
@@ -239,27 +342,25 @@ public class PemeriksaKewajiban {
                 where j.kode = ? and status_jatuh_tempo(j.id, ?) in ('terpenuhi', 'terlambat') order by j.tanggal""")
             .params(t, sebelum, t).query().listOfRows();
         for (Map<String, Object> e : dipenuhi) {
-            LocalDate lengkap = ((java.sql.Date) e.get("lengkap")).toLocalDate();
-            Optional<Versi> berlaku = versiPada(versi, lengkap).filter(x -> x.jadwal().equals("sesudah"));
-            if (berlaku.isEmpty()) {
-                continue;
-            }
-            Versi acuan = berlaku.get();
-            Optional<LocalDate> d = Boolean.TRUE.equals(acuan.hariKerja())
-                ? tambahHariKerja(lengkap, acuan.geserHari()) : Optional.of(lengkap.plusDays(acuan.geserHari()));
-            if (d.isEmpty()) {
-                continue;
-            }
-            Optional<Versi> v = versiPada(versi, d.get()).filter(x -> x.jadwal().equals("sesudah"));
-            if (v.isEmpty()) {
-                continue;
-            }
-            UUID jenisSebelum = (UUID) e.get("jenis_unit_id");
-            List<UUID> unit = v.get().jenisUnitId() != null && v.get().jenisUnitId().equals(jenisSebelum)
-                ? List.of((UUID) e.get("unit_id")) : unit(v.get(), d.get());
-            hasil.add(new Calon(v.get(), (String) e.get("periode"), d.get(), (UUID) e.get("id"), unit));
+            calonSesudah(versi, ((java.sql.Date) e.get("lengkap")).toLocalDate(), (UUID) e.get("unit_id"), (UUID) e.get("jenis_unit_id"),
+                (String) e.get("periode"), (UUID) e.get("id"), true).ifPresent(hasil::add);
         }
         return hasil;
+    }
+
+    /** The due date that follows from a date of the obligation before it; {@code lapor}: tell when holidays are missing. */
+    private Optional<Calon> calonSesudah(List<Versi> versi, LocalDate dari, UUID unitSebelum, UUID jenisSebelum, String periode,
+                                         UUID sebelumId, boolean lapor) {
+        Optional<Versi> berlaku = versiPada(versi, dari).filter(x -> x.jadwal().equals("sesudah"));
+        if (berlaku.isEmpty()) {
+            return Optional.empty();
+        }
+        Versi acuan = berlaku.get();
+        Optional<LocalDate> d = !Boolean.TRUE.equals(acuan.hariKerja()) ? Optional.of(dari.plusDays(acuan.geserHari()))
+            : lapor ? tambahHariKerja(dari, acuan.geserHari()) : Optional.ofNullable(hariKerja.tambah(dari, acuan.geserHari()).tanggal());
+        return d.flatMap(x -> versiPada(versi, x)).filter(x -> x.jadwal().equals("sesudah")).map(v ->
+            new Calon(v, periode, d.get(), sebelumId, v.jenisUnitId() != null && v.jenisUnitId().equals(jenisSebelum)
+                ? List.of(unitSebelum) : unit(v, d.get())));
     }
 
     private static Optional<Versi> versiPada(List<Versi> versi, LocalDate d) {
