@@ -1,0 +1,34 @@
+# Module 11: Integration — requirements review
+
+Review of the draft of 12 Dec 2026.
+
+> 1. Yes. 2. Yes. 3. HTTPS. 4. Yes. 5. Yes. Keep forever for now. We can introduce purging/archiving later when the need arise
+
+## R1. Decrees arrive as drafts; everything else goes to the signer (Q1, Q2)
+
+**Changed.** INT-28a added. A decree needs readers and may amend another, which the sender does not know; a letter, assignment or memo was already approved in the sending application.
+
+## R2. The sender writes the text (Q3)
+
+**Changed.** INT-20, INT-03. The sender sends blocks; this application owns the letterhead, the layout of each shape, the number, the date and the signature. The draft's list of document kinds is dropped: a permission names a type, an issuer and a classification, so a new kind of letter needs no change here.
+
+## R3. Callbacks over HTTPS (Q4)
+
+**Changed.** None; INT-30 to INT-34 stand. Outcomes are written to a table in the transaction that causes them and sent from there, so a Kafka sender can be added beside the HTTPS one.
+
+## R4. Student letters are closed (Q5)
+
+**Changed.** INT-20: the sender states whether the document is closed (`tertutup`). Of a closed document other employees see the number, type and date in the Register; the subject and the file are for the administrator of organization data and the signer. It is stated per document, not per type, because `S` covers both a student's letter and an invitation.
+
+## R5. Files stay on the application's own storage, without a retention limit (Q6)
+
+Originals are stored by this application (`PenyimpananBerkas`); Google Drive receives an encrypted copy as backup, set up in the installation repository. Nothing is purged. Purging or archiving is a later requirement.
+
+**Consequence.** Signed letters hold personal data of people who leave. The personal data law asks that data be deleted when it is no longer needed, so the missing limit is a decision to revisit, not a final answer.
+
+## R6. Two corrections by the analyst while designing
+
+1. INT-21 refused a request whose issuing position nobody can sign for. The sender cannot repair that, and the student asking for a letter would be told to try again later by hand. The request is accepted and waits, with the reason shown to the sender and to the administrator.
+2. INT-27 let the sender withdraw any unsigned document. Tawqi revokes signed documents only and has no way to withdraw one that is waiting. Withdrawal therefore ends when Tawqi has received the document, the same rule as for activity documents (ACT-75).
+
+**Lesson.** A requirement that depends on another system's behaviour is checked against that system's contract before it is agreed, not after.

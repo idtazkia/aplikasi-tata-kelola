@@ -1,6 +1,6 @@
 # Module 11: Integration — requirements
 
-Status: **draft, 12 Dec 2026, waiting for the product owner's review.** The scope is the API this application offers to other applications (`docs/05-build-order.md`, "Integration phase"). Calling another application's API is built in the module that needs it.
+Status: **reviewed by the product owner, 12 Dec 2026** (`review.md`). The scope is the API this application offers to other applications (`docs/05-build-order.md`, "Integration phase"). Calling another application's API is built in the module that needs it.
 
 ## Sources
 
@@ -49,7 +49,7 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 
 - **INT-01** An application is registered with a code, a name, its responsible person, and a callback address. It authenticates with its own key, not a person's token.
 - **INT-02** A key is shown once and stored as a hash, has an end date, and can be revoked. Two keys may be valid at once, so a key is replaced without an interruption.
-- **INT-03** Each application holds an explicit list of permissions: which document kinds it may send, with which type, issuer and classification, and which data it may read. Nothing is granted by registration alone.
+- **INT-03** Each application holds an explicit list of permissions: for which type, issuer and classification it may send documents, and whether it may read organization data. Nothing is granted by registration alone.
 - **INT-04** An application cannot open a page or use the personal-token endpoints, and a personal token cannot use the application endpoints.
 - **INT-05** Everything an application does is in the audit trail under its own account, with the person it acted for when it states one (`diminta_oleh`, by email).
 
@@ -62,15 +62,16 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 
 ### Issuing a document
 
-- **INT-20** An application sends: its reference, the document kind, issuer, classification, subject, body as structured blocks, recipients of copies, attachments, the person or body the document concerns, and who asked for it. It sends no letterhead, number, date, signer name, or PDF.
-- **INT-21** The request is checked whole and answered at once: accepted with this application's identifier, or refused with the rule. Refused are: an unknown code, an issuer not allowed for the type, a kind not permitted to the application, an issuing position nobody can sign for, an unknown block.
+- **INT-20** An application sends: its reference, the type, issuer, classification, shape, subject, body as structured blocks, recipients of copies, attachments as blocks, who asked for it, and whether its subject is hidden from other employees (R4). It sends no letterhead, number, date, signer name, or PDF.
+- **INT-21** The request is checked whole and answered at once: accepted with this application's identifier, or refused with the rule. Refused are: an unknown code, an issuer not allowed for the type, a combination not permitted to the application, an unknown field or block. When nobody can sign for the position today, or Tawqi cannot be reached, the request is accepted and waits with the reason shown (R6).
 - **INT-22** Sending the same reference again with the same content returns the first request. The same reference with different content is refused. A sender whose connection dropped can therefore repeat safely.
 - **INT-23** An accepted document is rendered with the institution's letterhead, numbered, and submitted to Tawqi, by the path decrees already take: number, PDF and submission record in one transaction, sending after it.
 - **INT-24** The acting rules of DEC-12 hold: a Plt signs every document, a Plh signs activity documents and not decrees.
 - **INT-25** When the holder changes before signing, the document keeps its number and goes to the next holder, without the sender's help.
 - **INT-26** A signer's rejection cancels the number with the signer's reason and ends the request. A corrected document is a new request, which may name the one it replaces.
-- **INT-27** The sender can withdraw a document not yet signed, with a reason; its number is cancelled.
-- **INT-28** A signed document is withdrawn from use by revocation, with a reason; Tawqi's verification page then shows it as revoked. The number stays `ditetapkan`.
+- **INT-27** The sender can withdraw a document Tawqi has not received yet, with a reason; a number already given is cancelled. A document waiting in Tawqi ends by signature or rejection (R6).
+- **INT-28** A signed document is withdrawn from use by revocation, with a reason; Tawqi's verification page then shows it as revoked. The number stays `ditetapkan`. A decree is revoked only by another decree (DEC-20).
+- **INT-28a** A decree sent by an application arrives as a draft in Decrees. The administrator completes it (readers, relations) and submits it, or refuses the request with a reason (R1).
 - **INT-29** Requested documents appear in the Register with the sending application, and the administrator can see one without opening the sender.
 
 ### Outcomes
@@ -99,11 +100,13 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 
 ## Questions for the product owner
 
-| # | Question | Why it matters | Proposed answer |
-|---|---|---|---|
-| Q1 | Does a decree (the academic calendar) sent by an application go straight to the signer? | A decree needs readers (DEC-50), and may amend or revoke another | No: it arrives as a draft in Decrees, where the administrator checks it and submits it. All other types go straight to the signer |
-| Q2 | Is anyone in this application asked to check a letter, assignment or memo before the signer sees it? | A check adds a queue someone must watch; without it, a wrong letter is stopped only by the signer | No: approval belongs to the sending application, and the signer reads the document in Tawqi before signing |
-| Q3 | Does the sender write the text, or choose a template kept here? | With templates here, each new kind of letter needs a change here; with text from the sender, the same kind can read differently in two applications | The sender sends the text as blocks. This application owns the letterhead, the layout of each shape, number, date and signature |
-| Q4 | Callbacks over HTTPS, or Kafka as with AR? | You prefer Kafka for messaging. It needs a broker both applications reach, and SILINCAH has no Kafka client; HTTPS needs nothing new | HTTPS callbacks now. Outcomes are first written to a table and sent from there, so a Kafka sender can be added beside it later |
-| Q5 | Who may read a student's letter here? | It names a student and a purpose, sometimes a personal one | The administrator of organization data and the signer. Other employees see the number, type and date in the Register, with the subject hidden |
-| Q6 | How long are signed PDFs of student letters kept here? | They hold personal data of people who leave; the storage choice depends on it too | Decide together with file storage |
+All answered on 12 Dec 2026; see `review.md`.
+
+| # | Question | Answer |
+|---|---|---|
+| Q1 | Does a decree sent by an application go straight to the signer? | No, it arrives as a draft (R1) |
+| Q2 | Does anyone here check a letter, assignment or memo first? | No, straight to the signer (R1) |
+| Q3 | Does the sender write the text, or choose a template here? | The sender writes the text as blocks (R2) |
+| Q4 | Callbacks over HTTPS, or Kafka? | HTTPS (R3) |
+| Q5 | Who may read a student's letter here? | The administrator and the signer (R4) |
+| Q6 | How long are signed files kept? | Without limit for now (R5) |
