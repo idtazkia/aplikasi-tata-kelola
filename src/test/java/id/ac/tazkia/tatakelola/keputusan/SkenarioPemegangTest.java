@@ -345,14 +345,15 @@ class SkenarioPemegangTest {
 
     @Test
     void tp10KoreksiNip() {
+        String nidn = "%010d".formatted(1);  // invented: the column takes ten digits
         ninaTerkirim();
         koreksi.koreksi("orang", h.id("nina"), "nip", "T-0099", "Salah ketik");
-        koreksi.koreksi("orang", h.id("nina"), "nidn", "NIDN-UJI-1", "NIDN terbit");
+        koreksi.koreksi("orang", h.id("nina"), "nidn", nidn, "NIDN terbit");
         assertThat(baris("kps_si", "nina", "2027-01-11").keadaan()).isEqualTo("koreksi");
         layanan.kirimSekarang();
         TawqiUji.Pemegang p = TawqiUji.pemegang().getFirst();
         assertThat(p.nip).isEqualTo("T-0099");
-        assertThat(p.nidn).isEqualTo("NIDN-UJI-1");
+        assertThat(p.nidn).isEqualTo(nidn);
         assertThat(p.alasanKoreksi).isNotBlank();
         assertThat(baris("kps_si", "nina", "2027-01-11").keadaan()).isEqualTo("terkirim");
     }
