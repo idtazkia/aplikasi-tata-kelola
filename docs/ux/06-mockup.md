@@ -1,5 +1,7 @@
 # 6. Mockup
 
+Accepted by the product owner on 13 Dec 2026, with the eleventh role, the groups, the single to-do list, and the search field.
+
 Open [`mockup/index.html`](mockup/index.html) in a browser; it needs no server. The dark bar on top belongs to the mockup: it chooses whose screen is shown and switches to the width of a phone. All names and figures are invented.
 
 Drawn: home, menu per role, roles and permissions, review of a decree, summary for every employee, reference data, interview material. Every other menu entry opens a placeholder.
@@ -18,7 +20,7 @@ Drawn: home, menu per role, roles and permissions, review of a decree, summary f
 
 1. **One to-do list.** *Tugas persetujuan* and *Kewajiban saya* are filters on the home page and leave the menu. *Pemberitahuan* moves to the top bar.
 2. **Seven groups by kind of work**: Cari, Pekerjaan unit, Mutu dan akreditasi, Laporan, Sekretariat, Pengaturan, Pemuatan data awal. The last one disappears when the data is loaded, by taking its permissions away. Entries a role does not have leave no empty group.
-3. **One search field** in the top bar for people, decrees, numbers, and activities. New; not in the requirements yet.
+3. **One search field** in the top bar for people, decrees, numbers, and activities. Requirement UI-16.
 4. **A role for the Wakil Ketua.** The ten roles give a Wakil Ketua no more than a recorder has, although they watch the units in their field and read audits (UI-30). The mockup adds an eleventh role with what the Ketua and a head of unit read. It is held through the position.
 
 ## Menu entries per person

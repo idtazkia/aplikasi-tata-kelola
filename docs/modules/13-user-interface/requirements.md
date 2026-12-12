@@ -26,7 +26,7 @@ The third question stays in code. A head of unit with the permission to answer f
 
 ### Permissions of a role
 
-- **UI-01** Permissions are an enum: one per thing the code checks, such as reading a list, drafting a decree, reading the findings of one's own unit, reading all findings. Each names the menu entry it opens, if any. Roles are an enum as well, the ten of `docs/ux/03-roles-and-features.md`.
+- **UI-01** Permissions are an enum: one per thing the code checks, such as reading a list, drafting a decree, reading the findings of one's own unit, reading all findings. Each names the menu entry it opens, if any. Roles are an enum as well, the ten of `docs/ux/03-roles-and-features.md` and the Wakil Ketua (R3).
 - **UI-02** Role and permission are linked many to many in a table. Each link also states whether the entry appears in that role's menu, because a role may read more than it needs every day.
 - **UI-03** The matrix of `docs/ux/05-role-screen-matrix.md` gives the starting values, loaded once by a migration: the marks (W, w, R, r) give the permissions, the bold cells give the menu. Where D4 and D5 close something the code still opens today, the decision counts, not the mark (UI-30 to UI-36).
 - **UI-04** A system administrator edits the links on one page: permissions as rows, roles as columns, with three states: none, allowed, allowed and in the menu.
@@ -39,12 +39,13 @@ The third question stays in code. A head of unit with the permission to answer f
 
 ### Navigation
 
-- **UI-10** Entries are grouped by kind of work instead of by module, at most seven groups. The grouping is settled with the mockups.
+- **UI-10** Entries are grouped by kind of work instead of by module, in the seven groups of the mockup (`docs/ux/06-mockup.md`, R4).
 - **UI-11** One to-do list on the home page replaces looking in five places (home, notifications, approvals, my obligations, follow-ups). The separate lists stay as filters of the same list.
 - **UI-12** The to-do list gains what it lacks today: a unit's yearly plan waiting for approval, and an indicator whose value is due.
 - **UI-13** A form a person may not save is refused when it is opened, not when it is saved.
 - **UI-14** *Daftar kegiatan* opens on the activities the person took part in when they record for no unit, with a switch to all activities.
 - **UI-15** Pages on which an official decides (a change set, a decree under review, an audit plan, a yearly plan) are complete and usable at a width of 360 pixels.
+- **UI-16** One search field in the top bar finds people, decrees, register numbers, and activities. It returns only what the person may open.
 
 ### Summary for every employee
 
@@ -67,7 +68,7 @@ The third question stays in code. A head of unit with the permission to answer f
 |---|---|
 | Adding a permission on a page | A permission is a check in the code (UI-01) |
 | Editing which records a role reaches | See *Roles, permissions, and records* |
-| Roles created by the administrator | The ten roles follow from facts the application holds; a new one needs a rule |
+| Roles created by the administrator | The eleven roles follow from facts the application holds; a new one needs a rule |
 | A menu chosen per person | Roles change with the position; personal menus would have to be maintained by hand |
 | Interview material | Module 14 |
 
@@ -77,9 +78,5 @@ The third question stays in code. A head of unit with the permission to answer f
 |---|---|---|
 | R1 | Where permissions live | Product owner, 12 Dec 2026: permissions as an enum in the code, or a table without a page; roles and permissions many to many in a table. The enum is taken. An earlier draft made only the menu editable and left all rights in code |
 | R2 | Accreditation rounds | Readiness, estimated score, and assessors' findings close as well (UI-36); the summary shows the stage only |
-
-## Open after the mockup
-
-| # | Question | Proposed answer |
-|---|---|---|
-| Q1 | A Wakil Ketua has no role of their own and would see a recorder's menu. Add an eleventh role? | Yes: what the Ketua and a head of unit read, held through the position |
+| R3 | Wakil Ketua | 13 Dec 2026: an eleventh role, held through the position, with what the Ketua and a head of unit read |
+| R4 | Mockup | 13 Dec 2026: accepted, with its seven groups, the single to-do list, and the search field (UI-16) |
