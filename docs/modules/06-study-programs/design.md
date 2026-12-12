@@ -26,7 +26,7 @@ Checks in the database (ADR-0003):
 |---|---|
 | Order | A change that does not follow the last: `usulan` then `diajukan`; then `beroperasi` or `ditolak`; `ditolak` back to `diajukan` with a new submission; `beroperasi` then `penutupan` then `ditutup`. A transferred program starts at `beroperasi` with its transfer decree; a program operating at installation (SI, TI) starts at `beroperasi` with its permit (72/D/O/2003) |
 | Document per stage | `diajukan` without a submission; `ditolak` without a letter; `beroperasi`, `penutupan` without a decree |
-| Unit | `beroperasi` unless the program's unit exists from `mulai` (deferred, so the unit's change set and the stage change can be enacted together); `ditutup` unless the unit is dissolved by `mulai` |
+| Unit | `beroperasi` unless the program's unit exists from `mulai` (checked after the stage is written, and at the end of every change set); `ditutup` unless the unit is dissolved by `mulai` |
 | Dates | A change dated before the previous one |
 
 Only this module writes stage changes, always with the document; Module 1 never does. Its change sets found and dissolve the unit, and the unit rule above keeps the two in step.

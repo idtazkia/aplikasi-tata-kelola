@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
@@ -108,7 +109,7 @@ public class ImporKeputusan {
                         }
                     }
                 }
-                db.sql("update keputusan set status = 'dicatat' where id = any(?)")
+                db.sql("update keputusan set " + Pelaku.UBAH + ", status = 'dicatat' where id = any(?)")
                     .param(perNomor.values().toArray(UUID[]::new)).update();
                 Hasil h = new Hasil(perNomor.size(), nRelasi);
                 jejak.catat("impor_keputusan", Peran.ADMIN_ORGANISASI, null, null, "Impor arsip keputusan: " + h.uraian());

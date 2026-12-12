@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.register;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -167,7 +168,7 @@ public class ImporRegister {
                 teks(n, "perihal"), register.penandatangan(penerbit, tgl).orElse(null), "dicadangkan",
                 opsional(n, "rujukan"), null, "impor", sisipan == null ? null : opsional(n, "alasan_sisipan"));
             if (status.equals("batal")) {
-                db.sql("update nomor set status = 'batal', alasan_batal = ? where id = ?")
+                db.sql("update nomor set " + Pelaku.UBAH + ", status = 'batal', alasan_batal = ? where id = ?")
                     .params(teks(n, "alasan_batal"), id).update();
             }
         }

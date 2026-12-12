@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,8 +15,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Writes change set items into the fact tables, on the change set's effective date. Runs inside
- * the caller's transaction; the database's rules judge the result (deferred ones at commit, or
- * earlier when the caller sets constraints immediate).
+ * the caller's transaction; the caller then has {@link AturanOrganisasi} judge the result.
  *
  * <p>Every attribute with history follows one pattern ({@link #ganti}): the row valid on the
  * date is closed on that date, and a new row is opened from that date up to where the old one
@@ -27,10 +27,12 @@ class PenerapanItem {
     private final JdbcClient db;
 
     private final PenjagaKodeTawqi penjagaKode;
+    private final PenjagaPembubaran penjagaPembubaran;
 
-    PenerapanItem(JdbcClient db, PenjagaKodeTawqi penjagaKode) {
+    PenerapanItem(JdbcClient db, PenjagaKodeTawqi penjagaKode, PenjagaPembubaran penjagaPembubaran) {
         this.db = db;
         this.penjagaKode = penjagaKode;
+        this.penjagaPembubaran = penjagaPembubaran;
     }
 
     void terapkan(Perubahan p, List<ItemPerubahan> item) {
@@ -69,6 +71,7 @@ class PenerapanItem {
             case ItemPerubahan.PindahUnit i ->
                 ganti("unit_induk", "unit_id", i.unit(), d, cs, kolom("induk_id", i.induk()));
             case ItemPerubahan.BubarkanUnit i -> {
+                penjagaPembubaran.periksa(i.unit());
                 akhiriMasa("unit", "id", i.unit(), d);
                 tutup("kepala_unit", "unit_id", i.unit(), d, cs);
                 tutup("unit_nama", "unit_id", i.unit(), d, cs);
@@ -102,7 +105,7 @@ class PenerapanItem {
                             throw new PerubahanDitolak("kode_tawqi_terpakai", "kode Tawqi " + lama + " sudah dipakai di Tawqi");
                         }
                     });
-                db.sql("update jabatan set kode_tawqi = ? where id = ?").params(i.kode(), i.jabatan()).update();
+                db.sql("update jabatan set " + Pelaku.UBAH + ", kode_tawqi = ? where id = ?").params(i.kode(), i.jabatan()).update();
             }
             case ItemPerubahan.TetapkanUrutanPlh i -> {
                 tutup("urutan_plh", "jabatan_id", i.jabatan(), d, cs);
@@ -118,8 +121,8 @@ class PenerapanItem {
                     .params(Uuid7.baru(), i.jabatan(), i.orang(), i.status(), d, hariSesudah(i.sampai()), cs).update();
             case ItemPerubahan.Akhiri i -> {
                 UUID pemegang = pemegangPada(i.jabatan(), i.orang(), d);
-                db.sql("""
-                    update pemegang_jabatan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
+                db.sql("update pemegang_jabatan set " + Pelaku.UBAH + """
+                    , berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
                     where id = ?""").params(d, cs, pemegang).update();
             }
             case ItemPerubahan.CatatKetidakhadiran i ->
@@ -145,7 +148,7 @@ class PenerapanItem {
             case ItemPerubahan.BubarkanBadan i -> {
                 tutup("anggota_badan", "badan_id", i.badan(), d, cs);
                 tutup("penugasan_fungsi", "badan_id", i.badan(), d, cs);
-                db.sql("update badan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ? where id = ?")
+                db.sql("update badan set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ? where id = ?")
                     .params(d, cs, i.badan()).update();
             }
             case ItemPerubahan.TetapkanAnggota i -> {
@@ -158,7 +161,7 @@ class PenerapanItem {
             case ItemPerubahan.AkhiriAnggota i -> {
                 String kolomAnggota = i.jabatan() != null ? "jabatan_id" : "orang_id";
                 UUID anggota = i.jabatan() != null ? i.jabatan() : i.orang();
-                int n = db.sql("update anggota_badan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?"
+                int n = db.sql("update anggota_badan set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?"
                         + " where badan_id = ? and " + kolomAnggota + " = ? and berlaku @> ?::date")
                     .params(d, cs, i.badan(), anggota, d).update();
                 if (n == 0) {
@@ -176,8 +179,8 @@ class PenerapanItem {
                     .params(Uuid7.baru(), i.fungsi(), i.cakupan(), i.unit(), i.jabatan(), i.badan(), d, cs).update();
             }
             case ItemPerubahan.AkhiriFungsi i -> {
-                int n = db.sql("""
-                        update penugasan_fungsi set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
+                int n = db.sql("update penugasan_fungsi set " + Pelaku.UBAH + """
+                        , berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
                         where fungsi = ? and cakupan_unit_id = ? and berlaku @> ?::date""")
                     .params(d, cs, i.fungsi(), i.cakupan(), d).update();
                 if (n == 0) {
@@ -197,8 +200,8 @@ class PenerapanItem {
                         delete from rute_persetujuan
                         where jenis_item = ? and jabatan_sasaran is not distinct from ? and lower(berlaku) = ?::date""")
                         .params(jenis, i.jabatanSasaran(), d).update();
-                    db.sql("""
-                        update rute_persetujuan set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
+                    db.sql("update rute_persetujuan set " + Pelaku.UBAH + """
+                        , berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
                         where jenis_item = ? and jabatan_sasaran is not distinct from ? and berlaku @> ?::date""")
                         .params(d, cs, jenis, i.jabatanSasaran(), d).update();
                     db.sql("""
@@ -220,8 +223,8 @@ class PenerapanItem {
                 }
             }
             case ItemPerubahan.UbahKebijakanPelaksana i -> {
-                db.sql("""
-                    update kebijakan_pelaksana set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
+                db.sql("update kebijakan_pelaksana set " + Pelaku.UBAH + """
+                    , berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?
                     where berlaku @> ?::date and lower(berlaku) < ?::date""").params(d, cs, d, d).update();
                 db.sql("""
                     insert into kebijakan_pelaksana (id, batas_hari_plh, berlaku, perubahan_buka)
@@ -259,7 +262,7 @@ class PenerapanItem {
         if (d.equals(((java.sql.Date) lama.get().get("mulai")).toLocalDate())) {
             db.sql("delete from " + tabel + " where id = ?").param(lama.get().get("id")).update();
         } else {
-            db.sql("update " + tabel + " set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ? where id = ?")
+            db.sql("update " + tabel + " set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ? where id = ?")
                 .params(d, cs, lama.get().get("id")).update();
         }
         buka(tabel, pemilik, id, d, akhir == null ? null : ((java.sql.Date) akhir).toLocalDate(), cs, nilai);
@@ -286,13 +289,13 @@ class PenerapanItem {
      */
     private void tutup(String tabel, String pemilik, UUID id, LocalDate d, UUID cs) {
         db.sql("delete from " + tabel + " where " + pemilik + " = ? and lower(berlaku) = ?::date").params(id, d).update();
-        db.sql("update " + tabel + " set berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?"
+        db.sql("update " + tabel + " set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date), perubahan_tutup = ?"
                 + " where " + pemilik + " = ? and berlaku @> ?::date")
             .params(d, cs, id, d).update();
     }
 
     private void akhiriMasa(String tabel, String kunci, UUID id, LocalDate d) {
-        db.sql("update " + tabel + " set berlaku = daterange(lower(berlaku), ?::date) where " + kunci + " = ?")
+        db.sql("update " + tabel + " set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date) where " + kunci + " = ?")
             .params(d, id).update();
     }
 

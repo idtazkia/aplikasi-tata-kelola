@@ -5,10 +5,14 @@ import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
+import id.ac.tazkia.tatakelola.organisasi.AturanOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.dao.DataAccessException;
@@ -56,15 +60,19 @@ public class LayananProdi {
     private final Jejak jejak;
     private final LayananKegiatan kegiatan;
     private final KueriKegiatan kueriKegiatan;
+    private final AturanOrganisasi organisasi;
+    private final AturanUnitProgram aturanUnit;
 
     LayananProdi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, LayananKegiatan kegiatan,
-                 KueriKegiatan kueriKegiatan) {
+                 KueriKegiatan kueriKegiatan, AturanOrganisasi organisasi, AturanUnitProgram aturanUnit) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
         this.jejak = jejak;
         this.kegiatan = kegiatan;
         this.kueriKegiatan = kueriKegiatan;
+        this.organisasi = organisasi;
+        this.aturanUnit = aturanUnit;
     }
 
     private LocalDate hariIni() {
@@ -134,8 +142,8 @@ public class LayananProdi {
     public void gantiNama(UUID program, String nama, String gelar, String rumpun, LocalDate mulai, UUID keputusan) {
         jalankan(() -> {
             wajibAdmin();
-            db.sql("""
-                    update nama_program set berlaku = daterange(lower(berlaku), ?::date)
+            db.sql("update nama_program set " + Pelaku.UBAH + """
+                    , berlaku = daterange(lower(berlaku), ?::date)
                     where program_id = ? and berlaku @> ?::date and lower(berlaku) < ?::date""")
                 .params(mulai, program, mulai, mulai).update();
             nama(program, nama, gelar, rumpun, mulai, keputusan);
@@ -147,7 +155,7 @@ public class LayananProdi {
     public void kodePddikti(UUID program, String kode) {
         jalankan(() -> {
             wajibAdmin();
-            db.sql("update program_studi set kode_pddikti = ? where id = ?").params(kode.strip(), program).update();
+            db.sql("update program_studi set " + Pelaku.UBAH + ", kode_pddikti = ? where id = ?").params(kode.strip(), program).update();
             jejak.catat("kode_pddikti_prodi", "admin_organisasi", "program_studi", program, "Kode PDDikti " + kode.strip());
             return null;
         });
@@ -159,7 +167,7 @@ public class LayananProdi {
         jalankan(() -> {
             wajibAdmin();
             wajib(dasar, "keputusan_mengajukan_dasar", "Sebutkan keputusan atau notulen yang memutuskan pengajuan.");
-            db.sql("update program_studi set diputuskan = ?, dasar_keputusan = ? where id = ?").params(tanggal, dasar.strip(), program)
+            db.sql("update program_studi set " + Pelaku.UBAH + ", diputuskan = ?, dasar_keputusan = ? where id = ?").params(tanggal, dasar.strip(), program)
                 .update();
             jejak.catat("putuskan_mengajukan_prodi", "admin_organisasi", "program_studi", program, "Diputuskan diajukan: " + dasar.strip());
             return null;
@@ -194,7 +202,7 @@ public class LayananProdi {
     public void jawabRevisi(UUID revisi, LocalDate dijawab, String jawaban) {
         jalankan(() -> {
             wajibAdmin();
-            int n = db.sql("update revisi_pengajuan set dijawab = ?, jawaban = ? where id = ? and dijawab is null")
+            int n = db.sql("update revisi_pengajuan set " + Pelaku.UBAH + ", dijawab = ?, jawaban = ? where id = ? and dijawab is null")
                 .params(dijawab, jawaban, revisi).update();
             if (n == 0) {
                 throw new PerubahanDitolak("revisi_sudah_dijawab", "Permintaan revisi ini sudah dijawab.");
@@ -225,7 +233,7 @@ public class LayananProdi {
         jalankan(() -> {
             wajibAdmin();
             LocalDate mulai = tanggalBerlaku(keputusanIzin);
-            db.sql("update program_studi set unit_id = ? where id = ?").params(unit, program).update();
+            db.sql("update program_studi set " + Pelaku.UBAH + ", unit_id = ? where id = ?").params(unit, program).update();
             tahap(program, "beroperasi", mulai, keputusanIzin, null, null, null);
             jejak.catat("prodi_beroperasi", "admin_organisasi", "program_studi", program, "Beroperasi sejak " + mulai);
             return null;
@@ -257,6 +265,13 @@ public class LayananProdi {
     public UUID catatAkreditasi(Akreditasi a) {
         return jalankan(() -> {
             wajibAdmin();
+            if (!db.sql("""
+                    select exists (select 1 from unit u join jenis_unit j on j.id = u.jenis_unit_id
+                                   where u.id = ? and j.kode in ('institusi', 'prodi'))""")
+                    .param(a.unitId()).query(Boolean.class).single()) {
+                throw new PerubahanDitolak("akreditasi_bukan_prodi_atau_institusi",
+                    "unit %s bukan program studi atau institusi".formatted(a.unitId()));
+            }
             UUID id = Uuid7.baru();
             db.sql("""
                     insert into akreditasi (id, unit_id, lembaga, nomor, peringkat, berlaku, keputusan_id, menggantikan_id)
@@ -273,8 +288,8 @@ public class LayananProdi {
     public void tetapkanPenanggung(UUID program, String lembaga, LocalDate mulai) {
         jalankan(() -> {
             wajibAdmin();
-            db.sql("""
-                    update penanggung_akreditasi set berlaku = daterange(lower(berlaku), ?::date)
+            db.sql("update penanggung_akreditasi set " + Pelaku.UBAH + """
+                    , berlaku = daterange(lower(berlaku), ?::date)
                     where program_id = ? and berlaku @> ?::date and lower(berlaku) < ?::date""")
                 .params(mulai, program, mulai, mulai).update();
             db.sql("insert into penanggung_akreditasi (id, program_id, lembaga, berlaku) values (?, ?, ?, daterange(?::date, null))")
@@ -343,12 +358,58 @@ public class LayananProdi {
             .params(Uuid7.baru(), program, nama.strip(), gelar.strip(), rumpun.strip(), mulai, keputusan).update();
     }
 
+    /** The stages that may follow each stage (design, section 2). A program starts as a proposal, or operating. */
+    private static final Map<String, Set<String>> SESUDAH = Map.of(
+        "usulan", Set.of("diajukan"),
+        "diajukan", Set.of("beroperasi", "ditolak"),
+        "ditolak", Set.of("diajukan"),
+        "beroperasi", Set.of("penutupan"),
+        "penutupan", Set.of("ditutup"),
+        "ditutup", Set.of());
+
+    private record Tahap(String tahap, LocalDate mulai) {
+    }
+
+    /**
+     * Moves a program to a stage. Stages are only added: nothing here changes or removes one. The
+     * program's row is locked, so two moves follow each other; the organization is locked because
+     * the unit's period must agree with the stage.
+     */
     private void tahap(UUID program, String tahap, LocalDate mulai, UUID keputusan, UUID naskahMasuk, UUID pengajuan,
                        String catatan) {
+        organisasi.kunci();
+        db.sql("select id from program_studi where id = ? for update").param(program).query(UUID.class).single();
+        Optional<Tahap> akhir = db.sql("""
+                select tahap, mulai from tahap_program where program_id = ?
+                order by mulai desc, dibuat_pada desc limit 1""").param(program).query(Tahap.class).optional();
+        if (akhir.isEmpty()) {
+            if (!tahap.equals("usulan") && !tahap.equals("beroperasi")) {
+                throw new PerubahanDitolak("tahap_urutan",
+                    "program %s dimulai dari usulan, atau beroperasi bila sudah ada".formatted(program));
+            }
+        } else {
+            if (mulai.isBefore(akhir.get().mulai())) {
+                throw new PerubahanDitolak("tahap_tanggal_mundur", "tahap %s pada %s mendahului tahap terakhir pada %s"
+                    .formatted(tahap, mulai, akhir.get().mulai()));
+            }
+            if (!SESUDAH.get(akhir.get().tahap()).contains(tahap)) {
+                throw new PerubahanDitolak("tahap_urutan", "dari %s tidak dapat ke %s".formatted(akhir.get().tahap(), tahap));
+            }
+        }
+        // A permit or a closure takes effect on its decree's date; a program closes (ditutup) when its
+        // last student has left, later than the closure decree it rests on.
+        if (keputusan != null && (tahap.equals("beroperasi") || tahap.equals("penutupan"))) {
+            LocalDate berlaku = tanggalBerlaku(keputusan);
+            if (!berlaku.equals(mulai)) {
+                throw new PerubahanDitolak("tahap_tanggal_keputusan",
+                    "tahap %s mulai %s, sedangkan keputusannya berlaku %s".formatted(tahap, mulai, berlaku));
+            }
+        }
         db.sql("""
                 insert into tahap_program (id, program_id, tahap, mulai, keputusan_id, naskah_masuk_id, pengajuan_id, catatan)
                 values (?, ?, ?, ?, ?, ?, ?, ?)""")
             .params(Uuid7.baru(), program, tahap, mulai, keputusan, naskahMasuk, pengajuan, catatan).update();
+        aturanUnit.periksa();
     }
 
     private LocalDate tanggalBerlaku(UUID keputusan) {

@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.keputusan;
 
 import id.ac.tazkia.tatakelola.bersama.FormatTanggal;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
@@ -138,8 +139,8 @@ public class LayananKeputusan implements PemilikPengajuan {
             if (k.perubahanId() != null && !d.tanggalBerlaku().equals(perubahan.baca(k.perubahanId()).tanggalBerlaku())) {
                 throw tanggalBeda();
             }
-            db.sql("""
-                    update keputusan set penerbit = ?, klas = ?, tentang = ?, tempat = ?, tanggal_berlaku = ?, berlaku_sampai = ?
+            db.sql("update keputusan set " + Pelaku.UBAH + """
+                    , penerbit = ?, klas = ?, tentang = ?, tempat = ?, tanggal_berlaku = ?, berlaku_sampai = ?
                     where id = ?""")
                 .params(d.penerbit(), d.klas(), d.tentang().strip(), d.tempat().strip(), d.tanggalBerlaku(),
                     d.berlakuSampai(), id).update();
@@ -238,7 +239,7 @@ public class LayananKeputusan implements PemilikPengajuan {
             }
             perubahan.tautkanKeputusan(perubahanId, id, jabatanPenerbit(k.penerbit(), hariIni()),
                 "Keputusan tentang " + k.tentang());
-            db.sql("update keputusan set perubahan_id = ? where id = ?").params(perubahanId, id).update();
+            db.sql("update keputusan set " + Pelaku.UBAH + ", perubahan_id = ? where id = ?").params(perubahanId, id).update();
             jejak.catat("tautkan_perubahan", Peran.ADMIN_ORGANISASI, "keputusan", id,
                 "Melampirkan perubahan " + p.judul() + " pada keputusan " + k.tentang());
             return null;
@@ -250,7 +251,7 @@ public class LayananKeputusan implements PemilikPengajuan {
             Baris k = wajibDraf(id);
             if (k.perubahanId() != null) {
                 perubahan.tautkanKeputusan(k.perubahanId(), null, null, null);
-                db.sql("update keputusan set perubahan_id = null where id = ?").param(id).update();
+                db.sql("update keputusan set " + Pelaku.UBAH + ", perubahan_id = null where id = ?").param(id).update();
             }
             return null;
         });
@@ -314,7 +315,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     public void perlebarPembaca(UUID id, Pembaca p, String alasan) {
         wajib(alasan, "alasan_pembaca_wajib", "Isi alasan menambah pembaca.");
         jalankan(() -> {
-            Baris k = baris(id);
+            Baris k = kunci(id);
             if (k.status().equals("draf")) {
                 throw new PerubahanDitolak("keputusan_masih_draf", "Pembaca draf diatur pada halaman draf.");
             }
@@ -384,8 +385,8 @@ public class LayananKeputusan implements PemilikPengajuan {
                 k.tentang(), "keputusan:" + id, null));
             String teks = register.nomor(nomor).teks();
             PenyusunNaskah.Hasil h = susun(k, teks, t, ttd);
-            db.sql("""
-                    update keputusan set status = 'menunggu_tanda_tangan', nomor_id = ?, nomor_teks = ?, tanggal_ditetapkan = ?,
+            db.sql("update keputusan set " + Pelaku.UBAH + """
+                    , status = 'menunggu_tanda_tangan', nomor_id = ?, nomor_teks = ?, tanggal_ditetapkan = ?,
                         penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?,
                         draf_sha256 = ?, alasan_kembali = null
                     where id = ?""")
@@ -409,7 +410,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     /** Withdraws a round Tawqi never accepted: the number is cancelled and the decree is a draft again (DEC-15). */
     public void tarik(UUID id) {
         jalankan(() -> {
-            Baris k = baris(id);
+            Baris k = wajibMenunggu(id);
             UUID round = pengajuan.gagalTerakhir("keputusan", id)
                 .orElseThrow(() -> new PerubahanDitolak("tidak_ada_kiriman_gagal",
                     "Hanya pengiriman yang gagal yang dapat ditarik."));
@@ -450,11 +451,11 @@ public class LayananKeputusan implements PemilikPengajuan {
     @Override
     public void ditandatangani(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, byte[] pdf, String sumber) {
         List<String> dicabut = jalankan(() -> {
-            Baris k = baris(p.pemilikId());
+            Baris k = wajibMenunggu(p.pemilikId());
             String nama = k.nomorTeks().replace('/', '-') + ".pdf";
             register.lampirkan(k.nomorId(), nama, pdf);
-            db.sql("""
-                    update keputusan set status = 'ditetapkan', berkas_sha256 = ?, berkas_nama = ? where id = ?""")
+            db.sql("update keputusan set " + Pelaku.UBAH + """
+                    , status = 'ditetapkan', berkas_sha256 = ?, berkas_nama = ? where id = ?""")
                 .params(berkas.simpan(pdf), nama, k.id()).update();
             pengajuan.selesai(p.id(), "ditandatangani", d.documentCode(), null);
             if (k.perubahanId() != null) {
@@ -502,7 +503,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     @Override
     public void berakhir(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber) {
         jalankan(() -> {
-            Baris k = baris(p.pemilikId());
+            Baris k = wajibMenunggu(p.pemilikId());
             pengajuan.selesai(p.id(), "berakhir", null, alasan);
             jejak.catat("keputusan_menunggu_penanda", "tawqi", "keputusan", k.id(),
                 k.nomorTeks() + " menunggu penanda tangan baru: " + alasan + " (" + sumber + ")");
@@ -514,14 +515,11 @@ public class LayananKeputusan implements PemilikPengajuan {
     @Override
     public LayananPengajuan.Kiriman ajukanUlang(UUID id) {
         UUID baru = jalankan(() -> {
-            Baris k = baris(id);
-            if (!k.status().equals("menunggu_tanda_tangan")) {
-                throw new IllegalStateException("keputusan " + id + " tidak menunggu tanda tangan");
-            }
+            Baris k = wajibMenunggu(id);
             LayananPengajuan.Penandatangan ttd = periksaPenandatangan(k.penerbit(), hariIni());
             PenyusunNaskah.Hasil h = susun(k, k.nomorTeks(), k.tanggalDitetapkan(), ttd);
-            db.sql("""
-                    update keputusan set penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?,
+            db.sql("update keputusan set " + Pelaku.UBAH + """
+                    , penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?,
                         draf_sha256 = ?
                     where id = ?""")
                 .params(ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()), k.id()).update();
@@ -549,7 +547,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     @Override
     public void ditolak(LayananPengajuan.Pengajuan p, KlienTawqi.Dokumen d, String alasan, String sumber) {
         jalankan(() -> {
-            Baris k = baris(p.pemilikId());
+            Baris k = wajibMenunggu(p.pemilikId());
             register.batalkan(k.nomorId(), "Ditolak penanda tangan: " + alasan);
             pengajuan.selesai(p.id(), "ditolak", null, alasan);
             if (k.perubahanId() != null) {
@@ -564,8 +562,8 @@ public class LayananKeputusan implements PemilikPengajuan {
     }
 
     private void kembaliKeDraf(UUID id, String alasan) {
-        db.sql("""
-                update keputusan set status = 'draf', nomor_id = null, nomor_teks = null, tanggal_ditetapkan = null,
+        db.sql("update keputusan set " + Pelaku.UBAH + """
+                , status = 'draf', nomor_id = null, nomor_teks = null, tanggal_ditetapkan = null,
                     penandatangan_orang_id = null, penandatangan_nama = null, penandatangan_sebutan = null,
                     draf_sha256 = null, alasan_kembali = ?
                 where id = ?""").params(alasan, id).update();
@@ -604,13 +602,13 @@ public class LayananKeputusan implements PemilikPengajuan {
                 }
                 perubahan.tautkanKeputusan(e.perubahanId(), id, null,
                     "Keputusan " + e.penerbitLuar().strip() + " Nomor " + e.nomor().strip());
-                db.sql("update keputusan set perubahan_id = ? where id = ?").params(e.perubahanId(), id).update();
+                db.sql("update keputusan set " + Pelaku.UBAH + ", perubahan_id = ? where id = ?").params(e.perubahanId(), id).update();
                 perubahan.berlakukan(e.perubahanId());
             }
             String noAgenda = agenda.catatMasuk(new LayananAgenda.Masuk(e.nomor().strip(), e.penerbitLuar().strip(),
                 e.tanggal(), e.diterima(), e.tentang().strip(), "keputusan:" + id));
-            db.sql("""
-                    update keputusan set status = 'dicatat', nomor_teks = ?, tanggal_ditetapkan = ?, agenda = ?,
+            db.sql("update keputusan set " + Pelaku.UBAH + """
+                    , status = 'dicatat', nomor_teks = ?, tanggal_ditetapkan = ?, agenda = ?,
                         berkas_sha256 = ?, berkas_nama = ?
                     where id = ?""")
                 .params(e.nomor().strip(), e.tanggal(), noAgenda, berkas.simpan(e.berkas()), e.berkasNama(), id).update();
@@ -654,10 +652,30 @@ public class LayananKeputusan implements PemilikPengajuan {
         return berkas.baca(hash);
     }
 
+    /**
+     * The decree, locked until the transaction ends. Every change to a decree or its parts starts
+     * here: an edit and a submission at the same time follow each other, and the second one sees
+     * the status the first one left.
+     */
+    private Baris kunci(UUID id) {
+        db.sql("select id from keputusan where id = ? for update").param(id).query(UUID.class).optional();
+        return baris(id);
+    }
+
     private Baris wajibDraf(UUID id) {
-        Baris k = baris(id);
+        Baris k = kunci(id);
         if (!k.status().equals("draf")) {
             throw new PerubahanDitolak("keputusan_bukan_draf", "Keputusan ini sudah diajukan; isinya tidak dapat diubah.");
+        }
+        return k;
+    }
+
+    /** A decree out for signature: the only one an outcome from Tawqi may change. */
+    private Baris wajibMenunggu(UUID id) {
+        Baris k = kunci(id);
+        if (!k.status().equals("menunggu_tanda_tangan")) {
+            throw new PerubahanDitolak("keputusan_tetap",
+                "Keputusan %s berstatus %s, tidak menunggu tanda tangan.".formatted(id, k.status()));
         }
         return k;
     }

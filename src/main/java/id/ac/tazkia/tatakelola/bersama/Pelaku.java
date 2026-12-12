@@ -7,11 +7,18 @@ import java.util.function.Supplier;
 /**
  * The account acting on this thread (design, section 3). The authority filter sets it for each
  * request; background work and tests name their actor with {@link #sebagai}. Every connection
- * taken from the pool carries it to the database, where the trigger {@code catat_pelaku} writes it
- * into {@code dibuat_oleh} and {@code diubah_oleh}. There is no default actor: a write without one
- * is refused by the database.
+ * taken from the pool carries it to the database ({@link SumberDataBerpelaku}), where the default of
+ * {@code dibuat_oleh} reads it on insert and {@link #UBAH} on update. There is no default actor: a
+ * write without one is refused by the database.
  */
 public final class Pelaku {
+
+    /**
+     * The author of an update (ACC-20), the first assignment of every {@code UPDATE} on a table with
+     * author columns. SQL has no default for an update, so each statement names it;
+     * {@code TanpaPemicuTest} fails on one that does not.
+     */
+    public static final String UBAH = "diubah_oleh = current_setting('tatakelola.akun')::uuid, diubah_pada = now()";
 
     private static final ThreadLocal<UUID> AKUN = new ThreadLocal<>();
     private static final ThreadLocal<String> TOKEN = new ThreadLocal<>();

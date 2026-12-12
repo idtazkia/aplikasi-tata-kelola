@@ -92,20 +92,20 @@ Links and buttons a user may not use are not shown; the URL rule is what enforce
 
 ### Who wrote each row (ACC-20)
 
-Every table of Module 1 and every new table gets four columns: `dibuat_oleh`, `dibuat_pada`, `diubah_oleh`, `diubah_pada`; the `oleh` columns reference `akun`. They are filled by one trigger function, `catat_pelaku()`, before every insert and update: services never set them, so a service cannot forget or forge them.
+Every table of Module 1 and every new table gets four columns: `dibuat_oleh`, `dibuat_pada`, `diubah_oleh`, `diubah_pada`; the `oleh` columns reference `akun`. On insert the column default of `dibuat_oleh` fills them. SQL has no default for an update, so each update names its author with one shared fragment, `Pelaku.UBAH`; `TanpaPemicuTest` reads the source and fails on an update without it, and on a table without the columns.
 
-The trigger reads the acting account from the setting `tatakelola.akun`. The application sets it on every connection it takes from the pool, from `Pelaku`, a holder filled per request by the authority filter. A write with no acting account is refused (`pelaku_tidak_diketahui`): no default user (`CLAUDE.md`, no default values). Background work and tests name their actor explicitly with `Pelaku.sebagai(akun, ...)`.
+The default and the fragment read the acting account from the setting `tatakelola.akun`. The application sets it on every connection it takes from the pool, from `Pelaku`, a holder filled per request by the authority filter. A write with no acting account is refused by the database (the column is not null): no default user (`CLAUDE.md`, no default values). Background work and tests name their actor explicitly with `Pelaku.sebagai(akun, ...)`.
 
 ```mermaid
 flowchart LR
   f[Authority filter] -->|account id| p[Pelaku, per thread]
   p --> ds[DataSource wrapper:<br/>set_config on each connection]
-  ds --> t[Trigger catat_pelaku<br/>on every table]
+  ds --> t[dibuat_oleh by column default,<br/>diubah_oleh by Pelaku.UBAH]
 ```
 
 ### What was done (ACC-21 to ACC-24)
 
-`jejak` is the append-only log: time, account (null for a refused sign-in), email given (refused sign-ins only), capacity, action, the object's table and id, and a description written at the time of the action, with the names of that moment. A trigger refuses update and delete (`jejak_tidak_diubah`); TRUNCATE is not covered, since the tests empty the tables with it, and production removes it by granting the application's database user no TRUNCATE.
+`jejak` is the append-only log: time, account (null for a refused sign-in), email given (refused sign-ins only), capacity, action, the object's table and id, and a description written at the time of the action, with the names of that moment. No statement in the code changes or removes an entry, which `TanpaPemicuTest` checks. The database itself does not prevent it: a person with the database password can edit the trail. Closing that needs a database user for the application that may only insert and read this table; not done.
 
 | Action | Recorded by |
 |---|---|
@@ -117,7 +117,7 @@ flowchart LR
 
 ### Module boundary
 
-Organization writes `jejak`, and its tables reference `akun`, yet Access depends on Organization for persons. To keep the module graph without cycles (`docs/03-modules.md`), the actor holder, the trail writer, and the trigger are infrastructure in `bersama`, not Access code: Organization calls `bersama.Jejak`, never an Access class. In the schema, the audit columns of `orang` reference `akun`, which references `orang`: the one cycle, accepted because the audit columns are infrastructure that no Organization query reads.
+Organization writes `jejak`, and its tables reference `akun`, yet Access depends on Organization for persons. To keep the module graph without cycles (`docs/03-modules.md`), the actor holder, the trail writer, and the connection setting are infrastructure in `bersama`, not Access code: Organization calls `bersama.Jejak`, never an Access class. In the schema, the audit columns of `orang` reference `akun`, which references `orang`: the one cycle, accepted because the audit columns are infrastructure that no Organization query reads.
 
 ### A3. Rows written before the audit trail
 
@@ -182,8 +182,8 @@ erDiagram
 | Only the installation account has no person, and there is at most one | Check `akun_berorang`, partial unique index `akun_instalasi_tunggal` |
 | One active grant per person and role; a revoked grant has who, when, why | Partial unique index `peran_aktif_tunggal`; checks `peran_dicabut_lengkap`, `peran_alasan_isi` |
 | One active block per person, with a reason | Partial unique index `blokir_aktif_tunggal`; check `blokir_alasan_isi` |
-| Every row knows who wrote it | Trigger `catat_pelaku` on every table, refusing with `pelaku_tidak_diketahui` |
-| The trail is never edited | Trigger refusing update and delete on `jejak` with `jejak_tidak_diubah` |
+| Every row knows who wrote it | Column default on insert, `Pelaku.UBAH` on update; not null refuses a row without author |
+| The trail is never edited | No statement in the code changes it (`TanpaPemicuTest`) |
 | Every entry names who acted: an account, the email of a refused sign-in, or the configuration | Check `jejak_pelaku` |
 | A person who signed in is not removed as a mistake | Foreign key `akun_orang_id_fkey`, explained by `PenjelasPenolakan` |
 | Grants and blocks only for employees | Service `LayananAkses`; the kind of person is Organization's column, checked when granting |

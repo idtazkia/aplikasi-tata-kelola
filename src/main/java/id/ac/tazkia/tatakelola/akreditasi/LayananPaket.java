@@ -109,7 +109,7 @@ public class LayananPaket {
             db.sql("""
                     insert into zona_rujukan (rujukan, zona, alasan, ditetapkan_oleh, ditetapkan_pada) values (?, ?, ?, ?, ?)
                     on conflict (rujukan) do update set zona = excluded.zona, alasan = excluded.alasan,
-                        ditetapkan_oleh = excluded.ditetapkan_oleh, ditetapkan_pada = excluded.ditetapkan_pada""")
+                        ditetapkan_oleh = excluded.ditetapkan_oleh, ditetapkan_pada = excluded.ditetapkan_pada, """ + Pelaku.UBAH)
                 .params(rujukan, zona, a, Pelaku.wajib(), OffsetDateTime.now(jam)).update();
             jejak.catat("zona_bukti", "penjaminan_mutu", null, null, rujukan + " berzona " + zona
                 + ("publik".equals(zona) ? "; dinyatakan tanpa data pribadi" : "") + (a == null ? "" : ": " + a));

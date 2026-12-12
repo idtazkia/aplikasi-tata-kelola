@@ -22,7 +22,7 @@ Codes are primary keys, so a retired code is never reused (the Register's rule).
 
 **A1. Status is computed, not stored.** Only cancellation is stored. `direncanakan` and `terlaksana` follow from `mulai` and today; a stored status would need a job to flip it at midnight and could disagree with the dates. A SQL function `status_kegiatan(kegiatan, tanggal)` gives `batal`, `direncanakan`, `terlaksana`; `kelengkapan_kegiatan(kegiatan)` gives `lengkap`, `belum_lengkap`, `terlambat` (ACT-30, ACT-31).
 
-**Corrections (ACT-05).** While `direncanakan`, the columns change freely, audited by `catat_pelaku`. Afterwards `unit_id`, `jenis`, `mulai`, `selesai` change only through `LayananKegiatan.koreksi(id, perubahan, alasan)`, which writes `koreksi_kegiatan (kegiatan_id, kolom, lama, baru, alasan)`; a trigger refuses a direct update once `mulai` has passed and no correction row is written in the same transaction. A change of `jenis` keeps the copied artefact list; it is a correction of a label, and evidence already attached must not lose its slot.
+**Corrections (ACT-05).** While `direncanakan`, the columns change freely, with the author of the last change recorded. Afterwards `unit_id`, `jenis`, `mulai`, `selesai` change only through `LayananKegiatan.koreksi(id, perubahan, alasan)`, which writes `koreksi_kegiatan (kegiatan_id, kolom, lama, baru, alasan)` in the same transaction; `ubah` refuses an activity that has started. A change of `jenis` keeps the copied artefact list; it is a correction of a label, and evidence already attached must not lose its slot.
 
 **Participants (R3).** `peserta_kegiatan (kegiatan_id, orang_id)`, internal persons only. External participants appear in the attendance list file, not as rows: they have no account and would only add personal data.
 
@@ -45,7 +45,7 @@ Every write of the module checks it against the activity's unit and today.
 `bukti`: `id`, `kegiatan_id`, `jenis_artefak`, `sumber` (`berkas`, `nomor`, `keputusan`, `agenda`, `naskah`), one of `berkas_hash` / `nomor_id` / `keputusan_id` / `agenda_id` / `naskah_id` by a check on `sumber`, `nama_asli`, `media`, `ukuran`, `status` (`draf`, `final`, `dicabut`), `menggantikan_id` (the evidence it supersedes, unique, so a chain has no branches), and the audit columns.
 
 - **Superseded** is computed: another row points to it with `menggantikan_id`. Only the head of each chain counts.
-- **Never replaced (ACT-20).** A trigger refuses an update of `berkas_hash`, `sumber`, or the reference columns, and any delete.
+- **Never replaced (ACT-20).** No statement updates `berkas_hash`, `sumber`, or the reference columns, or deletes a row (`TanpaPemicuTest`). Evidence replaces evidence of the same activity only: a foreign key on (`menggantikan_id`, `kegiatan_id`).
 - **State of a reference (ACT-22)** is not stored on the row: `status_bukti(bukti)` reads the source (decree `ditetapkan`/`dicatat` and in force; number `ditetapkan` with a file; agenda entry with a file; internal document signed) every time, so a decree revoked next year stops counting without anyone touching the evidence. ACT-53 reads the same function.
 - **The same file twice (ACT-23)** is two rows with one hash; storage holds it once.
 

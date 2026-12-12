@@ -29,7 +29,7 @@ The clause label (KESATU, KEDUA, …) is derived from `urutan` when rendering, s
 
 Whether a draft carrying a change set is awaiting approval or ready for signing is read from the change set (`LayananPersetujuan.siapDitandatangani`), not stored on the decree: two stored copies of one fact could disagree. Submission is refused while the change set is not ready (`perubahan_belum_disetujui`).
 
-A trigger refuses any change to the decree's columns and parts outside `draf`, except the status moves above and the columns each move sets (DEC-04), the same pattern as `jaga_nomor`.
+The service changes the decree's columns and parts only in `draf`, apart from the status moves above and the columns each move sets (DEC-04). Every change first locks the decree's row, so an edit and a submission at the same moment follow each other (ADR-0003).
 
 ## 2. Setting and signing (DEC-10 to DEC-17)
 
@@ -52,7 +52,7 @@ ORG-12d's policy per document type was deferred to the modules issuing documents
 
 `POST /tawqi/webhook` takes no session; it has its own security chain, outside the sign-in filter and CSRF, and accepts only a body whose `X-Tawqi-Signature` matches the HMAC-SHA256 of the raw body under the webhook secret, compared in constant time. The delivery ID is inserted into `kiriman_tawqi` first; a duplicate key means the event was already handled, and the endpoint answers `200` without acting.
 
-Writes from the webhook and the poll need an actor (`catat_pelaku`). They act as a system account, `akun.sistem` = `tawqi` (subject `sistem:tawqi`, no person, created on first use), which cannot sign in because Google subjects never start with `sistem:`; the audit trail shows it as "Sistem: tawqi", with the delivery ID or "pemeriksaan berkala" in the entry. When handling fails, the delivery ID is released and the endpoint answers `500`, so Tawqi's retry is handled rather than dropped as a duplicate.
+Writes from the webhook and the poll need an actor (ADR-0003). They act as a system account, `akun.sistem` = `tawqi` (subject `sistem:tawqi`, no person, created on first use), which cannot sign in because Google subjects never start with `sistem:`; the audit trail shows it as "Sistem: tawqi", with the delivery ID or "pemeriksaan berkala" in the entry. When handling fails, the delivery ID is released and the endpoint answers `500`, so Tawqi's retry is handled rather than dropped as a duplicate.
 
 The body is only a trigger. The handler reads `GET /documents/{id}` and acts on the status Tawqi reports, so a forged body that somehow passed the signature still cannot set a status Tawqi does not hold. The same handler runs from a scheduled poll for submissions waiting longer than `tatakelola.tawqi.periksa-setelah` (DEC-14).
 

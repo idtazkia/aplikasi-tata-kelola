@@ -91,8 +91,8 @@ public class LayananJenisKegiatan {
     public void ubahArtefakJenis(String jenisKegiatan, String jenisArtefak, Boolean wajib, LocalDate mulai) {
         jalankan(() -> {
             wajibAdmin();
-            db.sql("""
-                    update artefak_jenis_kegiatan set berlaku = daterange(lower(berlaku), ?::date)
+            db.sql("update artefak_jenis_kegiatan set " + Pelaku.UBAH + """
+                    , berlaku = daterange(lower(berlaku), ?::date)
                     where jenis_kegiatan = ? and jenis_artefak = ? and berlaku @> ?::date""")
                 .params(mulai, jenisKegiatan, jenisArtefak, mulai).update();
             if (wajib != null) {
@@ -112,7 +112,7 @@ public class LayananJenisKegiatan {
         }
         jalankan(() -> {
             wajibAdmin();
-            int n = db.sql("update " + tabel + " set berlaku = daterange(lower(berlaku), ?::date) where kode = ? and berlaku @> ?::date")
+            int n = db.sql("update " + tabel + " set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date) where kode = ? and berlaku @> ?::date")
                 .params(mulai, kode, mulai).update();
             if (n == 0) {
                 throw new PerubahanDitolak("kode_tidak_berlaku", "Kode " + kode + " tidak berlaku pada " + mulai + ".");

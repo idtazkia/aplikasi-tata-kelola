@@ -1,12 +1,16 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
@@ -34,6 +38,13 @@ public class JenisUnit {
     @Size(max = 100)
     private String nama;
 
+    /** Who last changed the row (ACC-20); the creator comes from the column default. */
+    @Column(name = "diubah_oleh")
+    private UUID diubahOleh;
+
+    @Column(name = "diubah_pada")
+    private OffsetDateTime diubahPada;
+
     protected JenisUnit() {
         // for JPA
     }
@@ -58,5 +69,11 @@ public class JenisUnit {
     public void ubah(String kode, String nama) {
         this.kode = kode;
         this.nama = nama;
+    }
+
+    @PreUpdate
+    void catatPengubah() {
+        diubahOleh = Pelaku.wajib();
+        diubahPada = OffsetDateTime.now();
     }
 }

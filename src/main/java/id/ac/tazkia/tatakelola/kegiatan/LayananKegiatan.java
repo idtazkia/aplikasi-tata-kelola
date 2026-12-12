@@ -177,7 +177,7 @@ public class LayananKegiatan {
             if (!sistem) {
                 throw new PerubahanDitolak("bukan_akun_sistem", "Kegiatan terjadwal hanya dipindah akun sistem.");
             }
-            int n = db.sql("update kegiatan set mulai = ?, selesai = ? where id = ? and didaftarkan_tanggal <= ?")
+            int n = db.sql("update kegiatan set " + Pelaku.UBAH + ", mulai = ?, selesai = ? where id = ? and didaftarkan_tanggal <= ?")
                 .params(tanggal, tanggal, id, tanggal).update();
             if (n == 1) {
                 jejak.catat("jadwal_ulang_kegiatan", "sistem", "kegiatan", id, "Kegiatan terjadwal dipindah ke " + tanggal);
@@ -194,8 +194,8 @@ public class LayananKegiatan {
             wajibDirencanakan(k);
             wajibPerekam(d.unitId());
             periksaDaftar(d);
-            db.sql("""
-                    update kegiatan set unit_id = ?, jenis = ?, judul = ?, mulai = ?, selesai = ?, tempat = ?, moda = ?,
+            db.sql("update kegiatan set " + Pelaku.UBAH + """
+                    , unit_id = ?, jenis = ?, judul = ?, mulai = ?, selesai = ?, tempat = ?, moda = ?,
                         uraian = ?, penanggung_jawab = ?, alasan_terlambat = ?
                     where id = ?""")
                 .params(d.unitId(), d.jenis(), d.judul().strip(), d.mulai(), d.selesai(), d.tempat().strip(), d.moda(),
@@ -235,19 +235,19 @@ public class LayananKegiatan {
                 case "unit_id" -> {
                     UUID unit = UUID.fromString(baru);
                     wajibPerekam(unit);
-                    db.sql("update kegiatan set unit_id = ? where id = ?").params(unit, id).update();
+                    db.sql("update kegiatan set " + Pelaku.UBAH + ", unit_id = ? where id = ?").params(unit, id).update();
                     yield k.unitId().toString();
                 }
                 case "jenis" -> {
-                    db.sql("update kegiatan set jenis = ? where id = ?").params(baru, id).update();
+                    db.sql("update kegiatan set " + Pelaku.UBAH + ", jenis = ? where id = ?").params(baru, id).update();
                     yield k.jenis();
                 }
                 case "mulai" -> {
-                    db.sql("update kegiatan set mulai = ? where id = ?").params(LocalDate.parse(baru), id).update();
+                    db.sql("update kegiatan set " + Pelaku.UBAH + ", mulai = ? where id = ?").params(LocalDate.parse(baru), id).update();
                     yield k.mulai().toString();
                 }
                 case "selesai" -> {
-                    db.sql("update kegiatan set selesai = ? where id = ?").params(LocalDate.parse(baru), id).update();
+                    db.sql("update kegiatan set " + Pelaku.UBAH + ", selesai = ? where id = ?").params(LocalDate.parse(baru), id).update();
                     yield k.selesai().toString();
                 }
                 default -> throw new PerubahanDitolak("koreksi_kolom_tidak_dikenal", "Kolom " + kolom + " tidak dapat dikoreksi.");
@@ -268,7 +268,7 @@ public class LayananKegiatan {
             if (k.dibatalkan()) {
                 throw new PerubahanDitolak("kegiatan_sudah_batal", "Kegiatan ini sudah dibatalkan.");
             }
-            db.sql("update kegiatan set dibatalkan_pada = ?, alasan_batal = ? where id = ?")
+            db.sql("update kegiatan set " + Pelaku.UBAH + ", dibatalkan_pada = ?, alasan_batal = ? where id = ?")
                 .params(OffsetDateTime.now(jam), alasan.strip(), id).update();
             jejak.catat("batalkan_kegiatan", kapasitas(), "kegiatan", id,
                 "Membatalkan kegiatan " + k.judul() + ": " + alasan.strip());
@@ -312,6 +312,9 @@ public class LayananKegiatan {
                 syaratFinal.forEach(x -> x.periksa(kegiatan, jenisArtefak));
             }
             Isi x = isi == null ? new Isi(null, null, null, null) : isi;
+            if (berkasArtefak.equals("dokumen") && status.equals("final")) {
+                wajibIsi(x);
+            }
             UUID id = Uuid7.baru();
             db.sql("""
                     insert into bukti (id, kegiatan_id, jenis_artefak, sumber, berkas_sha256, nama_asli, media, ukuran, status,
@@ -353,19 +356,28 @@ public class LayananKegiatan {
         });
     }
 
+    /** A document is final only with what it says (ACT-21). */
+    private static void wajibIsi(Isi isi) {
+        if (isi.tanggal() == null || kosong(isi.ringkasan()) == null) {
+            throw new PerubahanDitolak("bukti_isi_wajib",
+                "Tanggal dan ringkasan isi dokumen wajib diisi sebelum ditandai final.");
+        }
+    }
+
     /** Marks an uploaded document final with what it says (ACT-21, ACT-82). */
     public void tandaiFinal(UUID bukti, Isi isi) {
         jalankan(() -> {
-            Map<String, Object> b = db.sql("select kegiatan_id, sumber, status, jenis_artefak from bukti where id = ?")
+            Map<String, Object> b = db.sql("select kegiatan_id, sumber, status, jenis_artefak from bukti where id = ? for update")
                 .param(bukti).query().singleRow();
             Baris k = baris((UUID) b.get("kegiatan_id"));
             wajibPerekam(k);
             if (!b.get("sumber").equals("berkas") || !b.get("status").equals("draf")) {
                 throw new PerubahanDitolak("bukti_bukan_draf", "Hanya berkas berstatus draf yang ditandai final.");
             }
+            wajibIsi(isi);
             syaratFinal.forEach(x -> x.periksa(k.id(), (String) b.get("jenis_artefak")));
-            db.sql("""
-                    update bukti set status = 'final', isi_tanggal = ?, isi_nomor = ?, isi_penandatangan = ?, isi_ringkasan = ?,
+            db.sql("update bukti set " + Pelaku.UBAH + """
+                    , status = 'final', isi_tanggal = ?, isi_nomor = ?, isi_penandatangan = ?, isi_ringkasan = ?,
                         final_tanggal = ?
                     where id = ?""")
                 .params(isi.tanggal(), kosong(isi.nomor()), kosong(isi.penandatangan()), kosong(isi.ringkasan()), hariIni(),
@@ -411,8 +423,8 @@ public class LayananKegiatan {
                 throw new PerubahanDitolak("tindak_lanjut_sudah_selesai", "Tindak lanjut ini sudah ditutup atau menunggu verifikasi.");
             }
             boolean diverifikasi = verifikasi.stream().anyMatch(v -> v.perlu(id));
-            db.sql("""
-                    update tindak_lanjut set status = ?, ditutup_pada = ?, catatan_tutup = ?, ditutup_dengan = ?
+            db.sql("update tindak_lanjut set " + Pelaku.UBAH + """
+                    , status = ?, ditutup_pada = ?, catatan_tutup = ?, ditutup_dengan = ?
                     where id = ?""").params(diverifikasi ? "menunggu_verifikasi" : "selesai", OffsetDateTime.now(jam),
                 catatan.strip(), rujukan.strip(), id).update();
             riwayat(id, diverifikasi ? "ajukan_tutup" : "tutup", catatan.strip(), rujukan.strip());
@@ -460,10 +472,10 @@ public class LayananKegiatan {
                 wajib(catatan, "verifikasi_kembali_beralasan", "Alasan pengembalian wajib diisi.");
             }
             if (diterima) {
-                db.sql("update tindak_lanjut set status = 'selesai' where id = ?").param(id).update();
+                db.sql("update tindak_lanjut set " + Pelaku.UBAH + ", status = 'selesai' where id = ?").param(id).update();
             } else {
-                db.sql("""
-                        update tindak_lanjut set status = 'terbuka', ditutup_pada = null, catatan_tutup = null, ditutup_dengan = null
+                db.sql("update tindak_lanjut set " + Pelaku.UBAH + """
+                        , status = 'terbuka', ditutup_pada = null, catatan_tutup = null, ditutup_dengan = null
                         where id = ?""").param(id).update();
             }
             String teks = catatan == null || catatan.isBlank() ? "Diterima" : catatan.strip();
@@ -478,7 +490,7 @@ public class LayananKegiatan {
     public void ubahTenggat(UUID id, LocalDate tenggat, String alasan, String rujukan, String kapasitas) {
         jalankan(() -> {
             KueriKegiatan.TindakLanjut t = kueri.tindakLanjut(id);
-            db.sql("update tindak_lanjut set tenggat = ? where id = ?").params(tenggat, id).update();
+            db.sql("update tindak_lanjut set " + Pelaku.UBAH + ", tenggat = ? where id = ?").params(tenggat, id).update();
             riwayat(id, "perpanjang", alasan.strip(), rujukan);
             jejak.catat("perpanjang_tindak_lanjut", kapasitas, "tindak_lanjut", id,
                 "Memindahkan tenggat " + t.uraian() + " ke " + tenggat + ": " + alasan.strip());
@@ -495,8 +507,8 @@ public class LayananKegiatan {
             if (!t.status().equals("selesai")) {
                 throw new PerubahanDitolak("tindak_lanjut_masih_terbuka", "Tindak lanjut ini masih terbuka.");
             }
-            db.sql("""
-                    update tindak_lanjut set status = 'terbuka', ditutup_pada = null, catatan_tutup = null, ditutup_dengan = null
+            db.sql("update tindak_lanjut set " + Pelaku.UBAH + """
+                    , status = 'terbuka', ditutup_pada = null, catatan_tutup = null, ditutup_dengan = null
                     where id = ?""").param(id).update();
             riwayat(id, "buka", alasan.strip(), null);
             jejak.catat("buka_tindak_lanjut", kap, "tindak_lanjut", id,
@@ -542,7 +554,7 @@ public class LayananKegiatan {
             Map<String, Object> r = db.sql("select orang_id, unit_id from perekam_unit where id = ? and dicabut_pada is null")
                 .param(id).query().listOfRows().stream().findFirst()
                 .orElseThrow(() -> new PerubahanDitolak("perekam_tidak_aktif", "Hak perekam ini tidak aktif."));
-            db.sql("update perekam_unit set dicabut_pada = ?, dicabut_oleh = ?, alasan_cabut = ? where id = ?")
+            db.sql("update perekam_unit set " + Pelaku.UBAH + ", dicabut_pada = ?, dicabut_oleh = ?, alasan_cabut = ? where id = ?")
                 .params(OffsetDateTime.now(jam), Pelaku.wajib(), alasan.strip(), id).update();
             jejak.catat("cabut_perekam", "admin_sistem", "orang", (UUID) r.get("orang_id"),
                 "Mencabut hak perekam kegiatan unit " + namaUnit((UUID) r.get("unit_id")) + ": " + alasan.strip());
@@ -605,18 +617,36 @@ public class LayananKegiatan {
         }
     }
 
+    /** An activity cites an operational plan's item in force on its start date, within the plan's year. */
+    private void periksaButirRenop(UUID kegiatan, UUID pernyataan) {
+        record Butir(boolean berlaku, boolean dalamTahun) {
+        }
+        Butir b = db.sql("""
+                select p.jenis = 'butir' and v.status in ('berlaku', 'digantikan')
+                           and coalesce(v.berlaku @> k.mulai, false) as berlaku,
+                       coalesce(r.periode @> k.mulai, false) as dalam_tahun
+                from kegiatan k, pernyataan p join versi_rencana v on v.id = p.versi_rencana_id
+                join rencana r on r.id = v.rencana_id
+                where k.id = ? and p.id = ?""").params(kegiatan, pernyataan).query(Butir.class).optional()
+            .orElseThrow(() -> new PerubahanDitolak("dasar_renop_tidak_ada", "Butir rencana " + pernyataan + " tidak ada."));
+        if (!b.berlaku()) {
+            throw new PerubahanDitolak("dasar_renop_berlaku",
+                "Kegiatan hanya dapat merujuk butir rencana operasional yang berlaku pada tanggal mulainya.");
+        }
+        if (!b.dalamTahun()) {
+            throw new PerubahanDitolak("dasar_renop_tahun", "Kegiatan dimulai di luar tahun rencana operasional butir itu.");
+        }
+    }
+
     private void simpanDasar(UUID id, List<Dasar> dasar) {
         for (Dasar x : dasar == null ? List.<Dasar>of() : dasar) {
             if (x.pernyataanId() != null) {
+                periksaButirRenop(id, x.pernyataanId());
                 db.sql("""
                         insert into dasar_kegiatan (id, kegiatan_id, jenis, keterangan, pernyataan_id)
                         select ?, ?, 'renop', coalesce(nullif(btrim(?), ''), p.kode || ' ' || p.teks), p.id
                         from pernyataan p where p.id = ?""")
                     .params(Uuid7.baru(), id, x.keterangan(), x.pernyataanId()).update();
-                if (!db.sql("select exists (select 1 from dasar_kegiatan where kegiatan_id = ? and pernyataan_id = ?)")
-                        .params(id, x.pernyataanId()).query(Boolean.class).single()) {
-                    throw new PerubahanDitolak("dasar_renop_tidak_ada", "Butir rencana " + x.pernyataanId() + " tidak ada.");
-                }
                 continue;
             }
             db.sql("""

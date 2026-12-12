@@ -57,7 +57,7 @@ public class Pemberitahuan {
     }
 
     public void tandaiDibaca(UUID orang) {
-        db.sql("update pemberitahuan set dibaca_pada = ? where orang_id = ? and dibaca_pada is null")
+        db.sql("update pemberitahuan set " + Pelaku.UBAH + ", dibaca_pada = ? where orang_id = ? and dibaca_pada is null")
             .params(OffsetDateTime.now(jam), orang).update();
     }
 }

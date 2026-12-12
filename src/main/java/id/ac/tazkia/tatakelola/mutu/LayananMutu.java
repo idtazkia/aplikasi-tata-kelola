@@ -86,7 +86,7 @@ public class LayananMutu {
                     insert into penilaian_monev (id, indikator_kode, unit_id, periode, menyimpang, alasan_menyimpang)
                     values (?, ?, ?, ?, ?, ?)
                     on conflict (indikator_kode, unit_id, periode) do update
-                        set menyimpang = excluded.menyimpang, alasan_menyimpang = excluded.alasan_menyimpang""")
+                        set menyimpang = excluded.menyimpang, alasan_menyimpang = excluded.alasan_menyimpang, """ + Pelaku.UBAH)
                 .params(Uuid7.baru(), indikator, unit, periode, menyimpang, menyimpang ? alasan.strip() : null).update();
             jejak.catat("nilai_monev", "penjaminan_mutu", "indikator", null,
                 "%s %s %s: %s".formatted(indikator, unit, periode, menyimpang ? "menyimpang, " + alasan.strip() : "tidak menyimpang"));
@@ -116,7 +116,7 @@ public class LayananMutu {
                     insert into penilaian_monev (id, indikator_kode, unit_id, periode, menyimpang, analisis, tindak_lanjut_id)
                     values (?, ?, ?, ?, false, ?, ?)
                     on conflict (indikator_kode, unit_id, periode) do update
-                        set analisis = excluded.analisis, tindak_lanjut_id = excluded.tindak_lanjut_id""")
+                        set analisis = excluded.analisis, tindak_lanjut_id = excluded.tindak_lanjut_id, """ + Pelaku.UBAH)
                 .params(Uuid7.baru(), indikator, unit, periode, analisis.strip(), tl).update();
             return tl;
         });
@@ -175,7 +175,7 @@ public class LayananMutu {
             }
         }
         masukan.simpan(kegiatanRtm, masukan.hitung(r));
-        db.sql("update rtm set dibekukan_pada = ? where kegiatan_id = ?").params(OffsetDateTime.now(jam), kegiatanRtm).update();
+        db.sql("update rtm set " + Pelaku.UBAH + ", dibekukan_pada = ? where kegiatan_id = ?").params(OffsetDateTime.now(jam), kegiatanRtm).update();
         jejak.catat("bekukan_rtm", "penjaminan_mutu", "kegiatan", kegiatanRtm, "Membekukan masukan " + r.judul());
     }
 

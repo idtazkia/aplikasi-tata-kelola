@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.register;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
@@ -158,13 +159,10 @@ public class LayananRegister {
             throw new PerubahanDitolak("berkas_bukan_pdf", "Berkas " + nama + " bukan PDF.");
         }
         jalankan(() -> {
-            Nomor n = nomor(id);
-            if (!n.status().equals("dicadangkan")) {
-                throw new PerubahanDitolak("nomor_status_final", "Nomor %s sudah %s.".formatted(n.teks(), n.status()));
-            }
+            Nomor n = wajibDicadangkan(id);
             String hash = berkas.simpan(isi);
-            db.sql("""
-                    update nomor set status = 'ditetapkan', berkas_sha256 = ?, berkas_nama = ?, berkas_pada = ?
+            db.sql("update nomor set " + Pelaku.UBAH + """
+                    , status = 'ditetapkan', berkas_sha256 = ?, berkas_nama = ?, berkas_pada = ?
                     where id = ?""").params(hash, nama, OffsetDateTime.now(jam), id).update();
             jejak.catat("lampirkan_berkas", Peran.ADMIN_ORGANISASI, "nomor", id, n.teks() + ": " + nama + " (" + hash + ")");
             return null;
@@ -183,8 +181,8 @@ public class LayananRegister {
     public void batalkan(UUID id, String alasan) {
         wajibIsi(alasan, "alasan_batal_wajib", "Isi alasan pembatalan.");
         jalankan(() -> {
-            Nomor n = nomor(id);
-            db.sql("update nomor set status = 'batal', alasan_batal = ? where id = ?").params(alasan, id).update();
+            Nomor n = wajibDicadangkan(id);
+            db.sql("update nomor set " + Pelaku.UBAH + ", status = 'batal', alasan_batal = ? where id = ?").params(alasan, id).update();
             jejak.catat("batalkan_nomor", Peran.ADMIN_ORGANISASI, "nomor", id, n.teks() + ". Alasan: " + alasan);
             return null;
         });
@@ -205,11 +203,25 @@ public class LayananRegister {
                         values (?, 'nomor', ?, ?, ?, ?, ?, ?)""")
                     .params(Uuid7.baru(), id, k[0], k[1], k[2], alasan, kini).update();
             }
-            db.sql("update nomor set klas = ?, teks = ? where id = ?").params(klas, teks, id).update();
+            db.sql("update nomor set " + Pelaku.UBAH + ", klas = ?, teks = ? where id = ?").params(klas, teks, id).update();
             jejak.catat("koreksi", Peran.ADMIN_ORGANISASI, "nomor", id,
                 "Mengoreksi %s menjadi %s. Alasan: %s".formatted(n.teks(), teks, alasan));
             return null;
         });
+    }
+
+    /**
+     * A reserved number, locked until the transaction ends. Being set or cancelled is final: these two
+     * steps are the only ones that change a number, besides the recorded correction of its
+     * classification. Nothing removes a number (REG-20).
+     */
+    private Nomor wajibDicadangkan(UUID id) {
+        db.sql("select id from nomor where id = ? for update").param(id).query(UUID.class).optional();
+        Nomor n = nomor(id);
+        if (!n.status().equals("dicadangkan")) {
+            throw new PerubahanDitolak("nomor_status_final", "Nomor %s sudah %s.".formatted(n.teks(), n.status()));
+        }
+        return n;
     }
 
     public Nomor nomor(UUID id) {

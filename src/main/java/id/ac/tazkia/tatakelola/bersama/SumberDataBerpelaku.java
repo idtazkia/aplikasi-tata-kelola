@@ -11,9 +11,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * Wraps the application's DataSource so that every connection taken from the pool carries the
- * acting account ({@link Pelaku}) in the setting {@code tatakelola.akun}, read by the trigger
- * {@code catat_pelaku}. A pooled connection is reused by other threads, so the setting is written
- * on every borrow: an empty value when no actor is set, which the trigger refuses on a write.
+ * acting account ({@link Pelaku}) in the setting {@code tatakelola.akun}, read by the default of
+ * {@code dibuat_oleh} and by {@link Pelaku#UBAH}. A pooled connection is reused by other threads, so the setting is written
+ * on every borrow: an empty value when no actor is set, which is no account id, so the write is refused.
  */
 @Component
 class SumberDataBerpelaku implements BeanPostProcessor {

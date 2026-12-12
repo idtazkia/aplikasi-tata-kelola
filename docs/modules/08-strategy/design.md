@@ -25,7 +25,7 @@ One version in force per plan on a date (exclusion constraint on `berlaku`). Ado
 | `aturan_turunan` | `jenis_bawah`, `jenis_atas`, `tingkat` (`sama`: same unit; `induk`: the unit's parent on the plan's date; `lembaga`: the institution's plan). Seeded by the migration from STR-10 |
 | `turunan` | `id`, `pernyataan_id` (lower), the higher statement by `atas_rencana_id` and `atas_kode`, `versi_dikonfirmasi_id` (the version of the higher plan the link was made or re-confirmed against), `kontribusi` (text, required), `dikonfirmasi_oleh`, `dikonfirmasi_pada` (set on re-confirmation), `menggantikan_id` (the link it re-confirms) |
 
-A trigger refuses a link whose kinds and units do not match a rule (first tier of STR-13); links point only to a higher kind, so no cycle can be stored.
+`LayananStrategi` refuses a link whose kinds and units do not match a rule (first tier of STR-13); links point only to a higher kind, so no cycle can be stored.
 
 **Stale links (STR-12).** A link names the higher statement by plan and code, not by row, so a new version of the higher plan does not touch links to statements it left unchanged. A link is stale when, in the higher plan's version in force, the code is gone or its text differs from the version the link was confirmed against. Links inside one plan are copied with the plan's draft and edited there.
 

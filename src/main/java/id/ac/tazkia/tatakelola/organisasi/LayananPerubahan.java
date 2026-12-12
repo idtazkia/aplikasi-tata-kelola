@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
@@ -25,8 +26,8 @@ import tools.jackson.databind.json.JsonMapper;
  * are enacted here by the administrator.
  *
  * <p>A draft never touches the fact tables (ORG-22). Preview and enactment run the same code:
- * apply the items, then ask the database to check every rule now ({@code set constraints all
- * immediate}). Preview rolls back; enactment commits.
+ * apply the items, then check every rule ({@link AturanOrganisasi}). Preview rolls back; enactment
+ * commits.
  */
 @Service
 public class LayananPerubahan {
@@ -53,6 +54,7 @@ public class LayananPerubahan {
 
     private final JdbcClient db;
     private final PenerapanItem penerapan;
+    private final AturanOrganisasi aturan;
     private final KueriOrganisasi kueri;
     private final TransactionTemplate transaksi;
     /** Preview runs alone, so its rollback never touches a caller's transaction. */
@@ -61,11 +63,12 @@ public class LayananPerubahan {
     private final Clock jam;
     private final Jejak jejak;
 
-    LayananPerubahan(JdbcClient db, PenerapanItem penerapan, KueriOrganisasi kueri,
+    LayananPerubahan(JdbcClient db, PenerapanItem penerapan, AturanOrganisasi aturan, KueriOrganisasi kueri,
                      PlatformTransactionManager tm, JsonMapper json, Clock jam, Jejak jejak) {
         this.jejak = jejak;
         this.db = db;
         this.penerapan = penerapan;
+        this.aturan = aturan;
         this.kueri = kueri;
         this.transaksi = new TransactionTemplate(tm);
         this.transaksiTerpisah = new TransactionTemplate(tm);
@@ -122,8 +125,8 @@ public class LayananPerubahan {
 
     /**
      * Applies the draft's items, checks every rule, asks {@code pertanyaan}, and rolls back. Runs in
-     * its own transaction, so the rollback never touches a caller's. After a refusal the
-     * transaction is aborted and no question can be asked: the result carries only the refusal.
+     * its own transaction, so the rollback never touches a caller's. A refused draft answers no
+     * question: the result carries only the refusal.
      */
     public <T> Simulasi<T> simulasikan(UUID perubahan, Function<Perubahan, T> pertanyaan) {
         return transaksiTerpisah.execute(tx -> {
@@ -131,7 +134,7 @@ public class LayananPerubahan {
             Perubahan p = baca(perubahan);
             try {
                 penerapan.terapkan(p, item(perubahan));
-                db.sql("set constraints all immediate").update();
+                aturan.periksa();
             } catch (PerubahanDitolak e) {
                 return new Simulasi<T>(null, e);
             } catch (DataAccessException e) {
@@ -172,7 +175,7 @@ public class LayananPerubahan {
     public void tarik(UUID perubahan) {
         jalankan(() -> {
             wajibDraf(perubahan);
-            db.sql("update perubahan set status = 'ditarik' where id = ?").param(perubahan).update();
+            db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'ditarik' where id = ?").param(perubahan).update();
             jejak.catat("tarik", Peran.ADMIN_ORGANISASI, "perubahan", perubahan, "Menarik draf " + baca(perubahan).judul());
         });
     }
@@ -222,19 +225,19 @@ public class LayananPerubahan {
             throw new PerubahanDitolak("perubahan_bukan_draf", "perubahan " + perubahan + " berstatus " + status);
         }
         if (keputusan == null) {
-            db.sql("update perubahan set keputusan_id = null, jabatan_tanda_tangan = null where id = ?")
+            db.sql("update perubahan set " + Pelaku.UBAH + ", keputusan_id = null, jabatan_tanda_tangan = null where id = ?")
                 .param(perubahan).update();
             return;
         }
-        db.sql("""
-                update perubahan set keputusan_id = ?, jabatan_tanda_tangan = ?, jenis_dasar = 'sk', keterangan_dasar = ?
+        db.sql("update perubahan set " + Pelaku.UBAH + """
+                , keputusan_id = ?, jabatan_tanda_tangan = ?, jenis_dasar = 'sk', keterangan_dasar = ?
                 where id = ?""")
             .params(keputusan, jabatanTandaTangan, keteranganDasar, perubahan).update();
     }
 
     /** Links an enacted or imported change set to the decree it cites as text (Module 4, DEC-41). */
     public void tautkanDasar(UUID perubahan, UUID keputusan) {
-        db.sql("update perubahan set keputusan_id = ? where id = ?").params(keputusan, perubahan).update();
+        db.sql("update perubahan set " + Pelaku.UBAH + ", keputusan_id = ? where id = ?").params(keputusan, perubahan).update();
     }
 
     /** Enacts a change set whose last step was just approved, inside the approval's transaction. */
@@ -244,9 +247,10 @@ public class LayananPerubahan {
     }
 
     private void terapkan(Perubahan p, List<ItemPerubahan> item) {
+        aturan.kunci();
         penerapan.terapkan(p, item);
-        db.sql("set constraints all immediate").update();
-        db.sql("update perubahan set status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
+        aturan.periksa();
+        db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'diberlakukan', waktu_diberlakukan = ? where id = ?")
             .params(OffsetDateTime.now(jam), p.id()).update();
         jejak.catat("berlakukan", Peran.ADMIN_ORGANISASI, "perubahan", p.id(),
             "Memberlakukan " + p.judul() + " (rute " + p.rute() + ")");

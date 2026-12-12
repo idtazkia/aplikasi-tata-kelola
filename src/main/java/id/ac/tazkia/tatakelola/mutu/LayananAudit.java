@@ -159,7 +159,7 @@ public class LayananAudit {
             }
             db.sql("""
                     insert into auditor_auditi (auditi_id, orang_id, peran) values (?, ?, ?)
-                    on conflict (auditi_id, orang_id) do update set peran = excluded.peran""").params(auditi, orang, peran).update();
+                    on conflict (auditi_id, orang_id) do update set peran = excluded.peran, """ + Pelaku.UBAH).params(auditi, orang, peran).update();
             return null;
         });
     }
@@ -179,7 +179,7 @@ public class LayananAudit {
             if (!db.sql("select exists (select 1 from keputusan where id = ?)").param(keputusan).query(Boolean.class).single()) {
                 throw new PerubahanDitolak("keputusan_tidak_ada", "Keputusan " + keputusan + " tidak ada.");
             }
-            db.sql("update audit_mutu set keputusan_tim_id = ? where id = ?").params(keputusan, audit).update();
+            db.sql("update audit_mutu set " + Pelaku.UBAH + ", keputusan_tim_id = ? where id = ?").params(keputusan, audit).update();
             jejak.catat("keputusan_tim_audit", "penjaminan_mutu", "audit_mutu", audit, "Menautkan keputusan tim audit");
             return null;
         });
@@ -192,7 +192,7 @@ public class LayananAudit {
                 throw new PerubahanDitolak("audit_arsip_dicatat", "Audit arsip dicatat, tidak diajukan.");
             }
             periksaRencana(a);
-            db.sql("update audit_mutu set status = 'diajukan', catatan_kembali = null where id = ?").param(audit).update();
+            db.sql("update audit_mutu set " + Pelaku.UBAH + ", status = 'diajukan', catatan_kembali = null where id = ?").param(audit).update();
             for (UUID o : kueri.pelaksanaKetua(hariIni())) {
                 pemberitahuan.kirimRujukan(o, "Rencana audit " + a.kode() + " menunggu persetujuan.", "audit:" + audit);
             }
@@ -213,7 +213,7 @@ public class LayananAudit {
                         + " kurang dari " + pengaturan.hariPemberitahuan() + " hari sesudah persetujuan.");
                 }
             }
-            db.sql("update audit_mutu set status = 'disetujui', disetujui_oleh = ?, disetujui_pada = ? where id = ?")
+            db.sql("update audit_mutu set " + Pelaku.UBAH + ", status = 'disetujui', disetujui_oleh = ?, disetujui_pada = ? where id = ?")
                 .params(orang(), t, audit).update();
             daftarkanKegiatan(a, "dicatat");
             for (KueriMutu.Auditi x : kueri.daftarAuditi(audit)) {
@@ -231,7 +231,7 @@ public class LayananAudit {
         jalankan(() -> {
             KueriMutu.Audit a = wajibKetua(audit);
             wajib(catatan, "audit_kembali_beralasan", "Catatan pengembalian wajib diisi.");
-            db.sql("update audit_mutu set status = 'draf', catatan_kembali = ? where id = ?").params(catatan.strip(), audit).update();
+            db.sql("update audit_mutu set " + Pelaku.UBAH + ", status = 'draf', catatan_kembali = ? where id = ?").params(catatan.strip(), audit).update();
             for (UUID o : kueri.pembawaMutu(hariIni())) {
                 pemberitahuan.kirimRujukan(o, "Rencana audit " + a.kode() + " dikembalikan: " + catatan.strip(), "audit:" + audit);
             }
@@ -250,7 +250,7 @@ public class LayananAudit {
             if (kueri.daftarAuditi(audit).isEmpty()) {
                 throw new PerubahanDitolak("audit_tanpa_auditi", "Audit belum memiliki unit yang diaudit.");
             }
-            db.sql("update audit_mutu set status = 'disetujui', disetujui_pada = ? where id = ?").params(hariIni(), audit).update();
+            db.sql("update audit_mutu set " + Pelaku.UBAH + ", status = 'disetujui', disetujui_pada = ? where id = ?").params(hariIni(), audit).update();
             daftarkanKegiatan(a, "arsip");
             jejak.catat("catat_audit_arsip", "penjaminan_mutu", "audit_mutu", audit, "Mencatat audit arsip " + a.kode());
             return null;
@@ -267,7 +267,7 @@ public class LayananAudit {
                 x.mulai(), x.selesai(), x.tempat(), x.moda(), a.tujuan(), ketua, tim.stream().map(KueriMutu.Auditor::orangId).toList(),
                 List.of(new LayananKegiatan.Dasar("regulasi", "Rencana audit " + a.kode() + " (SOP AMI)", null, a.keputusanTimId())), null, asal,
                 false), "penjaminan_mutu");
-            db.sql("update auditi set kegiatan_id = ? where id = ?").params(k, x.id()).update();
+            db.sql("update auditi set " + Pelaku.UBAH + ", kegiatan_id = ? where id = ?").params(k, x.id()).update();
         }
     }
 
@@ -377,7 +377,7 @@ public class LayananAudit {
                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, false)
                     on conflict (butir_id, auditi_id) do update set terpenuhi = excluded.terpenuhi, catatan = excluded.catatan,
                         bukti = excluded.bukti, berkas_sha256 = excluded.berkas_sha256, berkas_nama = excluded.berkas_nama,
-                        dijawab_oleh = excluded.dijawab_oleh, dijawab_pada = excluded.dijawab_pada""")
+                        dijawab_oleh = excluded.dijawab_oleh, dijawab_pada = excluded.dijawab_pada, """ + Pelaku.UBAH)
                 .params(Uuid7.baru(), butir, auditi, terpenuhi, kosong(catatan), rujukan.toArray(String[]::new), hash,
                     berkas == null ? null : berkas.nama(), orang(), OffsetDateTime.now(jam))
                 .update();
@@ -391,7 +391,7 @@ public class LayananAudit {
         jalankan(() -> {
             wajibAuditor(wajibAuditiTerbuka(auditi), false);
             baris(auditi, butir);
-            db.sql("update jawaban_periksa set diliput = ? where butir_id = ? and auditi_id = ?").params(diliput, butir, auditi).update();
+            db.sql("update jawaban_periksa set " + Pelaku.UBAH + ", diliput = ? where butir_id = ? and auditi_id = ?").params(diliput, butir, auditi).update();
             return null;
         });
     }
@@ -404,7 +404,7 @@ public class LayananAudit {
                 throw new PerubahanDitolak("jawaban_hasil_sah", "Hasil butir: melampaui, mencapai, belum_mencapai, atau menyimpang.");
             }
             baris(auditi, butir);
-            db.sql("update jawaban_periksa set hasil = ?, dinilai_oleh = ?, dinilai_pada = ? where butir_id = ? and auditi_id = ?")
+            db.sql("update jawaban_periksa set " + Pelaku.UBAH + ", hasil = ?, dinilai_oleh = ?, dinilai_pada = ? where butir_id = ? and auditi_id = ?")
                 .params(hasil, orang(), OffsetDateTime.now(jam), butir, auditi).update();
             return null;
         });
@@ -457,7 +457,7 @@ public class LayananAudit {
     public void terimaTemuan(UUID temuan) {
         jalankan(() -> {
             KueriMutu.Temuan t = wajibTemuanDiusulkan(temuan);
-            db.sql("update temuan_audit set status_konfirmasi = 'diterima' where id = ?").param(temuan).update();
+            db.sql("update temuan_audit set " + Pelaku.UBAH + ", status_konfirmasi = 'diterima' where id = ?").param(temuan).update();
             jejak.catat("terima_temuan", "kepala_unit", "temuan_audit", temuan, "Menerima temuan " + t.kode());
             return null;
         });
@@ -467,7 +467,7 @@ public class LayananAudit {
         jalankan(() -> {
             KueriMutu.Temuan t = wajibTemuanDiusulkan(temuan);
             wajib(alasan, "temuan_sanggah_beralasan", "Alasan sanggahan wajib diisi.");
-            db.sql("update temuan_audit set status_konfirmasi = 'disanggah', alasan_sanggah = ? where id = ?").params(alasan.strip(), temuan).update();
+            db.sql("update temuan_audit set " + Pelaku.UBAH + ", status_konfirmasi = 'disanggah', alasan_sanggah = ? where id = ?").params(alasan.strip(), temuan).update();
             for (UUID o : kueri.pembawaMutu(hariIni())) {
                 pemberitahuan.kirimRujukan(o, "Temuan " + t.kode() + " disanggah: " + alasan.strip(), "temuan:" + temuan);
             }
@@ -485,7 +485,7 @@ public class LayananAudit {
                 throw new PerubahanDitolak("temuan_tidak_disanggah", "Temuan " + t.kode() + " tidak sedang disanggah.");
             }
             wajib(putusan, "temuan_putusan_lengkap", "Putusan atas sanggahan wajib diisi.");
-            db.sql("update temuan_audit set status_konfirmasi = 'diputuskan', putusan_sanggah = ? where id = ?").params(putusan.strip(), temuan).update();
+            db.sql("update temuan_audit set " + Pelaku.UBAH + ", status_konfirmasi = 'diputuskan', putusan_sanggah = ? where id = ?").params(putusan.strip(), temuan).update();
             jejak.catat("putuskan_sanggah", "penjaminan_mutu", "temuan_audit", temuan, "Memutuskan sanggahan " + t.kode() + ": " + putusan.strip());
             return null;
         });
@@ -510,9 +510,9 @@ public class LayananAudit {
                 throw new PerubahanDitolak("audit_bukan_arsip", "Tanggal laporan ditentukan sendiri hanya untuk audit arsip.");
             }
             wajib(tanggal, "laporan_tanggal_wajib", "Tanggal laporan wajib diisi.");
-            db.sql("update temuan_audit set status_konfirmasi = 'diterima' where auditi_id = ? and status_konfirmasi = 'diusulkan'")
+            db.sql("update temuan_audit set " + Pelaku.UBAH + ", status_konfirmasi = 'diterima' where auditi_id = ? and status_konfirmasi = 'diusulkan'")
                 .param(auditi).update();
-            db.sql("update auditi set laporan_final_pada = ? where id = ?").params(tanggal, auditi).update();
+            db.sql("update auditi set " + Pelaku.UBAH + ", laporan_final_pada = ? where id = ?").params(tanggal, auditi).update();
             return null;
         });
     }
@@ -538,7 +538,7 @@ public class LayananAudit {
             throw new PerubahanDitolak("laporan_temuan_belum_dikonfirmasi",
                 "Temuan " + String.join(", ", belum) + " belum diterima auditi atau diputuskan.");
         }
-        db.sql("update auditi set laporan_final_pada = ? where id = ?").params(tanggal, x.id()).update();
+        db.sql("update auditi set " + Pelaku.UBAH + ", laporan_final_pada = ? where id = ?").params(tanggal, x.id()).update();
         jejak.catat("finalkan_laporan_audit", "auditor", "auditi", x.id(), "Laporan audit " + x.unit() + " final");
     }
 
@@ -572,7 +572,7 @@ public class LayananAudit {
                 .orElseThrow(() -> new PerubahanDitolak("auditi_tanpa_kepala", "Unit " + x.unit() + " tidak memiliki kepala hari ini."));
             UUID tl = kegiatan.catatTindakLanjutUntuk(x.kegiatanId(), "RTL " + t.kode() + ": " + tindakan.strip(), jabatan, tenggat,
                 "temuan:" + temuan, a.arsip() ? "penjaminan_mutu" : "kepala_unit");
-            db.sql("update temuan_audit set tindak_lanjut_id = ? where id = ?").params(tl, temuan).update();
+            db.sql("update temuan_audit set " + Pelaku.UBAH + ", tindak_lanjut_id = ? where id = ?").params(tl, temuan).update();
             return tl;
         });
     }
@@ -661,8 +661,8 @@ public class LayananAudit {
             wajibPengelola();
             wajib(kategori, "temuan_kategori_wajib", "Kategori wajib dipilih.");
             wajib(mulai, "kebijakan_mulai_wajib", "Tanggal berlaku wajib diisi.");
-            db.sql("""
-                    update kebijakan_temuan set berlaku = daterange(lower(berlaku), ?::date)
+            db.sql("update kebijakan_temuan set " + Pelaku.UBAH + """
+                    , berlaku = daterange(lower(berlaku), ?::date)
                     where kategori = ? and berlaku @> ?::date and lower(berlaku) < ?::date""").params(mulai, kategori, mulai, mulai).update();
             db.sql("insert into kebijakan_temuan (kategori, batas_hari, berlaku) values (?, ?, daterange(?::date, null))")
                 .params(kategori, batasHari, mulai).update();

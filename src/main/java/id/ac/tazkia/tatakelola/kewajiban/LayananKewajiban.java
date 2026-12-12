@@ -111,7 +111,7 @@ public class LayananKewajiban {
                     "Perubahan berlaku sesudah versi yang berlaku dimulai; ubah tanggal mulainya.");
             }
             periksa(i);
-            db.sql("update kewajiban set berlaku = daterange(lower(berlaku), ?::date) where id = ?")
+            db.sql("update kewajiban set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date) where id = ?")
                 .params(mulai, v.get("id")).update();
             java.sql.Date sampai = (java.sql.Date) v.get("sampai");
             UUID id = sisip(i, mulai, sampai == null ? null : sampai.toLocalDate());
@@ -138,7 +138,7 @@ public class LayananKewajiban {
                 throw new PerubahanDitolak("kewajiban_versi_sesudah",
                     "Kewajiban " + kode + " sudah memiliki versi sesudah " + tanggal + "; tutup dari versi terakhir.");
             }
-            db.sql("update kewajiban set berlaku = daterange(lower(berlaku), ?::date), alasan_tutup = ? where id = ?")
+            db.sql("update kewajiban set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date), alasan_tutup = ? where id = ?")
                 .params(tanggal, alasan.strip(), id).update();
             for (UUID jt : db.sql("""
                     select j.id from jatuh_tempo j where j.kode = ? and j.tanggal >= ? and j.ditutup_tanggal is null
@@ -167,7 +167,7 @@ public class LayananKewajiban {
             db.sql("delete from hari_libur where tahun = ?").param(tahun).update();
             db.sql("""
                     insert into tahun_libur (tahun, dasar) values (?, ?)
-                    on conflict (tahun) do update set dasar = excluded.dasar""").params(tahun, dasar.strip()).update();
+                    on conflict (tahun) do update set dasar = excluded.dasar, """ + Pelaku.UBAH).params(tahun, dasar.strip()).update();
             for (Libur l : libur) {
                 db.sql("insert into hari_libur (tanggal, keterangan) values (?, ?)").params(l.tanggal(), l.keterangan().strip())
                     .update();
@@ -227,7 +227,7 @@ public class LayananKewajiban {
                 throw new PerubahanDitolak("jatuh_tempo_sudah_bertaut",
                     "Jatuh tempo ini sudah ditautkan dengan kegiatan lain; batalkan kegiatan itu lebih dahulu.");
             }
-            db.sql("update jatuh_tempo set kegiatan_id = ? where id = ?").params(kegiatan, jatuhTempo).update();
+            db.sql("update jatuh_tempo set " + Pelaku.UBAH + ", kegiatan_id = ? where id = ?").params(kegiatan, jatuhTempo).update();
             jejak.catat("tautkan_jatuh_tempo", "perekam", "jatuh_tempo", jatuhTempo, "Menautkan kegiatan " + kegiatan);
             return null;
         });
@@ -366,7 +366,7 @@ public class LayananKewajiban {
     }
 
     private void tutupBaris(UUID id, String alasan) {
-        db.sql("update jatuh_tempo set ditutup_tanggal = ?, alasan_tutup = ? where id = ?").params(hariIni(), alasan, id).update();
+        db.sql("update jatuh_tempo set " + Pelaku.UBAH + ", ditutup_tanggal = ?, alasan_tutup = ? where id = ?").params(hariIni(), alasan, id).update();
     }
 
     /** The administrator, or whoever carries quality assurance for the institution today (R4). */

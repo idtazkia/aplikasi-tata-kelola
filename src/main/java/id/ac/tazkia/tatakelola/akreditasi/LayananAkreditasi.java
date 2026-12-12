@@ -134,7 +134,7 @@ public class LayananAkreditasi {
             }
             db.sql("""
                     insert into tahap_pengajuan (pengajuan_id, tahap, tanggal, kegiatan_id) values (?, ?, ?, ?)
-                    on conflict (pengajuan_id, tahap) do update set tanggal = excluded.tanggal, kegiatan_id = excluded.kegiatan_id""")
+                    on conflict (pengajuan_id, tahap) do update set tanggal = excluded.tanggal, kegiatan_id = excluded.kegiatan_id, """ + Pelaku.UBAH)
                 .params(pengajuan, tahap, tanggal, kegiatanId).update();
             jejak.catat("tahap_akreditasi", "penjaminan_mutu", "pengajuan", pengajuan, "%s: %s pada %s".formatted(p.unit(), tahap, tanggal));
             return null;
@@ -157,7 +157,7 @@ public class LayananAkreditasi {
                 throw new PerubahanDitolak("keputusan_akreditasi_lain",
                     "Keputusan yang dipilih bukan keputusan lembaga instrumen ini untuk " + p.unit() + ".");
             }
-            db.sql("update pengajuan set akreditasi_id = ? where id = ?").params(akreditasi, pengajuan).update();
+            db.sql("update pengajuan set " + Pelaku.UBAH + ", akreditasi_id = ? where id = ?").params(akreditasi, pengajuan).update();
             jejak.catat("keputusan_akreditasi", "penjaminan_mutu", "pengajuan", pengajuan,
                 p.unit() + " diputuskan: " + kueri.pengajuan(pengajuan).keputusan());
             return null;
@@ -198,7 +198,7 @@ public class LayananAkreditasi {
                 .orElseThrow(() -> new PerubahanDitolak("temuan_tahap_tanpa_kegiatan",
                     "Tindak lanjut dicatat pada kegiatan asesmen; pilih dahulu kegiatan tahap ini."));
             UUID tl = kegiatan.catatTindakLanjutUntuk(k, tindakan, jabatan, tenggat, "temuan_asesmen:" + temuan, "penjaminan_mutu");
-            db.sql("update temuan_asesmen set tindak_lanjut_id = ? where id = ?").params(tl, temuan).update();
+            db.sql("update temuan_asesmen set " + Pelaku.UBAH + ", tindak_lanjut_id = ? where id = ?").params(tl, temuan).update();
             return tl;
         });
     }
@@ -259,8 +259,8 @@ public class LayananAkreditasi {
                 List<String> belum = i.bukti().stream().filter(k -> !k.akhir()).map(k -> k.judul() + " (" + k.keadaan() + ")").toList();
                 throw new PerubahanDitolak("bukti_belum_final", "Bukti belum final: " + String.join("; ", belum) + ".");
             }
-            db.sql("""
-                    update isian_butir set putusan = ?, putusan_oleh = ?, putusan_pada = ?, putusan_hash = ?, catatan_kembali = ?
+            db.sql("update isian_butir set " + Pelaku.UBAH + """
+                    , putusan = ?, putusan_oleh = ?, putusan_pada = ?, putusan_hash = ?, catatan_kembali = ?
                     where id = ?""")
                 .params(putusan, Pelaku.wajib(), OffsetDateTime.now(jam), i.hash(), catatan, isian).update();
             jejak.catat("putusan_bukti_akreditasi", "penjaminan_mutu", "isian_butir", isian,
@@ -289,7 +289,7 @@ public class LayananAkreditasi {
             if (alasan == null && i.absenAlasan() == null) {
                 throw new PerubahanDitolak("absen_belum_dicatat", "Butir ini tidak dicatat absen struktural.");
             }
-            db.sql("update isian_butir set absen_alasan = ? where id = ?").params(alasan, isian).update();
+            db.sql("update isian_butir set " + Pelaku.UBAH + ", absen_alasan = ? where id = ?").params(alasan, isian).update();
             jejak.catat("absen_akreditasi", "penjaminan_mutu", "isian_butir", isian, "Butir " + i.butir().nomor()
                 + (alasan == null ? ": catatan absen dicabut" : " absen struktural: " + alasan));
             return null;
@@ -328,7 +328,7 @@ public class LayananAkreditasi {
                     values (?, ?, ?, ?, ?, ?, ?, ?)
                     on conflict (indikator_id, gelombang_id, pengajuan_id) do update
                         set skor = excluded.skor, catatan = excluded.catatan, dinilai_oleh = excluded.dinilai_oleh,
-                            dinilai_pada = excluded.dinilai_pada""")
+                            dinilai_pada = excluded.dinilai_pada, """ + Pelaku.UBAH)
                 .params(Uuid7.baru(), i.id(), p.gelombangId(), i.institusi() ? null : pengajuan, skor,
                     catatan == null || catatan.isBlank() ? null : catatan.strip(), Pelaku.wajib(), OffsetDateTime.now(jam)).update();
             jejak.catat("nilai_akreditasi", "penjaminan_mutu", "pengajuan", pengajuan, "Indikator " + i.kode() + " dinilai " + skor);

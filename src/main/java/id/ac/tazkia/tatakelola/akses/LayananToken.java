@@ -79,7 +79,7 @@ public class LayananToken {
 
     public void cabut(UUID id) {
         UUID orang = orangPelaku();
-        int n = db.sql("update token_api set dicabut_pada = ? where id = ? and orang_id = ? and dicabut_pada is null")
+        int n = db.sql("update token_api set " + Pelaku.UBAH + ", dicabut_pada = ? where id = ? and orang_id = ? and dicabut_pada is null")
             .params(OffsetDateTime.now(jam), id, orang).update();
         if (n == 0) {
             throw new PerubahanDitolak("token_tidak_aktif", "Token ini tidak ada atau sudah dicabut.");

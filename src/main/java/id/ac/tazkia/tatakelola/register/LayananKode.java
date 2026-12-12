@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.register;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -65,7 +66,7 @@ public class LayananKode {
         }
         wajibTanggal(sampai);
         jalankan(() -> {
-            int n = db.sql("update " + daftar + " set berlaku = daterange(lower(berlaku), ?) where kode = ? and upper_inf(berlaku)")
+            int n = db.sql("update " + daftar + " set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?) where kode = ? and upper_inf(berlaku)")
                 .params(sampai.plusDays(1), kode).update();
             if (n == 0) {
                 throw new PerubahanDitolak("kode_tidak_terbuka", "Kode %s tidak ada atau sudah ditutup.".formatted(kode));

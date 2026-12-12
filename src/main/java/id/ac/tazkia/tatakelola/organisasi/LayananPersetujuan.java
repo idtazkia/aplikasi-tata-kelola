@@ -176,8 +176,8 @@ public class LayananPersetujuan {
                         values (?, ?, ?, ?, ?, ?)""")
                     .params(Uuid7.baru(), id, putaran, l.urutan(), l.peran(), l.jabatanId()).update();
             }
-            db.sql("""
-                    update perubahan set status = 'diajukan', putaran = ?, diajukan_oleh = ?, diajukan_pada = ?
+            db.sql("update perubahan set " + Pelaku.UBAH + """
+                    , status = 'diajukan', putaran = ?, diajukan_oleh = ?, diajukan_pada = ?
                     where id = ?""")
                 .params(putaran, Pelaku.wajib(), OffsetDateTime.now(jam), id).update();
             jejak.catat("ajukan", Peran.ADMIN_ORGANISASI, "perubahan", id,
@@ -208,9 +208,8 @@ public class LayananPersetujuan {
             if (!pelaksana.atasNama() && pengaju.equals(pengguna.akunId())) {
                 throw new PerubahanDitolak("pengaju_tidak_memutuskan", "pengaju tidak dapat memutuskan langkah perubahannya");
             }
-            db.sql("""
-                    update langkah_persetujuan
-                    set keputusan = ?, lewat_tanda_tangan = false, akun_id = ?, pemegang_jabatan_id = ?, atas_nama = ?, catatan = ?, rujukan = ?, waktu = ?
+            db.sql("update langkah_persetujuan set " + Pelaku.UBAH + """
+                    , keputusan = ?, lewat_tanda_tangan = false, akun_id = ?, pemegang_jabatan_id = ?, atas_nama = ?, catatan = ?, rujukan = ?, waktu = ?
                     where id = ?""")
                 .params(keputusan, pengguna.akunId(), pelaksana.pemegangJabatanId(), pelaksana.atasNama(),
                     kosongJadiNull(catatan), kosongJadiNull(rujukan), OffsetDateTime.now(jam), l.id())
@@ -225,15 +224,15 @@ public class LayananPersetujuan {
                     Optional<LangkahTertunda> berikut = tertunda(id);
                     if (berikut.isPresent() && langkahTandaTangan(id, berikut.get())) {
                         // The rest is the signature (design A4 of Module 4): the decree goes to Tawqi.
-                        db.sql("update perubahan set status = 'dalam_persetujuan' where id = ?").param(id).update();
+                        db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'dalam_persetujuan' where id = ?").param(id).update();
                         beritahu(orangPengaju, "Perubahan " + p.judul()
                             + " disetujui; keputusannya siap diajukan untuk ditandatangani.", id);
                     } else if (berikut.isPresent()) {
-                        db.sql("update perubahan set status = 'dalam_persetujuan' where id = ?").param(id).update();
+                        db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'dalam_persetujuan' where id = ?").param(id).update();
                         beritahuLangkah(id, p.judul(), new Langkah(berikut.get().urutan(), berikut.get().peran(),
                             berikut.get().jabatanId(), berikut.get().jabatan()));
                     } else if (keputusanPembawa(id) != null) {
-                        db.sql("update perubahan set status = 'disetujui' where id = ?").param(id).update();
+                        db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'disetujui' where id = ?").param(id).update();
                         beritahu(orangPengaju, "Perubahan " + p.judul()
                             + " disetujui; berlaku setelah keputusannya ditandatangani.", id);
                     } else {
@@ -242,11 +241,11 @@ public class LayananPersetujuan {
                     }
                 }
                 case "kembalikan" -> {
-                    db.sql("update perubahan set status = 'draf' where id = ?").param(id).update();
+                    db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'draf' where id = ?").param(id).update();
                     beritahu(orangPengaju, "Perubahan " + p.judul() + " dikembalikan: " + catatan.strip(), id);
                 }
                 case "tolak" -> {
-                    db.sql("update perubahan set status = 'ditolak' where id = ?").param(id).update();
+                    db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'ditolak' where id = ?").param(id).update();
                     beritahu(orangPengaju, "Perubahan " + p.judul() + " ditolak: " + catatan.strip(), id);
                 }
                 default -> throw new PerubahanDitolak("langkah_keputusan_sah", "keputusan tidak dikenal: " + keputusan);
@@ -272,7 +271,7 @@ public class LayananPersetujuan {
             if (!pengaju.equals(pengguna.akunId())) {
                 throw new PerubahanDitolak("hanya_pengaju_menarik", "hanya pengaju yang dapat menarik pengajuan");
             }
-            db.sql("update perubahan set status = 'ditarik' where id = ?").param(id).update();
+            db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'ditarik' where id = ?").param(id).update();
             jejak.catat("tarik", Peran.ADMIN_ORGANISASI, "perubahan", id, "Menarik pengajuan " + p.judul());
         });
     }
@@ -309,9 +308,8 @@ public class LayananPersetujuan {
                 .orElseThrow(() -> new PerubahanDitolak("perubahan_belum_siap_ditandatangani",
                     "perubahan " + p.judul() + " berstatus " + status));
             UUID pemegang = pemegangPelaksana(l.jabatanId(), orang);
-            db.sql("""
-                    update langkah_persetujuan
-                    set keputusan = 'setuju', lewat_tanda_tangan = true, pemegang_jabatan_id = ?, atas_nama = false,
+            db.sql("update langkah_persetujuan set " + Pelaku.UBAH + """
+                    , keputusan = 'setuju', lewat_tanda_tangan = true, pemegang_jabatan_id = ?, atas_nama = false,
                         rujukan = ?, waktu = ?
                     where id = ?""")
                 .params(pemegang, rujukan, OffsetDateTime.now(jam), l.id()).update();
@@ -337,13 +335,12 @@ public class LayananPersetujuan {
             LangkahTertunda l = tertunda(id).filter(x -> langkahTandaTangan(id, x))
                 .orElseThrow(() -> new PerubahanDitolak("perubahan_belum_siap_ditandatangani",
                     "perubahan " + p.judul() + " berstatus " + perubahan.status(id)));
-            db.sql("""
-                    update langkah_persetujuan
-                    set keputusan = 'kembalikan', lewat_tanda_tangan = true, pemegang_jabatan_id = ?, atas_nama = false,
+            db.sql("update langkah_persetujuan set " + Pelaku.UBAH + """
+                    , keputusan = 'kembalikan', lewat_tanda_tangan = true, pemegang_jabatan_id = ?, atas_nama = false,
                         catatan = ?, rujukan = ?, waktu = ?
                     where id = ?""")
                 .params(pemegangPelaksana(l.jabatanId(), orang), alasan, rujukan, OffsetDateTime.now(jam), l.id()).update();
-            db.sql("update perubahan set status = 'draf' where id = ?").param(id).update();
+            db.sql("update perubahan set " + Pelaku.UBAH + ", status = 'draf' where id = ?").param(id).update();
             jejak.catat("kembalikan", "tawqi", "perubahan", id,
                 "Mengembalikan " + p.judul() + " dengan menolak keputusan di Tawqi. Catatan: " + alasan);
             beritahu(orangDari(db.sql("select diajukan_oleh from perubahan where id = ?").param(id).query(UUID.class).single()),

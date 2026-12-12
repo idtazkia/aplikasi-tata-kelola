@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
@@ -60,8 +61,7 @@ public class LayananKoreksi {
                     insert into koreksi (id, tabel, baris_id, kolom, nilai_lama, nilai_baru, alasan, waktu)
                     values (?, ?, ?, ?, ?, ?, ?, ?)""")
                 .params(Uuid7.baru(), tabel, baris, kolom, lama, nilaiBaru, alasan, OffsetDateTime.now(jam)).update();
-            db.sql("update " + tabel + " set " + kolom + " = ? where id = ?").params(nilaiBaru, baris).update();
-            db.sql("set constraints all immediate").update();
+            db.sql("update " + tabel + " set " + Pelaku.UBAH + ", " + kolom + " = ? where id = ?").params(nilaiBaru, baris).update();
             jejak.catat("koreksi", Peran.ADMIN_ORGANISASI, tabel, baris,
                 "Mengoreksi %s.%s dari %s menjadi \"%s\". Alasan: %s".formatted(tabel, kolom,
                     lama == null ? "kosong" : "\"" + lama + "\"", nilaiBaru, alasan));

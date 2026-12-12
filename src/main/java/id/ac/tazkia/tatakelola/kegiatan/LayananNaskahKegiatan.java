@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.kegiatan;
 
 import id.ac.tazkia.tatakelola.bersama.FormatTanggal;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
@@ -133,7 +134,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
                 throw new PerubahanDitolak("naskah_jenis_tetap", "Jenis naskah tidak dapat diubah; susun naskah baru.");
             }
             periksaDraf(n.kegiatanId(), d);
-            db.sql("update naskah_kegiatan set isi = ?::jsonb, penerbit = ?, klas = ? where id = ?")
+            db.sql("update naskah_kegiatan set " + Pelaku.UBAH + ", isi = ?::jsonb, penerbit = ?, klas = ? where id = ?")
                 .params(json.writeValueAsString(d.isi()), kosong(d.penerbit()), kosong(d.klas()), id).update();
             db.sql("delete from penanda_naskah where naskah_id = ?").param(id).update();
             simpanPenanda(id, d.penanda());
@@ -179,8 +180,8 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
                 teks = register.nomor(nomor).teks();
             }
             PenyusunNaskah.Hasil h = susun(n, teks, t, ttd);
-            db.sql("""
-                    update naskah_kegiatan set status = 'menunggu_tanda_tangan', tanggal = ?, nomor_id = ?, nomor_teks = ?,
+            db.sql("update naskah_kegiatan set " + Pelaku.UBAH + """
+                    , status = 'menunggu_tanda_tangan', tanggal = ?, nomor_id = ?, nomor_teks = ?,
                         draf_sha256 = ?, alasan_kembali = null
                     where id = ?""").params(t, nomor, teks, berkas.simpan(h.pdf()), id).update();
             tulisPenanda(id, ttd);
@@ -270,8 +271,8 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             throw new PerubahanDitolak("tawqi_gagal", "Tawqi tidak dapat mencabut naskah: " + e.getMessage());
         }
         jalankan(() -> {
-            db.sql("update naskah_kegiatan set status = 'dicabut', alasan_cabut = ? where id = ?").params(alasan.strip(), id).update();
-            db.sql("update bukti set status = 'dicabut' where naskah_id = ?").param(id).update();
+            db.sql("update naskah_kegiatan set " + Pelaku.UBAH + ", status = 'dicabut', alasan_cabut = ? where id = ?").params(alasan.strip(), id).update();
+            db.sql("update bukti set " + Pelaku.UBAH + ", status = 'dicabut' where naskah_id = ?").param(id).update();
             jejak.catat("cabut_naskah", "perekam", "kegiatan", n.kegiatanId(),
                 "Mencabut " + jenis(n.jenisArtefak()).nama() + " " + (n.nomorTeks() == null ? "" : n.nomorTeks()) + ": " + alasan.strip());
             return null;
@@ -295,7 +296,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             if (n.nomorId() != null) {
                 register.lampirkan(n.nomorId(), nama, pdf);
             }
-            db.sql("update naskah_kegiatan set status = 'ditandatangani', berkas_sha256 = ? where id = ?").params(hash, n.id()).update();
+            db.sql("update naskah_kegiatan set " + Pelaku.UBAH + ", status = 'ditandatangani', berkas_sha256 = ? where id = ?").params(hash, n.id()).update();
             pengajuan.selesai(p.id(), "ditandatangani", d.documentCode(), null);
             db.sql("""
                     insert into bukti (id, kegiatan_id, jenis_artefak, sumber, naskah_id, status, isi_tanggal, isi_nomor,
@@ -355,7 +356,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             Jenis j = jenis(n.jenisArtefak());
             List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(n.id(), hariIni());
             PenyusunNaskah.Hasil h = susun(n, n.nomorTeks(), n.tanggal(), ttd);
-            db.sql("update naskah_kegiatan set draf_sha256 = ? where id = ?").params(berkas.simpan(h.pdf()), n.id()).update();
+            db.sql("update naskah_kegiatan set " + Pelaku.UBAH + ", draf_sha256 = ? where id = ?").params(berkas.simpan(h.pdf()), n.id()).update();
             tulisPenanda(n.id(), ttd);
             UUID x = pengajuan.siapkan("naskah", n.id(), ttd, LayananPengajuan.kotak(h, ttd.size()));
             jejak.catat("ajukan_ulang_naskah", "tawqi", "kegiatan", n.kegiatanId(),
@@ -510,7 +511,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
 
     private void tulisPenanda(UUID id, List<LayananPengajuan.Penandatangan> ttd) {
         for (LayananPengajuan.Penandatangan x : ttd) {
-            db.sql("update penanda_naskah set orang_id = ?, nama = ?, sebutan = ? where naskah_id = ? and jabatan_id = ?")
+            db.sql("update penanda_naskah set " + Pelaku.UBAH + ", orang_id = ?, nama = ?, sebutan = ? where naskah_id = ? and jabatan_id = ?")
                 .params(x.orangId(), x.namaLengkap(), x.sebutan(), id, x.jabatanId()).update();
         }
     }
@@ -521,11 +522,11 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     }
 
     private void kembaliKeDraf(UUID id, String alasan) {
-        db.sql("""
-                update naskah_kegiatan set status = 'draf', tanggal = null, nomor_id = null, nomor_teks = null, draf_sha256 = null,
+        db.sql("update naskah_kegiatan set " + Pelaku.UBAH + """
+                , status = 'draf', tanggal = null, nomor_id = null, nomor_teks = null, draf_sha256 = null,
                     alasan_kembali = ?
                 where id = ?""").params(alasan, id).update();
-        db.sql("update penanda_naskah set orang_id = null, nama = null, sebutan = null where naskah_id = ?").param(id).update();
+        db.sql("update penanda_naskah set " + Pelaku.UBAH + ", orang_id = null, nama = null, sebutan = null where naskah_id = ?").param(id).update();
     }
 
     private Jenis jenis(String jenisArtefak) {

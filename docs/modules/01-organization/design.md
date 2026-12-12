@@ -88,7 +88,7 @@ What makes option C safe is the exclusion constraint on each period table: for o
 
 ### Coverage: a rule only checkable at the end of a transaction
 
-Some rules say a period table must *cover* its owner without gaps: a unit has a name, and (unless it is the root) a parent, on every day it exists. A rename closes one name row and opens the next. Between the two statements the unit has no name for its new dates. So the rule cannot be checked after each row; it is checked when the transaction commits, by deferred constraint triggers (`deferrable initially deferred`). The same holds for a position's unit and name.
+Some rules say a period table must *cover* its owner without gaps: a unit has a name, and (unless it is the root) a parent, on every day it exists. A rename closes one name row and opens the next. Between the two statements the unit has no name for its new dates. So the rule cannot be checked after each row; it is checked once, after the last item of the change set, by `AturanOrganisasi` (ADR-0003). One change set is applied at a time, so two of them cannot break a rule together. The same holds for a position's unit and name.
 
 ### Where dates and their basis come from
 
@@ -107,7 +107,7 @@ A draft change set must change nothing other users see (ORG-22). Two designs wer
 
 Decision: items as instructions. The fact tables only ever contain enacted facts.
 
-The weakness turns into the preview and consequence check (ORG-23, ORG-24): the application applies the items in a transaction, runs the checks and the before/after queries, and rolls back. Every database invariant, including the deferred coverage checks, judges the draft exactly as it would judge the real enactment, without a second copy of the rules. Enactment is the same run, committed.
+The weakness turns into the preview and consequence check (ORG-23, ORG-24): the application applies the items in a transaction, runs the checks and the before/after queries, and rolls back. Every rule, including the coverage checks, judges the draft exactly as it would judge the real enactment, without a second copy of the rules. Enactment is the same run, committed.
 
 Each item kind is a Java record (a sealed interface `ItemPerubahan` with one record per kind); the table stores the kind and the record as `jsonb`. Foreign keys inside the JSON are not enforced while drafting; they are when the item is applied. Design question D3 discusses the alternative.
 
@@ -250,13 +250,13 @@ Every period table carries `perubahan_buka` and `perubahan_tutup` (shown once, o
 | Periods of the same fact do not overlap (name, parent, unit of a position, reporting line, titles) | ORG-04, ORG-05, ORG-07, ORG-07a, ORG-08 | Exclusion constraint per period table: `(owner_id with =, berlaku with &&)` |
 | No two units share a code on the same date; same for positions | ORG-03, ORG-07 | Exclusion constraint `(kode with =, berlaku with &&)` |
 | One definitive or Plt holder at a time; one Plh at a time | ORG-12 | Two partial exclusion constraints on `pemegang_jabatan` |
-| Parent type allowed | ORG-02 | Trigger on `unit_induk` reading `aturan_induk` |
-| No unit its own ancestor; no position reporting to itself | ORG-04, ORG-08 | Trigger with a recursive query over rows overlapping the new period |
-| A period lies within its owner's validity (name within unit, holding within position) | ORG-04, ORG-14 | Trigger: `owner.berlaku @> row.berlaku` |
-| Names, parent, unit of a position cover their owner's whole validity | ORG-05, ORG-07a, ORG-24 | Deferred constraint triggers, checked at commit |
+| Parent type allowed | ORG-02 | `AturanOrganisasi`, reading `aturan_induk` |
+| No unit its own ancestor; no position reporting to itself | ORG-04, ORG-08 | `AturanOrganisasi`: a recursive query over the links, keeping the dates on which the whole chain holds |
+| A period lies within its owner's validity (name within unit, holding within position) | ORG-04, ORG-14 | `AturanOrganisasi`: `owner.berlaku @> row.berlaku` |
+| Names, parent, unit of a position cover their owner's whole validity | ORG-05, ORG-07a, ORG-24 | `AturanOrganisasi`, after the last item |
 | A dissolved unit leaves nothing open after its end | ORG-06a, ORG-24 | Follows from containment: children, positions, holdings end within the unit |
-| A Plh holding lies within an absence of the holder | ORG-12b | Trigger on `pemegang_jabatan` and `ketidakhadiran` |
-| Only an employee holds a position with a Tawqi code | ORG-10b | Trigger on `pemegang_jabatan` |
+| A Plh holding lies within an absence of the holder | ORG-12b | `AturanOrganisasi` |
+| Only an employee holds a position with a Tawqi code | ORG-10b | `AturanOrganisasi` |
 | Employee has NIP, email, phone | ORG-10 | `check (jenis <> 'pegawai' or (nip is not null and …))` |
 | A change set's basis is stated | ORG-11a | `not null` on `jenis_dasar`, `keterangan_dasar`; no default |
 | Term limit, Plh beyond the maximum | ORG-15, ORG-12c | Not constraints: warnings computed by queries (policy rules, R9) |

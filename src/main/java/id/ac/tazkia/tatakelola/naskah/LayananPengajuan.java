@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.naskah;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
@@ -194,8 +195,8 @@ public class LayananPengajuan {
         try {
             KlienTawqi.Dokumen d = tawqi.ajukan(pdf, p.referensi(), judul, tanggal, jenisDokumen, penanda);
             jalankan(() -> {
-                db.sql("""
-                        update pengajuan_tawqi set status = 'menunggu', dokumen_tawqi_id = ?, kode_dokumen = ?, galat = null,
+                db.sql("update pengajuan_tawqi set " + Pelaku.UBAH + """
+                        , status = 'menunggu', dokumen_tawqi_id = ?, kode_dokumen = ?, galat = null,
                             dikirim_pada = ? where id = ?""")
                     .params(d.id(), d.documentCode(), OffsetDateTime.now(jam), p.id()).update();
                 jejak.catat("kirim_tawqi", k.kapasitas(), k.objek(), k.objekId(),
@@ -206,7 +207,7 @@ public class LayananPengajuan {
         } catch (KlienTawqi.TawqiGagal e) {
             LOG.error("Pengiriman {} ke Tawqi gagal: {}", k.label(), e.getMessage());
             jalankan(() -> {
-                db.sql("update pengajuan_tawqi set status = 'gagal_kirim', galat = ? where id = ?")
+                db.sql("update pengajuan_tawqi set " + Pelaku.UBAH + ", status = 'gagal_kirim', galat = ? where id = ?")
                     .params(e.getMessage(), p.id()).update();
                 jejak.catat("kirim_tawqi_gagal", k.kapasitas(), k.objek(), k.objekId(),
                     "Pengiriman " + k.label() + " ke Tawqi gagal: " + e.getMessage());
@@ -224,8 +225,8 @@ public class LayananPengajuan {
 
     /** Closes a round, inside the owner's transaction: {@code status} ditandatangani, ditolak, berakhir, ditarik. */
     public void selesai(UUID pengajuanId, String status, String kodeDokumen, String alasan) {
-        db.sql("""
-                update pengajuan_tawqi set status = ?, kode_dokumen = coalesce(?, kode_dokumen), alasan = ?, selesai_pada = ?
+        db.sql("update pengajuan_tawqi set " + Pelaku.UBAH + """
+                , status = ?, kode_dokumen = coalesce(?, kode_dokumen), alasan = ?, selesai_pada = ?
                 where id = ?""").params(status, kodeDokumen, alasan, OffsetDateTime.now(jam), pengajuanId).update();
     }
 
@@ -309,7 +310,7 @@ public class LayananPengajuan {
                 .formatted(owner.label(pemilikId)), owner.rujukan(pemilikId));
             return Optional.of(k);
         } catch (id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak e) {
-            db.sql("update pengajuan_tawqi set tertunda_karena = ?, diperiksa_pada = ? where id = ?")
+            db.sql("update pengajuan_tawqi set " + Pelaku.UBAH + ", tertunda_karena = ?, diperiksa_pada = ? where id = ?")
                 .params(e.getMessage(), OffsetDateTime.now(jam), berakhir).update();
             LOG.info("{} menunggu penanda tangan baru: {}", owner.label(pemilikId), e.getMessage());
             return Optional.empty();

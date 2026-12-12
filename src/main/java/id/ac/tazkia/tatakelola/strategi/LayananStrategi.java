@@ -165,12 +165,8 @@ public class LayananStrategi {
                     .params(id, p.id()).update();
             }
             for (KueriStrategi.Turunan t : kueri.turunan(asal)) {
-                db.sql("""
-                        insert into turunan (id, pernyataan_id, atas_rencana_id, atas_kode, versi_dikonfirmasi_id, kontribusi)
-                        values (?, ?, ?, ?, ?, ?)""")
-                    .params(Uuid7.baru(), peta.get(t.pernyataanId()), t.atasRencanaId(), t.atasKode(),
-                        t.dalamRencana() ? baru : t.versiDikonfirmasiId(), t.kontribusi())
-                    .update();
+                sisipkanTurunan(peta.get(t.pernyataanId()), t.atasRencanaId(), t.atasKode(),
+                    t.dalamRencana() ? baru : t.versiDikonfirmasiId(), t.kontribusi(), null);
             }
             for (KueriStrategi.IndikatorRencana x : kueri.indikatorRencana(asal)) {
                 db.sql("insert into indikator_rencana (versi_rencana_id, pernyataan_id, indikator_kode, klasifikasi) values (?, ?, ?, ?)")
@@ -189,7 +185,7 @@ public class LayananStrategi {
     public void batal(UUID versi) {
         jalankan(() -> {
             KueriStrategi.Versi v = wajibDraf(versi);
-            db.sql("update versi_rencana set status = 'batal', keputusan_id = null where id = ?").param(versi).update();
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", status = 'batal', keputusan_id = null where id = ?").param(versi).update();
             jejak.catat("batal_versi", kapasitas(v.rencanaId()), "versi_rencana", versi, "Membatalkan draf " + v.rencanaKode());
             return null;
         });
@@ -226,7 +222,7 @@ public class LayananStrategi {
             if (!p.jenis().equals(i.jenis())) {
                 throw new PerubahanDitolak("pernyataan_jenis_tetap", "Jenis pernyataan tidak diubah; hapus lalu tambahkan.");
             }
-            db.sql("update pernyataan set kode = ?, teks = ?, urutan = ?, jabatan_id = ?, mulai = ?, selesai = ? where id = ?")
+            db.sql("update pernyataan set " + Pelaku.UBAH + ", kode = ?, teks = ?, urutan = ?, jabatan_id = ?, mulai = ?, selesai = ? where id = ?")
                 .params(i.kode().strip(), i.teks().strip(), i.urutan(), i.jabatanId(), i.mulai(), i.selesai(), id).update();
             return null;
         });
@@ -269,13 +265,53 @@ public class LayananStrategi {
             UUID acuan = atas.id().equals(v.rencanaId()) ? v.id() : kueri.versiAcuan(atas.id())
                 .orElseThrow(() -> new PerubahanDitolak("turunan_rencana_tanpa_versi",
                     "Rencana " + atasRencanaKode + " tidak memiliki versi berlaku atau draf."));
-            UUID id = Uuid7.baru();
-            db.sql("""
-                    insert into turunan (id, pernyataan_id, atas_rencana_id, atas_kode, versi_dikonfirmasi_id, kontribusi)
-                    values (?, ?, ?, ?, ?, ?)""")
-                .params(id, pernyataan, atas.id(), atasKode.strip(), acuan, kontribusi.strip()).update();
-            return id;
+            return sisipkanTurunan(pernyataan, atas.id(), atasKode.strip(), acuan, kontribusi.strip(), null);
         });
+    }
+
+    /**
+     * Writes a link. The first tier of STR-13: the statement above exists in the version referred
+     * to, and {@code aturan_turunan} allows a statement of this kind to come from one of that kind,
+     * in the same plan, in a plan of a unit above, or in the parent unit's plan of the same period.
+     * {@code menggantikan}: the stale link this one re-confirms, or null.
+     */
+    private UUID sisipkanTurunan(UUID pernyataan, UUID atasRencana, String atasKode, UUID versiAtas, String kontribusi,
+                                 UUID menggantikan) {
+        String jenisAtas = db.sql("select jenis from pernyataan where versi_rencana_id = ? and kode = ?")
+            .params(versiAtas, atasKode).query(String.class).optional()
+            .orElseThrow(() -> new PerubahanDitolak("turunan_atas_tidak_ada",
+                "Pernyataan " + atasKode + " tidak ada pada versi yang dirujuk."));
+        record Bawah(String jenis, boolean sah) {
+        }
+        Bawah b = db.sql("""
+                select p.jenis, exists (
+                    select 1 from aturan_turunan t
+                    where t.jenis_bawah = p.jenis and t.jenis_atas = :jenisAtas
+                      and (t.tingkat = 'rencana' and a.id = r.id and v.id = :versiAtas
+                        or t.tingkat = 'naik' and a.id <> r.id
+                           and a.unit_id in (select unit_id from jalur_unit(r.unit_id, x.tanggal))
+                        or t.tingkat = 'induk'
+                           and a.unit_id = (select induk_id from unit_induk where unit_id = r.unit_id and berlaku @> x.tanggal)
+                           and (a.periode is null or r.periode is null or a.periode = r.periode))) as sah
+                from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id join rencana r on r.id = v.rencana_id
+                join rencana a on a.id = :atas
+                cross join lateral (select coalesce(lower(r.periode), current_date) as tanggal) x
+                where p.id = :pernyataan""")
+            .param("jenisAtas", jenisAtas).param("versiAtas", versiAtas).param("atas", atasRencana)
+            .param("pernyataan", pernyataan).query(Bawah.class).single();
+        if (!b.sah()) {
+            throw new PerubahanDitolak("turunan_tingkat_sah",
+                "Pernyataan %s tidak dapat diturunkan dari %s pada rencana itu.".formatted(b.jenis(), jenisAtas));
+        }
+        UUID id = Uuid7.baru();
+        db.sql("""
+                insert into turunan (id, pernyataan_id, atas_rencana_id, atas_kode, versi_dikonfirmasi_id, kontribusi,
+                                     dikonfirmasi_oleh, dikonfirmasi_pada, menggantikan_id)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+            .params(id, pernyataan, atasRencana, atasKode, versiAtas, kontribusi,
+                menggantikan == null ? null : orang(), menggantikan == null ? null : hariIni(), menggantikan)
+            .update();
+        return id;
     }
 
     public void lepasTautan(UUID turunan) {
@@ -306,13 +342,7 @@ public class LayananStrategi {
                 throw new PerubahanDitolak("turunan_atas_hilang",
                     t.atasKode() + " tidak ada lagi pada versi yang berlaku; turunkan dari pernyataan lain pada versi baru rencana ini.");
             }
-            UUID id = Uuid7.baru();
-            db.sql("""
-                    insert into turunan (id, pernyataan_id, atas_rencana_id, atas_kode, versi_dikonfirmasi_id, kontribusi,
-                                         dikonfirmasi_oleh, dikonfirmasi_pada, menggantikan_id)
-                    values (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
-                .params(id, t.pernyataanId(), t.atasRencanaId(), t.atasKode(), berlaku, t.kontribusi(), orang(), hariIni(), turunan)
-                .update();
+            UUID id = sisipkanTurunan(t.pernyataanId(), t.atasRencanaId(), t.atasKode(), berlaku, t.kontribusi(), turunan);
             jejak.catat("konfirmasi_turunan", kapasitas(v.rencanaId()), "turunan", id,
                 "Mengonfirmasi ulang " + p.kode() + " terhadap " + t.atasRencanaKode() + " " + t.atasKode());
             return id;
@@ -348,7 +378,7 @@ public class LayananStrategi {
                 .orElseThrow(() -> new PerubahanDitolak("indikator_tidak_berlaku",
                     "Indikator " + kode + " tidak berlaku sebelum " + mulai + "."));
             periksaIndikator(i);
-            db.sql("update indikator set berlaku = daterange(lower(berlaku), ?::date) where id = ?").params(mulai, lama).update();
+            db.sql("update indikator set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date) where id = ?").params(mulai, lama).update();
             UUID id = sisipIndikator(i, mulai);
             jejak.catat("ubah_indikator", "perencanaan", "indikator", id, "Mengubah indikator " + kode + " mulai " + mulai);
             return id;
@@ -750,8 +780,8 @@ public class LayananStrategi {
                     "Dugaan dinilai pengelola rencana yang bersangkutan atau pembawa fungsi penjaminan mutu.");
             }
             wajib(catatan, "dugaan_catatan_wajib", "Catatan putusan wajib diisi.");
-            db.sql("""
-                    update dugaan_rantai set status = ?, diputuskan_oleh = ?, diputuskan_pada = ?, catatan_putusan = ?, jejak_teks = ?
+            db.sql("update dugaan_rantai set " + Pelaku.UBAH + """
+                    , status = ?, diputuskan_oleh = ?, diputuskan_pada = ?, catatan_putusan = ?, jejak_teks = ?
                     where id = ?""")
                 .params(diterima ? "diterima" : "ditolak", orang(), hariIni(), catatan.strip(), kueri.jejakTeks(d.subjek()), id)
                 .update();
@@ -775,7 +805,7 @@ public class LayananStrategi {
             if (!status.equals("draf/diterbitkan")) {
                 throw new PerubahanDitolak("keputusan_bukan_draf", "Rencana dilampirkan pada draf keputusan yang akan diterbitkan.");
             }
-            db.sql("update versi_rencana set keputusan_id = ? where id = ?").params(keputusan, versi).update();
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", keputusan_id = ? where id = ?").params(keputusan, versi).update();
             jejak.catat("lampirkan_keputusan", kapasitas(v.rencanaId()), "versi_rencana", versi, "Melampirkan " + v.rencanaKode()
                 + " pada draf keputusan");
             return null;
@@ -795,7 +825,7 @@ public class LayananStrategi {
             if (!"dicatat".equals(k.get("status"))) {
                 throw new PerubahanDitolak("keputusan_bukan_arsip", "Rencana arsip ditetapkan dengan keputusan arsip atau eksternal yang tercatat.");
             }
-            db.sql("update versi_rencana set keputusan_id = ?, arsip = true where id = ?").params(keputusan, versi).update();
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", keputusan_id = ?, arsip = true where id = ?").params(keputusan, versi).update();
             berlakukan(versi, ((java.sql.Date) k.get("tanggal_berlaku")).toLocalDate());
             jejak.catat("catat_rencana_arsip", kapasitas(v.rencanaId()), "versi_rencana", versi, "Mencatat " + v.rencanaKode() + " dari arsip");
             return null;
@@ -848,10 +878,10 @@ public class LayananStrategi {
             if (!((java.sql.Date) lama.get("mulai")).toLocalDate().isBefore(mulai)) {
                 throw new PerubahanDitolak("versi_mulai_sesudah", "Versi baru harus berlaku sesudah versi yang digantikannya mulai.");
             }
-            db.sql("update versi_rencana set status = 'digantikan', berlaku = daterange(lower(berlaku), ?::date) where id = ?")
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", status = 'digantikan', berlaku = daterange(lower(berlaku), ?::date) where id = ?")
                 .params(mulai, lama.get("id")).update();
         }
-        db.sql("update versi_rencana set status = 'berlaku', berlaku = daterange(?::date, null) where id = ?").params(mulai, versi).update();
+        db.sql("update versi_rencana set " + Pelaku.UBAH + ", status = 'berlaku', berlaku = daterange(?::date, null) where id = ?").params(mulai, versi).update();
     }
 
     /** The head of a unit submits its Renop to the head of the parent unit (R5, A6). */
@@ -878,7 +908,7 @@ public class LayananStrategi {
                     "Unit " + kueri.namaUnit(induk, hariIni()) + " tidak memiliki kepala hari ini; administrator sudah diberi tahu.");
             }
             gerbang(versi);
-            db.sql("update versi_rencana set status = 'diajukan', diajukan_pada = ?, catatan_kembali = null where id = ?")
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", status = 'diajukan', diajukan_pada = ?, catatan_kembali = null where id = ?")
                 .params(hariIni(), versi).update();
             jejak.catat("ajukan_renop", "kepala_unit", "versi_rencana", versi, "Mengajukan " + v.rencanaKode());
             return null;
@@ -889,7 +919,7 @@ public class LayananStrategi {
         jalankan(() -> {
             KueriStrategi.Versi v = wajibPenyetuju(versi);
             gerbang(versi);
-            db.sql("update versi_rencana set disetujui_oleh = ?, disetujui_pada = ? where id = ?").params(orang(), hariIni(), versi).update();
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", disetujui_oleh = ?, disetujui_pada = ? where id = ?").params(orang(), hariIni(), versi).update();
             berlakukan(versi, hariIni());
             jejak.catat("setujui_renop", "kepala_unit_induk", "versi_rencana", versi, "Menyetujui " + v.rencanaKode());
             return null;
@@ -900,7 +930,7 @@ public class LayananStrategi {
         jalankan(() -> {
             KueriStrategi.Versi v = wajibPenyetuju(versi);
             wajib(catatan, "renop_kembali_beralasan", "Catatan pengembalian wajib diisi.");
-            db.sql("update versi_rencana set status = 'draf', catatan_kembali = ? where id = ?").params(catatan.strip(), versi).update();
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", status = 'draf', catatan_kembali = ? where id = ?").params(catatan.strip(), versi).update();
             jejak.catat("kembalikan_renop", "kepala_unit_induk", "versi_rencana", versi, "Mengembalikan " + v.rencanaKode() + ": " + catatan.strip());
             return null;
         });
@@ -1018,7 +1048,7 @@ public class LayananStrategi {
                 throw new PerubahanDitolak("persetujuan_yayasan_eksternal",
                     "Persetujuan Yayasan dicatat sebagai keputusan atau surat dari luar (Yayasan).");
             }
-            db.sql("update versi_rencana set persetujuan_yayasan = ? where id = ?").params("keputusan:" + keputusanEksternal, versi).update();
+            db.sql("update versi_rencana set " + Pelaku.UBAH + ", persetujuan_yayasan = ? where id = ?").params("keputusan:" + keputusanEksternal, versi).update();
             jejak.catat("persetujuan_yayasan", "penjaminan_mutu", "versi_rencana", versi,
                 "Mencatat persetujuan Yayasan atas " + v.rencanaKode());
             return null;

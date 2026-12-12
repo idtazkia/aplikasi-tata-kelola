@@ -299,7 +299,7 @@ public class PemeriksaKewajiban {
             UUID kegiatanId = (UUID) j.get("kegiatan_id");
             if (j.get("asal").equals("jadwal") && j.get("ditutup_tanggal") == null && lama.isAfter(t) && !dimulai(kegiatanId)
                     && (!lama.equals(c.tanggal()) || !c.v().id().equals(j.get("kewajiban_id")))) {
-                db.sql("update jatuh_tempo set tanggal = ?, kewajiban_id = ? where id = ?").params(c.tanggal(), c.v().id(), id).update();
+                db.sql("update jatuh_tempo set " + Pelaku.UBAH + ", tanggal = ?, kewajiban_id = ? where id = ?").params(c.tanggal(), c.v().id(), id).update();
                 if (kegiatanId != null) {
                     kegiatan.jadwalUlangSistem(kegiatanId, c.tanggal());
                 }
@@ -347,7 +347,7 @@ public class PemeriksaKewajiban {
             c.v().judul() + " " + c.periode(), c.tanggal(), c.tanggal(), c.v().tempat(), c.v().moda(),
             "Memenuhi kewajiban %s (%s), jatuh tempo %s.".formatted(c.v().judul(), c.v().sumber(), tgl.hari(c.tanggal())),
             pemilik.getFirst(), pemilik.subList(1, pemilik.size()), List.of(), null, "dicatat", false));
-        db.sql("update jatuh_tempo set kegiatan_id = ? where id = ?").params(kegiatanId, jatuhTempo).update();
+        db.sql("update jatuh_tempo set " + Pelaku.UBAH + ", kegiatan_id = ? where id = ?").params(kegiatanId, jatuhTempo).update();
     }
 
     private boolean dimulai(UUID kegiatanId) {

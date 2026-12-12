@@ -69,7 +69,7 @@ Signing in goes through a stand-in for Google that lets the test choose the emai
 | TA-20 | The administrator drafts a change set and edits it | The change set records who created it and who changed it last, and when |
 | TA-21 | A write with no acting account (no request, no named actor) | Refused by the database: the actor is unknown |
 | TA-22 | The administrator enacts a change set, corrects a name, removes a person entered by mistake; the system administrator grants a role | The trail page lists each with time, person, capacity, and what was acted on, newest first |
-| TA-23 | Someone tries to change or delete a trail entry | Refused by the database: the trail is never changed |
+| TA-23 | The code is searched for a statement that changes or deletes a trail entry | None exists. The database itself does not prevent it (ADR-0003) |
 | TA-24 | The administrator tries to remove Eko as entered by mistake, after Eko has signed in | Refused: the person has signed in to the application, so the record is not a mistake |
 
 ## Security of the pages

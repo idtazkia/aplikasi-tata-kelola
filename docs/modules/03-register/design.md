@@ -65,11 +65,11 @@ A number is allocated when the document is set, and the date is the signing date
 | `alasan_batal`, `alasan_sisipan` | Required with cancellation and inserted numbers |
 | `berkas_sha256`, `berkas_nama`, `berkas_pada` | The signed file (section 4) |
 
-Audit columns and the actor trigger as every table (Access design, section 3).
+Audit columns as every table (Access design, section 3).
 
 ### Correcting the classification (REG-16)
 
-Changes `klas` and recomposes `teks`, with a row in `koreksi` (who, when, why, before and after) as Module 1's corrections. The sequence number, date, and register stay. Every other column of a set number is immutable: a trigger refuses updates except `status` (`dicadangkan` → `ditetapkan` or `batal`), the file columns once, and `klas`/`teks` through the correction.
+Changes `klas` and recomposes `teks`, with a row in `koreksi` (who, when, why, before and after) as Module 1's corrections. The sequence number, date, and register stay. Every other column of a set number is immutable: the service has three updates only, each on the locked row: `status` from `dicadangkan` to `ditetapkan` with the file, or to `batal`, and `klas`/`teks` through the correction.
 
 ## 3. Numbers issued elsewhere (REG-05)
 
