@@ -122,6 +122,7 @@ class NaskahKegiatanController {
         model.addAttribute("kegiatan", ringkas(n.kegiatanId()));
         model.addAttribute("form", form(n));
         model.addAttribute("naskah", n.naskah());
+        model.addAttribute("pembaca", bolehBaca(n, pengguna));
         model.addAttribute("perekam", kueri.bolehCatatKegiatan(n.kegiatanId(), pengguna.akunId(),
             LocalDate.now(jam)));
         if (!n.status().equals("draf")) {
@@ -140,17 +141,15 @@ class NaskahKegiatanController {
     }
 
     @GetMapping("/kegiatan/naskah/{id}/pratinjau")
-    ResponseEntity<byte[]> pratinjau(@PathVariable UUID id) {
-        naskah(id);
+    ResponseEntity<byte[]> pratinjau(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
+        wajibBaca(naskah(id), pengguna);
         return pdf(layanan.pratinjau(id), "pratinjau.pdf");
     }
 
     @GetMapping("/kegiatan/naskah/{id}/berkas")
     ResponseEntity<byte[]> berkas(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
         KueriKegiatan.Naskah n = naskah(id);
-        if (!kueri.bolehBacaBukti(n.kegiatanId(), pengguna.akunId(), LocalDate.now(jam))) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
+        wajibBaca(n, pengguna);
         try {
             return pdf(layanan.berkas(id, n.status().equals("ditandatangani") || n.status().equals("dicabut")),
                 (n.nomorTeks() == null ? n.jenisArtefak() : n.nomorTeks().replace('/', '-')) + ".pdf");
@@ -238,6 +237,17 @@ class NaskahKegiatanController {
         List<UUID> hasil = new java.util.ArrayList<>();
         n.get(m).forEach(x -> hasil.add(UUID.fromString(x.asString())));
         return hasil;
+    }
+
+    /** The document's text has the readers of evidence, from draft to signed (ACT-51). */
+    private boolean bolehBaca(KueriKegiatan.Naskah n, Pengguna pengguna) {
+        return kueri.bolehBacaBukti(n.kegiatanId(), pengguna.akunId(), LocalDate.now(jam));
+    }
+
+    private void wajibBaca(KueriKegiatan.Naskah n, Pengguna pengguna) {
+        if (!bolehBaca(n, pengguna)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     private String naskahJenis(String jenisArtefak) {

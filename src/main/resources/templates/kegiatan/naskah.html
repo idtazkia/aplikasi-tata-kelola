@@ -13,7 +13,7 @@
     <p th:if="${n.alasanCabut()}" class="peringatan" th:text="|Dicabut: ${n.alasanCabut()}|"></p>
 
     <th:block th:if="${n.status() == 'draf'}">
-        <p><a class="tombol sekunder" th:href="@{/kegiatan/naskah/{id}/pratinjau(id=${n.id()})}">Pratinjau PDF</a></p>
+        <p th:if="${pembaca}"><a class="tombol sekunder" th:href="@{/kegiatan/naskah/{id}/pratinjau(id=${n.id()})}">Pratinjau PDF</a></p>
         <form th:if="${perekam}" method="post" th:action="@{/kegiatan/naskah/{id}(id=${n.id()})}">
             <div th:replace="~{kegiatan/naskah-form :: kolom}"></div>
             <div class="aksi"><button type="submit" class="tombol sekunder">Simpan draf</button></div>
@@ -34,7 +34,7 @@
 
     <section th:if="${n.status() != 'draf'}" aria-labelledby="judul-progres">
         <h2 id="judul-progres">Penanda tangan</h2>
-        <p><a th:href="@{/kegiatan/naskah/{id}/berkas(id=${n.id()})}">Unduh naskah</a></p>
+        <p th:if="${pembaca}"><a th:href="@{/kegiatan/naskah/{id}/berkas(id=${n.id()})}">Unduh naskah</a></p>
         <table th:unless="${progres.isEmpty()}">
             <thead><tr><th>Penanda tangan</th><th>Status di Tawqi</th><th>Waktu</th><th>Alasan</th></tr></thead>
             <tbody>

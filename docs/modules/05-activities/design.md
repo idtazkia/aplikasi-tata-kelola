@@ -108,7 +108,7 @@ Closing needs a note and a reference; reopening needs a reason. Who may close: w
 
 ## 8. Readers (ACT-51, R3)
 
-`boleh_baca_bukti(kegiatan, orang, tanggal)`: true for `boleh_catat_kegiatan`, the participants, and the person in charge. Activity records are read by every person with an employee record. A file an employee may not read answers `404`, as decrees do. Module 10 adds assessors by extending the function.
+`boleh_baca_bukti(kegiatan, orang, tanggal)`: true for `boleh_catat_kegiatan`, the participants, and the person in charge. Activity records are read by every person with an employee record. A file an employee may not read answers `404`, as decrees do. The text of an internal document has the same readers from draft to signed: its preview as well as its file (the preview was open to every employee until 12 Dec 2026, found while drawing the screen and role matrix, `docs/ux/05-role-screen-matrix.md`). Module 10 adds assessors by extending the function.
 
 ## 9. References and lookups for other modules (ACT-53)
 
