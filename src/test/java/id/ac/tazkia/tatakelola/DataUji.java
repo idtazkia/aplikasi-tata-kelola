@@ -22,7 +22,9 @@ public final class DataUji {
     public static void kosongkan(JdbcClient db) {
         JamUji.reset();
         db.sql("""
-            truncate masalah_mutu, putusan_rtm_temuan, masukan_rtm, rtm, survei, monev, penilaian_monev, temuan_audit,
+            truncate paket, zona_rujukan, temuan_asesmen, skor_indikator, bukti_butir, isian_butir, tahap_pengajuan, pengajuan,
+                     periode_figur, gelombang, butir_pernyataan, butir_instrumen, indikator_instrumen, ambang_peringkat,
+                     kriteria_instrumen, instrumen, masalah_mutu, putusan_rtm_temuan, masukan_rtm, rtm, survei, monev, penilaian_monev, temuan_audit,
                      jawaban_periksa, butir_periksa, auditor_auditi, auditi, audit_mutu, batas_temuan_standar, alasan_revisi,
                      rujukan_standar, masalah_strategi, kutipan_pernyataan, dugaan_rantai, periode_tertutup, capaian_indikator, target_indikator,
                      indikator_rencana, indikator, turunan, pernyataan, versi_rencana, rencana,

@@ -1,0 +1,36 @@
+# An invented accreditation instrument for the Module 10 test scenarios (AKR-60). None of its text
+# is an accreditor's.
+kode: INSTRUMEN-CONTOH
+versi: "1.0"
+lembaga: lam_contoh
+nama: Instrumen Contoh
+jenjang: Sarjana
+skema: Pemantauan status
+skor_maks: 4
+sumber: Karangan untuk pengujian
+peringkat:
+  - {nama: Contoh Utama, batas: 300, termasuk: true}
+  - {nama: Contoh Cukup, batas: 200, termasuk: false}
+kriteria:
+  - {kode: K1, nama: Budaya mutu contoh}
+  - {kode: K2, nama: Pelaksanaan contoh}
+indikator:
+  - {kode: 1.a, kriteria: K1, teks: Dokumen mutu tersedia, kunci: terpenuhi, bobot: 200}
+  - kode: 2.a
+    kriteria: K2
+    teks: Dosen bersertifikat kompetensi
+    kunci: pita
+    bobot: 100
+    figur: IND-SERTIFIKASI
+    pita:
+      - {skor: 4, min: 45, min_termasuk: true}
+      - {skor: 3, min: 35, min_termasuk: true, maks: 45, maks_termasuk: false}
+      - {skor: 2, min: 20, min_termasuk: true, maks: 30, maks_termasuk: true}
+  - {kode: 2.b, kriteria: K2, teks: Pengabdian kepada masyarakat, kunci: rubrik, bobot: 100}
+butir:
+  - {nomor: 1, indikator: 1.a, sub_kriteria: Penetapan, bukti: Keputusan penetapan kebijakan mutu, lingkup: institusi,
+     jenis_bukti: aplikasi, pencari: keputusan_berlaku, parameter: {tentang: kebijakan mutu}}
+  - {nomor: 2, indikator: 1.a, bukti: Laporan audit eksternal, lingkup: institusi, jenis_bukti: luar}
+  - {nomor: 3, indikator: 2.a, bukti: Sertifikat kompetensi dosen, lingkup: prodi, jenis_bukti: luar}
+  - {nomor: 4, indikator: 2.b, bukti: Laporan kegiatan pengabdian, lingkup: prodi, jenis_bukti: aplikasi,
+     pencari: kegiatan_lengkap, parameter: {jenis: [pkm]}}
