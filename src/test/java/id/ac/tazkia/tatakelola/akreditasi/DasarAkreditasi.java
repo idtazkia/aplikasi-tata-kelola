@@ -123,6 +123,14 @@ abstract class DasarAkreditasi {
         DataUji.kosongkan(db);
     }
 
+    @Autowired
+    id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
+
+    /** What the person's home page lists (Module 12, TB-20 to TB-25). */
+    List<String> tugasBeranda(String ref, String... peran) {
+        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
+    }
+
     // --- Helpers
 
     static InputStream sumber(String jalur) {

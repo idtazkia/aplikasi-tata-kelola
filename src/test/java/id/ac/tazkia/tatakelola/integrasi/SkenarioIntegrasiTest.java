@@ -155,6 +155,14 @@ class SkenarioIntegrasiTest {
         TawqiUji.kosongkan();
     }
 
+    @Autowired
+    id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
+
+    /** What the person's home page lists (Module 12, TB-20 to TB-25). */
+    List<String> tugasBeranda(String ref, String... peran) {
+        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
+    }
+
     // --- Helpers
 
     static InputStream sumber(String jalur) {
@@ -470,6 +478,8 @@ class SkenarioIntegrasiTest {
         assertThat(j.teks("status")).isEqualTo("diterima");
         assertThat(j.teks("tertundaKarena")).contains("belum mengaktifkan");
         assertThat(kueri.perluTindakan()).extracting(KueriPermintaan.Ringkas::id).containsExactly(id);
+        assertThat(tugasBeranda("wati", "admin_organisasi")).singleElement().asString().startsWith("Naskah tertunda: ");
+        assertThat(tugasBeranda("wati")).isEmpty();
         assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
         TawqiUji.posisi("wk1", "Wakil Ketua I", "Budi Contoh", "budi@contoh.invalid", true);
         majukan(4);
@@ -597,6 +607,7 @@ class SkenarioIntegrasiTest {
         UUID id = minta(kalender("k-1"));
         LayananPermintaan.Baris p = permintaan.baris(id);
         assertThat(p.status()).isEqualTo("diperiksa");
+        assertThat(tugasBeranda("wati", "admin_organisasi")).singleElement().asString().startsWith("Periksa draf keputusan: ");
         assertThat(teksPdf(keputusan.pratinjau(p.keputusanId()))).contains("Kalender Akademik 2027/2028", "Statuta STMIK Contoh", "Wakil Ketua I");
         UUID lampiran = db.sql("select id from lampiran_keputusan where keputusan_id = ?").param(p.keputusanId()).query(UUID.class).single();
         assertThat(teksPdf(keputusan.berkasLampiran(p.keputusanId(), lampiran))).contains("Awal kuliah", "13 September 2027");
@@ -703,6 +714,8 @@ class SkenarioIntegrasiTest {
         assertThat(p.percobaan()).isEqualTo(7);
         assertThat(p.galat()).contains("302");
         assertThat(kueri.jumlahPerluTindakan()).isEqualTo(1);
+        assertThat(tugasBeranda("wati", "admin_organisasi"))
+            .containsExactly("1 pemberitahuan gagal dikirim ke aplikasi lain | Menunggu Anda");
         assertThat(db.sql("select teks from pemberitahuan where orang_id = ?").param(h.id("wati")).query(String.class).list())
             .anyMatch(t -> t.contains("gagal dikirim sesudah 7 percobaan"));
         penerima.jawab(204);

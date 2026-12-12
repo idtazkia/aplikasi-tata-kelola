@@ -76,6 +76,8 @@ class SkenarioProdiTest {
     KueriKegiatan kueriKegiatan;
     @Autowired
     PemeriksaProdi pemeriksa;
+    @Autowired
+    id.ac.tazkia.tatakelola.beranda.KalenderInstitusi kalender;
 
     ImporSejarah.Hasil h;
     PersetujuanUji uji;
@@ -122,6 +124,14 @@ class SkenarioProdiTest {
     void selesai() {
         Pelaku.hapus();
         DataUji.kosongkan(db);
+    }
+
+    @Autowired
+    id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
+
+    /** What the person's home page lists (Module 12, TB-20 to TB-25). */
+    List<String> tugasBeranda(String ref, String... peran) {
+        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 
     // --- Helpers
@@ -344,6 +354,9 @@ class SkenarioProdiTest {
     @Test
     void tp22Tp24Pengingat() {
         JamUji.pada(LocalDateTime.of(2027, 7, 1, 9, 0));
+        assertThat(tugasBeranda("sari")).contains("Siapkan reakreditasi Sistem Informasi | 183 hari lagi");
+        assertThat(tugasBeranda("fajar")).contains("Siapkan reakreditasi Teknik Informatika | 183 hari lagi");
+        assertThat(tugasBeranda("eko")).isEmpty();
         pemeriksa.periksa();
         pemeriksa.periksa();
         assertThat(pemberitahuan("sari")).filteredOn(x -> x.contains("Sistem Informasi")).hasSize(1)
@@ -370,6 +383,13 @@ class SkenarioProdiTest {
             .hasSize(1);
         assertThat(kueri.akreditasiUnit(h.id("stmik"), t("2027-04-15"))).noneMatch(KueriProdi.Akreditasi::berlaku);
         assertThat(institusiLama).isNotNull();
+        assertThat(tugasBeranda("wati", "admin_organisasi")).contains("Akreditasi STMIK Tazkia sudah berakhir | Terlambat 1 hari");
+        assertThat(tugasBeranda("rina")).contains("Akreditasi STMIK Tazkia sudah berakhir | Terlambat 1 hari");
+        assertThat(tugasBeranda("eko")).isEmpty();
+        assertThat(kalender.tahun(2027, null, id.ac.tazkia.tatakelola.bersama.SumberAcara.Jenis.akreditasi).get(3).baris()).singleElement()
+            .satisfies(b -> assertThat(b.tautan()).isEqualTo("/akreditasi-institusi"));
+        assertThat(kalender.tahun(2027, h.id("si"), id.ac.tazkia.tatakelola.bersama.SumberAcara.Jenis.akreditasi).get(11).baris())
+            .singleElement().satisfies(b -> assertThat(b.tautan()).isEqualTo("/prodi/" + si));
     }
 
     @Test

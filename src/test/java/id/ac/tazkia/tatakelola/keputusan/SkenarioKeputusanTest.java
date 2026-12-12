@@ -120,6 +120,14 @@ class SkenarioKeputusanTest {
         TawqiUji.kosongkan();
     }
 
+    @Autowired
+    id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
+
+    /** What the person's home page lists (Module 12, TB-20 to TB-25). */
+    List<String> tugasBeranda(String ref, String... peran) {
+        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
+    }
+
     // --- Helpers
 
     static InputStream sumber(String jalur) {
@@ -342,6 +350,9 @@ class SkenarioKeputusanTest {
         LayananKeputusan.Kiriman k = layanan.ajukan(id);
         assertThat(k.terkirim()).isTrue();
         assertThat(k.nomor()).isEqualTo("001/SK-KET/KP/STMIK-TZK/2027");
+        assertThat(tugasBeranda("rina")).containsExactly("Tanda tangani: Keputusan 001/SK-KET/KP/STMIK-TZK/2027 tentang Penunjukan"
+            + " Koordinator Laboratorium Komputer | Menunggu Anda");
+        assertThat(tugasBeranda("budi")).isEmpty();
         LayananKeputusan.Baris b = layanan.baris(id);
         assertThat(b.status()).isEqualTo("menunggu_tanda_tangan");
         assertThat(b.tanggalDitetapkan()).isEqualTo(t("2027-01-11"));
@@ -413,6 +424,10 @@ class SkenarioKeputusanTest {
         LayananKeputusan.Baris b = layanan.baris(id);
         assertThat(b.status()).isEqualTo("draf");
         assertThat(b.alasanKembali()).isEqualTo("Tanggal salah");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI))
+            .containsExactly("Perbaiki keputusan: Penunjukan Koordinator Laboratorium Komputer | Menunggu Anda");
+        assertThat(tugasBeranda("wati")).isEmpty();
+        assertThat(tugasBeranda("rina")).isEmpty();
         assertThat(layanan.ajukan(id).nomor()).isEqualTo("002/SK-KET/KP/STMIK-TZK/2027");
         assertThat(dokumenTawqi(id).referensi).endsWith(":2");
     }
@@ -447,6 +462,7 @@ class SkenarioKeputusanTest {
         assertThat(k.galat()).contains("503");
         assertThat(nomor(id).status()).isEqualTo("dicadangkan");
         assertThat(kueri.detail(id).pengajuan()).extracting(KueriKeputusan.Pengajuan::status).containsExactly("gagal_kirim");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).containsExactly("Kirim ulang 001/SK-KET/KP/STMIK-TZK/2027 | Menunggu Anda");
         assertThat(layanan.kirimUlang(id).terkirim()).isTrue();
         assertThat(TawqiUji.satuDokumen().referensi).endsWith(":1");
         ditolak("tidak_ada_kiriman_gagal", () -> layanan.kirimUlang(id));
@@ -728,6 +744,7 @@ class SkenarioKeputusanTest {
         JamUji.pada(LocalDateTime.of(2027, 1, 16, 9, 0));
         assertThat(kueri.peringatan()).extracting(KueriKeputusan.Peringatan::keputusanId).doesNotContain(id);
         JamUji.pada(LocalDateTime.of(2027, 1, 17, 9, 0));
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).singleElement().asString().endsWith("14 hari lagi");
         assertThat(kueri.peringatan()).extracting(KueriKeputusan.Peringatan::keputusanId).contains(id);
         JamUji.pada(LocalDateTime.of(2027, 2, 1, 9, 0));
         assertThat(berlaku(id, "2027-02-01")).isFalse();

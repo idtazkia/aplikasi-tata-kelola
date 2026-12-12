@@ -24,6 +24,9 @@ import tools.jackson.databind.JsonNode;
 @SpringBootTest
 class SkenarioAkreditasiTest extends DasarAkreditasi {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    id.ac.tazkia.tatakelola.beranda.KalenderInstitusi kalender;
+
     // --- Instruments
 
     @Test
@@ -192,12 +195,16 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
     @Test
     void ta16Pengembalian() {
         pkmDikutip();
+        assertThat(tugasBeranda("fajar")).anyMatch(x -> x.startsWith("Nilai bukti akreditasi Teknik Informatika CONTOH-2027-1"));
+        assertThat(tugasBeranda("dedi")).noneMatch(x -> x.contains("bukti akreditasi"));
         ditolak("isian_kembali_beralasan", () -> akreditasi.kembalikan(isian(ti, 4), " "));
         akreditasi.kembalikan(isian(ti, 4), "Lampirkan daftar hadir");
         assertThat(satu(ti, 4)).satisfies(i -> {
             assertThat(i.status()).isEqualTo("dikembalikan");
             assertThat(i.catatanKembali()).isEqualTo("Lampirkan daftar hadir");
         });
+        assertThat(tugasBeranda("dedi")).contains("Perbaiki bukti akreditasi Teknik Informatika CONTOH-2027-1 | Menunggu Anda");
+        assertThat(tugasBeranda("sari")).noneMatch(x -> x.contains("Teknik Informatika"));
         akreditasi.kutip(isian(ti, 4), "keputusan:" + sk("14/YC/2026", "Daftar hadir", null));
         assertThat(status(ti, 4)).isEqualTo("ditinjau");
         akreditasi.terima(isian(ti, 4));
@@ -343,6 +350,9 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
         ditolak("tahap_kegiatan_tidak_ada", () -> akreditasi.catatTahap(ti, "penyerahan", t("2027-03-10"), UUID.randomUUID()));
         akreditasi.catatTahap(ti, "asesmen_kecukupan", t("2027-03-12"), null);
         assertThat(kueri.tahap(ti)).extracting(KueriAkreditasi.Tahap::tanggal).containsExactly(t("2027-03-02"), t("2027-03-12"));
+        assertThat(kalender.bulan(java.time.YearMonth.of(2027, 3), h.id("ti"), null).stream().flatMap(List::stream)
+            .flatMap(x -> x.baris().stream()).map(b -> b.judul() + " " + b.mulai()))
+            .contains("Pendaftaran akreditasi 2027-03-02", "Asesmen kecukupan akreditasi 2027-03-12");
     }
 
     @Test

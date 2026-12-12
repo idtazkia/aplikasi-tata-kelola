@@ -628,6 +628,11 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         masuk("sari@contoh.invalid");
         page.navigate(url("/kewajiban/saya"));
         manualScreenshot("kewajiban/saya");
+
+        masuk("fajar@contoh.invalid");
+        manualScreenshot("beranda/bulan");
+        page.navigate(url("/?tahun=2027"));
+        manualScreenshot("beranda/tahun");
     }
 
     @Test

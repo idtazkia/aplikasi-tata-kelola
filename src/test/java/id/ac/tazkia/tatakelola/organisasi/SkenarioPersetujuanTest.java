@@ -34,6 +34,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import(TestcontainersConfig.class)
 class SkenarioPersetujuanTest {
 
+    /** Module 12, TB-20. */
+    @Autowired
+    BerandaPersetujuan beranda;
     @Autowired
     JdbcClient db;
     @Autowired
@@ -128,6 +131,9 @@ class SkenarioPersetujuanTest {
         Pengguna rina = pengguna("rina");
         assertThat(persetujuan.tugas(budi)).extracting(LayananPersetujuan.Tugas::perubahanId).containsExactly(id);
         assertThat(persetujuan.tugas(rina)).isEmpty();
+        assertThat(beranda.tugas(budi, LocalDate.now(JamUji.JAM), null)).singleElement()
+            .satisfies(x -> assertThat(x.tautan()).isEqualTo("/perubahan/" + id));
+        assertThat(beranda.tugas(rina, LocalDate.now(JamUji.JAM), null)).isEmpty();
         ditolak("bukan_giliran", () -> sebagai(rina, () -> persetujuan.putuskan(id, "setuju", null, null, rina)));
 
         sebagai(budi, () -> persetujuan.putuskan(id, "setuju", null, null, budi));

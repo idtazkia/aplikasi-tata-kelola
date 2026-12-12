@@ -94,6 +94,11 @@ public final class PersetujuanUji {
         return id;
     }
 
+    /** The person as signed in, with the roles given. */
+    public Pengguna pengguna(UUID orang, String... peran) {
+        return new Pengguna(akun(orang), orang, "Pengguna uji", null, Set.of(peran));
+    }
+
     /**
      * A change set refused on the way is removed with its steps, as the direct enactment it
      * replaces left nothing behind; its audit entries stay, since the trail cannot be edited.

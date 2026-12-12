@@ -67,6 +67,8 @@ tatakelola:
     hari-rtl: 14
     hari-pemberitahuan: 7
     jadwal-periksa: "-"
+  beranda:
+    hari-tugas: 30
   integrasi:
     kunci-induk: kunci-induk-untuk-pengujian-32-karakter
     skema-callback: http

@@ -258,6 +258,10 @@ class SkenarioRegisterTest {
         });
     }
 
+    /** Module 12, TB-21. */
+    @Autowired
+    BerandaRegister beranda;
+
     @Test
     void tr13NomorTanpaBerkasDiperingatkan() {
         UUID satu = kurikulum();
@@ -268,6 +272,10 @@ class SkenarioRegisterTest {
         JamUji.pada(LocalDateTime.of(2027, 1, 25, 9, 0));
         assertThat(kueri.cadanganTerlambat(ADMIN)).extracting(KueriRegister.Baris::id).containsExactly(dua);
         assertThat(kueri.jumlahCadanganTerlambat()).isEqualTo(1);
+        LocalDate t = LocalDate.of(2027, 1, 25);
+        assertThat(beranda.tugas(ADMIN, t, t)).singleElement()
+            .satisfies(x -> assertThat(x.tautan()).isEqualTo("/register/nomor/" + dua));
+        assertThat(beranda.tugas(new id.ac.tazkia.tatakelola.bersama.Pengguna(null, null, "Pegawai", null, java.util.Set.of()), t, t)).isEmpty();
     }
 
     @Test

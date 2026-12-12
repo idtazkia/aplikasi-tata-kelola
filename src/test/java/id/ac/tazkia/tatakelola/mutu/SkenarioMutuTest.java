@@ -135,6 +135,14 @@ class SkenarioMutuTest {
         TawqiUji.kosongkan();
     }
 
+    @Autowired
+    id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
+
+    /** What the person's home page lists (Module 12, TB-20 to TB-25). */
+    List<String> tugasBeranda(String ref, String... peran) {
+        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
+    }
+
     // --- Helpers
 
     static InputStream sumber(String jalur) {
@@ -513,6 +521,8 @@ class SkenarioMutuTest {
     void tq26Tq27Tq28Persetujuan() {
         rencanaAudit();
         audit.ajukan(ami);
+        assertThat(tugasBeranda("rina")).containsExactly("Setujui rencana audit AMI-2027 | Menunggu Anda");
+        assertThat(tugasBeranda("fajar")).isEmpty();
         sebagai("eko");
         ditolak("bukan_ketua", () -> audit.setujui(ami));
         sebagai("rina");
@@ -577,6 +587,11 @@ class SkenarioMutuTest {
         rencanaAudit();
         setujui();
         sebagai("dedi");
+        assertThat(tugasBeranda("dedi")).noneMatch(x -> x.contains("daftar periksa"));
+        pada("2027-03-31");
+        assertThat(tugasBeranda("dedi")).contains("Jawab daftar periksa audit Teknik Informatika | 15 hari lagi");
+        assertThat(tugasBeranda("nina")).contains("Audit Teknik Informatika: nilai butir dan selesaikan laporan | 15 hari lagi");
+        assertThat(tugasBeranda("eko")).isEmpty();
         assertThat(audit.cocok(aTi, k01)).containsExactly("kegiatan:" + pkmLengkap);
         audit.jawab(aTi, k01, true, "PkM tuntas", List.of("kegiatan:" + pkmLengkap), null);
         ditolak("jawaban_bukti_tidak_cocok", () -> audit.jawab(aTi, k01, true, null, List.of("kegiatan:" + pkmBelum), null));
@@ -588,6 +603,7 @@ class SkenarioMutuTest {
         assertThat(j.get(0).bukti()).containsExactly("kegiatan:" + pkmLengkap);
         assertThat(j.get(1).berkasSha256()).isNotNull();
         assertThat(j.get(1).berkasNama()).isEqualTo("mou.pdf");
+        assertThat(tugasBeranda("dedi")).noneMatch(x -> x.contains("daftar periksa"));
     }
 
     @Test
@@ -636,6 +652,11 @@ class SkenarioMutuTest {
         UUID t3 = audit.catatTemuan(aTi, new LayananAudit.IsianTemuan("A.1.1", "praktik_baik", "Dosen bersertifikat", null, null, null,
             List.of()));
         String unit = kueri.auditi(aTi).unitKode();
+        assertThat(tugasBeranda("dedi")).contains("Tanggapi temuan " + kueri.temuan(t1).kode() + " | Menunggu Anda");
+        sebagai("dedi");
+        audit.sanggahTemuan(t2, "RPS tepat waktu");
+        assertThat(tugasBeranda("dedi")).noneMatch(x -> x.contains(kueri.temuan(t2).kode()));
+        assertThat(tugasBeranda("fajar")).contains("Putuskan sanggahan temuan " + kueri.temuan(t2).kode() + " | Menunggu Anda");
         assertThat(List.of(kueri.temuan(t1).kode(), kueri.temuan(t2).kode(), kueri.temuan(t3).kode()))
             .containsExactly("2027-AMI-" + unit + "-01", "2027-AMI-" + unit + "-02", "2027-AMI-" + unit + "-03");
         sebagai("tono");
@@ -680,6 +701,8 @@ class SkenarioMutuTest {
         sebagai("dedi");
         audit.catatRtl(t.get("01"), "Tetapkan penanggung jawab mitra", t("2027-06-30"));
         pada("2027-05-05");
+        assertThat(tugasBeranda("dedi")).contains("Susun RTL temuan " + kueri.temuan(t.get("02")).kode() + " | Hari ini")
+            .noneMatch(x -> x.contains(kueri.temuan(t.get("01")).kode()) || x.contains(kueri.temuan(t.get("03")).kode()));
         pemeriksa.periksa();
         assertThat(pemberitahuan("dedi", "belum memiliki RTL")).isZero();
         pada("2027-05-06");
@@ -730,6 +753,8 @@ class SkenarioMutuTest {
         kegiatan.tutupTindakLanjut(tl, "Penanggung jawab ditetapkan", "kegiatan:" + pkmLengkap);
         assertThat(kueriKegiatan.tindakLanjut(tl).status()).isEqualTo("menunggu_verifikasi");
         assertThat(kueri.temuan(t.get("01")).terbuka()).isTrue();
+        assertThat(tugasBeranda("nina")).contains("Verifikasi penutupan temuan " + kueri.temuan(t.get("01")).kode() + " | Menunggu Anda");
+        assertThat(tugasBeranda("tono")).noneMatch(x -> x.startsWith("Verifikasi"));
         assertThat(kueriKegiatan.laporan(h.id("ti"), t("2027-04-01"), t("2027-04-30")).lewatTenggat()).isEmpty();
         sebagai("tono");
         ditolak("bukan_verifikator", () -> audit.verifikasi(t.get("01"), true, null));
