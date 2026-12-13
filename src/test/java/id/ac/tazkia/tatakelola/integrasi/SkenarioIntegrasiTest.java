@@ -814,7 +814,7 @@ class SkenarioIntegrasiTest {
         assertThat(p.galat()).contains("302");
         assertThat(kueri.jumlahPerluTindakan()).isEqualTo(1);
         assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI))
-            .containsExactly("1 pemberitahuan gagal dikirim ke aplikasi lain | Menunggu Anda");
+            .containsExactly("1 pemberitahuan gagal dikirim ke aplikasi lain | Menunggu tindakan");
         assertThat(db.sql("select teks from pemberitahuan where orang_id = ?").param(h.id("wati")).query(String.class).list())
             .anyMatch(t -> t.contains("gagal dikirim sesudah 7 percobaan"));
         penerima.jawab(204);

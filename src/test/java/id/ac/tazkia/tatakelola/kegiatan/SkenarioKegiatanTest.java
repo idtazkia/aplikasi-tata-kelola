@@ -285,7 +285,7 @@ class SkenarioKegiatanTest {
     void tg03BeriPerekam() {
         DataUji.pasangPelaku(db);
         UUID id = layanan.beriPerekam(h.id("tono"), h.id("lpm"), "Staf administrasi LPM");
-        assertThat(kueri.perekam()).singleElement().satisfies(r -> {
+        assertThat(kueri.perekam(false, null).isi()).singleElement().satisfies(r -> {
             assertThat(r.id()).isEqualTo(id);
             assertThat(r.orang()).isEqualTo("Tono Contoh");
             assertThat(r.diberikanPada()).isNotNull();
@@ -324,7 +324,8 @@ class SkenarioKegiatanTest {
         layanan.cabutPerekam(hak, "Pindah tugas");
         sebagai("tono");
         ditolak("bukan_perekam_unit", () -> layanan.lampirkanBerkas(k, "notulen", pdf("n.pdf", PDF), false, null, null));
-        assertThat(kueri.perekam()).singleElement().satisfies(r -> {
+        assertThat(kueri.perekam(false, null).isi()).isEmpty();
+        assertThat(kueri.perekam(true, null).isi()).singleElement().satisfies(r -> {
             assertThat(r.dicabutPada()).isNotNull();
             assertThat(r.alasanCabut()).isEqualTo("Pindah tugas");
         });
@@ -909,8 +910,8 @@ class SkenarioKegiatanTest {
         UUID a = layanan.catatTindakLanjut(k, "Revisi SOP layanan akademik", h.id("wk1"), t("2027-03-31"));
         UUID b = layanan.catatTindakLanjut(k, "Survei kepuasan dosen", h.id("kepala_lpm"), t("2027-02-28"));
         assertThat(kueri.detail(k).tindakLanjut()).hasSize(2);
-        assertThat(kueri.tindakLanjutTerbuka(akun("budi"))).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(a);
-        assertThat(kueri.tindakLanjutTerbuka(akun("fajar"))).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(b);
+        assertThat(kueri.tindakLanjutMilik(akun("budi"), false, null).isi()).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(a);
+        assertThat(kueri.tindakLanjutMilik(akun("fajar"), false, null).isi()).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(b);
         assertThat(kueri.laporan(h.id("lpm"), t("2027-01-01"), t("2027-01-31")).tanpaTindakLanjut()).isEmpty();
 
         String dok = dokumenTerkendali();
@@ -940,7 +941,7 @@ class SkenarioKegiatanTest {
             new ItemPerubahan.Akhiri(h.id("wk1"), h.id("budi")),
             new ItemPerubahan.Angkat(h.id("wk1"), h.id("eko"), "definitif", null));
         pada("2027-03-01");
-        assertThat(kueri.tindakLanjutTerbuka(akun("eko"))).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(a);
+        assertThat(kueri.tindakLanjutMilik(akun("eko"), false, null).isi()).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(a);
         sebagai("budi");
         ditolak("bukan_pemilik_tindak_lanjut", () -> layanan.tutupTindakLanjut(a, "Selesai", "kegiatan:" + k));
         sebagai("eko");

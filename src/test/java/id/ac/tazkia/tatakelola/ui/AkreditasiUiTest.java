@@ -55,6 +55,9 @@ class AkreditasiUiTest extends SejarahUiTestBase {
         strategi.tambahIndikator(new LayananStrategi.IsianIndikator("IND-SERTIFIKASI", "Persentase dosen bersertifikat kompetensi",
             "Dosen tetap bersertifikat kompetensi dibagi dosen tetap", "persen", null, "naik", "lapor", null, null, null, null, "tahun",
             h.id("kabag_sdm"), null, "jumlah", null, false), LocalDate.of(2027, 1, 1));
+        UUID versi = strategi.buatRencana(new LayananStrategi.IsianRencana("standar", h.id("stmik"), "STANDAR-CONTOH",
+            "Buku Standar Mutu Contoh", null, null, false));
+        strategi.tambahStandar(versi, "A.1", "Standar kebijakan mutu", 1, "melampaui");
         LocalDate t = LocalDate.of(2026, 10, 1);
         sk = keputusan.catatEksternal(new LayananKeputusan.Eksternal("Yayasan Contoh", "41/YC/2026", t, t, t, null, "Kebijakan Mutu", null,
             List.of(new LayananKeputusan.Pembaca("semua_pegawai", null)), "sk.pdf", PDF));
@@ -70,13 +73,26 @@ class AkreditasiUiTest extends SejarahUiTestBase {
         assertThat(page.getByRole(AriaRole.STATUS)).containsText(teks);
     }
 
-    Locator formulir(String ringkasan) {
-        page.locator("summary", new Page.LocatorOptions().setHasText(ringkasan)).first().click();
-        return page.locator("details[open] form").last();
+    /** Opens a procedure from the record or list that links to it. */
+    void buka(String tautan) {
+        page.locator("main").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(tautan).setExact(true)).first().click();
+        assertThat(page.locator("main form[method=post]")).hasCount(1);
     }
 
-    void tekan(Locator di, String tombol) {
-        di.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(tombol).setExact(true)).click();
+    Locator isian(String label) {
+        return page.getByLabel(label, new Page.GetByLabelOptions().setExact(true));
+    }
+
+    Locator tabel(String nama) {
+        return page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName(nama).setExact(true));
+    }
+
+    void bagian(String nama) {
+        page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Bagian")).getByText(nama).click();
+    }
+
+    Locator giliran() {
+        return page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Perlu dikerjakan"));
     }
 
     byte[] instrumen() throws IOException {
@@ -93,86 +109,130 @@ class AkreditasiUiTest extends SejarahUiTestBase {
     void ta74DariInstrumenSampaiPaket() throws IOException {
         masuk("fajar@contoh.invalid");
         page.navigate(url("/akreditasi/instrumen"));
-        page.getByLabel("Berkas instrumen (YAML)").setInputFiles(new FilePayload("instrumen.yaml", "application/yaml", instrumen()));
+        buka("Muat instrumen");
+        isian("File instrumen (YAML)").setInputFiles(new FilePayload("instrumen.yaml", "application/yaml", instrumen()));
         klik("Muat instrumen");
         status("Instrumen dimuat.");
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("INSTRUMEN-CONTOH")).click();
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Indikator instrumen"))).containsText("Skor 4: mulai 45");
-        assertThat(page.locator("main")).containsText("butir 1, 2, 3, 4");
+        assertThat(tabel("Indikator instrumen")).containsText("Skor 4: mulai 45");
+        bagian("Butir bukti");
+        assertThat(tabel("Butir bukti").locator("tbody tr")).hasCount(4);
+        assertThat(isian("Pemetaan")).containsText("Belum dipetakan (4)");
+        buka("Petakan butir 1");
+        isian("Buku standar atau rencana").selectOption("STANDAR-CONTOH");
+        isian("Pernyataan").selectOption("A.1");
+        klik("Petakan");
+        status("Butir dipetakan.");
+        assertThat(tabel("Butir bukti")).containsText("STANDAR-CONTOH A.1");
+        isian("Pemetaan").selectOption("belum");
+        klik("Tampilkan");
+        assertThat(tabel("Butir bukti").locator("tbody tr")).hasCount(3);
 
         page.navigate(url("/akreditasi"));
-        tekan(formulir("Buka gelombang"), "Lanjut");
-        page.getByLabel("Kode gelombang").fill("CONTOH-2027-1");
-        page.getByLabel("Tinjauan mulai").fill("2026-09-01");
-        page.getByLabel("Tinjauan sampai").fill("2027-08-31");
-        page.getByLabel("Periode angka 2.a").fill("2027");
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Buka gelombang")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Buka gelombang")).click();
+        isian("Instrumen").selectOption(kueri.daftarInstrumen().getFirst().id().toString());
+        klik("Lanjut");
+        isian("Kode gelombang").fill("CONTOH-2027-1");
+        isian("Dari").fill("2026-09-01");
+        isian("Hingga").fill("2027-08-31");
+        // A period of the wrong kind is refused, and the form keeps what was typed.
+        page.getByLabel("2.a").fill("semester ganjil");
+        klik("Buka gelombang");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        assertThat(isian("Kode gelombang")).hasValue("CONTOH-2027-1");
+        assertThat(isian("Dari")).hasValue("2026-09-01");
+        page.getByLabel("2.a").fill("2027");
+        klik("Buka gelombang");
         status("Gelombang dibuka.");
-        page.getByLabel("Unit yang diakreditasi").selectOption(h.id("ti").toString());
-        klik("Tambah pengajuan");
+        buka("Tambah pengajuan");
+        isian("Unit yang diakreditasi").selectOption(h.id("ti").toString());
+        klik("Tambah");
         status("Pengajuan ditambahkan.");
         UUID p = kueri.daftarPengajuan(kueri.daftarGelombang().getFirst().id()).getFirst().id();
 
         // The institution item: the search suggests the decree.
         page.navigate(url("/akreditasi/isian/" + isian(p, 1)));
-        page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Kutip bukti"))
-            .getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Kutip")).first().click();
+        tabel("Catatan yang cocok").getByRole(AriaRole.BUTTON).first().click();
         status("Bukti dikutip.");
         klik("Terima bukti");
         status("Bukti diterima.");
 
-        // TI's head cites by pasting the address of the record's page.
+        // TI's head cites a decree from the list.
         masuk("dedi@contoh.invalid");
         page.navigate(url("/akreditasi/isian/" + isian(p, 1)));
-        assertThat(page.getByText("Terima bukti")).hasCount(0);
-        assertThat(page.getByLabel("Alamat halaman catatan, atau rujukannya")).hasCount(0);
+        assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Terima bukti"))).hasCount(0);
+        assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Kutip bukti"))).hasCount(0);
+        page.navigate(url("/akreditasi/pengajuan/" + p));
+        assertThat(giliran()).containsText("Kutip bukti untuk 2 butir");
         page.navigate(url("/akreditasi/isian/" + isian(p, 3)));
-        page.getByLabel("Alamat halaman catatan, atau rujukannya").fill(url("/keputusan/" + sk));
-        klik("Kutip");
+        buka("Kutip bukti");
+        isian("Jenis catatan").selectOption("keputusan");
+        isian("Keputusan").selectOption("keputusan:" + sk);
+        klik("Kutip bukti");
         status("Bukti dikutip.");
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Bukti butir"))).containsText("Kebijakan Mutu");
+        assertThat(tabel("Bukti butir")).containsText("Kebijakan Mutu");
+        // Another record is cited by the address of its page.
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Hapus kutipan")).click();
+        status("Kutipan dihapus.");
+        buka("Kutip bukti");
+        isian("Jenis catatan").selectOption("lain");
+        isian("Alamat halaman catatan").fill(url("/keputusan/" + sk));
+        klik("Kutip bukti");
+        status("Bukti dikutip.");
 
         masuk("fajar@contoh.invalid");
         page.navigate(url("/akreditasi/isian/" + isian(p, 3)));
-        page.getByLabel("Catatan pengembalian").fill("Lampirkan sertifikat, bukan kebijakan");
-        klik("Kembalikan");
+        buka("Kembalikan bukti");
+        isian("Catatan pengembalian").fill("Lampirkan sertifikat, bukan kebijakan");
+        klik("Kembalikan bukti");
         status("Bukti dikembalikan.");
         page.navigate(url("/akreditasi/isian/" + isian(p, 2)));
-        page.getByLabel("Alasan absen struktural").fill("Audit eksternal belum pernah berjalan");
+        buka("Catat absen struktural");
+        isian("Alasan").fill("Audit eksternal belum pernah berjalan");
         klik("Catat absen struktural");
         status("Absen struktural dicatat.");
 
-        page.navigate(url("/akreditasi/pengajuan/" + p));
-        Locator k1 = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Butir K1"));
-        assertThat(k1).containsText("Diterima");
-        assertThat(k1).containsText("Audit eksternal belum pernah berjalan");
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Butir K2"))).containsText("Dikembalikan");
-        page.getByLabel("Skor 2.b").fill("3");
-        page.getByRole(AriaRole.ROW, new Page.GetByRoleOptions().setName("2.b")).getByRole(AriaRole.BUTTON).click();
+        page.navigate(url("/akreditasi/pengajuan/" + p + "?kriteria=K1"));
+        assertThat(tabel("Butir bukti")).containsText("Diterima");
+        assertThat(tabel("Butir bukti")).containsText("Audit eksternal belum pernah berjalan");
+        assertThat(tabel("Butir bukti")).not().containsText("Dikembalikan");
+        page.navigate(url("/akreditasi/pengajuan/" + p + "?status=dikembalikan"));
+        assertThat(tabel("Butir bukti").locator("tbody tr")).hasCount(1);
+        assertThat(giliran()).containsText("Isi skor 2 indikator");
+        bagian("Perkiraan skor");
+        buka("Isi skor 2.b");
+        isian("Skor").fill("3");
+        klik("Simpan skor");
         status("Skor indikator 2.b dicatat.");
         assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Perkiraan skor"))).containsText("Total belum dapat dihitung");
 
+        bagian("Paket");
         klik("Buat paket");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("Kebijakan Mutu");
-        Locator z = formulir("Tetapkan zona");
-        z.getByLabel("Zona").selectOption("publik");
-        z.getByLabel("Dokumen ini tidak memuat").check();
-        tekan(z, "Simpan zona");
+        bagian("Paket");
+        tabel("Zona dokumen").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Tetapkan zona")).first().click();
+        isian("Zona").selectOption("publik");
+        page.getByLabel("Dokumen ini tidak memuat").check();
+        klik("Tetapkan zona");
         status("Zona ditetapkan.");
-        Locator tahap = formulir("Catat tahap");
-        tahap.getByLabel("Tahap").selectOption("asesmen_lapangan");
-        tahap.getByLabel("Tanggal").fill("2027-03-20");
-        tekan(tahap, "Simpan tahap");
+        bagian("Tahap");
+        buka("Catat tahap");
+        isian("Tahap").selectOption("asesmen_lapangan");
+        isian("Tanggal").fill("2027-03-20");
+        klik("Catat tahap");
         status("Tahap dicatat.");
-        Locator temuan = formulir("Catat temuan");
-        temuan.getByLabel("Tahap").selectOption("asesmen_lapangan");
-        temuan.getByLabel("Uraian").fill("Target belum ditetapkan");
-        tekan(temuan, "Simpan temuan");
+        bagian("Temuan asesor");
+        buka("Catat temuan");
+        isian("Tahap asesmen").selectOption("asesmen_lapangan");
+        isian("Kriteria").selectOption("K2");
+        isian("Uraian").fill("Target belum ditetapkan");
+        klik("Catat temuan");
         status("Temuan dicatat.");
+        bagian("Paket");
         klik("Buat paket");
         status("Paket dibuat.");
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Paket 1")).click();
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Isi K1"))).containsText("publik/keputusan-" + sk + ".pdf");
+        assertThat(tabel("Isi K1")).containsText("publik/keputusan-" + sk + ".pdf");
         Download d = page.waitForDownload(() -> page.getByText("Unduh paket").click());
         org.assertj.core.api.Assertions.assertThat(d.suggestedFilename()).isEqualTo("paket-akreditasi-1.zip");
 
@@ -181,7 +241,7 @@ class AkreditasiUiTest extends SejarahUiTestBase {
         assertThat(page.getByRole(AriaRole.TABLE)).containsText("Teknik Informatika");
         page.navigate(url("/akreditasi/pengajuan/" + p));
         assertThat(page.getByText("Buat paket")).hasCount(0);
-        assertThat(page.locator("main")).containsText("Kesiapan bukti, perkiraan skor, dan temuan asesor dibaca");
+        assertThat(page.locator("main")).containsText("Kesiapan bukti, perkiraan skor, dan temuan asesor hanya tampil");
         assertThat(page.locator("main")).not().containsText("Target belum ditetapkan");
         assertThat(page.getByText("Paket 1")).hasCount(0);
     }

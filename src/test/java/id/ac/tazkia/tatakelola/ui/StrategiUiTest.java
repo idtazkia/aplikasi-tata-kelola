@@ -81,18 +81,27 @@ class StrategiUiTest extends SejarahUiTestBase {
         page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Rencana"))
             .getByRole(AriaRole.LINK, new com.microsoft.playwright.Locator.GetByRoleOptions().setName("RENSTRA-2027")).click();
         assertThat(page.locator("h1")).containsText("RENSTRA-2027");
-        page.navigate(url("/strategi/versi/" + r.versi.get("RENSTRA-2027")));
-        var temuan = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan"));
-        assertThat(temuan).containsText("S2");
-        assertThat(temuan).containsText("IND-AKREDITASI");
-        assertThat(temuan).containsText("IND-PKM");
+        page.navigate(url("/strategi/temuan"));
+        page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan per rencana"))
+            .getByRole(AriaRole.LINK, new com.microsoft.playwright.Locator.GetByRoleOptions().setName("RENSTRA-2027 versi 1")).click();
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan pernyataan"))).containsText("S2");
+        var indikator = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan indikator"));
+        assertThat(indikator).containsText("IND-AKREDITASI");
+        assertThat(indikator).containsText("IND-PKM");
 
         klik("Periksa kemiripan");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("dugaan baru dicatat");
         assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Temuan")))
-            .containsText("Duplikat (Pemeriksaan kemiripan, Terbuka)");
+            .containsText("Pemeriksaan kemiripan");
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Dugaan"))).containsText("Duplikat");
 
-        page.navigate(url("/strategi/temuan"));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Nilai").setExact(true)).first().click();
+        page.getByLabel("Catatan penilaian").fill("Dua indikator yang berbeda");
+        klik("Tolak dugaan");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Dugaan ditolak.");
+        assertThat(page.locator("nav.tab [aria-current]")).containsText("Temuan");
+
+        page.navigate(url("/strategi/temuan?kelompok=dugaan"));
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Dugaan"))).containsText("IND-MOU");
     }
 
@@ -106,9 +115,9 @@ class StrategiUiTest extends SejarahUiTestBase {
         masuk("eko@contoh.invalid");
         page.navigate(url("/strategi/pernyataan/" + r.p("RENSTRA-2027", "S1")));
         assertThat(page.locator("h1")).hasText("RENSTRA-2027 S1");
-        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Ke atas"))).containsText("T1");
-        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Ke bawah"))).containsText("P1.1");
-        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Ke bawah"))).containsText("B-TI1");
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Diturunkan dari"))).containsText("T1");
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Dijabarkan oleh"))).containsText("P1.1");
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Dijabarkan oleh"))).containsText("B-TI1");
     }
 
     @Test
@@ -131,6 +140,7 @@ class StrategiUiTest extends SejarahUiTestBase {
 
         masuk("rina@contoh.invalid");
         page.navigate(url("/strategi/versi/" + r.versi.get("RENOP-TI-2027")));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Kembalikan")).click();
         page.getByLabel("Catatan pengembalian").fill("B-TI2 perlu mitra");
         klik("Kembalikan");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Rencana operasional dikembalikan.");
@@ -145,5 +155,67 @@ class StrategiUiTest extends SejarahUiTestBase {
         klik("Setujui");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Rencana operasional disetujui dan berlaku.");
         assertThat(page.locator("dl")).containsText("Rina Contoh");
+    }
+
+    @Test
+    void menyusunDraf() {
+        masuk("budi@contoh.invalid");
+        String versi = "/strategi/versi/" + r.versi.get("RENSTRA-2027");
+        page.navigate(url(versi));
+        tautan("Tambah pernyataan");
+        page.getByLabel("Jenis").selectOption("program");
+        page.getByLabel("Kode").fill("P9.9");
+        page.getByLabel("Teks").fill("Program contoh");
+        page.getByLabel("Nomor urut").fill("99");
+        klik("Tambah");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Pernyataan P9.9 ditambahkan.");
+        var baris = page.locator("tr", new Page.LocatorOptions().setHasText("P9.9"));
+        baris.getByRole(AriaRole.LINK, new com.microsoft.playwright.Locator.GetByRoleOptions().setName("Ubah")).click();
+        page.getByLabel("Teks").fill("Program contoh yang diperbaiki");
+        klik("Simpan");
+        assertThat(baris).containsText("Program contoh yang diperbaiki");
+        baris.getByRole(AriaRole.LINK, new com.microsoft.playwright.Locator.GetByRoleOptions().setName("Tambah turunan")).click();
+        page.getByLabel("Rencana di atasnya").selectOption("RENSTRA-2027");
+        page.getByLabel("Kode pernyataan di atasnya").fill("S1");
+        page.getByLabel("Kontribusi").fill("Menjabarkan S1");
+        klik("Tautkan");
+        assertThat(baris).containsText("RENSTRA-2027 S1: Menjabarkan S1");
+
+        page.locator("nav.tab").getByText("Indikator dan target").click();
+        tautan("Tetapkan target");
+        page.getByLabel("Indikator").selectOption("IND-MOU");
+        page.getByLabel("Periode").fill("2031");
+        page.getByLabel("Nilai").fill("7");
+        klik("Tetapkan");
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Target"))).containsText("2031");
+        org.assertj.core.api.Assertions.assertThat(page.navigate(url(versi + "?bagian=lain")).status()).isEqualTo(404);
+        galatHalaman.clear();
+    }
+
+    @Test
+    void melaporkanDanMengoreksiCapaian() {
+        DataUji.pasangPelaku(db);
+        masukSebagaiAdmin();
+        page.navigate(url("/strategi/indikator/IND-MOU"));
+        tautan("Laporkan capaian");
+        page.getByLabel("Unit").selectOption(h.id("stmik").toString());
+        page.getByLabel("Periode").fill("2026");
+        page.getByLabel("Nilai (jumlah)").fill("4");
+        page.getByLabel("File bukti").setInputFiles(new com.microsoft.playwright.options.FilePayload("bukti.pdf", "application/pdf",
+            "%PDF-1.4 contoh".getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
+        klik("Laporkan");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Capaian 2026 dilaporkan.");
+        tautan("Koreksi");
+        assertThat(page.locator("dl")).containsText("4");
+        page.getByLabel("Nilai (jumlah)").fill("5");
+        page.getByLabel("Alasan koreksi").fill("Salah hitung");
+        klik("Simpan koreksi");
+        var riwayat = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat capaian"));
+        assertThat(riwayat).containsText("Alasan koreksi: Salah hitung");
+        assertThat(riwayat).containsText("Sudah dikoreksi");
+    }
+
+    void tautan(String nama) {
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(nama).setExact(true)).first().click();
     }
 }

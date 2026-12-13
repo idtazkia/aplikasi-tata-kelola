@@ -11,7 +11,11 @@ import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
 import id.ac.tazkia.tatakelola.keputusan.TawqiUji;
+import id.ac.tazkia.tatakelola.naskah.Blok;
 import id.ac.tazkia.tatakelola.register.ImporRegister;
+import id.ac.tazkia.tatakelola.surat.JenisSurat;
+import id.ac.tazkia.tatakelola.surat.LayananSurat;
+import id.ac.tazkia.tatakelola.surat.Tujuan;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -34,6 +38,8 @@ class SuratUiTest extends SejarahUiTestBase {
     ImporRegister imporRegister;
     @Autowired
     LayananKegiatan kegiatan;
+    @Autowired
+    LayananSurat surat;
 
     @BeforeEach
     void siapkan() throws IOException {
@@ -45,11 +51,25 @@ class SuratUiTest extends SejarahUiTestBase {
         TawqiUji.kosongkan();
         TawqiUji.posisi("kaprodi.ti", "Koordinator TI", "Dedi Contoh", "dedi@contoh.invalid", true);
         Pelaku.hapus();
+        page.onDialog(d -> d.accept());
     }
 
     @AfterEach
     void tawqi() {
+        page.waitForLoadState();
         TawqiUji.kosongkan();
+    }
+
+    /** Waits for the PDF in the frame: a step that ends the preview would turn its request into a 404. */
+    @Override
+    void klik(String tombol) {
+        page.waitForLoadState();
+        super.klik(tombol);
+    }
+
+    /** Follows a link of the page itself, e.g. the one that opens a procedure. */
+    void buka(String tautan) {
+        page.locator("main").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(tautan).setExact(true)).first().click();
     }
 
     void status(String teks) {
@@ -121,9 +141,9 @@ class SuratUiTest extends SejarahUiTestBase {
         tulis(1, "Rincian", "Hari: Senin\nPukul 09.00");
         klik("Tambah bagian");
         tulis(2, "Daftar", "Akan dihapus");
-        bagian(2).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("hapus")).click();
+        bagian(2).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Hapus")).click();
         assertThat(page.locator("fieldset.isi-surat li")).hasCount(2);
-        bagian(1).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("naik")).click();
+        bagian(1).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName("Naik")).click();
         assertThat(bagian(0).getByLabel("Teks bagian")).hasValue("Hari: Senin\nPukul 09.00");
 
         // Refused: the order and what was typed are kept.
@@ -137,8 +157,9 @@ class SuratUiTest extends SejarahUiTestBase {
         status("Draf disimpan.");
         String alamat = page.url();
 
+        buka("Tambah lampiran");
         page.getByLabel("Judul lampiran").fill("Daftar mata kuliah");
-        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("mk.pdf", "application/pdf", pdf()));
+        page.getByLabel("File PDF").setInputFiles(new FilePayload("mk.pdf", "application/pdf", pdf()));
         klik("Tambah lampiran");
         status("Lampiran disimpan.");
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Penerima hari ini"))).containsText("Maya Contoh");
@@ -166,7 +187,8 @@ class SuratUiTest extends SejarahUiTestBase {
         maya.getByText("Memo 001/MEMO-TI/AK/STMIK-TZK/2027 perihal Rapat kurikulum").first().click();
         assertThat(maya.locator("h1")).hasText("Rapat kurikulum");
         assertThat(maya.locator("main")).containsText("Dedi Contoh");
-        assertThat(maya.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Langkah berikutnya"))).hasCount(0);
+        assertThat(maya.locator(".tindakan a, .tindakan button")).hasCount(0);
+        org.assertj.core.api.Assertions.assertThat(maya.context().request().get(alamat + "?aksi=cabut").status()).isEqualTo(403);
         tanpaGulirMendatar(maya);
         org.assertj.core.api.Assertions.assertThat(maya.context().request().get(alamat + "/berkas").status()).isEqualTo(200);
         org.assertj.core.api.Assertions.assertThat(maya.context().request().get(alamat + "/pratinjau").status()).isEqualTo(403);
@@ -175,7 +197,7 @@ class SuratUiTest extends SejarahUiTestBase {
         assertThat(maya.locator("h1")).hasText("Rapat kurikulum");
 
         // The register keeps number and subject open; its file is for readers only.
-        eko.navigate(url("/register?cari=&teks=Rapat+kurikulum"));
+        eko.navigate(url("/register?teks=Rapat+kurikulum"));
         eko.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("001/MEMO-TI/AK/STMIK-TZK/2027")).click();
         assertThat(eko.locator("main")).containsText("Rapat kurikulum");
         assertThat(eko.locator("dl a")).hasCount(0);
@@ -183,20 +205,22 @@ class SuratUiTest extends SejarahUiTestBase {
 
         // Revoked with a reason, then copied.
         page.navigate(alamat);
+        buka("Cabut naskah");
+        page.getByLabel("Alasan pencabutan").fill(" ");
         klik("Cabut naskah");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("Alasan pencabutan wajib diisi.");
         page.getByLabel("Alasan pencabutan").fill("Rapat diundur");
         klik("Cabut naskah");
-        status("Naskah dicabut; penerimanya diberi tahu.");
+        status("Naskah dicabut dan penerimanya diberi tahu.");
         eko.reload();
         assertThat(eko.locator("main")).containsText("Dicabut");
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Susun naskah baru dari naskah ini")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Susun ulang sebagai naskah baru")).click();
         assertThat(label("Perihal")).hasValue("Rapat kurikulum");
         klik("Simpan draf");
         status("Draf disimpan.");
-        page.onDialog(d -> d.accept());
         klik("Hapus draf");
         status("Draf dihapus.");
+        page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Keadaan naskah")).getByText("Dicabut").click();
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Daftar surat dan memo")).locator("tbody tr")).hasCount(1);
     }
 
@@ -219,17 +243,51 @@ class SuratUiTest extends SejarahUiTestBase {
         assertThat(page.locator("main")).containsText("Belum dikirim ke penanda tangan");
         klik("Tarik menjadi draf");
         status("kembali menjadi draf");
+        buka("Ubah draf");
         assertThat(bagian(0).getByLabel("Teks bagian")).hasValue("Pos | Jumlah\nATK | 10");
+        buka("Batal");
+        buka("Tambah lampiran");
         page.getByLabel("Judul lampiran").fill("Rincian");
-        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("rincian.pdf", "application/pdf", pdf()));
+        page.getByLabel("File PDF").setInputFiles(new FilePayload("rincian.pdf", "application/pdf", pdf()));
         klik("Tambah lampiran");
         String lampiran = page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Rincian").setExact(true)).getAttribute("href");
         org.assertj.core.api.Assertions.assertThat(context.request().get(url(lampiran)).status()).isEqualTo(200);
         klik("Hapus lampiran Rincian");
         status("Lampiran dihapus.");
+        buka("Ubah draf");
         label("Perihal").fill("Rapat anggaran 2028");
         klik("Simpan draf");
         status("Draf disimpan.");
         assertThat(page.locator("h1")).hasText("Rapat anggaran 2028");
+    }
+
+    /** Drafts and submitted letters stand in tabs of their own, page after page, and the filter stays. */
+    @Test
+    void daftarPerKeadaanDanPerHalaman() {
+        masuk("tono@contoh.invalid");
+        java.util.UUID tono = db.sql("select id from akun where orang_id = ?").param(h.id("tono")).query(java.util.UUID.class).single();
+        Pelaku.sebagai(tono, () -> {
+            for (int i = 1; i <= 27; i++) {
+                surat.buat(new LayananSurat.Draf(h.id("ti"), JenisSurat.MEMO, null, "TI", "AK", "Rapat contoh " + i, "Kota Contoh",
+                    java.util.List.of(new Blok.Paragraf("Rapat dimulai tepat waktu.")), null,
+                    java.util.List.of(new Tujuan("orang", h.id("maya"))), java.util.List.of(), null, false));
+            }
+            return null;
+        });
+        page.navigate(url("/surat"));
+        assertThat(page.locator("main")).containsText("Belum ada naskah di sini.");
+        Locator tab = page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Keadaan naskah"));
+        assertThat(tab.getByText("Draf")).containsText("27");
+        tab.getByText("Draf").click();
+        Locator baris = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Daftar surat dan memo")).locator("tbody tr");
+        assertThat(baris).hasCount(25);
+        assertThat(baris.first()).containsText("Rapat contoh 27");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Berikutnya")).click();
+        assertThat(baris).hasCount(2);
+        page.getByLabel("Perihal atau nomor").fill("contoh 1");
+        klik("Tampilkan");
+        assertThat(baris).hasCount(11);
+        tab.getByText("Menunggu tanda tangan").click();
+        assertThat(page.locator("main")).containsText("Belum ada naskah di sini.");
     }
 }

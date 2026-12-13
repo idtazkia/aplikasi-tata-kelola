@@ -89,9 +89,9 @@ class PerubahanUiTest extends SejarahUiTestBase {
         assertThat(butir.nth(8)).containsText("melapor kepada Wakil Ketua Bidang Akademik dan Kemahasiswaan");
         assertThat(butir.nth(9)).containsText("Hapus jabatan Sekretaris Lembaga Penjaminan Mutu");
         assertThat(butir.nth(10)).containsText("Plh Ketua, menurut urutan: Wakil Ketua Bidang Akademik dan Kemahasiswaan, Wakil Ketua Bidang Sumberdaya dan Kerjasama");
-        assertThat(butir.nth(11)).containsText("Angkat Rudi Contoh sebagai Plt. Kepala Bagian Humas sampai 30 Juni 2027");
+        assertThat(butir.nth(11)).containsText("Angkat Rudi Contoh sebagai Plt. Kepala Bagian Humas hingga 30 Juni 2027");
         assertThat(butir.nth(12)).containsText("Akhiri Joko Contoh sebagai Kepala Perpustakaan");
-        assertThat(butir.nth(13)).containsText("Sari Contoh (Wakil Ketua Bidang Sumberdaya dan Kerjasama) berhalangan sampai 10 Januari 2027");
+        assertThat(butir.nth(13)).containsText("Sari Contoh (Wakil Ketua Bidang Sumberdaya dan Kerjasama) berhalangan hingga 10 Januari 2027");
         assertThat(butir.nth(14)).containsText("Gelar Sari Contoh menjadi: Dr. / M.Kom.");
         assertThat(butir.nth(15)).containsText("Batas hari Plh menjadi 14");
         assertThat(page.locator("ol.butir")).not().containsText(Pattern.compile(UUID_TEKS.pattern()));
@@ -100,7 +100,7 @@ class PerubahanUiTest extends SejarahUiTestBase {
     @Test
     void formPerubahanKosongMenampilkanGalatPerKolom() {
         page.navigate(url("/perubahan/baru"));
-        klik("Buat draf");
+        klik("Buat perubahan");
         assertThat(page.locator(".galat")).hasCount(6);
         assertThat(page.locator(".galat").first()).hasText("wajib diisi");
     }
@@ -110,24 +110,46 @@ class PerubahanUiTest extends SejarahUiTestBase {
         UUID id = draf("Ganti nama");
         page.navigate(url("/perubahan/" + id + "/item/baru?jenis=ganti_nama_unit"));
         page.getByLabel("Kode baru").fill("SDM");
-        klik("Tambahkan");
+        klik("Tambah butir");
         assertThat(page.locator(".galat")).hasCount(2);
         assertThat(page.getByLabel("Kode baru")).hasValue("SDM");
     }
 
     @Test
     void butirDihapusLaluDrafDitarik() {
-        UUID id = draf("Akan ditarik", new ItemPerubahan.GantiNamaUnit(h.id("lab"), "LAB", "Laboratorium Terpadu"));
+        UUID id = draf("Akan ditarik", new ItemPerubahan.GantiNamaUnit(h.id("lab"), "LAB", "Laboratorium Terpadu"),
+            new ItemPerubahan.GantiNamaUnit(h.id("humas"), "HUMAS", "Bagian Humas"));
         page.navigate(url("/perubahan/" + id));
-        page.locator("ol.butir").getByText("hapus").click();
+        page.locator("ol.butir").getByText("Hapus").first().click();
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Butir dihapus");
+        // The second item keeps its stored number after the first is gone, and can be removed too.
+        assertThat(page.locator("ol.butir > li")).hasCount(1);
+        assertThat(page.locator("ol.butir")).containsText("Bagian Humas");
+        page.locator("ol.butir").getByText("Hapus").click();
         assertThat(page.getByText("Belum ada butir.")).isVisible();
 
         page.onceDialog(d -> d.accept());
-        page.getByText("Tarik draf").click();
+        klik("Tarik draf");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Draf ditarik");
         assertThat(page.locator("dl.data")).containsText("Ditarik");
-        assertThat(page.getByLabel("Tambah butir")).hasCount(0);
+        assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tambah butir"))).hasCount(0);
+    }
+
+    /** The list is filtered, then read page by page. */
+    @Test
+    void daftarDisaringDanBerhalaman() {
+        for (int i = 1; i <= 27; i++) {
+            draf("Draf contoh " + i);
+        }
+        page.navigate(url("/perubahan"));
+        page.getByLabel("Judul atau dasar").fill("draf contoh");
+        page.getByLabel("Status").selectOption("draf");
+        klik("Tampilkan");
+        Locator baris = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Perubahan organisasi")).locator("tbody tr");
+        assertThat(baris).hasCount(25);
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Berikutnya")).click();
+        assertThat(baris).hasCount(2);
+        assertThat(page.getByLabel("Judul atau dasar")).hasValue("draf contoh");
     }
 
     @Test
@@ -139,18 +161,18 @@ class PerubahanUiTest extends SejarahUiTestBase {
                 "000-0000-0000", "T-0999", null, null, null)));
         page.navigate(url("/organisasi/orang/" + salah));
         page.onceDialog(d -> d.accept());
-        page.getByText("Hapus orang ini").click();
+        page.getByText("Hapus orang").click();
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Orang dihapus");
         assertThat(page.locator("table")).not().containsText("Salah Contoh");
     }
 
     @Test
     void ts42KoreksiNamaUnit() {
-        page.navigate(url("/organisasi/unit/" + h.id("lab") + "?tanggal=2026-01-01"));
+        page.navigate(url("/organisasi/unit/" + h.id("lab") + "?tanggal=2026-01-01&aksi=koreksi"));
         page.getByLabel("Nama yang benar").fill("Laboratorium Komputasi");
         page.getByLabel("Alasan").fill("Salah ketik pada SOTK");
         page.onceDialog(d -> d.accept());
-        klik("Koreksi");
+        klik("Koreksi nama");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Laboratorium Komputasi");
         page.navigate(url("/organisasi?tanggal=2024-03-01"));
         assertThat(page.locator(".unit[data-kode='LAB']")).containsText("Laboratorium Komputasi");
@@ -175,7 +197,7 @@ class PerubahanUiTest extends SejarahUiTestBase {
         }
         byte[] tanpaPembubaran = berkas.replace("      - {jenis: bubarkan_unit, unit: ybc}\n", "").getBytes(StandardCharsets.UTF_8);
         page.navigate(url("/impor"));
-        page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", tanpaPembubaran));
+        page.getByLabel("File YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", tanpaPembubaran));
         klik("Impor");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("Impor berhenti pada perubahan ke-3");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("Hanya boleh ada satu unit puncak");
@@ -185,9 +207,9 @@ class PerubahanUiTest extends SejarahUiTestBase {
     void berkasImporTidakSesuaiFormat() {
         mulaiKosong();
         page.navigate(url("/impor"));
-        page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("salah.yaml", "application/yaml",
+        page.getByLabel("File YAML").setInputFiles(new FilePayload("salah.yaml", "application/yaml",
             "jenis_unit: []\n".getBytes(StandardCharsets.UTF_8)));
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Impor")).click();
-        assertThat(page.getByRole(AriaRole.ALERT)).containsText("Berkas tidak sesuai format: medan wajib tidak ada: perubahan");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("File tidak sesuai format: isian wajib tidak ada: perubahan");
     }
 }

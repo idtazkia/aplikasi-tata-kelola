@@ -230,6 +230,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         manualScreenshot("admin-sistem/daftar-akses");
 
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Wati Contoh")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Beri peran")).click();
         page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_ORGANISASI.kode());
         page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Pengelola data organisasi");
         klik("Beri peran");
@@ -238,8 +239,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/akses/peran"));
         manualScreenshot("admin-sistem/peran-izin");
-        page.getByLabel("Ubah izin peran").selectOption("wakil_ketua");
-        klik("Tampilkan");
+        page.navigate(url("/akses/peran?peran=wakil_ketua&bagian=MUTU&aksi=ubah"));
         manualScreenshot("admin-sistem/ubah-izin");
 
         page.navigate(url("/akses/jejak"));
@@ -261,17 +261,21 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.getByLabel("Keterangan dasar").fill("SK Ketua tentang perubahan nama Bagian SDM");
         page.getByLabel("Rute").selectOption("persetujuan");
         manualScreenshot("perubahan/baru");
-        klik("Buat draf");
+        klik("Buat perubahan");
 
-        page.getByLabel("Tambah butir").selectOption(new SelectOption().setLabel("Ganti nama unit"));
-        klik("Lanjut");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tambah butir")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ganti nama unit")).click();
         page.getByLabel("Unit").selectOption(new SelectOption().setLabel("Bagian Sumber Daya Manusia [SDM]"));
         page.getByLabel("Kode baru").fill("SDM");
         page.getByLabel("Nama baru").fill("Bagian Kepegawaian");
-        klik("Tambahkan");
-        assertThat(page.getByLabel("Rute persetujuan")).isVisible();
+        klik("Tambah butir");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("Butir ditambahkan");
+        String halaman = page.url();
+        page.navigate(halaman + "?bagian=pratinjau");
+        assertThat(page.locator("table.selisih")).isVisible();
         manualScreenshot("perubahan/draf");
 
+        page.navigate(halaman + "?bagian=persetujuan");
         page.onceDialog(d -> d.accept());
         klik("Ajukan");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("diajukan");
@@ -279,7 +283,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         UUID id = UUID.fromString(page.url().replaceAll(".*/perubahan/([0-9a-f-]+).*", "$1"));
         setujuiSebagai("rina", id);
-        page.reload();
+        page.navigate(url("/perubahan/" + id + "?aksi=setujui"));
         page.getByLabel("Rujukan dokumen putusan").fill("Surat Yayasan Tazkia Cendekia tentang persetujuan perubahan nama");
         manualScreenshot("perubahan/atas-nama");
     }
@@ -296,7 +300,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         manualScreenshot("persetujuan/tugas");
 
         page.getByText("Putuskan perubahan: Bagian SDM menjadi Bagian Kepegawaian").click();
-        assertThat(page.getByLabel("Keputusan")).isVisible();
+        assertThat(page.locator("section.keputusan")).isVisible();
         manualScreenshot("persetujuan/keputusan");
 
         page.navigate(url("/pemberitahuan"));
@@ -339,7 +343,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/register/nomor/" + kurikulum));
         manualScreenshot("register/nomor");
 
-        page.navigate(url("/register?teks=&cari=1"));
+        page.navigate(url("/register"));
         manualScreenshot("register/cari");
 
         page.navigate(url("/register/kode"));
@@ -507,7 +511,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/kegiatan/laporan?unit=" + h.id("lpm") + "&dari=2027-01-01&sampai=2027-01-31"));
         manualScreenshot("kegiatan/laporan");
 
-        page.navigate(url("/akun/token"));
+        page.navigate(url("/akun/token?aksi=buat"));
         page.getByLabel("Nama token").fill("Claude di laptop");
         page.locator("#berakhir").fill("2027-02-10");
         klik("Buat token");
@@ -702,6 +706,9 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/strategi/versi/" + r.versi.get("RENSTRA-2027")));
         manualScreenshot("strategi/versi");
 
+        page.navigate(url("/strategi/versi/" + r.versi.get("RENSTRA-2027") + "?bagian=temuan"));
+        manualScreenshot("strategi/versi-temuan");
+
         page.navigate(url("/strategi/temuan"));
         manualScreenshot("strategi/temuan");
 
@@ -727,6 +734,12 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/strategi/capaian?periode=2027&tanggal=2027-03-01"));
         manualScreenshot("strategi/capaian");
+
+        // Only who answers for the indicator, or an administrator, reports a value.
+        Page wati = halamanLain();
+        masuk(wati, "wati@contoh.invalid");
+        wati.navigate(url("/strategi/indikator/IND-MOU?aksi=lapor"));
+        manualScreenshot(wati, "strategi/indikator-lapor");
     }
 
     @Test
@@ -973,7 +986,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         });
         page.navigate(url("/akreditasi"));
         manualScreenshot("akreditasi/daftar");
-        page.navigate(url("/akreditasi/gelombang/" + x[1]));
+        page.navigate(url("/akreditasi/gelombang/" + x[1] + "?bagian=butir"));
         manualScreenshot("akreditasi/gelombang");
         page.navigate(url("/akreditasi/pengajuan/" + x[2]));
         manualScreenshot("akreditasi/pengajuan");
@@ -997,7 +1010,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         aplikasi.beriIzin(app, "S", "WK1", "AK");
         aplikasi.beriIzin(app, "SK", "KET", "AK");
         String kunci = aplikasi.buatKunci(app, "Produksi", LocalDate.of(2027, 12, 31));
-        page.navigate(url("/akses/aplikasi/" + app));
+        page.navigate(url("/akses/aplikasi/" + app + "?bagian=izin"));
         manualScreenshot("integrasi/aplikasi");
 
         UUID sk = null;
@@ -1102,8 +1115,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
             return null;
         });
         masuk("fajar@contoh.invalid");
-        page.navigate(url("/bahan/" + b));
-        assertThat(page.getByText("Ada data yang berubah sejak bahan ini terbit.")).isVisible();
+        page.navigate(url("/bahan/" + b + "?tampilan=perubahan"));
+        assertThat(page.getByText("Pembaca masih melihat data saat bahan ini terbit.")).isVisible();
         manualScreenshot("bahan/bahan-berubah");
     }
 

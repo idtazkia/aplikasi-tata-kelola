@@ -358,7 +358,7 @@ class SkenarioKeputusanTest {
         assertThat(k.terkirim()).isTrue();
         assertThat(k.nomor()).isEqualTo("001/SK-KET/KP/STMIK-TZK/2027");
         assertThat(tugasBeranda("rina")).containsExactly("Tanda tangani: Keputusan 001/SK-KET/KP/STMIK-TZK/2027 tentang Penunjukan"
-            + " Koordinator Laboratorium Komputer | Menunggu Anda");
+            + " Koordinator Laboratorium Komputer | Menunggu tindakan");
         assertThat(tugasBeranda("budi")).isEmpty();
         LayananKeputusan.Baris b = layanan.baris(id);
         assertThat(b.status()).isEqualTo("menunggu_tanda_tangan");
@@ -432,7 +432,7 @@ class SkenarioKeputusanTest {
         assertThat(b.status()).isEqualTo("draf");
         assertThat(b.alasanKembali()).isEqualTo("Tanggal salah");
         assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI))
-            .containsExactly("Perbaiki keputusan: Penunjukan Koordinator Laboratorium Komputer | Menunggu Anda");
+            .containsExactly("Perbaiki keputusan: Penunjukan Koordinator Laboratorium Komputer | Menunggu tindakan");
         assertThat(tugasBeranda("wati")).isEmpty();
         assertThat(tugasBeranda("rina")).isEmpty();
         assertThat(layanan.ajukan(id, "Uji tanpa telaah").nomor()).isEqualTo("002/SK-KET/KP/STMIK-TZK/2027");
@@ -469,7 +469,7 @@ class SkenarioKeputusanTest {
         assertThat(k.galat()).contains("503");
         assertThat(nomor(id).status()).isEqualTo("dicadangkan");
         assertThat(kueri.detail(id).pengajuan()).extracting(KueriKeputusan.Pengajuan::status).containsExactly("gagal_kirim");
-        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).containsExactly("Kirim ulang 001/SK-KET/KP/STMIK-TZK/2027 | Menunggu Anda");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).containsExactly("Kirim ulang 001/SK-KET/KP/STMIK-TZK/2027 | Menunggu tindakan");
         assertThat(layanan.kirimUlang(id).terkirim()).isTrue();
         assertThat(TawqiUji.satuDokumen().referensi).endsWith(":1");
         ditolak("tidak_ada_kiriman_gagal", () -> layanan.kirimUlang(id));
@@ -1064,8 +1064,8 @@ class SkenarioKeputusanTest {
         });
         kirimTelaah("lina", id);
         assertThat(status(id)).isEqualTo("ditelaah");
-        assertThat(tugasBeranda("budi")).containsExactly("Telaah keputusan: Pedoman Praktikum | Menunggu Anda");
-        assertThat(tugasBeranda("fajar")).containsExactly("Telaah keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("budi")).containsExactly("Telaah keputusan: Pedoman Praktikum | Menunggu tindakan");
+        assertThat(tugasBeranda("fajar")).containsExactly("Telaah keputusan: Pedoman Praktikum | Menunggu tindakan");
         assertThat(tugasBeranda("gita")).isEmpty();
         assertThat(pemberitahuan("budi", id)).isEqualTo(1);
         assertThat(pemberitahuan("gita", id)).isZero();
@@ -1078,13 +1078,13 @@ class SkenarioKeputusanTest {
         assertThat(tugasBeranda("budi")).isEmpty();
         ditolak("telaah_tidak_menunggu", () -> telaahSebagai("gita", id, "ketua_senat", "setuju", null, "Notulen 1/2027"));
         telaahSebagai("fajar", id, "kepala_lpm", "setuju", "Sudah sesuai standar", null);
-        assertThat(tugasBeranda("gita")).containsExactly("Catat pertimbangan keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("gita")).containsExactly("Catat pertimbangan keputusan: Pedoman Praktikum | Menunggu tindakan");
         assertThat(pemberitahuan("gita", id)).isEqualTo(1);
         ditolak("telaah_pertimbangan_berujukan", () -> telaahSebagai("gita", id, "ketua_senat", "setuju", null, " "));
         assertThat(status(id)).isEqualTo("ditelaah");
         telaahSebagai("gita", id, "ketua_senat", "setuju", null, "Notulen Senat 1/2027");
         assertThat(status(id)).isEqualTo("disetujui");
-        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).contains("Tetapkan keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).contains("Tetapkan keputusan: Pedoman Praktikum | Menunggu tindakan");
         assertThat(kueri.detail(id).telaah()).extracting(KueriKeputusan.Telaah::nama)
             .containsExactlyInAnyOrder("Budi Contoh", "Fajar Contoh", "Gita Contoh");
 
@@ -1105,7 +1105,7 @@ class SkenarioKeputusanTest {
         assertThat(k.status()).isEqualTo("draf");
         assertThat(k.alasanKembali()).isEqualTo("Diktum belum menyebut masa berlaku");
         assertThat(k.dikembalikanOleh()).startsWith("Fajar Contoh, Kepala Lembaga Penjaminan Mutu");
-        assertThat(tugasBeranda("lina")).containsExactly("Perbaiki keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("lina")).containsExactly("Perbaiki keputusan: Pedoman Praktikum | Menunggu tindakan");
         assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).noneMatch(x -> x.contains("Pedoman Praktikum"));
 
         sebagai("lina", () -> {
@@ -1210,7 +1210,7 @@ class SkenarioKeputusanTest {
         kirim(TawqiUji.tolak(dokumenTawqi(id), "SIGNER_REJECTED", "Tanggal salah"));
         assertThat(status(id)).isEqualTo("draf");
         assertThat(layanan.baris(id).dikembalikanOleh()).isEqualTo("penanda tangan");
-        assertThat(tugasBeranda("lina")).containsExactly("Perbaiki keputusan: Pedoman Praktikum | Menunggu Anda");
+        assertThat(tugasBeranda("lina")).containsExactly("Perbaiki keputusan: Pedoman Praktikum | Menunggu tindakan");
         ditolak("telaah_wajib", () -> layanan.ajukan(id, null));
         kirimTelaah("lina", id);
         telaahSebagai("budi", id, "wk1", "setuju", null, null);

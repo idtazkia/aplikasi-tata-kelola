@@ -10,11 +10,16 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import id.ac.tazkia.tatakelola.DataUji;
+import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * The Access scenarios that have a page (docs/modules/02-access/test-scenarios.md). Every test
@@ -27,6 +32,9 @@ class AksesUiTest extends SejarahUiTestBase {
     static final String EKO = "eko@contoh.invalid";
     static final String TONO = "tono@contoh.invalid";
     static final String SEMUA_PEGAWAI = "Hanya pegawai institusi yang tercatat yang dapat masuk.";
+
+    @Autowired
+    Jejak jejak;
 
     private void masukSebagaiAdminSistem(Page p) {
         akses.beriPeran(h.id("tono"), Peran.ADMIN_SISTEM, "Pengelola akses");
@@ -54,7 +62,7 @@ class AksesUiTest extends SejarahUiTestBase {
         assertThat(page).hasURL(Pattern.compile("/masuk$"));
         masuk(EKO);
         assertThat(page).hasURL(Pattern.compile("/organisasi"));
-        assertThat(page.locator("header")).containsText("Eko Contoh");
+        assertThat(page.locator(".kepala-situs")).containsText("Eko Contoh");
         Assertions.assertThat(jejak("masuk")).isEqualTo(1);
     }
 
@@ -87,7 +95,7 @@ class AksesUiTest extends SejarahUiTestBase {
         masuk(EKO);
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Keluar")).click();
         masuk(EKO);
-        assertThat(page.locator("header")).containsText("Eko Contoh");
+        assertThat(page.locator(".kepala-situs")).containsText("Eko Contoh");
 
         Page lain = halamanLain();
         masuk(lain, "subjek-lain", EKO, true, "contoh.invalid");
@@ -108,10 +116,10 @@ class AksesUiTest extends SejarahUiTestBase {
     void ta08InstalasiBaruAdministratorPertama() {
         DataUji.kosongkan(db);
         masukSebagaiPemasang();
-        assertThat(page.locator("header")).containsText("Administrator instalasi");
+        assertThat(page.locator(".kepala-situs")).containsText("Administrator instalasi");
         page.navigate(url("/impor"));
-        assertThat(page.getByLabel("Berkas YAML")).isVisible();
-        assertThat(page.getByRole(AriaRole.NAVIGATION)).containsText("Akses");
+        assertThat(page.getByLabel("File YAML")).isVisible();
+        assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Menu utama"))).containsText("Akses");
 
         Page lain = halamanLain();
         masuk(lain, EKO);
@@ -123,6 +131,7 @@ class AksesUiTest extends SejarahUiTestBase {
         masukSebagaiPemasang();
         page.navigate(url("/akses"));
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Sari Contoh")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Beri peran")).click();
         page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_SISTEM.kode());
         page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Administrator sistem institusi");
         klik("Beri peran");
@@ -137,8 +146,8 @@ class AksesUiTest extends SejarahUiTestBase {
         masuk(EKO);
         page.navigate(url("/organisasi"));
         assertThat(page.locator(".unit").first()).isVisible();
-        assertThat(page.getByRole(AriaRole.NAVIGATION)).not().containsText("Perubahan");
-        assertThat(page.getByRole(AriaRole.NAVIGATION)).not().containsText("Akses");
+        assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Menu utama"))).not().containsText("Perubahan");
+        assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Menu utama"))).not().containsText("Akses");
         tidakBerwenang(page, "/perubahan");
         tidakBerwenang(page, "/impor");
         tidakBerwenang(page, "/jenis-unit");
@@ -154,7 +163,7 @@ class AksesUiTest extends SejarahUiTestBase {
         tidakBerwenang(eko, "/perubahan");
 
         masukSebagaiAdminSistem(page);
-        page.navigate(url("/akses/orang/" + h.id("eko")));
+        page.navigate(url("/akses/orang/" + h.id("eko") + "?aksi=beri"));
         page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_ORGANISASI.kode());
         page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Membantu impor data");
         klik("Beri peran");
@@ -164,8 +173,9 @@ class AksesUiTest extends SejarahUiTestBase {
         eko.navigate(url("/perubahan"));
         assertThat(eko.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Perubahan Organisasi"))).isVisible();
 
-        page.getByLabel("Alasan pencabutan").fill("Impor selesai");
-        klik("Cabut");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Cabut peran Administrator data organisasi")).click();
+        page.getByLabel("Alasan").fill("Impor selesai");
+        klik("Cabut peran");
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat peran")))
             .containsText("oleh Tono Contoh: Impor selesai");
         tidakBerwenang(eko, "/perubahan");
@@ -174,20 +184,21 @@ class AksesUiTest extends SejarahUiTestBase {
     @Test
     void ta14PemberianPeranYangDitolak() {
         masukSebagaiAdminSistem(page);
-        page.navigate(url("/akses/orang/" + h.id("eko")));
+        page.navigate(url("/akses/orang/" + h.id("eko") + "?aksi=beri"));
+        page.getByLabel("Peran").selectOption(Peran.ADMIN_SISTEM.kode());
         klik("Beri peran");
         assertThat(alert(page)).containsText("Alasan pemberian peran wajib diisi");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Beri peran"))).isVisible();
+        assertThat(page.getByLabel("Peran")).hasValue(Peran.ADMIN_SISTEM.kode());
 
-        page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Pertama");
-        klik("Beri peran");
-        page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Kedua");
+        // The role is granted elsewhere while the form stands open.
+        akses.beriPeran(h.id("eko"), Peran.ADMIN_SISTEM, "Pertama");
+        page.getByLabel("Alasan").fill("Kedua");
         klik("Beri peran");
         assertThat(alert(page)).containsText("sudah memegang peran tersebut");
+        assertThat(page.getByLabel("Alasan")).hasValue("Kedua");
 
-        page.navigate(url("/akses/orang/" + h.id("hadi")));
-        page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Bukan pegawai");
-        klik("Beri peran");
-        assertThat(alert(page)).containsText("Peran hanya dapat diberikan kepada pegawai");
+        tidakBerwenang(page, "/akses/orang/" + h.id("hadi") + "?aksi=beri");
     }
 
     @Test
@@ -225,9 +236,9 @@ class AksesUiTest extends SejarahUiTestBase {
         masuk(eko, EKO);
 
         masukSebagaiAdminSistem(page);
-        page.navigate(url("/akses/orang/" + h.id("eko")));
-        page.getByLabel("Alasan pemblokiran").fill("Mengundurkan diri");
-        klik("Blokir");
+        page.navigate(url("/akses/orang/" + h.id("eko") + "?aksi=blokir"));
+        page.getByLabel("Alasan").fill("Mengundurkan diri");
+        klik("Blokir akses");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("diblokir");
 
         eko.navigate(url("/organisasi"));
@@ -235,10 +246,11 @@ class AksesUiTest extends SejarahUiTestBase {
         masuk(eko, EKO);
         assertThat(alert(eko)).containsText("Akses akun ini diblokir");
 
-        page.getByLabel("Alasan membuka blokir").fill("Kembali bekerja");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Buka blokir")).click();
+        page.getByLabel("Alasan").fill("Kembali bekerja");
         klik("Buka blokir");
         masuk(eko, EKO);
-        assertThat(eko.locator("header")).containsText("Eko Contoh");
+        assertThat(eko.locator(".kepala-situs")).containsText("Eko Contoh");
     }
 
     @Test
@@ -270,10 +282,11 @@ class AksesUiTest extends SejarahUiTestBase {
     void ta22JejakMenampilkanTindakanDanPelakunya() {
         masukSebagaiAdmin();
         page.navigate(url("/organisasi/unit/" + h.id("lab") + "?tanggal=2026-01-01"));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Koreksi nama")).click();
         page.getByLabel("Nama yang benar").fill("Laboratorium Komputasi");
         page.getByLabel("Alasan").fill("Salah ketik pada SOTK");
         page.onceDialog(d -> d.accept());
-        klik("Koreksi");
+        klik("Koreksi nama");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Laboratorium Komputasi");
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Keluar")).click();
 
@@ -290,6 +303,25 @@ class AksesUiTest extends SejarahUiTestBase {
         page.getByLabel("Tindakan").selectOption("koreksi");
         klik("Tampilkan");
         assertThat(tabel.locator("tbody tr")).hasCount(1);
+    }
+
+    /** A list longer than one page: the filter goes along to the second page. */
+    @Test
+    void jejakBerhalaman() {
+        Pelaku.tetapkan(db.sql("select id from akun order by id limit 1").query(UUID.class).single());
+        for (int i = 1; i <= 30; i++) {
+            jejak.catat("koreksi", Peran.ADMIN_ORGANISASI, "orang", h.id("eko"), "Koreksi contoh " + i);
+        }
+        masukSebagaiAdminSistem(page);
+        page.navigate(url("/akses/jejak?tindakan=koreksi"));
+        Locator baris = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Jejak audit")).locator("tbody tr");
+        assertThat(baris).hasCount(25);
+        List<String> terbaca = new ArrayList<>(baris.locator("td:last-child").allTextContents());
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Berikutnya")).click();
+        assertThat(baris).hasCount(5);
+        terbaca.addAll(baris.locator("td:last-child").allTextContents());
+        Assertions.assertThat(terbaca).hasSize(30).doesNotHaveDuplicates();
+        assertThat(page.getByLabel("Tindakan")).hasValue("koreksi");
     }
 
     @Test

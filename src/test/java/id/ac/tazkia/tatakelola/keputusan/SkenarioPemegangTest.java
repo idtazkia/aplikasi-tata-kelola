@@ -166,7 +166,7 @@ class SkenarioPemegangTest {
         assertThat(TawqiUji.pemegang()).isEmpty();
         LayananPemegang.Baris b = baris("kps_si", "nina", "2027-01-11");
         assertThat(b.keadaan()).isEqualTo("belum_lengkap");
-        assertThat(b.uraian()).containsExactly("surel nina@contoh.invalid pada dokumen belum dikonfirmasi");
+        assertThat(b.uraian()).containsExactly("email nina@contoh.invalid pada dokumen belum dikonfirmasi");
         assertThat(pemberitahuanWati("Nina Contoh")).singleElement().asString().contains("belum dikonfirmasi");
     }
 
@@ -365,7 +365,7 @@ class SkenarioPemegangTest {
         layanan.kirimSekarang();
         lengkapi(plh("2027-02-01", "2027-02-10"), "001/ST/UJI/2027", pdf("surat plh"));
         assertThat(layanan.kirimSekarang()).isEqualTo(new LayananPemegang.Hasil(0, 1, null));
-        assertThat(baris("ketua", "budi", "2027-02-01").uraian().getFirst()).contains("sudah dipakai", "20 Januari 2027");
+        assertThat(baris("ketua", "budi", "2027-02-01").uraian().getFirst()).contains("sudah digunakan", "20 Januari 2027");
         assertThat(TawqiUji.pemegang()).hasSize(1);
     }
 

@@ -69,7 +69,7 @@ class JenisUnitUiTest extends PlaywrightTestBase {
         page.navigate(url("/jenis-unit/baru"));
         isiDanSimpan("prodi", "Nama Lain");
 
-        assertThat(page.locator(".galat")).hasText("kode sudah dipakai");
+        assertThat(page.locator(".galat")).hasText("kode sudah digunakan");
         assertThat(page.getByLabel("Nama")).hasValue("Nama Lain");
     }
 
@@ -104,7 +104,7 @@ class JenisUnitUiTest extends PlaywrightTestBase {
         baris("upt").getByText("Ubah").click();
         isiDanSimpan("prodi", "UPT");
 
-        assertThat(page.locator(".galat")).hasText("kode sudah dipakai");
+        assertThat(page.locator(".galat")).hasText("kode sudah digunakan");
         page.navigate(url("/jenis-unit"));
         assertThat(baris("upt")).isVisible();
     }

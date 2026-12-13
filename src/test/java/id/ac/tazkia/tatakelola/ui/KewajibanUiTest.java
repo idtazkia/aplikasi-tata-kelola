@@ -22,16 +22,19 @@ class KewajibanUiTest extends KewajibanUiTestBase {
             .containsText("Audit mutu internal");
 
         page.navigate(url("/kewajiban/baru"));
-        page.getByLabel("Kode (huruf kecil, angka, garis bawah; tetap antarversi)").fill("evaluasi_dosen");
-        page.getByLabel("Judul").fill("Evaluasi dosen oleh mahasiswa");
-        page.getByLabel("Sumber (dokumen, butir, dan versinya)").fill("Standar Mutu Contoh, standar dosen butir 2, rev 00");
+        page.locator("#kode").fill("evaluasi_dosen");
+        page.locator("#judul").fill("Evaluasi dosen oleh mahasiswa");
+        page.locator("#sumber").fill("Standar Mutu Contoh, standar dosen butir 2, rev 00");
         page.locator("#jenisKegiatan").selectOption(new SelectOption().setLabel("Survei Kepuasan"));
+        page.locator("#cakupan").selectOption("unit");
         page.locator("#pemilik").selectOption("fungsi");
         page.locator("#fungsi").selectOption("penjaminan_mutu");
         page.locator("#unitId").selectOption(new SelectOption().setLabel("STMIK Tazkia"));
         page.locator("#jadwal").selectOption("akademik");
         page.locator("#acuan").selectOption("uas");
         page.locator("#geserHari").fill("-7");
+        // Only the fields of the schedule chosen are shown and sent.
+        assertThat(page.locator("#hariSesudah")).isHidden();
         page.locator("#hariSebelum").fill("21");
         page.locator("#hariIngat").fill("7");
         page.locator("#tempat").fill("Daring");
@@ -39,7 +42,9 @@ class KewajibanUiTest extends KewajibanUiTestBase {
         page.locator("#dijadwalkanSejak").fill("2027-02-01");
         page.locator("#mulai").fill("2027-02-01");
         klik("Tambah kewajiban");
-        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Kewajiban evaluasi_dosen ditambahkan.");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Kewajiban ditambahkan.");
+        assertThat(page.locator("dl")).containsText("7 hari sebelum ujian akhir semester");
+        page.navigate(url("/kewajiban/v/evaluasi_dosen?bagian=versi"));
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Versi kewajiban")))
             .containsText("Standar Mutu Contoh, standar dosen butir 2, rev 00");
     }
@@ -58,18 +63,40 @@ class KewajibanUiTest extends KewajibanUiTestBase {
         assertThat(page.locator("h1")).containsText("Pengumpulan RPS dan kontrak kuliah 2026/2027-genap");
         assertThat(page.locator("dl")).containsText("Sari Contoh");
 
+        // Only an activity of the same type and unit can be chosen, by its date and title; there is none here.
+        assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tautkan kegiatan"))).hasCount(0);
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tutup jatuh tempo")).click();
+        page.getByLabel("Alasan").fill("Unit belum beroperasi");
+        klik("Tutup jatuh tempo");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Jatuh tempo ditutup.");
+        assertThat(page.locator("dl")).containsText("Unit belum beroperasi");
+
         page.navigate(url("/kewajiban/laporan?dari=2027-01-01&sampai=2027-06-30"));
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Laporan kewajiban")))
             .containsText("Teknik Informatika");
 
         page.navigate(url("/kewajiban/libur"));
-        assertThat(page.getByText("29 Januari 2027: Libur contoh Januari")).isVisible();
+        assertThat(page.getByRole(AriaRole.TABLE)).containsText("Awal perkuliahan");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Hari libur").setExact(true)).click();
+        var libur = page.getByRole(AriaRole.TABLE);
+        assertThat(libur).containsText("29 Januari 2027");
+        assertThat(libur).containsText("Libur contoh Januari");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tetapkan hari libur")).click();
         page.getByLabel("Tahun").fill("2028");
-        page.getByLabel("Dasar (keputusan bersama menteri, keputusan Ketua)").fill("Keputusan bersama contoh 2028");
-        page.getByLabel("Satu baris per hari: TTTT-BB-HH keterangan").fill("2028-01-01 Tahun baru contoh");
-        klik("Tetapkan");
+        page.getByLabel("Dasar").fill("Keputusan bersama contoh 2028");
+        page.locator("#daftar").fill("1 Januari 2028 Tahun baru contoh");
+        klik("Tetapkan hari libur");
+        // Refused: the form is shown again with what was typed (UI-44).
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("Awali setiap baris dengan tanggal");
+        assertThat(page.getByLabel("Dasar")).hasValue("Keputusan bersama contoh 2028");
+        assertThat(page.locator("#daftar")).hasValue("1 Januari 2028 Tahun baru contoh");
+        page.locator("#daftar").fill("2028-01-01 Tahun baru contoh");
+        klik("Tetapkan hari libur");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Hari libur tahun 2028 ditetapkan.");
-        assertThat(page.getByText("1 Januari 2028: Tahun baru contoh")).isVisible();
+        assertThat(page.getByRole(AriaRole.TABLE)).containsText("1 Januari 2028");
+        page.getByLabel("Tahun").selectOption("2027");
+        klik("Tampilkan");
+        assertThat(page.getByRole(AriaRole.TABLE)).containsText("Libur contoh Januari");
     }
 
     @Test

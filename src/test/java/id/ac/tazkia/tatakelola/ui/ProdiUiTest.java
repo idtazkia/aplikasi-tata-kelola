@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.ui;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
@@ -74,6 +75,28 @@ class ProdiUiTest extends SejarahUiTestBase {
         });
     }
 
+    /** Opens a procedure from the record or list that links to it. */
+    void buka(String tautan) {
+        page.locator("main").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(tautan).setExact(true)).first().click();
+        assertThat(page.locator("main form[method=post]")).hasCount(1);
+    }
+
+    Locator isian(String label) {
+        return page.getByLabel(label, new Page.GetByLabelOptions().setExact(true));
+    }
+
+    Locator tabel(String nama) {
+        return page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName(nama).setExact(true));
+    }
+
+    void bagian(String nama) {
+        page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Bagian program studi")).getByText(nama).click();
+    }
+
+    Locator giliran() {
+        return page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Perlu dikerjakan"));
+    }
+
     @Test
     void daftarDanUsulan() {
         masukSebagaiAdmin();
@@ -85,31 +108,83 @@ class ProdiUiTest extends SejarahUiTestBase {
         assertThat(tabel).containsText("Baik");
 
         // TP-53
-        page.getByLabel("Kode", new Page.GetByLabelOptions().setExact(true)).fill("ban_contoh");
-        page.getByLabel("Nama", new Page.GetByLabelOptions().setExact(true)).fill("Badan Akreditasi Contoh");
-        page.getByLabel("Digunakan mulai").fill("2003-01-01");
+        bagian("Lembaga akreditasi");
+        buka("Tambah lembaga");
+        isian("Kode").fill("ban_contoh");
+        isian("Nama").fill("Badan Akreditasi Contoh");
+        isian("Digunakan mulai").fill("2003-01-01");
         klik("Tambah lembaga");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Lembaga akreditasi Badan Akreditasi Contoh dicatat.");
-        assertThat(page.getByRole(AriaRole.LISTITEM).filter(new com.microsoft.playwright.Locator.FilterOptions()
-            .setHasText("Badan Akreditasi Contoh"))).isVisible();
+        assertThat(tabel("Lembaga akreditasi")).containsText("Badan Akreditasi Contoh");
 
-        page.navigate(url("/prodi/baru"));
-        page.getByLabel("Nama program studi").fill("Kecerdasan Buatan");
-        page.getByLabel("Gelar lulusan").fill("S.Kom.");
-        page.getByLabel("Rumpun ilmu").fill("Ilmu Komputer");
-        page.locator("#unitInduk").selectOption(new SelectOption().setLabel("STMIK Tazkia"));
-        page.locator("#penanggungJawab").selectOption(new SelectOption().setLabel("Fajar Contoh"));
-        page.getByLabel("Usulan dimulai").fill("2027-01-11");
+        page.navigate(url("/prodi"));
+        buka("Catat usulan");
+        isian("Nama program studi").fill("Kecerdasan Buatan");
+        isian("Jenjang").selectOption("S1");
+        isian("Gelar lulusan").fill("S.Kom.");
+        isian("Rumpun ilmu").fill("Ilmu Komputer");
+        isian("Unit pengelola usulan").selectOption(new SelectOption().setLabel("STMIK Tazkia"));
+        isian("Penanggung jawab").selectOption(new SelectOption().setLabel("Fajar Contoh"));
+        // A proposal that starts after today is refused, and the form keeps what was typed.
+        isian("Tanggal usulan dimulai").fill("2027-01-12");
+        klik("Catat usulan");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        assertThat(isian("Nama program studi")).hasValue("Kecerdasan Buatan");
+        assertThat(isian("Jenjang")).hasValue("S1");
+        isian("Tanggal usulan dimulai").fill("2027-01-11");
         klik("Catat usulan");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Usulan program studi dicatat.");
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat tahap"))).containsText("Usulan");
+        assertThat(tabel("Riwayat tahap")).containsText("Usulan");
+        assertThat(giliran()).containsText("Catat keputusan mengajukan");
 
-        page.locator("summary", new Page.LocatorOptions().setHasText("Keputusan mengajukan dan pengajuan")).click();
-        page.getByLabel("Id di portal").fill("90001");
-        page.locator("#tanggalAju").fill("2027-01-11");
+        buka("Catat pengajuan ke kementerian");
+        isian("Nomor pengajuan di portal").fill("90001");
+        isian("Tanggal pengajuan").fill("2027-01-11");
         klik("Catat pengajuan");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Pengajuan dicatat.");
-        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat tahap"))).containsText("SIAGA 90001");
+        assertThat(tabel("Pengajuan")).containsText("90001");
+        buka("Catat permintaan revisi");
+        isian("Permintaan").fill("Lengkapi pernyataan dosen");
+        isian("Tanggal diterima").fill("2027-01-11");
+        isian("Tenggat").fill("2027-01-20");
+        klik("Catat permintaan");
+        assertThat(tabel("Permintaan revisi")).containsText("Belum dijawab");
+        buka("Catat jawaban revisi, tenggat 20 Januari 2027");
+        isian("Tanggal dijawab").fill("2027-01-11");
+        isian("Jawaban").fill("Pernyataan dilampirkan");
+        klik("Catat jawaban");
+        assertThat(tabel("Permintaan revisi")).containsText("Pernyataan dilampirkan");
+        assertThat(giliran()).not().containsText("Catat jawaban");
+        bagian("Riwayat");
+        assertThat(tabel("Riwayat tahap")).containsText("SIAGA 90001");
+
+        page.navigate(url("/prodi?tahap=diajukan"));
+        assertThat(tabel("Program studi").locator("tbody tr")).hasCount(1);
+        assertThat(tabel("Program studi")).containsText("Kecerdasan Buatan");
+        page.navigate(url("/prodi/laporan?dari=2027-01-01&sampai=2027-12-31"));
+        assertThat(tabel("Akreditasi berakhir")).containsText("Sistem Informasi");
+    }
+
+    /** The record of an operating program: its parts, its accreditor, and its code. */
+    @Test
+    void rincianProdiBeroperasi() {
+        masukSebagaiAdmin();
+        siTerpasang();
+        page.navigate(url("/prodi"));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Sistem Informasi")).click();
+        assertThat(giliran()).containsText("Isi kode PDDikti");
+        buka("Isi kode PDDikti");
+        isian("Kode PDDikti").fill("57201");
+        klik("Simpan kode");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Kode PDDikti dicatat.");
+        assertThat(giliran()).hasCount(0);
+        bagian("Akreditasi");
+        assertThat(tabel("Riwayat akreditasi")).containsText("296/AK/2026");
+        buka("Ubah lembaga");
+        isian("Lembaga akreditasi").selectOption("lam_contoh");
+        isian("Berlaku mulai").fill("2023-08-01");
+        klik("Simpan lembaga");
+        assertThat(tabel("Lembaga akreditasi")).containsText("Sejak 1 Agustus 2023");
     }
 
     @Test

@@ -82,12 +82,13 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/organisasi?tanggal=2024-03-01"));
         unit("STMIK-TZK").getByRole(AriaRole.LINK).click();
         assertThat(page.locator("h1")).hasText("STMIK Tazkia");
-        assertThat(page.getByLabel("Nama yang benar")).hasValue("STMIK Tazkia");
-        Locator baris = page.locator("table.riwayat tbody tr");
+                Locator baris = page.locator("table.riwayat tbody tr");
         assertThat(baris).hasCount(4);
         assertThat(baris.nth(0)).containsText("10 Juni 2003");
         assertThat(baris.nth(3)).containsText("Maret 2023");
         assertThat(baris.nth(3)).containsText("STMIK Tazkia");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Koreksi nama")).click();
+        assertThat(page.getByLabel("Nama yang benar")).hasValue("STMIK Tazkia");
     }
 
     @Test
@@ -105,14 +106,16 @@ class OrganisasiUiTest extends SejarahUiTestBase {
             .setLabel("Bagian Sumber Daya Manusia [SDM]"));
         page.getByLabel("Kode baru").fill("SDM");
         page.getByLabel("Nama baru").fill("Bagian Kepegawaian");
-        klik("Tambahkan");
+        klik("Tambah butir");
 
         assertThat(page.locator("ol.butir")).containsText("Ganti nama Bagian Sumber Daya Manusia menjadi Bagian Kepegawaian");
+        bagian("Pratinjau");
         assertThat(page.locator("table.selisih")).containsText("Bagian Kepegawaian [SDM]");
         page.navigate(url("/organisasi?tanggal=2027-02-01"));
         assertThat(unit("SDM")).containsText("Bagian Sumber Daya Manusia");
 
         page.goBack();
+        bagian("Persetujuan");
         assertThat(page.getByLabel("Rute persetujuan")).containsText("Ketua Yayasan Tazkia Cendekia");
         assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Berlakukan"))).hasCount(0);
         page.onceDialog(d -> d.accept());
@@ -136,6 +139,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         assertThat(page.locator("ul.pemberitahuan")).containsText("Ketua Yayasan Tazkia Cendekia");
         page.navigate(url("/persetujuan"));
         page.getByText("Putuskan perubahan: Bagian SDM menjadi Bagian Kepegawaian").click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Setujui")).click();
         assertThat(page.getByLabel("Rujukan dokumen putusan")).hasAttribute("required", "");
         page.getByLabel("Rujukan dokumen putusan").fill("SK Yayasan uji");
         klik("Setujui");
@@ -152,11 +156,12 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.getByLabel("Jabatan").selectOption(new SelectOption().setLabel("Ketua"));
         page.getByLabel("Orang").selectOption(new SelectOption().setLabel("Dedi Contoh"));
         page.getByLabel("Status").selectOption("definitif");
-        klik("Tambahkan");
+        klik("Tambah butir");
 
+        bagian("Pratinjau");
         Locator penolakan = page.locator("#pratinjau .penolakan");
         assertThat(penolakan).containsText("sudah dipegang pejabat definitif");
-        assertThat(penolakan).containsText("Bentrok dengan Rina Contoh, M.Kom. (definitif), 1 April 2025 sampai 31 Maret 2030.");
+        assertThat(penolakan).containsText("Bentrok dengan Rina Contoh, M.Kom. (definitif), 1 April 2025 hingga 31 Maret 2030.");
         assertThat(penolakan).not().containsText("constraint");
         assertThat(penolakan).not().containsText(h.id("ketua").toString());
         assertThat(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Berlakukan"))).hasCount(0);
@@ -174,9 +179,9 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         urutan.getByText("Tambahkan ke urutan").click();
         pilih.selectOption(new SelectOption().setLabel("Wakil Ketua Bidang Akademik dan Kemahasiswaan"));
         urutan.getByText("Tambahkan ke urutan").click();
-        urutan.locator("li").nth(1).getByText("naik").click();
+        urutan.locator("li").nth(1).getByText("Naik").click();
         assertThat(urutan.locator("li").first()).containsText("Akademik");
-        klik("Tambahkan");
+        klik("Tambah butir");
 
         assertThat(page.locator("ol.butir")).containsText(
             "Plh Ketua, menurut urutan: Wakil Ketua Bidang Akademik dan Kemahasiswaan, Wakil Ketua Bidang Sumberdaya dan Kerjasama");
@@ -184,16 +189,16 @@ class OrganisasiUiTest extends SejarahUiTestBase {
 
     @Test
     void ts41KoreksiNipDanTs43OrangBerjabatanTidakDihapus() {
-        page.navigate(url("/organisasi/orang/" + h.id("tono")));
+        page.navigate(url("/organisasi/orang/" + h.id("tono") + "?aksi=koreksi"));
         page.getByLabel("Data").selectOption("nip");
         page.getByLabel("Nilai yang benar").fill("T-0070");
         page.getByLabel("Alasan").fill("Salah ketik saat impor");
-        klik("Koreksi");
+        klik("Koreksi data");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("dikoreksi");
         assertThat(page.locator("dl.data")).containsText("T-0070");
 
         page.navigate(url("/organisasi/orang/" + h.id("joko")));
-        assertThat(page.getByText("Hapus orang ini")).hasCount(0);
+        assertThat(page.getByText("Hapus orang")).hasCount(0);
     }
 
     @Test
@@ -201,7 +206,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/jenis-unit"));
         page.onceDialog(d -> d.accept());
         page.locator("tr[data-kode='bagian']").getByText("Hapus").click();
-        assertThat(page.getByRole(AriaRole.ALERT)).containsText("dipakai unit");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("digunakan unit");
         assertThat(page.locator("tr[data-kode='bagian']")).isVisible();
     }
 
@@ -212,15 +217,15 @@ class OrganisasiUiTest extends SejarahUiTestBase {
             isi = in.readAllBytes();
         }
         page.navigate(url("/impor"));
-        page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
+        page.getByLabel("File YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
         klik("Impor");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("belum memiliki perubahan");
 
         mulaiKosong();
         page.navigate(url("/impor"));
-        page.getByLabel("Berkas YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
+        page.getByLabel("File YAML").setInputFiles(new FilePayload("sejarah.yaml", "application/yaml", isi));
         klik("Impor");
-        assertThat(page.getByRole(AriaRole.STATUS)).containsText("19 perubahan diimpor");
+        assertThat(page.getByRole(AriaRole.STATUS)).containsText("19 perubahan organisasi diimpor");
         assertThat(page.locator("table tbody tr")).hasCount(19);
     }
 
@@ -232,13 +237,21 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.getByLabel("Dasar", new Page.GetByLabelOptions().setExact(true)).selectOption("sk");
         page.getByLabel("Keterangan dasar").fill("SK uji");
         page.getByLabel("Rute").selectOption("persetujuan");
-        klik("Buat draf");
+        klik("Buat perubahan");
         assertThat(page.locator("h1")).hasText(judul);
     }
 
+    /** Opens a tab of the change set. */
+    private void bagian(String nama) {
+        Locator tab = page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Bagian perubahan"))
+            .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(nama));
+        tab.click();
+        assertThat(tab).hasAttribute("aria-current", "page");
+    }
+
     private void tambahButir(String jenis) {
-        page.getByLabel("Tambah butir").selectOption(new SelectOption().setLabel(jenis));
-        klik("Lanjut");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tambah butir")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName(jenis).setExact(true)).click();
         assertThat(page.locator("h1")).hasText(jenis);
     }
 }

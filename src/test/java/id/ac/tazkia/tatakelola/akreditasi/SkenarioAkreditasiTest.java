@@ -43,7 +43,7 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
         assertThat(kueri.indikator(contoh)).extracting(KueriAkreditasi.Indikator::institusi).containsExactly(true, false, false);
         assertThat(kueri.butir(contoh)).extracting(KueriAkreditasi.Butir::nomor).containsExactly(1, 2, 3, 4);
         assertThat(kueri.indikator(contoh).get(1).pita()).extracting(Pita::teks)
-            .containsExactly("mulai 45", "mulai 35, di bawah 45", "mulai 20, sampai 30");
+            .containsExactly("mulai 45", "mulai 35, di bawah 45", "mulai 20, hingga 30");
     }
 
     void muat(String yaml) {
@@ -210,7 +210,7 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
             assertThat(i.status()).isEqualTo("dikembalikan");
             assertThat(i.catatanKembali()).isEqualTo("Lampirkan daftar hadir");
         });
-        assertThat(tugasBeranda("dedi")).contains("Perbaiki bukti akreditasi Teknik Informatika CONTOH-2027-1 | Menunggu Anda");
+        assertThat(tugasBeranda("dedi")).contains("Perbaiki bukti akreditasi Teknik Informatika CONTOH-2027-1 | Menunggu tindakan");
         assertThat(tugasBeranda("sari")).noneMatch(x -> x.contains("Teknik Informatika"));
         akreditasi.kutip(isian(ti, 4), "keputusan:" + sk("14/YC/2026", "Daftar hadir", null));
         assertThat(status(ti, 4)).isEqualTo("ditinjau");
@@ -303,7 +303,7 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
         akreditasi.nilai(si, "2.b", 3, null);
         KueriAkreditasi.Perkiraan p = kueri.perkiraan(si);
         assertThat(p.total()).isNull();
-        assertThat(p.kurang()).containsExactly("2.a: angka 32 tidak masuk pita mana pun");
+        assertThat(p.kurang()).containsExactly("2.a: angka 32 di luar semua rentang skor");
     }
 
     @Test

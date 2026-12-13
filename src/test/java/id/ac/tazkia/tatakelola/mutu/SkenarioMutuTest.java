@@ -530,7 +530,7 @@ class SkenarioMutuTest {
     void tq26Tq27Tq28Persetujuan() {
         rencanaAudit();
         audit.ajukan(ami);
-        assertThat(tugasBeranda("rina")).containsExactly("Setujui rencana audit AMI-2027 | Menunggu Anda");
+        assertThat(tugasBeranda("rina")).containsExactly("Setujui rencana audit AMI-2027 | Menunggu tindakan");
         assertThat(tugasBeranda("fajar")).isEmpty();
         sebagai("eko");
         ditolak("bukan_ketua", () -> audit.setujui(ami));
@@ -547,7 +547,7 @@ class SkenarioMutuTest {
         KueriKegiatan.Ringkas k = kueriKegiatan.ringkas(ti.kegiatanId()).orElseThrow();
         assertThat(k.unitId()).isEqualTo(h.id("ti"));
         assertThat(k.jenis()).isEqualTo("ami");
-        assertThat(pemberitahuan("dedi", "2027-04-15")).isEqualTo(1);
+        assertThat(pemberitahuan("dedi", "15 April 2027")).isEqualTo(1);
         assertThat(kueri.daftarAuditi(ami)).allMatch(x -> x.kegiatanId() != null);
     }
 
@@ -560,7 +560,7 @@ class SkenarioMutuTest {
         sebagai("rina");
         assertThatThrownBy(() -> audit.setujui(ami)).isInstanceOfSatisfying(PerubahanDitolak.class, e -> {
             assertThat(e.getAturan()).isEqualTo("audit_pemberitahuan_kurang");
-            assertThat(e.getMessage()).contains("2027-04-15");
+            assertThat(e.getMessage()).contains("15 April 2027");
         });
     }
 
@@ -659,11 +659,11 @@ class SkenarioMutuTest {
         UUID t3 = audit.catatTemuan(aTi, new LayananAudit.IsianTemuan("A.1.1", "praktik_baik", "Dosen bersertifikat", null, null, null,
             List.of()));
         String unit = kueri.auditi(aTi).unitKode();
-        assertThat(tugasBeranda("dedi")).contains("Tanggapi temuan " + kueri.temuan(t1).kode() + " | Menunggu Anda");
+        assertThat(tugasBeranda("dedi")).contains("Tanggapi temuan " + kueri.temuan(t1).kode() + " | Menunggu tindakan");
         sebagai("dedi");
         audit.sanggahTemuan(t2, "RPS tepat waktu");
         assertThat(tugasBeranda("dedi")).noneMatch(x -> x.contains(kueri.temuan(t2).kode()));
-        assertThat(tugasBeranda("fajar")).contains("Putuskan sanggahan temuan " + kueri.temuan(t2).kode() + " | Menunggu Anda");
+        assertThat(tugasBeranda("fajar")).contains("Putuskan sanggahan temuan " + kueri.temuan(t2).kode() + " | Menunggu tindakan");
         assertThat(List.of(kueri.temuan(t1).kode(), kueri.temuan(t2).kode(), kueri.temuan(t3).kode()))
             .containsExactly("2027-AMI-" + unit + "-01", "2027-AMI-" + unit + "-02", "2027-AMI-" + unit + "-03");
         sebagai("tono");
@@ -759,7 +759,7 @@ class SkenarioMutuTest {
         kegiatan.tutupTindakLanjut(tl, "Penanggung jawab ditetapkan", "kegiatan:" + pkmLengkap);
         assertThat(kueriKegiatan.tindakLanjut(tl).status()).isEqualTo("menunggu_verifikasi");
         assertThat(kueri.temuan(t.get("01")).terbuka()).isTrue();
-        assertThat(tugasBeranda("nina")).contains("Verifikasi penutupan temuan " + kueri.temuan(t.get("01")).kode() + " | Menunggu Anda");
+        assertThat(tugasBeranda("nina")).contains("Verifikasi penutupan temuan " + kueri.temuan(t.get("01")).kode() + " | Menunggu tindakan");
         assertThat(tugasBeranda("tono")).noneMatch(x -> x.startsWith("Verifikasi"));
         assertThat(kueriKegiatan.laporan(h.id("ti"), t("2027-04-01"), t("2027-04-30")).lewatTenggat()).isEmpty();
         sebagai("tono");

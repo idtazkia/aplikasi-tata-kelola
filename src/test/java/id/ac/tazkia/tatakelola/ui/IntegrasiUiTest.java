@@ -81,24 +81,42 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         return page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName(nama).setExact(true));
     }
 
+    private void tab(String nav, String nama) {
+        Locator tab = page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName(nav))
+            .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName(nama));
+        tab.click();
+        assertThat(tab).hasAttribute("aria-current", "page");
+    }
+
+    private void bagian(String nama) {
+        tab("Bagian aplikasi", nama);
+    }
+
+    private void kelompok(String nama) {
+        tab("Kelompok permintaan", nama);
+    }
+
     @Test
     void daftarkanAplikasi() {
         akses.beriPeran(h.id("wati"), Peran.ADMIN_SISTEM, "Administrator sistem");
         masuk(ADMIN);
         page.navigate(url("/akses"));
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Aplikasi lain")).click();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Daftarkan aplikasi").setExact(true)).click();
         page.getByLabel("Nama aplikasi").fill("SIAKAD Contoh");
         page.locator("#kode").fill("siakad");
         page.locator("#penanggungJawab").selectOption(new SelectOption().setLabel("Lina Contoh"));
         page.locator("#urlCallback").fill("siakad.contoh.invalid");
-        klik("Daftarkan");
+        klik("Daftarkan aplikasi");
         assertThat(page.getByRole(AriaRole.ALERT)).containsText("Alamat callback harus lengkap");
         assertThat(page.locator("#kode")).hasValue("siakad");
         page.locator("#urlCallback").fill("http://siakad.contoh.invalid/callback");
         page.getByLabel("Boleh membaca unit").check();
-        klik("Daftarkan");
+        klik("Daftarkan aplikasi");
         assertThat(page.locator(".peringatan code")).hasText(java.util.regex.Pattern.compile("^cb_.{43}$"));
 
+        bagian("Izin naskah");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Beri izin").setExact(true)).click();
         page.locator("#jenis").selectOption("S");
         page.locator("#penerbit").selectOption("WK1");
         page.locator("#klas").selectOption("AK");
@@ -106,6 +124,8 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         assertThat(tabel("Izin")).containsText("WK1");
         assertThat(page.locator(".peringatan")).hasCount(0);
 
+        bagian("Kunci");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Buat kunci").setExact(true)).click();
         page.getByLabel("Nama kunci").fill("Produksi");
         page.locator("#berakhir").fill("2027-06-30");
         klik("Buat kunci");
@@ -113,18 +133,22 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         page.reload();
         assertThat(page.locator(".peringatan")).hasCount(0);
         assertThat(tabel("Daftar kunci")).containsText("Aktif");
+        page.onDialog(d -> d.accept());
         klik("Cabut kunci");
         assertThat(tabel("Daftar kunci")).containsText("Dicabut");
-        klik("Ganti rahasia");
+        klik("Ganti rahasia callback");
         assertThat(page.locator(".peringatan code")).hasText(java.util.regex.Pattern.compile("^cb_.{43}$"));
+        bagian("Izin naskah");
         klik("Cabut izin");
         assertThat(page.getByText("Belum ada izin")).isVisible();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ubah data").setExact(true)).click();
         page.locator("#nama").fill("SIAKAD Baru");
         klik("Simpan");
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("SIAKAD Baru"))).isVisible();
 
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Nonaktifkan").setExact(true)).click();
         page.getByLabel("Alasan").fill("Diganti");
-        klik("Nonaktifkan");
+        klik("Nonaktifkan aplikasi");
         assertThat(page.getByText("Dinonaktifkan 11 Januari 2027").first()).isVisible();
         page.navigate(url("/akses/jejak"));
         assertThat(page.getByText("Menonaktifkan aplikasi siakad")).isVisible();
@@ -140,11 +164,13 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/permintaan"));
         Locator perlu = page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Perlu tindakan"));
         assertThat(perlu).containsText("Periksa draf keputusan");
+        kelompok("Semua permintaan");
         assertThat(tabel("Permintaan")).containsText("Keterangan aktif kuliah Putri Contoh");
         org.assertj.core.api.Assertions.assertThat(page.request().get(url("/permintaan/" + surat + "/berkas")).status()).isEqualTo(200);
 
         page.navigate(url("/permintaan/" + sk));
-        page.getByLabel("Alasan menolak").fill("Belum lengkap");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tolak permintaan").setExact(true)).click();
+        page.getByLabel("Alasan").fill("Belum lengkap");
         klik("Tolak permintaan");
         assertThat(page.locator(".status.ditolak")).isVisible();
         pemroses.proses();
@@ -159,6 +185,7 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         // The clock moved past the session's limit.
         masuk(ADMIN);
         page.navigate(url("/permintaan"));
+        kelompok("Pemberitahuan gagal");
         klik("Kirim ulang");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("dikirim ulang");
 
@@ -171,7 +198,7 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/register/nomor/" + nomor));
         assertThat(page.getByText("Tertutup")).isVisible();
         assertThat(page.getByText("Putri Contoh")).hasCount(0);
-        page.navigate(url("/register?teks=001/S-WK1&cari=1"));
+        page.navigate(url("/register?teks=001/S-WK1"));
         assertThat(tabel("Hasil pencarian")).containsText("Tertutup");
         // TU-41: the search field neither finds the number by its subject nor shows the subject.
         page.navigate(url("/cari?teks=Keterangan+aktif+kuliah"));
@@ -184,6 +211,6 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         masuk("budi@contoh.invalid");
         page.navigate(url("/permintaan/" + surat));
         assertThat(page.getByText("Naskah yang dikirim untuk ditandatangani")).isVisible();
-        assertThat(page.getByText("Kembali ke permintaan naskah")).hasCount(0);
+        assertThat(page.locator("main").getByText("Permintaan naskah")).hasCount(0);
     }
 }

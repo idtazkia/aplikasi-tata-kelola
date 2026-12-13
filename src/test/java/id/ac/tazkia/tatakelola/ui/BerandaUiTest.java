@@ -58,7 +58,7 @@ class BerandaUiTest extends KewajibanUiTestBase {
         masuk(ADMIN);
         siapkan();
         masuk("eko@contoh.invalid");
-        assertThat(page.getByText("Tidak ada tugas sampai 30 hari ke depan.")).isVisible();
+        assertThat(page.getByText("Tidak ada tugas hingga 30 hari ke depan.")).isVisible();
         page.setViewportSize(390, 800);
         assertThat(kalender()).containsText("Libur contoh Februari");
         assertThat(kalender().getByText("17 Februari 2027", new Locator.GetByTextOptions().setExact(true))).isVisible();

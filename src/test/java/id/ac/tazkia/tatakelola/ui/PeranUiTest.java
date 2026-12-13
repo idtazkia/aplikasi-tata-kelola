@@ -34,24 +34,24 @@ class PeranUiTest extends SejarahUiTestBase {
     void tu25UbahIzin() {
         masukSebagaiAdminSistem();
         page.navigate(url("/akses/peran"));
-        assertThat(page.getByRole(AriaRole.ROWHEADER, new Page.GetByRoleOptions().setName("Rapat tinjauan manajemen"))).isVisible();
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Izin Pegawai"))).containsText("Nomor naskah");
         Assertions.assertThat(menggulirMendatar()).isFalse();
-        // Every role is in sight on a laptop, without scrolling the table.
-        Assertions.assertThat((Boolean) page.evaluate(
-            "() => { const t = document.querySelector('.gulir'); return t.scrollWidth <= t.clientWidth; }")).isTrue();
-        page.navigate(url("/akses/peran?peran=wakil_ketua"));
-        assertThat(page.getByLabel("Cari nomor")).hasAccessibleDescription("semua pegawai: boleh, di menu");
+        page.navigate(url("/akses/peran?peran=wakil_ketua&aksi=ubah"));
+        assertThat(page.getByLabel("Nomor naskah", new Page.GetByLabelOptions().setExact(true)))
+            .hasAccessibleDescription("semua pegawai: boleh, di menu");
         page.navigate(url("/akses/peran"));
         page.setViewportSize(360, 800);
         Assertions.assertThat(menggulirMendatar()).isFalse();
         try {
-            page.getByLabel("Ubah izin peran").selectOption("pegawai");
+            page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption("pegawai");
+            page.getByLabel("Bagian").selectOption("MUTU");
             klik("Tampilkan");
+            page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ubah izin")).click();
             page.getByLabel("Rapat tinjauan manajemen").selectOption("MENU");
             Assertions.assertThat(menggulirMendatar()).isFalse();
-            klik("Simpan");
+            klik("Simpan izin");
             assertThat(page.getByRole(AriaRole.STATUS)).containsText("1 izin Pegawai diubah.");
-            assertThat(page.getByLabel("Rapat tinjauan manajemen")).hasValue("MENU");
+            assertThat(page.getByRole(AriaRole.ROW, new Page.GetByRoleOptions().setName("Rapat tinjauan manajemen"))).containsText("Ya");
             page.navigate(url("/akses/jejak"));
             assertThat(page.locator("main")).containsText("Pegawai, izin Rapat tinjauan manajemen: boleh menjadi boleh, di menu");
         } finally {
@@ -64,7 +64,7 @@ class PeranUiTest extends SejarahUiTestBase {
         masuk("eko@contoh.invalid");
         page.navigate(url("/akses/peran"));
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName("Tidak berwenang"))).isVisible();
-        assertThat(page.locator("main")).containsText("Peran Anda tidak memiliki izin: Peran dan izin.");
+        assertThat(page.locator("main")).containsText("Izin yang diperlukan: Peran dan izin.");
         galatHalaman.removeIf(g -> g.contains("status of 403"));
 
         Pelaku.tetapkan(db.sql("select id from akun where orang_id = ?").param(h.id("eko")).query(UUID.class).single());
