@@ -539,6 +539,18 @@ public class LayananPermintaan implements PemilikPengajuan {
         });
     }
 
+    /**
+     * The sender and the administrator's list see what the letter waits for (INT-25). Its retry is the
+     * submission's scheduled check, so {@code coba_lagi_pada} stays empty.
+     */
+    @Override
+    public void menungguPenanda(UUID id, String karena) {
+        db.sql("update permintaan_naskah set " + Pelaku.UBAH + """
+                , tertunda_karena = ?, berubah_pada = ?
+                where id = ? and status = 'menunggu_tanda_tangan' and tertunda_karena is distinct from ?""")
+            .params(karena, OffsetDateTime.now(jam), id, karena).update();
+    }
+
     /** To the new holder with the same number (INT-25). */
     @Override
     public LayananPengajuan.Kiriman ajukanUlang(UUID id) {

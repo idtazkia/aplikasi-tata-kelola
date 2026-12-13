@@ -33,6 +33,13 @@ public interface PemilikPengajuan {
      */
     LayananPengajuan.Kiriman ajukanUlang(java.util.UUID pemilikId);
 
+    /**
+     * The document still waits for a new signer, for this reason; told at every check. For an owner
+     * that shows the reason on its own record; the round keeps it in any case.
+     */
+    default void menungguPenanda(java.util.UUID pemilikId, String karena) {
+    }
+
     /** How the record is named in notifications, and its reference for the link (Module 5 design A7). */
     String label(java.util.UUID pemilikId);
 

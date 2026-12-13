@@ -113,8 +113,8 @@ A decree arrives as a draft. The administrator here completes and submits it, or
 | `status` | Meaning |
 |---|---|
 | `diterima` | Not issued yet. `tertundaKarena` says what it waits for, such as a position nobody holds; nothing to do on your side |
-| `diperiksa` | A decree being checked here |
-| `menunggu_tanda_tangan` | Numbered and sent to the signer |
+| `diperiksa` | A decree being checked or signed here |
+| `menunggu_tanda_tangan` | Numbered and sent to the signer. When the signer's term ends first, `tertundaKarena` says what the document waits for until it goes to the next holder with the same number; until then `penandatangan` is still the former holder. Nothing to do on your side |
 | `ditandatangani` | Signed; fetch the PDF from `/naskah/{id}/berkas` |
 | `ditolak` | Rejected, `alasan` says why. Send a corrected document as a new request with `menggantikan` |
 | `ditarik` | Withdrawn |

@@ -340,6 +340,7 @@ public class LayananPengajuan {
         } catch (id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak e) {
             db.sql("update pengajuan_tawqi set " + Pelaku.UBAH + ", tertunda_karena = ?, diperiksa_pada = ? where id = ?")
                 .params(e.getMessage(), OffsetDateTime.now(jam), berakhir).update();
+            owner.menungguPenanda(pemilikId, e.getMessage());
             LOG.info("{} menunggu penanda tangan baru: {}", owner.label(pemilikId), e.getMessage());
             return Optional.empty();
         }

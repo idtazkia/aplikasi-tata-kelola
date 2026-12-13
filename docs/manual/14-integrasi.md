@@ -33,12 +33,13 @@ Menu **Permintaan naskah** untuk administrator data organisasi. Angka di sebelah
 
 ![Daftar permintaan naskah](screenshots/integrasi/permintaan.png)
 
-Surat, surat tugas, dan memo langsung diberi nomor dan dikirim ke penanda tangan di Tawqi, tanpa pemeriksaan di sini. Permintaan masuk ke tabel **Perlu tindakan** bila belum dapat diterbitkan, dan kolom terakhir menyebut penyebabnya:
+Surat, surat tugas, dan memo langsung diberi nomor dan dikirim ke penanda tangan di Tawqi, tanpa pemeriksaan di sini. Permintaan masuk ke tabel **Perlu tindakan** bila belum dapat diterbitkan atau belum dapat dikirim ke penanda tangan yang baru, dan kolom terakhir menyebut penyebabnya:
 
 | Penyebab | Tindakan |
 |---|---|
 | Tidak ada yang menjalankan jabatan | Catat pemegang jabatan atau pelaksana hariannya di bab [Perubahan Struktur](04-perubahan.md) |
 | Pemegang jabatan belum aktif di Tawqi, atau namanya berbeda | Lihat pemeriksaan Tawqi di bab [Keputusan](07-keputusan.md) |
+| Masa jabatan penanda tangan berakhir sebelum ia menandatangani | Catat penggantinya di bab [Perubahan Struktur](04-perubahan.md) dan pastikan ia aktif di Tawqi. Naskah lalu dikirim kepadanya dengan nomor yang sama |
 | Tawqi tidak dapat dihubungi | Tunggu. Pengiriman dicoba lagi secara otomatis |
 
 Setelah penyebabnya teratasi, naskah terbit dengan sendirinya. Aplikasi pengirim melihat penyebab yang sama.

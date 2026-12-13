@@ -67,7 +67,7 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 - **INT-22** Sending the same reference again with the same content returns the first request. The same reference with different content is refused. A sender whose connection dropped can therefore repeat safely.
 - **INT-23** An accepted document is rendered with the institution's letterhead, numbered, and submitted to Tawqi, by the path decrees already take: number, PDF and submission record in one transaction, sending after it.
 - **INT-24** The acting rules of DEC-12 hold: a Plt signs every document, a Plh signs activity documents and not decrees.
-- **INT-25** When the holder changes before signing, the document keeps its number and goes to the next holder, without the sender's help.
+- **INT-25** When the holder changes before signing, the document keeps its number and goes to the next holder, without the sender's help. While no next holder can sign, the sender and the administrator see the reason.
 - **INT-26** A signer's rejection cancels the number with the signer's reason and ends the request. A corrected document is a new request, which may name the one it replaces.
 - **INT-27** The sender can withdraw a document Tawqi has not received yet, with a reason; a number already given is cancelled. A document waiting in Tawqi ends by signature or rejection (R6).
 - **INT-28** A signed document is withdrawn from use by revocation, with a reason; Tawqi's verification page then shows it as revoked. The number stays `ditetapkan`. A decree is revoked only by another decree (DEC-20).

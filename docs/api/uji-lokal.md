@@ -29,4 +29,4 @@ Subtypes of `S`: `undangan`, `keterangan`, `pengantar`, `permohonan`, `pemberita
 
 **Decrees.** They wait for the administrator here: open `http://localhost:8180`, sign in as `wati@contoh.invalid` with the claims `{"email": "wati@contoh.invalid", "email_verified": true, "hd": "contoh.invalid"}`, then add readers to the draft and submit it.
 
-**Starting over.** Stop the application, `docker compose exec postgres dropdb -U tatakelola tatakelola_lokal`, and in `docker/tawqi-uji` `TAWQI_IMAGE_TAG=2026.12.12 docker compose down -v`. Reset both: Tawqi refuses a document it already holds with other content.
+**Starting over.** Stop the application, `docker compose exec postgres dropdb -U tatakelola tatakelola_lokal`, and in `docker/tawqi-uji` `TAWQI_IMAGE_TAG=2026.12.12 docker compose down -v`. Reset both: Tawqi refuses a document it already holds with other content. Do the same after Tawqi's containers were stopped and started again: signing fails until they are created anew.

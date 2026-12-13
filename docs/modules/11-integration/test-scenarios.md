@@ -34,6 +34,7 @@ Written after the design and before the code. IDs are prefixed `TI`. The startin
 | TI-23 | Tawqi is down when the letter is processed | Stays `diterima` with the reason; issued at the next attempt, not before the interval |
 | TI-24 | The send to Tawqi fails after the number was given | Sent again by the next run with the same number |
 | TI-25 | The holder leaves while it waits | Same number, next holder |
+| TI-25a | The holder leaves and nobody is appointed yet; checked twice; then a successor is appointed and active | The reason in `tertundaKarena` and on the administrator's list; `berubahPada` moves once for the same reason; then sent to the successor with the same number and no reason |
 | TI-26 | Withdrawn before processing; withdrawn after a failed send; withdrawn while waiting in Tawqi | Accepted; accepted and the number cancelled; refused |
 | TI-27 | A signed letter is revoked with a reason | Status `dicabut`, Tawqi's document revoked, the number stays `ditetapkan` |
 | TI-28 | Text with Typst markup in a paragraph | Printed as written |
