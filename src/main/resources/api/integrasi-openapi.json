@@ -1034,15 +1034,6 @@
      "klas": {
       "type": "string"
      },
-     "bentuk": {
-      "type": "string",
-      "enum": [
-       "keterangan",
-       "surat",
-       "memo",
-       "keputusan"
-      ]
-     },
      "judul": {
       "type": "string"
      },
@@ -1115,7 +1106,6 @@
      "jenis",
      "penerbit",
      "klas",
-     "bentuk",
      "perihal",
      "tempat",
      "tembusan",

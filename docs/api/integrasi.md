@@ -36,7 +36,6 @@ POST /api/v1/integrasi/naskah
   "subjenis": "keterangan",
   "penerbit": "WK1",
   "klas": "AK",
-  "bentuk": "keterangan",
   "judul": "Surat Keterangan Aktif Kuliah",
   "perihal": "Keterangan aktif kuliah Putri Contoh",
   "tempat": "Kota Contoh",
@@ -58,14 +57,15 @@ The answer is `201` with the request's `id` and status `diterima`. Number, date,
 |---|---|
 | `referensi` | Your own identifier of this document, at most 100 characters. The same reference with the same content answers `200` with the first request; with other content it is refused (`referensi_isi_beda`) |
 | `jenis`, `penerbit`, `klas`, `subjenis` | Codes from `GET /kode`. `izin` in that answer lists the combinations your application may send. `subjenis` only for `S`, where it is required |
-| `bentuk` | `keterangan` (needs `judul`), `surat` and `memo` (need `kepada`), `keputusan` (only and always for `SK`) |
-| `blok` | The text, at least one block; absent for `keputusan` |
+| `judul` | The title over a statement: required for `ST` and for `S` with `subjenis` `keterangan`, refused for the rest |
+| `kepada` | The addressees: required for `MEMO` and for every other `S`, refused for the rest |
+| `blok` | The text, at least one block; absent for `SK` |
 | `tembusan`, `lampiran` | Required; an empty list when there are none. An attachment has `judul` and `blok` |
 | `dimintaOleh` | Email of the person who asked; kept in the audit trail |
 | `tertutup` | `true` when the subject names a student or is otherwise not for every employee |
 | `menggantikan` | Optional: `id` of your earlier request this one replaces, which was rejected, withdrawn or revoked |
 
-A field the shape does not use is refused, so a mistake does not go unnoticed.
+There is no field for a template or layout: this application chooses it from `jenis` and `subjenis`, and answers with its choice in `bentuk`. A field the layout does not use is refused, so a mistake does not go unnoticed.
 
 ### Blocks
 
@@ -82,7 +82,7 @@ Text is printed as written; there is no markup.
 
 ### Decrees
 
-`jenis: "SK"`, `bentuk: "keputusan"`, `perihal` is what the decree is about, and instead of `blok`:
+`jenis: "SK"`, `perihal` is what the decree is about, and instead of `blok`:
 
 ```json
 "keputusan": {

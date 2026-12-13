@@ -297,6 +297,7 @@ public class LayananPermintaan implements PemilikPengajuan {
 
     private PenyusunNaskah.Hasil susun(Baris p, String nomor, LocalDate tanggal, String sebutan, String nama, boolean draf) {
         Map<String, Object> d = peta(p.isi());
+        d.put("bentuk", p.bentuk());
         // Fields the shape does not use are absent in what was sent; the template reads every one.
         d.putIfAbsent("judul", "");
         d.putIfAbsent("kepada", List.of());

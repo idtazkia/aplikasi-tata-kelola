@@ -32,3 +32,9 @@ Originals are stored by this application (`PenyimpananBerkas`); Google Drive rec
 2. INT-27 let the sender withdraw any unsigned document. Tawqi revokes signed documents only and has no way to withdraw one that is waiting. Withdrawal therefore ends when Tawqi has received the document, the same rule as for activity documents (ACT-75).
 
 **Lesson.** A requirement that depends on another system's behaviour is checked against that system's contract before it is agreed, not after.
+
+## R7. This application chooses the layout (13 Dec 2026)
+
+> Silincah does not manage templates anymore. It just send letter content here, and then this app will select and apply the suitable template and layout. The final format will then be sent to tawqi for signing
+
+**Changed.** The field `bentuk` is removed from the request and refused when sent. It let the sender choose the layout, and it could contradict the type. INT-11 allows no removal within `v1` once an application uses it; none is registered yet, so the field leaves `v1` instead of starting a `v2`.

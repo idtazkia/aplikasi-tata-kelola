@@ -22,6 +22,7 @@ Written after the design and before the code. IDs are prefixed `TI`. The startin
 | TI-13 | An unknown field; an unknown block; a missing subject; a title on a letter | 400 for the first two; refused for the others, naming the field |
 | TI-14 | A type, issuer or classification the application has no permission for | Refused `izin_aplikasi_kurang` |
 | TI-15 | An issuer not allowed for the type | Refused as on the pages |
+| TI-16 | A statement, a letter, an assignment, a memo and a decree are sent without naming a layout; one names `bentuk` | Each gets the layout of its type; the last is refused as an unknown field |
 
 ## Issuing
 

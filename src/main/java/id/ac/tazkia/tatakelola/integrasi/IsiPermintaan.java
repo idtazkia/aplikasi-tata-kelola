@@ -15,7 +15,7 @@ import java.util.UUID;
  * needs is required; nothing is filled in here.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record IsiPermintaan(String referensi, String jenis, String subjenis, String penerbit, String klas, String bentuk,
+public record IsiPermintaan(String referensi, String jenis, String subjenis, String penerbit, String klas,
                             String judul, String perihal, List<String> kepada, String tempat, List<Blok> blok,
                             List<String> tembusan, List<Lampiran> lampiran, String dimintaOleh, Boolean tertutup,
                             UUID menggantikan, Keputusan keputusan) {
@@ -131,8 +131,23 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
 
     private static final List<String> PENOMORAN = List.of("angka", "huruf", "tanpa");
 
+    /**
+     * The layout, which this application chooses from the type; the sender does not name one. A letter
+     * ({@code S}) has addressees, except a statement, which has a title instead.
+     */
+    String bentuk() {
+        return switch (jenis) {
+            case JENIS_KEPUTUSAN -> KEPUTUSAN;
+            case "MEMO" -> MEMO;
+            case "ST" -> KETERANGAN;
+            case "S" -> KETERANGAN.equals(subjenis) ? KETERANGAN : SURAT;
+            default -> throw new PerubahanDitolak("jenis_tidak_dilayani",
+                "Aplikasi lain dapat meminta naskah berjenis S, ST, MEMO, dan SK, bukan " + jenis + ".");
+        };
+    }
+
     boolean berupaKeputusan() {
-        return KEPUTUSAN.equals(bentuk);
+        return KEPUTUSAN.equals(bentuk());
     }
 
     /** Everything but the codes, which the register checks. */
@@ -141,7 +156,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
         if (referensi.length() > 100) {
             throw salah("referensi paling panjang 100 karakter.");
         }
-        for (Object[] w : new Object[][] {{jenis, "jenis"}, {penerbit, "penerbit"}, {klas, "klas"}, {bentuk, "bentuk"},
+        for (Object[] w : new Object[][] {{jenis, "jenis"}, {penerbit, "penerbit"}, {klas, "klas"},
             {perihal, "perihal"}, {tempat, "tempat"}, {dimintaOleh, "dimintaOleh"}}) {
             wajib((String) w[0], (String) w[1]);
         }
@@ -149,13 +164,9 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
             throw salah("dimintaOleh harus alamat surel orang yang meminta naskah ini.");
         }
         ada(tertutup, "tertutup");
-        salahSatu(bentuk, List.of(KETERANGAN, SURAT, MEMO, KEPUTUSAN), "bentuk");
-        if (!JENIS_TAWQI.containsKey(jenis) && !JENIS_KEPUTUSAN.equals(jenis)) {
-            throw new PerubahanDitolak("jenis_tidak_dilayani",
-                "Aplikasi lain dapat meminta naskah berjenis S, ST, MEMO, dan SK, bukan " + jenis + ".");
-        }
-        if (berupaKeputusan() != JENIS_KEPUTUSAN.equals(jenis)) {
-            throw salah("bentuk keputusan dipakai oleh jenis SK, dan hanya oleh jenis itu.");
+        String bentuk = bentuk();
+        if (jenis.equals("S")) {
+            wajib(subjenis, "subjenis");
         }
         ada(tembusan, "tembusan");
         if (!tembusan.isEmpty()) {
@@ -236,7 +247,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
 
     private void tanpa(Object o, String medan) {
         if (o != null) {
-            throw salah(medan + " tidak dipakai oleh bentuk " + bentuk + ".");
+            throw salah(medan + " tidak dipakai oleh naskah berbentuk " + bentuk() + ".");
         }
     }
 

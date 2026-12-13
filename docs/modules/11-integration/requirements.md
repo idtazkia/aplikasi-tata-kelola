@@ -62,7 +62,7 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 
 ### Issuing a document
 
-- **INT-20** An application sends: its reference, the type, issuer, classification, shape, subject, body as structured blocks, recipients of copies, attachments as blocks, who asked for it, and whether its subject is hidden from other employees (R4). It sends no letterhead, number, date, signer name, or PDF.
+- **INT-20** An application sends: its reference, the type, issuer, classification, subject, body as structured blocks, recipients of copies, attachments as blocks, who asked for it, and whether its subject is hidden from other employees (R4). It sends no letterhead, layout, number, date, signer name, or PDF: this application chooses the layout from the type (R7), makes the PDF, and sends that to Tawqi for signing.
 - **INT-21** The request is checked whole and answered at once: accepted with this application's identifier, or refused with the rule. Refused are: an unknown code, an issuer not allowed for the type, a combination not permitted to the application, an unknown field or block. When nobody can sign for the position today, or Tawqi cannot be reached, the request is accepted and waits with the reason shown (R6).
 - **INT-22** Sending the same reference again with the same content returns the first request. The same reference with different content is refused. A sender whose connection dropped can therefore repeat safely.
 - **INT-23** An accepted document is rendered with the institution's letterhead, numbered, and submitted to Tawqi, by the path decrees already take: number, PDF and submission record in one transaction, sending after it.

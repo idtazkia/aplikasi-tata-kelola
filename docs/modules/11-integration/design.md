@@ -24,12 +24,14 @@ An application acts through its own row in `akun` (`sistem` = `app:<kode>`), so 
 
 ### Shapes
 
-| `bentuk` | Head | Used for |
+The sender names no layout. `IsiPermintaan.bentuk()` chooses it from the type (R7); the choice is stored with the request and given in answers.
+
+| `bentuk` | Head | Chosen for |
 |---|---|---|
-| `keterangan` | Title centred, number under it | Statements, assignments |
-| `surat` | Number, subject, addressees | Letters |
-| `memo` | To, from, number, date, subject | Memos |
-| `keputusan` | A draft in Decrees | Type `SK` only |
+| `keterangan` | Title centred, number under it | `ST`; `S` with subtype `keterangan` |
+| `surat` | Number, subject, addressees | Every other `S` |
+| `memo` | To, from, number, date, subject | `MEMO` |
+| `keputusan` | A draft in Decrees | `SK` |
 
 ### Blocks
 
