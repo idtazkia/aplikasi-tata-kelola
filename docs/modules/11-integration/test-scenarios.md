@@ -75,9 +75,24 @@ Written after the design and before the code. IDs are prefixed `TI`. The startin
 | TI-60 | An employee looks up the number of a closed letter, and searches for the student's name | Number, type and date with the subject hidden; the search finds nothing; the file is refused |
 | TI-61 | The administrator and the signer do the same | Subject and file shown |
 
+## Found by the first consumer
+
+| ID | Scenario | Expected |
+|---|---|---|
+| TI-80 | A statement, a letter, a memo and a decree with an attachment are previewed; nobody holds the position; Tawqi is down | A PDF marked as a draft with the content; no request, number, decree, file or trail entry |
+| TI-81 | A preview with an unknown field, without permission, with an end before the effective date | Refused with the rules a request gets |
+| TI-82 | The body of a preview is then sent as a request | 201; the preview did not use up the reference |
+| TI-83 | A closed statement with `subjek`; one with `pengenal` and no label; a letter without `subjek`; a decree with `subjek` | Name and NIM at Tawqi, the title only the number; refused; the number as subject; refused |
+| TI-84 | A subject line of 401 characters in a request and in a decree's draft | Refused `perihal_terlalu_panjang`; nothing stored |
+| TI-85 | A decree with `berlakuSejakDitetapkan`, submitted two days later, rejected, and submitted again the day after | Takes effect on the printed date each time; without a date in between |
+| TI-86 | A decree with both a date and `berlakuSejakDitetapkan`; with neither | Refused |
+| TI-87 | The status of a letter and of a decree while waiting, signed, and revoked | `verifikasi` null, then code and address, which stay after revocation; the event holds them too |
+| TI-88 | A table with an empty cell; with a null cell | Printed; refused |
+
 ## Pages
 
 | ID | Scenario | Expected |
 |---|---|---|
 | TI-70 | The system administrator registers an application, adds a permission and a key | The key and the secret are shown once |
 | TI-71 | The administrator of organization data opens the requests and one request | Content, state and events shown |
+| TI-72 | The administrator drafts a decree that takes effect when it is set | The page says so until the decree has a date |

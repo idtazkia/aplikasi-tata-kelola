@@ -92,17 +92,18 @@ Student letters are approved inside SILINCAH before they are sent; memos are ann
 
 ### Found by the first consumer
 
-The API was compared with SILINCAH's document feature from the SILINCAH side on 12 Dec 2026, by reading, without a test call. Every kind of document and every block can be expressed. Missing around them; INT-50 to INT-55 are not built yet:
+The API was compared with SILINCAH's document feature from the SILINCAH side on 12 Dec 2026, by reading, without a test call. Every kind of document and every block can be expressed. What was missing around them was agreed with the SILINCAH and Tawqi sides on 13 Dec 2026 (review R9):
 
-- **INT-50** A preview: the same body as a request returns the PDF marked as a draft. Nothing is stored and no number is given. Without it the approvers in SILINCAH cannot see what they approve, and its own templates cannot be retired.
-- **INT-51** An optional `subjek` (`nama`, `pengenal`, `labelPengenal`) names whom the document is about. Tawqi's verification page shows it to anyone who scans the code. Today the title is sent in its place, so a third party who checks an enrolment letter does not see whose it is. It is shown for a closed letter (`tertutup`) as well (Q7).
-- **INT-52** A decree may take effect on the day it is signed. The sender then says so instead of giving a date, since it cannot know the day.
-- **INT-53** The status of a document gives Tawqi's document code and verification address once it has them.
-- **INT-54** An attachment of a decree carries the decree's number and date.
+- **INT-50** A preview: the same body as a request returns the PDF marked as a draft. Nothing is stored and no number is given. Without it the approvers in SILINCAH cannot see what they approve, and its own templates cannot be retired. It works when nobody holds the issuing position and when Tawqi cannot be reached, since it prints no signer.
+- **INT-51** An optional `subjek` (`nama`, `pengenal`, `labelPengenal`) names whom the document is about. Tawqi's verification page shows it to anyone who scans the code. It is shown for a closed letter (`tertutup`) as well (Q7). A document about no person gives its number there.
+- **INT-52** A decree may take effect on the date printed on it as the date it was set. The sender then says so instead of giving a date, since it cannot know the day.
+- **INT-53** The status of a signed document gives Tawqi's document code and verification address. Before the signature the address answers 404, so it is not given.
+- **INT-54** An attachment of a decree carries the decree's number and date. Already so since Module 4 (DEC-18): a strip above every attachment page.
 - **INT-55** The guide states that an empty table cell is allowed.
 
 - **INT-56** The signer's name and NIP are printed under the signature, as Tawqi holds them on that day. This holds for every document signed in Tawqi, not only requested ones (R8). Built.
 - **INT-57** A letter with attachments states their number in a "Lampiran" line; a letter without has no such line. Built.
+- **INT-58** A subject line too long for Tawqi is refused when it is sent, before a number is given.
 
 ## Out of scope
 

@@ -48,3 +48,17 @@ Originals are stored by this application (`PenyimpananBerkas`); Google Drive rec
 **Changed.** INT-56 and INT-57 added. Every template uses one signature block, `naskah/tanda.typ`, with the name and NIP Tawqi gives. Where Tawqi gives no NIP the document is not submitted, and the reason is shown.
 
 **Lesson.** The proposal to leave the NIP out was wrong on this repository's own record: Module 1 stores the NIP for the signature block (its review, R15). Search the earlier reviews before proposing an answer.
+
+## R9. INT-50 to INT-55 checked with both sides (13 Dec 2026)
+
+The proposed fields were sent to the maintainers of SILINCAH and Tawqi before they were built.
+
+**Changed.**
+
+- INT-50: the preview must not depend on a position holder or on Tawqi.
+- INT-52: "the day it is signed" was wrong. A decree takes effect on the date it is set, which is printed when the document is sent for signature. The signature may follow days later.
+- INT-53: Tawqi's verification page does not exist for a document that is still waiting. The address is given from the signature on.
+- INT-54 was already built. It had been listed from reading the attachment template alone, without the step that joins attachments.
+- INT-58 is new. Tawqi accepts a title of 500 characters and a subject name of 255. The title was sent as both, so a decree with a long title would have been refused after its number was given.
+
+**Lesson.** Ask the other side for the limits and states of each field, not only for its name.

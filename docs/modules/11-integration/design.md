@@ -46,6 +46,23 @@ The sender names no layout. `IsiPermintaan.bentuk()` chooses it from the type (R
 
 Texts reach Typst as JSON strings, so nothing a sender writes is interpreted as markup. Attachments of a letter are printed on new pages after the signature, inside the signed file. Attachments of a decree are rendered to their own PDF and added to the draft, as the administrator's uploads are; on submission they are joined to the decree (DEC-18).
 
+### Subject
+
+| | `title` at Tawqi | `subject` at Tawqi |
+|---|---|---|
+| Request with `subjek` | Number and subject line; the number alone when closed | `nama`, `pengenal`, `labelPengenal` |
+| Request without, decree, activity document | The same; a decree "Keputusan … tentang …" | The document's number, or its kind when it has none |
+
+Tawqi's limits are 500 characters for the title, 255 for `nama` and `pengenal`, 100 for `labelPengenal`. A subject line here, or the title of an activity with a document to sign, is at most 400 characters (`perihal_terlalu_panjang`), checked before a number is given. `subjek` is refused for a decree.
+
+### Preview
+
+`POST /naskah/pratinjau` parses and checks the body as a request: content, codes, the application's permission, `menggantikan`. It renders the shape with "…" for number, name and NIP, and the issuing position's name of today. It writes nothing, not even to the audit trail, reserves no `referensi`, and calls no other system. A decree is rendered from the request, without a draft, attachments joined.
+
+### Effective date of a decree
+
+`keputusan.berlaku_sejak_ditetapkan` stands instead of a date while the decree is a draft. Submission sets `tanggal_berlaku` to `tanggal_ditetapkan`; a return to draft clears both. Constraints keep the two equal. Such a decree cannot carry a change set, whose date is fixed beforehand (`tanggal_berlaku_beda`). The administrator's form offers the same choice.
+
 ### Status
 
 | Status | Meaning | Next |
@@ -88,12 +105,15 @@ Base `/api/v1/integrasi`. Guide: `docs/api/integrasi.md`. Description: `GET /ope
 | Method and path | Does |
 |---|---|
 | `POST /naskah` | Request a document: 201, or 200 when the same request was stored before |
+| `POST /naskah/pratinjau` | The same body as a draft PDF; stores nothing |
 | `GET /naskah?sejak=&batas=&kursor=` | The application's requests changed since a moment, oldest first |
 | `GET /naskah/{id}` | One request |
 | `GET /naskah/{id}/berkas` | The signed PDF |
 | `POST /naskah/{id}/tarik`, `POST /naskah/{id}/cabut` | Withdraw; revoke. Body `alasan` |
 | `GET /kode` | Types, issuers, classifications, subtypes in force, and what this application may send |
 | `GET /unit?tanggal=`, `GET /jabatan?tanggal=`, `GET /prodi?tanggal=` | Organization data on a date |
+
+`verifikasi` (`kode`, `url`) in a request's answer comes from the round that was signed; `url` is stored when Tawqi accepts the document (`pengajuan_tawqi.url_verifikasi`).
 
 An application sees only its own requests; another application's id answers 404.
 
