@@ -1,18 +1,18 @@
 # Ringkasan Kinerja
 
-Menu **Ringkasan kinerja** menampilkan angka satu tahun untuk seluruh institusi dan per unit. Halaman ini terbuka bagi semua pegawai. Tombol tahun di bagian atas membuka tahun sebelumnya dan sesudahnya.
+Menu **Ringkasan kinerja** menampilkan angka satu tahun untuk seluruh institusi dan per unit. Halaman ini dapat dibaca semua pegawai. Tombol tahun di bagian atas membuka tahun sebelumnya dan sesudahnya.
 
 ![Ringkasan kinerja](screenshots/ringkasan/tahun.png)
 
-| Bagian | Isi |
+| Tab | Isi |
 |---|---|
-| Indikator | Target, capaian, dan hasil setiap indikator rencana yang berlaku. Indikator yang dipakai dua rencana tampil dua kali, masing-masing dengan targetnya |
+| Indikator | Target, capaian, dan hasil setiap indikator rencana yang berlaku. Indikator yang digunakan dua rencana tampil dua kali, masing-masing dengan targetnya |
 | Audit mutu internal | Jumlah temuan per kategori dan jumlah yang selesai, dari laporan yang sudah final |
-| Survei kepuasan | Tingkat respons, dan indeks dari indikator yang memakai hasil survei sebagai bukti |
+| Survei kepuasan | Tingkat respons, dan indeks dari indikator yang menggunakan hasil survei sebagai bukti |
 | Akreditasi | Tahap terakhir dan keputusan setiap pengajuan |
 | Kewajiban | Jumlah jatuh tempo yang dipenuhi tepat waktu, terlambat, terlewat, dan masih berjalan |
 
-## Tahun yang dipakai
+## Tahun yang digunakan
 
 Indikator, audit, dan survei dihitung pada tahun periodenya berakhir. Ringkasan 2027 memuat tahun 2027, tahun akademik 2026/2027, dan kedua semesternya. Kewajiban dihitung menurut tanggal jatuh temponya. Akreditasi tampil pada setiap tahun yang dilalui periode tinjauan atau tahapnya.
 
@@ -20,4 +20,4 @@ Indikator, audit, dan survei dihitung pada tahun periodenya berakhir. Ringkasan 
 
 Halaman ini tidak memuat uraian temuan dan nama orang. Pembaca uraian temuan dijelaskan di bab [Siklus Mutu](12-mutu.md).
 
-Indeks survei disembunyikan bila tingkat responsnya di bawah minimum kelompok responden. Indikator yang memakai survei tersebut sebagai bukti ikut disembunyikan, dan halaman menyebut alasannya.
+Indeks survei disembunyikan bila tingkat responsnya di bawah minimum kelompok responden. Indikator yang menggunakan survei tersebut sebagai bukti ikut disembunyikan, dan halaman menyebut alasannya.

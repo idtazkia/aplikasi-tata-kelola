@@ -1114,18 +1114,7 @@ public class LayananStrategi {
 
     /** The indicator's person in charge, the head of the unit reported, or the administrator. */
     private void wajibPelapor(KueriStrategi.Indikator ind, UUID unit) {
-        UUID akun = Pelaku.wajib();
-        LocalDate t = hariIni();
-        boolean penanggung = ind.jabatanId() != null
-            ? db.sql("""
-                    select exists (select 1 from akun a where a.id = ?
-                                   and a.orang_id in (select orang_id from pelaksana_jabatan(?, ?)))""")
-                .params(akun, ind.jabatanId(), t).query(Boolean.class).single()
-            : db.sql("""
-                    select exists (select 1 from akun a where a.id = ?
-                                   and a.orang_id in (select orang_id from pembawa_fungsi(?, ?, ?)))""")
-                .params(akun, ind.fungsi(), unit, t).query(Boolean.class).single();
-        if (!penanggung && !kueri.kepala(akun, unit) && !hak.boleh(akun, Izin.LAPOR_CAPAIAN_SEMUA)) {
+        if (!kueri.bolehLapor(Pelaku.wajib(), ind, unit)) {
             throw new PerubahanDitolak("bukan_pelapor_capaian",
                 "Capaian dilaporkan penanggung jawab indikator, kepala unit itu, atau administrator.");
         }

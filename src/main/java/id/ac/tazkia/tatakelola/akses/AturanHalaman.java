@@ -126,6 +126,7 @@ final class AturanHalaman {
         halaman(GET, izin(LIHAT_SURVEI), "/mutu/survei");
         halaman(GET, izin(LIHAT_RTM), "/mutu/rtm", "/mutu/rtm/*");
         halaman(GET, izin(LIHAT_SIKLUS), "/mutu/siklus");
+        halaman(POST, izin(PERIKSA_AUDIT, KELOLA_MUTU), "/mutu/temuan/*/verifikasi");
         halaman(POST, izin(KELOLA_MUTU), "/mutu/**");
 
         halaman(null, izin(KELOLA_AKREDITASI), "/akreditasi/gelombang/baru", "/akreditasi/paket/*/berkas");

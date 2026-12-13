@@ -6,20 +6,30 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Tindak lanjut terbuka</h1>
-    <p class="keterangan">Tindak lanjut milik jabatan yang Anda jalankan hari ini.</p>
-    <p th:if="${daftar.isEmpty()}">Tidak ada tindak lanjut terbuka.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Tindak lanjut">
-        <thead><tr><th>Uraian</th><th>Kegiatan</th><th>Pemilik</th><th>Tenggat</th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Tindak lanjut</h1>
+            <p th:text="${semua} ? 'Tindak lanjut semua jabatan.' : 'Tindak lanjut untuk jabatan yang dijalankan hari ini.'"></p>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Tindak lanjut yang ditampilkan">
+        <a th:href="@{/tindak-lanjut}" th:attr="aria-current=${!selesai} ? 'page'">Belum selesai<span class="jumlah" th:text="${jumlahBelum}"></span></a>
+        <a th:href="@{/tindak-lanjut(selesai=true)}" th:attr="aria-current=${selesai} ? 'page'">Selesai<span class="jumlah" th:text="${jumlahSelesai}"></span></a>
+    </nav>
+    <p th:if="${daftar.kosong()}" th:text="${selesai} ? 'Belum ada tindak lanjut yang selesai.' : 'Tidak ada tindak lanjut yang belum selesai. Tindak lanjut dicatat di halaman kegiatannya.'"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Tindak lanjut">
+        <thead><tr><th th:text="${selesai} ? 'Diselesaikan' : 'Tenggat'"></th><th>Uraian</th><th>Kegiatan</th><th>Pemilik</th><th th:unless="${selesai}">Status</th></tr></thead>
         <tbody>
-        <tr th:each="t : ${daftar}">
+        <tr th:each="t : ${daftar.isi()}">
+            <td class="tanggal" th:text="${selesai} ? ${@tgl.waktu(t.ditutupPada())} : ${@tgl.hari(t.tenggat())}"></td>
             <td><a th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a></td>
             <td><a th:href="@{/kegiatan/{id}(id=${t.kegiatanId()})}" th:text="${t.kegiatan()}"></a></td>
             <td th:text="${t.jabatan()}"></td>
-            <td th:text="${@tgl.hari(t.tenggat())}"></td>
+            <td th:unless="${selesai}" th:text="${t.tenggat().isBefore(hariIni) and t.status() == 'terbuka'} ? 'Lewat tenggat' : ${@label.statusTindakLanjut(t.status())}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

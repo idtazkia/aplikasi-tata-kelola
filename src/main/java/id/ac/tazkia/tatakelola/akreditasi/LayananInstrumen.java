@@ -65,7 +65,7 @@ public class LayananInstrumen {
         try {
             akar = YAMLMapper.builder().build().readTree(yaml);
         } catch (JacksonException e) {
-            throw new PerubahanDitolak("instrumen_tidak_terbaca", "Berkas instrumen bukan YAML yang sah: " + e.getOriginalMessage());
+            throw new PerubahanDitolak("instrumen_tidak_terbaca", "File instrumen bukan YAML yang sah: " + e.getOriginalMessage());
         }
         return muat(akar);
     }
@@ -370,7 +370,7 @@ public class LayananInstrumen {
 
     private void wajibPengelola() {
         if (!hak.boleh(Pelaku.wajib(), Izin.KELOLA_AKREDITASI)) {
-            throw new PerubahanDitolak("bukan_pengelola_mutu", "Hanya pembawa fungsi penjaminan mutu atau administrator yang melakukan ini.");
+            throw new PerubahanDitolak("bukan_pengelola_mutu", "Tindakan ini hanya untuk penjaminan mutu dan administrator.");
         }
     }
 

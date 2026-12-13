@@ -6,33 +6,43 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Laporan kegiatan</h1>
-    <form method="get" th:action="@{/kegiatan/laporan}">
-        <label for="unit">Unit</label>
-        <select id="unit" name="unit">
-            <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}" th:selected="${u.id() == unit}"></option>
-        </select>
-        <label for="dari">Dari tanggal</label>
-        <input id="dari" type="date" name="dari" th:value="${dari}">
-        <label for="sampai">Sampai tanggal</label>
-        <input id="sampai" type="date" name="sampai" th:value="${sampai}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    <header class="judul"><div>
+        <h1>Laporan kegiatan</h1>
+        <p>Kegiatan satu unit yang perlu diperbaiki atau dilengkapi dalam satu periode.</p>
+    </div></header>
+    <form class="saringan" method="get" th:action="@{/kegiatan/laporan}">
+        <div class="isian lebar"><label for="unit">Unit</label>
+            <select id="unit" name="unit" required>
+                <option value="">Pilih unit</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}" th:selected="${u.id() == unit}"></option>
+            </select></div>
+        <div class="isian"><label for="dari">Dari tanggal</label><input id="dari" type="date" name="dari" th:value="${dari}" required></div>
+        <div class="isian"><label for="sampai">Hingga tanggal</label><input id="sampai" type="date" name="sampai" th:value="${sampai}" required></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
     <th:block th:if="${l}">
-        <th:block th:each="b : ${ { {'Tanpa dasar dari luar', l.tanpaDasar()}, {'Didaftarkan sesudah dimulai', l.terlambatDidaftarkan()},
-                                     {'Bukti terlambat dilengkapi', l.terlambat()}, {'Masih ada bukti draf', l.buktiDraf()},
-                                     {'Butuh tindak lanjut, belum ada', l.tanpaTindakLanjut()} } }">
+        <section th:each="b,i : ${ { {'Bukti terlambat dilengkapi', l.terlambat()}, {'Masih ada bukti draf', l.buktiDraf()},
+                                   {'Belum ada tindak lanjut', l.tanpaTindakLanjut()}, {'Tanpa dasar kegiatan', l.tanpaDasar()},
+                                   {'Didaftarkan sesudah dimulai', l.terlambatDidaftarkan()} } }">
             <h2 th:text="|${b[0]} (${b[1].size()})|"></h2>
-            <ul th:unless="${b[1].isEmpty()}">
-                <li th:each="k : ${b[1]}"><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a>,
-                    <span th:text="${@tgl.hari(k.mulai())}"></span></li>
-            </ul>
-        </th:block>
-        <h2 th:text="|Tindak lanjut lewat tenggat (${lewat.size()})|"></h2>
-        <ul th:unless="${lewat.isEmpty()}">
-            <li th:each="t : ${lewat}"><a th:if="${t.uraian()}" th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a><span th:unless="${t.uraian()}">Tindak lanjut</span>,
-                <span th:text="|${t.jabatan()}, tenggat ${@tgl.hari(t.tenggat())}|"></span></li>
-        </ul>
+            <table th:unless="${b[1].isEmpty()}" th:attr="aria-label=${b[0]}">
+                <thead><tr><th>Mulai</th><th>Kegiatan</th><th>Jenis</th></tr></thead>
+                <tbody><tr th:each="k : ${b[1]}">
+                    <td class="tanggal" th:text="${@tgl.hari(k.mulai())}"></td>
+                    <td><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a></td>
+                    <td th:text="${k.jenisNama()}"></td></tr></tbody>
+            </table>
+        </section>
+        <section>
+            <h2 th:text="|Tindak lanjut lewat tenggat (${lewat.size()})|"></h2>
+            <table th:unless="${lewat.isEmpty()}" aria-label="Tindak lanjut lewat tenggat">
+                <thead><tr><th>Tenggat</th><th>Tindak lanjut</th><th>Pemilik</th></tr></thead>
+                <tbody><tr th:each="t : ${lewat}">
+                    <td class="tanggal" th:text="${@tgl.hari(t.tenggat())}"></td>
+                    <td><a th:if="${t.uraian()}" th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a><span th:unless="${t.uraian()}">Tindak lanjut</span></td>
+                    <td th:text="${t.jabatan()}"></td></tr></tbody>
+            </table>
+        </section>
     </th:block>
 </div>
 </body>

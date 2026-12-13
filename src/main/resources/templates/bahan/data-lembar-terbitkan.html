@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Terbitkan dari dokumen</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}" th:text="|${l.topik()}, ${l.unit()}|"></a></p>
+        <h1>Terbitkan dari dokumen</h1>
+        <p>Dengan menerbitkan data ini, kepala unit menyatakan bahwa isinya sesuai dengan dokumen sumbernya.</p>
+        <form method="post" th:action="@{/data-rujukan/lembar/{id}/terbitkan(id=${l.id()})}">
+            <label for="jenisSumber">Jenis sumber</label>
+            <select id="jenisSumber" name="jenisSumber" required>
+                <option value="">Pilih jenis sumber</option>
+                <option value="keputusan">Keputusan</option>
+                <option value="naskah">Naskah kegiatan</option>
+                <option value="bukti">Bukti kegiatan</option>
+                <option value="dokumen">Dokumen terkendali</option>
+            </select>
+            <div data-bila="jenisSumber=keputusan" hidden>
+                <label for="keputusan">Keputusan</label>
+                <select id="keputusan" name="rujukan" required>
+                    <option value="">Pilih keputusan</option>
+                    <th:block th:each="x : ${sumber}"><option th:if="${x.jenis() == 'keputusan'}" th:value="${x.rujukan()}" th:text="${x.nama()}"></option></th:block>
+                </select>
+                <span class="petunjuk">Keputusan yang masih berlaku, terbaru lebih dahulu.</span>
+            </div>
+            <div data-bila="jenisSumber=naskah" hidden>
+                <label for="naskah">Naskah</label>
+                <select id="naskah" name="rujukan" required>
+                    <option value="">Pilih naskah</option>
+                    <th:block th:each="x : ${sumber}"><option th:if="${x.jenis() == 'naskah'}" th:value="${x.rujukan()}" th:text="${x.nama()}"></option></th:block>
+                </select>
+                <span class="petunjuk">Naskah kegiatan unit ini yang sudah ditandatangani.</span>
+            </div>
+            <div data-bila="jenisSumber=bukti" hidden>
+                <label for="bukti">Bukti</label>
+                <select id="bukti" name="rujukan" required>
+                    <option value="">Pilih bukti</option>
+                    <th:block th:each="x : ${sumber}"><option th:if="${x.jenis() == 'bukti'}" th:value="${x.rujukan()}" th:text="${x.nama()}"></option></th:block>
+                </select>
+                <span class="petunjuk">Bukti final dari kegiatan unit ini.</span>
+            </div>
+            <div data-bila="jenisSumber=dokumen" hidden>
+                <label for="dokumen">Dokumen</label>
+                <select id="dokumen" name="rujukan" required>
+                    <option value="">Pilih dokumen</option>
+                    <th:block th:each="x : ${sumber}"><option th:if="${x.jenis() == 'dokumen'}" th:value="${x.rujukan()}" th:text="${x.nama()}"></option></th:block>
+                </select>
+                <span class="petunjuk">Dokumen yang revisinya sudah ditetapkan.</span>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Terbitkan dari dokumen', @{/data-rujukan/lembar/{id}(id=${l.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

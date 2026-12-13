@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="${memo == null ? 'Susun memo' : 'Perbarui memo'}">Susun memo</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}" th:text="|${l.topik()}, ${l.unit()}|"></a></p>
+        <h1 th:text="${memo == null ? 'Susun memo' : 'Perbarui memo'}"></h1>
+        <p>Memo memuat data ini dan ditandatangani kepala unit. Data terbit saat memo ditandatangani.</p>
+        <form method="post" th:action="@{/data-rujukan/lembar/{id}/memo(id=${l.id()})}">
+            <th:block th:unless="${memo}">
+                <label for="kegiatanId">Kegiatan</label>
+                <select id="kegiatanId" name="kegiatanId">
+                    <option value="">Daftarkan kegiatan baru</option>
+                    <option th:each="k : ${daftarKegiatan}" th:value="${k.id()}" th:text="${k.nama()}"></option>
+                </select>
+                <span class="petunjuk">Memo menjadi bukti kegiatan ini.</span>
+            </th:block>
+            <label for="tempat">Tempat penerbitan</label>
+            <input id="tempat" type="text" name="tempat" required>
+            <label for="klas">Klasifikasi</label>
+            <select id="klas" name="klas" required>
+                <option value="">Pilih klasifikasi</option>
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} ${k.nama()}|"
+                        th:selected="${memo != null and memo.klas() == k.kode()}"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim(${memo == null ? 'Susun memo' : 'Perbarui memo'}, @{/data-rujukan/lembar/{id}(id=${l.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

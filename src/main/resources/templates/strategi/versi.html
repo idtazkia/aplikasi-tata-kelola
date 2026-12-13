@@ -6,65 +6,56 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></h1>
-    <p><span class="status" th:classappend="${v.status()}" th:text="${@label.strategi(v.status())}"></span>
-        <span th:if="${v.arsip()}">Dicatat dari arsip</span></p>
+    <p class="remah"><a th:href="@{/strategi/rencana/{id}(id=${v.rencanaId()})}" th:text="|Semua versi ${v.rencanaKode()}|"></a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></h1>
+            <p><span class="status" th:classappend="${v.status()}" th:text="${@label.strategi(v.status())}"></span>
+                <span th:if="${v.arsip()}">Dicatat dari arsip</span></p>
+        </div>
+        <div class="tindakan">
+            <form th:if="${ubah and renopUnit}" method="post" th:action="@{/strategi/versi/{id}/ajukan(id=${v.id()})}">
+                <button type="submit" class="tombol">Ajukan</button>
+            </form>
+            <a th:if="${berkeputusan}" class="tombol" th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='keputusan')}">Lampirkan ke keputusan</a>
+            <a th:if="${ubah}" class="tombol sekunder" th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='arsip')}">Catat dari arsip</a>
+            <form th:if="${ubah}" method="post" th:action="@{/strategi/versi/{id}/batal(id=${v.id()})}"
+                  x-data="konfirmasi" data-pesan="Batalkan draf ini?" x-on:submit="tanya">
+                <button type="submit" class="tombol sekunder">Batalkan draf</button>
+            </form>
+        </div>
+    </header>
     <dl>
-        <dt>Rencana</dt><dd><a th:href="@{/strategi/rencana/{id}(id=${v.rencanaId()})}" th:text="${@label.strategi(v.jenis())}"></a>,
-            <span th:text="${v.unit()}"></span></dd>
+        <dt>Jenis</dt><dd th:text="${@label.strategi(v.jenis())}"></dd>
+        <dt>Unit</dt><dd th:text="${v.unit()}"></dd>
         <th:block th:if="${v.periodeMulai()}"><dt>Periode</dt><dd th:text="|${v.periodeMulai().year}–${v.periodeSampai().year}|"></dd></th:block>
-        <th:block th:if="${v.berlakuMulai()}"><dt>Berlaku</dt>
+        <th:block th:if="${v.berlakuMulai()}"><dt>Masa berlaku</dt>
             <dd th:text="${@tgl.hari(v.berlakuMulai()) + (v.berlakuSampai() == null ? ' –' : ' – ' + @tgl.hari(v.berlakuSampai()))}"></dd></th:block>
         <th:block th:if="${v.keputusanId()}"><dt>Keputusan</dt>
             <dd><a th:href="@{/keputusan/{id}(id=${v.keputusanId()})}" th:text="${v.keputusan()}"></a></dd></th:block>
         <th:block th:if="${v.disetujuiOleh()}"><dt>Disetujui</dt>
             <dd th:text="|${v.disetujuiOleh()}, ${@tgl.hari(v.disetujuiPada())}|"></dd></th:block>
         <th:block th:if="${v.catatanKembali()}"><dt>Catatan pengembalian</dt><dd th:text="${v.catatanKembali()}"></dd></th:block>
+        <th:block th:if="${v.draf() and menghalangi > 0}"><dt>Penetapan</dt>
+            <dd th:text="|${menghalangi} temuan perlu diselesaikan sebelum rencana ditetapkan.|"></dd></th:block>
     </dl>
+    <nav class="tab" aria-label="Bagian rencana">
+        <a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:attr="aria-current=${bagian == 'pernyataan' ? 'page' : null}">Pernyataan <span
+                class="jumlah" th:text="${#lists.size(pernyataan)}"></span></a>
+        <a th:href="@{/strategi/versi/{id}(id=${v.id()},bagian='indikator')}" th:attr="aria-current=${bagian == 'indikator' ? 'page' : null}">Indikator dan target <span
+                class="jumlah" th:text="${#lists.size(indikator)}"></span></a>
+        <a th:href="@{/strategi/versi/{id}(id=${v.id()},bagian='temuan')}" th:attr="aria-current=${bagian == 'temuan' ? 'page' : null}">Temuan <span
+                class="jumlah" th:text="${#lists.size(temuan) + #lists.size(dugaan)}"></span></a>
+    </nav>
 
-    <section aria-labelledby="judul-temuan">
-        <h2 id="judul-temuan">Temuan</h2>
-        <p th:if="${temuan.isEmpty()}">Tidak ada temuan.</p>
-        <table th:unless="${temuan.isEmpty()}" aria-label="Temuan">
-            <thead><tr><th>Temuan</th><th>Uraian</th><th>Menghalangi penetapan</th></tr></thead>
-            <tbody>
-            <tr th:each="t : ${temuan}">
-                <td th:text="${@label.strategi(t.jenis())}"></td>
-                <td th:text="${t.pesan()}"></td>
-                <td th:text="${t.menghalangi() ? 'Ya' : 'Tidak'}"></td>
-            </tr>
-            </tbody>
-        </table>
-        <h3>Dugaan</h3>
-        <p th:if="${dugaan.isEmpty()}">Tidak ada dugaan.</p>
-        <ul th:unless="${dugaan.isEmpty()}">
-            <li th:each="d : ${dugaan}">
-                <span th:text="|${@label.strategi(d.jenis())} (${@label.strategi(d.sumber())}, ${@label.strategi(d.status())}): ${d.alasan()}|"></span>
-                <span th:if="${d.catatanPutusan()}" th:text="|Putusan ${d.diputuskanOleh()}: ${d.catatanPutusan()}|"></span>
-                <form th:if="${d.terbuka() and (pengelola or mutu)}" method="post" th:action="@{/strategi/dugaan/{id}/putuskan(id=${d.id()})}">
-                    <input type="hidden" name="kembali" th:value="|/strategi/versi/${v.id()}|">
-                    <label th:for="|catatan-${d.id()}|">Catatan putusan</label>
-                    <input th:id="|catatan-${d.id()}|" type="text" name="catatan">
-                    <div class="aksi">
-                        <button type="submit" name="diterima" value="true" class="tombol sekunder">Terima</button>
-                        <button type="submit" name="diterima" value="false" class="tombol sekunder">Tolak</button>
-                    </div>
-                </form>
-            </li>
-        </ul>
-        <form th:if="${pengelola or mutu}" method="post" th:action="@{/strategi/versi/{id}/kemiripan(id=${v.id()})}">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Periksa kemiripan</button></div>
-        </form>
-    </section>
-
-    <section aria-labelledby="judul-pernyataan">
-        <h2 id="judul-pernyataan">Pernyataan</h2>
+    <section th:if="${bagian == 'pernyataan' and v.jenis() != 'standar'}" aria-label="Pernyataan">
+        <p th:if="${ubah}"><a class="tombol sekunder" th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='pernyataan')}">Tambah pernyataan</a></p>
         <p th:if="${pernyataan.isEmpty()}">Belum ada pernyataan.</p>
         <table th:unless="${pernyataan.isEmpty()}" aria-label="Pernyataan">
             <thead><tr><th>Kode</th><th>Jenis</th><th>Teks</th><th>Diturunkan dari</th><th th:if="${ubah}">Ubah</th></tr></thead>
             <tbody>
             <tr th:each="p : ${pernyataan}">
-                <td><a th:href="@{/strategi/pernyataan/{id}(id=${p.id()})}" th:text="${p.kode()}"></a></td>
+                <td class="nomor"><a th:href="@{/strategi/pernyataan/{id}(id=${p.id()})}" th:text="${p.kode()}"></a></td>
                 <td th:text="${@label.strategi(p.jenis())}"></td>
                 <td><span th:text="${p.teks()}"></span>
                     <span th:if="${p.jabatan()}" class="keterangan" th:text="|Penanggung jawab: ${p.jabatan()}|"></span>
@@ -75,183 +66,115 @@
                             <span th:text="|${t.atasRencanaKode()} ${t.atasKode()}: ${t.kontribusi()}|"></span>
                             <strong th:if="${t.basi()}">Perlu dikonfirmasi ulang</strong>
                             <form th:if="${t.basi() and pengelola}" method="post" th:action="@{/strategi/turunan/{id}/konfirmasi(id=${t.id()})}">
-                                <button type="submit" class="tombol sekunder">Konfirmasi ulang</button>
+                                <button type="submit" class="tautan">Konfirmasi ulang</button>
                             </form>
                             <form th:if="${ubah}" method="post" th:action="@{/strategi/turunan/{id}/lepas(id=${t.id()})}">
-                                <button type="submit" class="tombol sekunder">Lepas</button>
+                                <button type="submit" class="tautan hapus">Lepas</button>
                             </form>
                         </li>
                     </ul>
-                    <details th:if="${ubah}">
-                        <summary>Tambah turunan</summary>
-                        <form method="post" th:action="@{/strategi/pernyataan/{id}/turunan(id=${p.id()})}">
-                            <label th:for="|atasRencana-${p.id()}|">Rencana di atasnya</label>
-                            <select th:id="|atasRencana-${p.id()}|" name="atasRencana">
-                                <option th:each="r : ${daftarRencana}" th:value="${r.kode()}" th:text="|${r.kode()} ${r.judul()}|"></option>
-                            </select>
-                            <label th:for="|atasKode-${p.id()}|">Kode pernyataan di atasnya</label>
-                            <input th:id="|atasKode-${p.id()}|" type="text" name="atasKode">
-                            <label th:for="|kontribusi-${p.id()}|">Kontribusi</label>
-                            <input th:id="|kontribusi-${p.id()}|" type="text" name="kontribusi">
-                            <div class="aksi"><button type="submit" class="tombol sekunder">Tautkan</button></div>
-                        </form>
-                    </details>
                 </td>
                 <td th:if="${ubah}">
-                    <form method="post" th:action="@{/strategi/pernyataan/{id}/hapus(id=${p.id()})}">
-                        <button type="submit" class="tombol sekunder">Hapus</button>
-                    </form>
+                    <a th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='ubah',p=${p.id()})}">Ubah</a>
+                    <a th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='turunan',p=${p.id()})}">Tambah turunan</a>
                 </td>
             </tr>
             </tbody>
         </table>
-        <details th:if="${ubah and v.jenis() != 'standar'}">
-            <summary>Tambah pernyataan</summary>
-            <form method="post" th:action="@{/strategi/versi/{id}/pernyataan(id=${v.id()})}">
-                <label for="jenis">Jenis</label>
-                <select id="jenis" name="jenis">
-                    <option th:each="j : ${jenisPernyataan}" th:value="${j}" th:text="${@label.strategi(j)}"></option>
-                </select>
-                <label for="kode">Kode</label>
-                <input id="kode" type="text" name="kode">
-                <label for="teks">Teks</label>
-                <textarea id="teks" name="teks" rows="3"></textarea>
-                <label for="urutan">Urutan</label>
-                <input id="urutan" type="number" name="urutan">
-                <label for="jabatanId">Penanggung jawab (butir rencana operasional)</label>
-                <select id="jabatanId" name="jabatanId">
-                    <option value="">Tidak ada</option>
-                    <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option>
-                </select>
-                <label for="mulai">Mulai (butir dan tahap)</label>
-                <input id="mulai" type="date" name="mulai">
-                <label for="selesai">Selesai</label>
-                <input id="selesai" type="date" name="selesai">
-                <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
-            </form>
-        </details>
     </section>
+    <th:block th:if="${bagian == 'pernyataan' and v.jenis() == 'standar'}">
+        <section th:replace="~{strategi/standar :: bagian}"></section>
+    </th:block>
 
-    <th:block th:if="${v.jenis() == 'standar'}" th:replace="~{strategi/standar :: bagian}"></th:block>
-
-    <section aria-labelledby="judul-indikator">
-        <h2 id="judul-indikator">Indikator dan target</h2>
+    <section th:if="${bagian == 'indikator'}" aria-label="Indikator dan target">
+        <p th:if="${ubah}" class="tindakan">
+            <a class="tombol sekunder" th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='kutip')}">Kutip indikator</a>
+            <a class="tombol sekunder" th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='target')}">Tetapkan target</a>
+        </p>
         <p th:if="${indikator.isEmpty()}">Belum ada indikator yang dikutip.</p>
-        <ul th:unless="${indikator.isEmpty()}">
-            <li th:each="x : ${indikator}">
-                <span th:text="|${x.pernyataanKode()}: |"></span>
-                <a th:href="@{/strategi/indikator/{kode}(kode=${x.indikatorKode()})}" th:text="${x.indikatorKode()}"></a>
-                <span th:text="|${x.indikatorNama()} (${@label.strategi(x.klasifikasi())})|"></span>
-                <form th:if="${ubah}" method="post" th:action="@{/strategi/versi/{id}/indikator/lepas(id=${v.id()})}">
+        <table th:unless="${indikator.isEmpty()}" aria-label="Indikator">
+            <thead><tr><th>Pernyataan</th><th>Indikator</th><th>Nama</th><th>Klasifikasi</th><th th:if="${ubah}">Ubah</th></tr></thead>
+            <tbody>
+            <tr th:each="x : ${indikator}">
+                <td class="nomor" th:text="${x.pernyataanKode()}"></td>
+                <td class="nomor"><a th:href="@{/strategi/indikator/{kode}(kode=${x.indikatorKode()})}" th:text="${x.indikatorKode()}"></a></td>
+                <td th:text="${x.indikatorNama()}"></td>
+                <td th:text="${@label.strategi(x.klasifikasi())}"></td>
+                <td th:if="${ubah}"><form method="post" th:action="@{/strategi/versi/{id}/indikator/lepas(id=${v.id()})}">
                     <input type="hidden" name="pernyataan" th:value="${x.pernyataanId()}">
                     <input type="hidden" name="indikator" th:value="${x.indikatorKode()}">
-                    <button type="submit" class="tombol sekunder">Lepas</button>
-                </form>
-            </li>
-        </ul>
-        <table th:unless="${target.isEmpty()}" aria-label="Target">
-            <thead><tr><th>Indikator</th><th>Unit</th><th>Periode</th><th>Target</th><th th:if="${ubah}">Ubah</th></tr></thead>
-            <tbody>
-            <tr th:each="t : ${target}">
-                <td th:text="${t.indikatorKode()}"></td>
-                <td th:text="${t.unit()}"></td>
-                <td th:text="${t.periode()}"></td>
-                <td th:text="${t.nilai() != null ? t.nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkatIndikator(t.indikatorKode(), t.nilaiPeringkat())}"></td>
-                <td th:if="${ubah}">
-                    <form method="post" th:action="@{/strategi/target/{id}/hapus(id=${t.id()})}">
-                        <input type="hidden" name="versi" th:value="${v.id()}">
-                        <button type="submit" class="tombol sekunder">Hapus</button>
-                    </form>
-                </td>
+                    <button type="submit" class="tautan hapus">Lepas</button>
+                </form></td>
             </tr>
             </tbody>
         </table>
-        <th:block th:if="${ubah}">
-            <details>
-                <summary>Kutip indikator</summary>
-                <form method="post" th:action="@{/strategi/versi/{id}/indikator(id=${v.id()})}">
-                    <label for="ki-pernyataan">Pernyataan yang diukur</label>
-                    <select id="ki-pernyataan" name="pernyataan">
-                        <option th:each="p : ${pernyataan}" th:value="${p.id()}" th:text="${p.kode()}"></option>
-                    </select>
-                    <label for="ki-indikator">Indikator</label>
-                    <select id="ki-indikator" name="indikator">
-                        <option th:each="i : ${daftarIndikator}" th:value="${i.kode()}" th:text="|${i.kode()} ${i.nama()}|"></option>
-                    </select>
-                    <label for="ki-klasifikasi">Klasifikasi</label>
-                    <select id="ki-klasifikasi" name="klasifikasi">
-                        <option value="iku">IKU</option>
-                        <option value="ikt">IKT</option>
-                    </select>
-                    <div class="aksi"><button type="submit" class="tombol sekunder">Kutip</button></div>
-                </form>
-            </details>
-            <details>
-                <summary>Tetapkan target</summary>
-                <form method="post" th:action="@{/strategi/versi/{id}/target(id=${v.id()})}">
-                    <label for="tg-indikator">Indikator</label>
-                    <select id="tg-indikator" name="indikatorKode">
-                        <option th:each="i : ${daftarIndikator}" th:value="${i.kode()}" th:text="|${i.kode()} ${i.nama()}|"></option>
-                    </select>
-                    <label for="tg-unit">Unit</label>
-                    <select id="tg-unit" name="unitId">
-                        <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-                    </select>
-                    <label for="tg-periode">Periode (2027, 2027/2028, atau 20271)</label>
-                    <input id="tg-periode" type="text" name="periode">
-                    <label for="tg-nilai">Nilai (angka)</label>
-                    <input id="tg-nilai" type="number" step="any" name="nilai">
-                    <label for="tg-peringkat">Peringkat (untuk indikator peringkat)</label>
-                    <input id="tg-peringkat" type="text" name="peringkat">
-                    <div class="aksi"><button type="submit" class="tombol sekunder">Tetapkan</button></div>
-                </form>
-            </details>
+        <h2 th:unless="${target.isEmpty()}">Target</h2>
+        <table th:unless="${target.isEmpty()}" aria-label="Target">
+            <thead><tr><th>Indikator</th><th>Unit</th><th th:each="p : ${periodeTarget}" class="angka" th:text="${p}"></th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${barisTarget}">
+                <td class="nomor" th:text="${b.indikatorKode()}"></td>
+                <td th:text="${b.unit()}"></td>
+                <td th:each="p : ${periodeTarget}" class="angka" th:with="t=${b.perPeriode().get(p)}">
+                    <th:block th:if="${t}">
+                        <span th:text="${t.nilai() != null ? t.nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkatIndikator(t.indikatorKode(), t.nilaiPeringkat())}"></span>
+                        <form th:if="${ubah}" method="post" th:action="@{/strategi/target/{id}/hapus(id=${t.id()})}">
+                            <input type="hidden" name="versi" th:value="${v.id()}">
+                            <button type="submit" class="tautan hapus">Hapus</button>
+                        </form>
+                    </th:block></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${bagian == 'temuan'}" aria-label="Temuan">
+        <p th:if="${temuan.isEmpty()}">Tidak ada temuan.</p>
+        <th:block th:unless="${temuanPernyataan.baris().isEmpty()}">
+            <h2>Temuan pernyataan</h2>
+            <table th:replace="~{strategi/matriks :: tabel(${temuanPernyataan}, 'Temuan pernyataan', 'Pernyataan')}"></table>
+        </th:block>
+        <th:block th:unless="${temuanIndikator.baris().isEmpty()}">
+            <h2>Temuan indikator</h2>
+            <table th:replace="~{strategi/matriks :: tabel(${temuanIndikator}, 'Temuan indikator', 'Nama')}"></table>
+        </th:block>
+
+        <h2>Dugaan</h2>
+        <p th:if="${dugaan.isEmpty()}">Tidak ada dugaan.</p>
+        <table th:unless="${dugaan.isEmpty()}" aria-label="Dugaan">
+            <thead><tr><th>Jenis</th><th>Alasan</th><th>Sumber</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${dugaan}">
+                <td th:text="${@label.strategi(d.jenis())}"></td>
+                <td th:text="${d.alasan()}"></td>
+                <td th:text="${@label.strategi(d.sumber())}"></td>
+                <td><span th:text="${@label.strategi(d.status())}"></span>
+                    <span th:if="${d.catatanPutusan()}" class="keterangan" th:text="|${d.diputuskanOleh()}: ${d.catatanPutusan()}|"></span>
+                    <a th:if="${d.terbuka() and (pengelola or mutu)}"
+                       th:href="@{/strategi/temuan(aksi='putuskan',dugaan=${d.id()},kembali=|/strategi/versi/${v.id()}?bagian=temuan|)}">Nilai</a></td>
+            </tr>
+            </tbody>
+        </table>
+        <form th:if="${pengelola or mutu}" method="post" th:action="@{/strategi/versi/{id}/kemiripan(id=${v.id()})}">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Periksa kemiripan</button></div>
+        </form>
+
+        <th:block th:unless="${terbitUlang.isEmpty()}">
+            <h2>Dokumen yang perlu diterbitkan ulang</h2>
+            <ul>
+                <li th:each="e : ${terbitUlang}" th:text="|${e.key}: ${e.value.isEmpty() ? 'tidak ada dokumen pengutip yang tercatat' : #strings.listJoin(e.value, ', ')}|"></li>
+            </ul>
         </th:block>
     </section>
 
-    <section th:unless="${terbitUlang.isEmpty()}" aria-labelledby="judul-terbit">
-        <h2 id="judul-terbit">Perlu diterbitkan ulang</h2>
-        <ul>
-            <li th:each="e : ${terbitUlang}" th:text="|${e.key}: ${e.value.isEmpty() ? 'tidak ada dokumen pengutip yang tercatat' : #strings.listJoin(e.value, ', ')}|"></li>
-        </ul>
-    </section>
-
-    <section th:if="${ubah or penyetuju}" aria-labelledby="judul-penetapan">
-        <h2 id="judul-penetapan">Penetapan</h2>
-        <th:block th:if="${ubah}">
-            <th:block th:if="${renopUnit}">
-                <p class="keterangan">Rencana operasional unit disetujui kepala unit induknya.</p>
-                <form method="post" th:action="@{/strategi/versi/{id}/ajukan(id=${v.id()})}">
-                    <div class="aksi"><button type="submit" class="tombol">Ajukan</button></div>
-                </form>
-            </th:block>
-            <th:block th:unless="${renopUnit}">
-                <p class="keterangan">Draf dilampirkan pada draf keputusan; berlaku pada tanggal berlaku keputusan saat ditetapkan.</p>
-                <form method="post" th:action="@{/strategi/versi/{id}/keputusan(id=${v.id()})}">
-                    <label for="keputusan">Id draf keputusan</label>
-                    <input id="keputusan" type="text" name="keputusan">
-                    <div class="aksi"><button type="submit" class="tombol">Lampirkan</button></div>
-                </form>
-            </th:block>
-            <form method="post" th:action="@{/strategi/versi/{id}/arsip(id=${v.id()})}">
-                <label for="arsip-keputusan">Catat dari arsip: id keputusan arsip atau eksternal</label>
-                <input id="arsip-keputusan" type="text" name="keputusan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Catat dari arsip</button></div>
-            </form>
-            <form method="post" th:action="@{/strategi/versi/{id}/batal(id=${v.id()})}">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Batalkan draf</button></div>
-            </form>
-        </th:block>
-        <th:block th:if="${penyetuju}">
+    <section class="keputusan" th:if="${penyetuju}" aria-labelledby="judul-putusan">
+        <h2 id="judul-putusan">Persetujuan kepala unit induk</h2>
+        <div class="tindakan">
             <form method="post" th:action="@{/strategi/versi/{id}/setujui(id=${v.id()})}">
-                <div class="aksi"><button type="submit" class="tombol">Setujui</button></div>
+                <button type="submit" class="tombol">Setujui</button>
             </form>
-            <form method="post" th:action="@{/strategi/versi/{id}/kembalikan(id=${v.id()})}">
-                <label for="catatan">Catatan pengembalian</label>
-                <input id="catatan" type="text" name="catatan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Kembalikan</button></div>
-            </form>
-        </th:block>
+            <a class="tombol sekunder" th:href="@{/strategi/versi/{id}(id=${v.id()},aksi='kembalikan')}">Kembalikan</a>
+        </div>
     </section>
 </div>
 </body>

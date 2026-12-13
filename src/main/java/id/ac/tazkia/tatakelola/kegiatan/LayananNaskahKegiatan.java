@@ -137,7 +137,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             LayananKegiatan.Baris k = kegiatan.baris(n.kegiatanId());
             kegiatan.wajibPerekam(k);
             if (!n.jenisArtefak().equals(d.jenisArtefak())) {
-                throw new PerubahanDitolak("naskah_jenis_tetap", "Jenis naskah tidak dapat diubah; susun naskah baru.");
+                throw new PerubahanDitolak("naskah_jenis_tetap", "Jenis naskah tidak dapat diubah. Susun naskah baru.");
             }
             periksaDraf(n.kegiatanId(), d);
             db.sql("update naskah_kegiatan set " + Pelaku.UBAH + ", isi = ?::jsonb, penerbit = ?, klas = ? where id = ?")
@@ -219,7 +219,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             Baris n = baris(id);
             UUID round = pengajuan.gagalTerakhir("naskah", id)
                 .orElseThrow(() -> new PerubahanDitolak("naskah_menunggu_tidak_ditarik",
-                    "Naskah yang sudah diterima Tawqi tidak dapat ditarik; naskah berakhir dengan tanda tangan atau penolakan."));
+                    "Naskah yang sudah diterima Tawqi tidak dapat ditarik. Tunggu hingga naskah ditandatangani atau ditolak."));
             if (n.nomorId() != null) {
                 register.batalkan(n.nomorId(), "pengiriman ke Tawqi gagal");
             }
@@ -273,7 +273,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         Baris n = baris(id);
         kegiatan.wajibPerekam(kegiatan.baris(n.kegiatanId()));
         if (!n.status().equals("ditandatangani")) {
-            throw new PerubahanDitolak("naskah_belum_ditandatangani", "Hanya naskah yang sudah ditandatangani yang dicabut.");
+            throw new PerubahanDitolak("naskah_belum_ditandatangani", "Hanya naskah yang sudah ditandatangani yang dapat dicabut.");
         }
         String dok = pengajuan.dokumenTertanda("naskah", id)
             .orElseThrow(() -> new IllegalStateException("naskah " + id + " tertanda tanpa dokumen Tawqi"));
@@ -478,10 +478,10 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     private void periksaDraf(UUID kegiatanId, Draf d) {
         Jenis j = jenis(d.jenisArtefak());
         if (j.naskah() == null) {
-            throw new PerubahanDitolak("artefak_tanpa_templat", j.nama() + " tidak disusun di aplikasi; unggah berkasnya.");
+            throw new PerubahanDitolak("artefak_tanpa_templat", j.nama() + " tidak disusun di aplikasi. Lampirkan filenya.");
         }
         if (j.jenisNaskah() != null && (kosong(d.penerbit()) == null || kosong(d.klas()) == null)) {
-            throw new PerubahanDitolak("naskah_bernomor_lengkap", j.nama() + " bernomor: pilih penerbit dan klasifikasi.");
+            throw new PerubahanDitolak("naskah_bernomor_lengkap", j.nama() + " memerlukan nomor. Pilih penerbit dan klasifikasi.");
         }
         for (String m : MEDAN.get(j.naskah())) {
             Object v = d.isi() == null ? null : d.isi().get(m);
@@ -546,7 +546,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     private Jenis jenis(String jenisArtefak) {
         return db.sql("select naskah, jenis_naskah, subjenis, nama from jenis_artefak where kode = ?").param(jenisArtefak)
             .query(Jenis.class).optional()
-            .orElseThrow(() -> new PerubahanDitolak("jenis_artefak_tidak_ada", "Jenis artefak " + jenisArtefak + " tidak ada."));
+            .orElseThrow(() -> new PerubahanDitolak("jenis_artefak_tidak_ada", "Jenis bukti " + jenisArtefak + " tidak ada."));
     }
 
     Baris baris(UUID id) {
@@ -560,7 +560,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     private Baris wajibDraf(UUID id) {
         Baris n = baris(id);
         if (!n.status().equals("draf")) {
-            throw new PerubahanDitolak("naskah_bukan_draf", "Naskah ini sudah diajukan; isinya tidak dapat diubah.");
+            throw new PerubahanDitolak("naskah_bukan_draf", "Naskah ini sudah diajukan, sehingga isinya tidak dapat diubah.");
         }
         return n;
     }
@@ -569,7 +569,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         Baris n = baris(id);
         String hash = tertanda ? n.berkasSha256() : n.drafSha256();
         if (hash == null) {
-            throw new PerubahanDitolak("naskah_tanpa_berkas", "Naskah ini belum memiliki berkas.");
+            throw new PerubahanDitolak("naskah_tanpa_berkas", "Naskah ini belum memiliki file.");
         }
         return berkas.baca(hash);
     }

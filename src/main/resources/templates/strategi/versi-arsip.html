@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat dari arsip</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Catat dari arsip</h1>
+        <p>Untuk rencana yang sudah ditetapkan di luar aplikasi. Rencana berlaku sejak tanggal berlaku keputusannya.</p>
+        <form method="post" th:action="@{/strategi/versi/{id}/arsip(id=${v.id()})}">
+            <label for="keputusan">Keputusan arsip atau keputusan pihak luar</label>
+            <select id="keputusan" name="keputusan" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="k : ${keputusanTercatat}" th:value="${k.id()}"
+                        th:text="|${k.nomor().isEmpty() ? '' : k.nomor() + ', '}${#strings.abbreviate(k.tentang(), 110)}|"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Catat dari arsip', @{/strategi/versi/{id}(id=${v.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

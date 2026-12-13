@@ -6,31 +6,31 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Perekam kegiatan</h1>
-    <p class="keterangan">Pejabat unit dan unit di atasnya mencatat kegiatan tanpa hak ini. Hak perekam diberikan kepada pegawai lain yang mencatat untuk unit.</p>
-    <form method="post" th:action="@{/akses/perekam}">
-        <label for="orang">Pegawai</label>
-        <select id="orang" name="orang"><option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
-        <label for="unit">Unit</label>
-        <select id="unit" name="unit"><option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}"></option></select>
-        <label for="alasan">Alasan</label>
-        <input id="alasan" type="text" name="alasan">
-        <div class="aksi"><button type="submit" class="tombol">Beri hak</button></div>
-    </form>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Perekam">
-        <thead><tr><th>Pegawai</th><th>Unit</th><th>Diberikan</th><th>Dicabut</th><th></th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Perekam kegiatan</h1>
+            <p>Perekam mencatat kegiatan untuk unit yang ditetapkan. Pejabat unit dan unit di atasnya dapat mencatat tanpa hak ini.</p>
+        </div>
+        <div class="tindakan"><a class="tombol" th:href="@{/akses/perekam(aksi='beri')}">Beri hak perekam</a></div>
+    </header>
+    <nav class="tab" aria-label="Hak perekam">
+        <a th:href="@{/akses/perekam}" th:attr="aria-current=${!dicabut} ? 'page'">Aktif<span class="jumlah" th:text="${jumlahAktif}"></span></a>
+        <a th:href="@{/akses/perekam(dicabut=true)}" th:attr="aria-current=${dicabut} ? 'page'">Dicabut<span class="jumlah" th:text="${jumlahDicabut}"></span></a>
+    </nav>
+    <p th:if="${daftar.kosong()}" th:text="${dicabut} ? 'Belum ada hak perekam yang dicabut.' : 'Belum ada perekam. Beri hak kepada pegawai yang mencatat kegiatan unit, tetapi tidak menjabat di unit itu.'"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Perekam">
+        <thead><tr><th>Pegawai</th><th>Unit</th><th>Diberikan</th><th>Alasan pemberian</th>
+            <th th:if="${dicabut}">Dicabut</th><th th:if="${dicabut}">Alasan pencabutan</th><th th:unless="${dicabut}">Tindakan</th></tr></thead>
         <tbody>
-        <tr th:each="r : ${daftar}">
+        <tr th:each="r : ${daftar.isi()}">
             <td th:text="${r.orang()}"></td><td th:text="${r.unit()}"></td>
-            <td th:text="|${@tgl.waktu(r.diberikanPada())}: ${r.alasanBeri()}|"></td>
-            <td th:text="${r.dicabutPada() == null} ? '' : |${@tgl.waktu(r.dicabutPada())}: ${r.alasanCabut()}|"></td>
-            <td><form th:if="${r.dicabutPada() == null}" method="post" th:action="@{/akses/perekam/{id}/cabut(id=${r.id()})}">
-                <label th:for="|alasan-${r.id()}|">Alasan cabut</label>
-                <input th:id="|alasan-${r.id()}|" type="text" name="alasan">
-                <button type="submit" class="tombol sekunder">Cabut</button></form></td>
+            <td class="tanggal" th:text="${@tgl.waktu(r.diberikanPada())}"></td><td th:text="${r.alasanBeri()}"></td>
+            <td th:if="${dicabut}" class="tanggal" th:text="${@tgl.waktu(r.dicabutPada())}"></td><td th:if="${dicabut}" th:text="${r.alasanCabut()}"></td>
+            <td th:unless="${dicabut}"><a th:href="@{/akses/perekam(aksi='cabut',perekam=${r.id()})}">Cabut hak</a></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

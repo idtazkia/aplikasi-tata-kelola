@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah batas hari</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/temuan(bagian='batas')}">Batas hari RTL</a></p>
+        <h1>Ubah batas hari</h1>
+        <form method="post" th:action="@{/mutu/kebijakan-temuan}">
+            <label for="kategori">Kategori</label>
+            <select id="kategori" name="kategori">
+                <option th:each="k : ${ {'kts_mayor','kts_minor','observasi'} }" th:value="${k}" th:text="${@label.mutu(k)}"></option>
+            </select>
+            <div class="berdampingan">
+                <div><label for="batasHari">Batas hari</label>
+                    <input id="batasHari" type="number" name="batasHari" min="1" required></div>
+                <div><label for="mulai">Berlaku sejak</label>
+                    <input id="mulai" type="date" name="mulai" required></div>
+            </div>
+            <span class="petunjuk">Berlaku untuk laporan yang final sejak tanggal itu.</span>
+            <div th:replace="~{layout/bagian :: kirim('Ubah', @{/mutu/temuan(bagian='batas')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah kewajiban</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kewajiban/v/{kode}(kode=${kode})}" th:text="${k.judul()}"></a></p>
+        <h1>Ubah kewajiban</h1>
+        <p>Perubahan menjadi versi baru yang berlaku sejak tanggal pilihan. Jatuh tempo sebelum tanggal itu tetap mengikuti versi lama.</p>
+        <form method="post" th:action="@{/kewajiban/v/{kode}/ubah(kode=${kode})}">
+            <input type="hidden" name="kode" th:value="${kode}">
+            <label for="mulai">Berlaku sejak</label>
+            <input id="mulai" type="date" name="mulai" required>
+            <th:block th:replace="~{kewajiban/form :: isian(${isian})}"></th:block>
+            <div th:replace="~{layout/bagian :: kirim('Ubah kewajiban', @{/kewajiban/v/{kode}(kode=${kode})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

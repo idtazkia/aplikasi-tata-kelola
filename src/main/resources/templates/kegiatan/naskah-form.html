@@ -4,23 +4,26 @@
 <!-- The fields of an internal document per template (design A6), shared by the new and draft pages. -->
 <th:block th:fragment="kolom">
     <input type="hidden" name="jenisArtefak" th:value="${form.jenisArtefak()}">
-    <label for="penerbit">Penerbit (naskah bernomor)</label>
-    <select id="penerbit" name="penerbit">
-        <option value="">—</option>
-        <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="|${p.kode()} — ${p.nama()}|"
-                th:selected="${p.kode() == form.penerbit()}"></option>
-    </select>
-    <label for="klas">Klasifikasi (naskah bernomor)</label>
-    <select id="klas" name="klas">
-        <option value="">—</option>
-        <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"
-                th:selected="${k.kode() == form.klas()}"></option>
-    </select>
+    <div th:if="${bernomor}" class="berdampingan">
+        <div><label for="penerbit">Penerbit</label>
+            <select id="penerbit" name="penerbit">
+                <option value="">Pilih penerbit</option>
+                <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="|${p.kode()}, ${p.nama()}|"
+                        th:selected="${p.kode() == form.penerbit()}"></option>
+            </select></div>
+        <div><label for="klas">Klasifikasi</label>
+            <select id="klas" name="klas">
+                <option value="">Pilih klasifikasi</option>
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()}, ${k.nama()}|"
+                        th:selected="${k.kode() == form.klas()}"></option>
+            </select></div>
+    </div>
     <label for="tempat">Tempat penerbitan</label>
     <input id="tempat" type="text" name="tempat" th:value="${form.tempat()}">
     <th:block th:if="${naskah == 'undangan'}">
-        <label for="kepada">Kepada (satu per baris)</label>
+        <label for="kepada">Kepada</label>
         <textarea id="kepada" name="kepada" rows="4" th:text="${form.kepada()}"></textarea>
+        <span class="petunjuk">Satu penerima per baris.</span>
         <label for="waktu">Waktu</label>
         <input id="waktu" type="text" name="waktu" th:value="${form.waktu()}">
         <label for="acara">Acara</label>
@@ -32,6 +35,7 @@
             <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
                     th:selected="${form.petugas() != null and form.petugas().contains(o.id())}"></option>
         </select>
+        <span class="petunjuk">Tahan Ctrl atau Cmd untuk memilih beberapa orang.</span>
         <label for="tugas">Tugas</label>
         <textarea id="tugas" name="tugas" rows="3" th:text="${form.tugas()}"></textarea>
         <label for="waktuTugas">Waktu</label>
@@ -44,21 +48,23 @@
     <th:block th:if="${naskah == 'notulen'}">
         <label for="pimpinan">Pimpinan rapat</label>
         <select id="pimpinan" name="pimpinan">
-            <option value="">—</option>
+            <option value="">Pilih pegawai</option>
             <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
                     th:selected="${o.id() == form.pimpinan()}"></option>
         </select>
         <label for="pembahasan">Pembahasan</label>
         <textarea id="pembahasan" name="pembahasan" rows="8" th:text="${form.pembahasan()}"></textarea>
-        <label for="keputusanRapat">Keputusan rapat (satu per baris)</label>
+        <label for="keputusanRapat">Keputusan rapat</label>
         <textarea id="keputusanRapat" name="keputusan" rows="4" th:text="${form.keputusan()}"></textarea>
+        <span class="petunjuk">Satu keputusan per baris.</span>
     </th:block>
     <fieldset>
-        <legend>Penanda tangan, berurutan (ditandatangani dalam urutan apa pun)</legend>
+        <legend>Penanda tangan</legend>
+        <span class="petunjuk">Urutan di sini adalah urutan pada naskah. Penandatanganannya tidak harus berurutan.</span>
         <th:block th:each="i : ${#numbers.sequence(0, 2)}">
-            <label th:for="|penanda${i}|" th:text="|Jabatan penanda tangan ${i + 1}|"></label>
+            <label th:for="|penanda${i}|" th:text="|Jabatan ${i + 1}|"></label>
             <select th:id="|penanda${i}|" name="penanda">
-                <option value="">—</option>
+                <option value="" th:text="${i == 0} ? 'Pilih jabatan' : 'Tidak ada'"></option>
                 <option th:each="j : ${daftarJabatan}" th:value="${j.id()}" th:text="${j.nama()}"
                         th:selected="${form.penanda() != null and form.penanda().size() > i and form.penanda().get(i) == j.id()}"></option>
             </select>

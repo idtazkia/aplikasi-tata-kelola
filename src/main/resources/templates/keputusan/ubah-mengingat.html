@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kutip keputusan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/keputusan/{id}/ubah(id=${d.k().id()})}" th:text="|Draf: ${d.k().tentang()}|"></a></p>
+        <h1>Kutip keputusan</h1>
+        <p>Keputusan yang tercatat di aplikasi ini ditambahkan sebagai butir terakhir bagian mengingat.</p>
+        <form method="post" th:action="@{/keputusan/{id}/mengingat(id=${d.k().id()})}">
+            <label for="merujuk">Keputusan</label>
+            <select id="merujuk" name="merujuk" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="r : ${daftarKeputusan}" th:value="${r.id()}"
+                        th:text="|${r.nomor()} — ${r.tentang()}${r.berlaku() ? '' : ' (tidak berlaku)'}|"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Kutip keputusan', @{/keputusan/{id}/ubah(id=${d.k().id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Kutip bukti</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi/isian/{id}(id=${i.id()})}" th:text="|Butir ${i.butir().nomor()}|"></a></p>
+        <h1>Kutip bukti</h1>
+        <dl><dt>Bukti yang diminta</dt><dd th:text="${i.butir().buktiDiminta()}"></dd></dl>
+        <form method="post" th:action="@{/akreditasi/isian/{id}/kutip(id=${i.id()})}">
+            <label for="jenis">Jenis catatan</label>
+            <select id="jenis" name="jenis" required>
+                <option value="">Pilih jenis catatan</option>
+                <option th:unless="${daftarKeputusan.isEmpty()}" value="keputusan">Keputusan</option>
+                <option th:unless="${daftarKegiatan.isEmpty()}" value="kegiatan">Kegiatan</option>
+                <option th:unless="${daftarDokumen.isEmpty()}" value="dokumen">Dokumen terkendali</option>
+                <option th:unless="${daftarIndikator.isEmpty()}" value="indikator">Angka indikator</option>
+                <option value="lain">Catatan lain di aplikasi ini</option>
+            </select>
+            <div th:unless="${daftarKeputusan.isEmpty()}" data-bila="jenis=keputusan">
+                <label for="keputusan">Keputusan</label>
+                <select id="keputusan" name="rujukan" required>
+                    <option value="">Pilih</option>
+                    <option th:each="x : ${daftarKeputusan}" th:value="${x.rujukan()}" th:text="${#strings.abbreviate(x.judul(), 120)}"></option>
+                </select>
+            </div>
+            <div th:unless="${daftarKegiatan.isEmpty()}" data-bila="jenis=kegiatan">
+                <label for="kegiatan">Kegiatan</label>
+                <select id="kegiatan" name="rujukan" required>
+                    <option value="">Pilih</option>
+                    <option th:each="x : ${daftarKegiatan}" th:value="${x.rujukan()}" th:text="${#strings.abbreviate(x.judul(), 120)}"></option>
+                </select>
+            </div>
+            <div th:unless="${daftarDokumen.isEmpty()}" data-bila="jenis=dokumen">
+                <label for="dokumen">Dokumen terkendali</label>
+                <select id="dokumen" name="rujukan" required>
+                    <option value="">Pilih</option>
+                    <option th:each="x : ${daftarDokumen}" th:value="${x.rujukan()}" th:text="${#strings.abbreviate(x.judul(), 120)}"></option>
+                </select>
+            </div>
+            <div th:unless="${daftarIndikator.isEmpty()}" data-bila="jenis=indikator">
+                <label for="indikator">Indikator dan periode</label>
+                <select id="indikator" name="rujukan" required>
+                    <option value="">Pilih</option>
+                    <option th:each="x : ${daftarIndikator}" th:value="${x.rujukan()}" th:text="${#strings.abbreviate(x.judul(), 120)}"></option>
+                </select>
+            </div>
+            <div data-bila="jenis=lain">
+                <label for="alamat">Alamat halaman catatan</label>
+                <input id="alamat" type="text" name="rujukan" required>
+                <span class="petunjuk">Buka halaman catatannya, lalu salin alamatnya dari browser. Dokumen dari luar aplikasi diunggah terlebih dahulu sebagai bukti kegiatan.</span>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Kutip bukti', @{/akreditasi/isian/{id}(id=${i.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

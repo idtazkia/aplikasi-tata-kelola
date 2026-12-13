@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Putuskan temuan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()})}" th:text="${r.judul()}"></a></p>
+        <h1>Putuskan temuan</h1>
+        <form method="post" th:action="@{/mutu/rtm/{id}/temuan(id=${r.kegiatanId()})}">
+            <label for="temuan">Temuan</label>
+            <select id="temuan" name="temuan" required>
+                <option value="">Pilih temuan</option>
+                <option th:each="t : ${daftarTemuan}" th:value="${t.id()}" th:text="|${t.kode()} ${#strings.abbreviate(t.kondisi(), 90)}|"></option>
+            </select>
+            <label for="putusan">Putusan</label>
+            <select id="putusan" name="putusan" required>
+                <option value="">Pilih putusan</option>
+                <option value="terima_rtl">Terima RTL</option>
+                <option value="perpanjang">Perpanjang tenggat</option>
+                <option value="eskalasi">Eskalasi</option>
+            </select>
+            <div data-bila="putusan=perpanjang">
+                <label for="tenggatBaru">Tenggat baru</label>
+                <input id="tenggatBaru" type="date" name="tenggatBaru" required>
+            </div>
+            <label for="catatan">Catatan</label>
+            <textarea id="catatan" name="catatan" rows="3" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Putuskan', @{/mutu/rtm/{id}(id=${r.kegiatanId()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -6,18 +6,21 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Susun keputusan</h1>
-    <p th:if="${!admin and daftarUnitPenyusun.isEmpty()}">Anda tidak menyusun keputusan untuk unit mana pun.</p>
-    <form th:unless="${!admin and daftarUnitPenyusun.isEmpty()}" method="post" th:action="@{/keputusan/baru}">
-        <label for="unit">Unit penyusun</label>
-        <select id="unit" name="unit">
-            <option value="" th:text="${admin} ? 'Administrator, tanpa unit' : '—'"></option>
-            <option th:each="u : ${daftarUnitPenyusun}" th:value="${u.id()}" th:text="${u.nama()}"
-                    th:selected="${u.id() == unitTerpilih}"></option>
-        </select>
-        <div th:replace="~{keputusan/kepala :: kolom}"></div>
-        <div class="aksi"><button type="submit" class="tombol">Buat draf</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/keputusan}">Keputusan</a></p>
+        <h1>Susun keputusan</h1>
+        <p th:if="${!admin and daftarUnitPenyusun.isEmpty()}">Akun ini tidak menyusun keputusan untuk unit mana pun.</p>
+        <form th:unless="${!admin and daftarUnitPenyusun.isEmpty()}" method="post" th:action="@{/keputusan/baru}">
+            <label for="unit">Unit penyusun</label>
+            <select id="unit" name="unit">
+                <option value="" th:text="${admin} ? 'Administrator, tanpa unit' : 'Pilih unit'"></option>
+                <option th:each="u : ${daftarUnitPenyusun}" th:value="${u.id()}" th:text="${u.nama()}"
+                        th:selected="${u.id() == unitTerpilih}"></option>
+            </select>
+            <div th:replace="~{keputusan/kepala :: kolom}"></div>
+            <div th:replace="~{layout/bagian :: kirim('Buat draf', @{/keputusan})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

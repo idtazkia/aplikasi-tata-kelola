@@ -89,7 +89,7 @@ public sealed interface Blok {
                 wajib(kolom.get(i).judul(), k + ".judul");
                 ada(kolom.get(i).lebar(), k + ".lebar");
                 if (kolom.get(i).lebar() < 1 || kolom.get(i).lebar() > 100) {
-                    throw salah(k + ".lebar harus 1 sampai 100.");
+                    throw salah(k + ".lebar harus 1 hingga 100.");
                 }
                 salahSatu(kolom.get(i).rata(), List.of("kiri", "tengah", "kanan"), k + ".rata");
             }

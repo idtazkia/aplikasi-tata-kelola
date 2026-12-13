@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.mutu;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -15,8 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Reads of the Quality cycle module: audits, checklists, answers, findings, and the consolidated report (QC-30). */
 @Component
@@ -103,6 +106,14 @@ public class KueriMutu {
     public record LaporanMonev(UUID kegiatanId, String judul, String periode, LocalDate mulai, String kelengkapan) {
     }
 
+    /** Periods that the standards' indicators have targets for, newest first. */
+    public List<String> periodeMonev() {
+        return db.sql("""
+                select distinct t.periode from target_indikator t join versi_rencana v on v.id = t.versi_rencana_id
+                join rencana r on r.id = v.rencana_id where r.jenis = 'standar' and v.status <> 'batal' order by 1 desc""")
+            .query(String.class).list();
+    }
+
     public List<LaporanMonev> daftarMonev() {
         return db.sql("""
                 select m.kegiatan_id, k.judul, m.periode, k.mulai, kelengkapan_kegiatan(k.id, ?) as kelengkapan
@@ -127,22 +138,41 @@ public class KueriMutu {
             .query(Survei.class).list();
     }
 
+    /** {@link #daftarSurvei} by respondent group and by part of the title or period. */
+    public Halaman<Survei> cariSurvei(String kelompok, String teks, Integer hal) {
+        StringBuilder sql = new StringBuilder("""
+                select s.kegiatan_id, k.judul, s.kelompok, s.periode, s.populasi, s.responden,
+                       round(100.0 * s.responden / s.populasi, 2) as tingkat,
+                       (select tingkat_minimum from kebijakan_survei p where p.kelompok = s.kelompok and p.berlaku @> k.mulai) as minimum
+                from survei s join kegiatan k on k.id = s.kegiatan_id where k.dibatalkan_pada is null""");
+        Map<String, Object> q = new LinkedHashMap<>();
+        if (kelompok != null) {
+            sql.append(" and s.kelompok = :kelompok");
+            q.put("kelompok", kelompok);
+        }
+        if (teks != null) {
+            sql.append(" and (k.judul ilike :teks or s.periode ilike :teks)");
+            q.put("teks", "%" + teks + "%");
+        }
+        return Halaman.ambil(db, sql + " order by k.mulai desc, s.kelompok, s.kegiatan_id", q, Survei.class, hal);
+    }
+
     /** A statement of a standards book version with what Module 8 does not show (QC-02, QC-04, QC-60). */
-    public record PernyataanStandar(UUID id, String kode, String jenis, String indukKode, String kelompok, String audience,
+    public record PernyataanStandar(UUID id, String kode, String teks, String jenis, String indukKode, String kelompok, String audience,
                                     String behavior, String condition, String degree, List<String> rujukan, List<String> alasan) {
     }
 
     public List<PernyataanStandar> standarVersi(UUID versi) {
         return db.sql("""
-                select p.id, p.kode, p.jenis, p.induk_kode, p.kelompok, p.abcd->>'audience' as audience, p.abcd->>'behavior' as behavior,
+                select p.id, p.kode, p.teks, p.jenis, p.induk_kode, p.kelompok, p.abcd->>'audience' as audience, p.abcd->>'behavior' as behavior,
                        p.abcd->>'condition' as condition, p.abcd->>'degree' as degree,
                        array(select r.jenis || ': ' || r.rujukan from rujukan_standar r where r.pernyataan_id = p.id order by 1) as rujukan,
                        array(select a.rujukan || coalesce(' (' || a.catatan || ')', '') from alasan_revisi a where a.pernyataan_id = p.id
                              order by 1) as alasan
                 from pernyataan p where p.versi_rencana_id = ? and p.jenis in ('standar', 'butir_standar') order by p.urutan, p.kode""")
             .param(versi)
-            .query((rs, i) -> new PernyataanStandar(rs.getObject("id", UUID.class), rs.getString("kode"), rs.getString("jenis"),
-                rs.getString("induk_kode"), rs.getString("kelompok"), rs.getString("audience"), rs.getString("behavior"),
+            .query((rs, i) -> new PernyataanStandar(rs.getObject("id", UUID.class), rs.getString("kode"), rs.getString("teks"),
+                rs.getString("jenis"), rs.getString("induk_kode"), rs.getString("kelompok"), rs.getString("audience"), rs.getString("behavior"),
                 rs.getString("condition"), rs.getString("degree"), teks(rs.getArray("rujukan")), teks(rs.getArray("alasan"))))
             .list();
     }
@@ -172,6 +202,25 @@ public class KueriMutu {
 
     public List<Audit> daftarAudit() {
         return db.sql(AUDIT + " order by a.tahun_akademik desc, a.kode").query(Audit.class).list();
+    }
+
+    /** Audit plans by academic year and state. */
+    public Halaman<Audit> cariAudit(String tahun, String status, Integer hal) {
+        StringBuilder sql = new StringBuilder(AUDIT + " where true");
+        Map<String, Object> q = new LinkedHashMap<>();
+        if (tahun != null) {
+            sql.append(" and a.tahun_akademik = :tahun");
+            q.put("tahun", tahun);
+        }
+        if (status != null) {
+            sql.append(" and a.status = :status");
+            q.put("status", status);
+        }
+        return Halaman.ambil(db, sql + " order by a.tahun_akademik desc, a.kode, a.id", q, Audit.class, hal);
+    }
+
+    public List<String> tahunAudit() {
+        return db.sql("select distinct tahun_akademik from audit_mutu order by 1 desc").query(String.class).list();
     }
 
     private static final String AUDITI = """
@@ -274,6 +323,11 @@ public class KueriMutu {
 
     /** Findings of final reports that the account reads (QC-71, UI-30); filtered by audit, unit, category. */
     public List<Temuan> daftarTemuan(UUID akun, UUID audit, UUID unit, String kategori) {
+        return daftarTemuan(akun, audit, unit, kategori, null);
+    }
+
+    /** {@code rtl}: {@code belum_ada}, {@code belum_selesai}, or {@code selesai}; good practice has none of the three. */
+    public List<Temuan> daftarTemuan(UUID akun, UUID audit, UUID unit, String kategori, String rtl) {
         StringBuilder sql = new StringBuilder(TEMUAN + " where x.laporan_final_pada is not null");
         Map<String, Object> q = new LinkedHashMap<>();
         if (!akses.semua(akun)) {
@@ -296,6 +350,14 @@ public class KueriMutu {
         if (kategori != null) {
             sql.append(" and t.kategori = :kategori");
             q.put("kategori", kategori);
+        }
+        if (rtl != null) {
+            sql.append(switch (rtl) {
+                case "belum_ada" -> " and t.kategori <> 'praktik_baik' and tl.id is null";
+                case "belum_selesai" -> " and tl.status <> 'selesai'";
+                case "selesai" -> " and tl.status = 'selesai'";
+                default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "rtl " + rtl);
+            });
         }
         sql.append(" order by t.kode");
         return db.sql(sql.toString()).params(q).query((rs, i) -> temuan(rs)).list();
@@ -440,6 +502,34 @@ public class KueriMutu {
                 select exists (select 1 from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id
                                where v.rencana_id = ? and v.status <> 'batal' and p.kode = ? and p.jenis in ('standar', 'butir_standar'))""")
             .params(rencana, kode).query(Boolean.class).single();
+    }
+
+    /** A standard or a statement to choose from, worded as in the newest version that has it. */
+    public record PilihanPernyataan(String kode, String jenis, String indukKode, String teks) {
+    }
+
+    public List<PilihanPernyataan> pernyataanBuku(UUID rencana) {
+        return db.sql("""
+                select kode, jenis, induk_kode, teks from (
+                    select distinct on (p.kode) p.kode, p.jenis, p.induk_kode, p.teks, p.urutan
+                    from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id
+                    where v.rencana_id = ? and v.status <> 'batal' and p.jenis in ('standar', 'butir_standar')
+                    order by p.kode, v.nomor desc) x
+                order by x.urutan, x.kode""").param(rencana).query(PilihanPernyataan.class).list();
+    }
+
+    /** A controlled document with a revision, or a topic of reference data, for the parameter of an evidence search. */
+    public record PilihanNama(String kode, String nama) {
+    }
+
+    public List<PilihanNama> dokumenTerkendali() {
+        return db.sql("""
+                select d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') as kode, d.judul as nama from dokumen_terkendali d
+                where exists (select 1 from revisi_dokumen r where r.dokumen_id = d.id) order by 1""").query(PilihanNama.class).list();
+    }
+
+    public List<String> topikRujukan() {
+        return db.sql("select nama from topik_rujukan group by nama order by nama").query(String.class).list();
     }
 
     // --- People and rights

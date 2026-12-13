@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat tahap</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()},bagian='tahap')}" th:text="|Akreditasi ${p.unit()}|"></a></p>
+        <h1>Catat tahap</h1>
+        <p>Tahap yang sudah dicatat akan diganti tanggal dan kegiatannya.</p>
+        <form method="post" th:action="@{/akreditasi/pengajuan/{id}/tahap(id=${p.id()})}">
+            <label for="tahap">Tahap</label>
+            <select id="tahap" name="tahap" required>
+                <option value="">Pilih tahap</option>
+                <option th:each="t : ${semuaTahap}" th:value="${t}" th:text="${@label.akreditasi(t)}"></option>
+            </select>
+            <label for="tanggal">Tanggal</label>
+            <input id="tanggal" type="date" name="tanggal" required>
+            <label for="kegiatan">Kegiatan</label>
+            <select id="kegiatan" name="kegiatan">
+                <option value="">Tidak ada</option>
+                <option th:each="k : ${daftarKegiatan}" th:value="|kegiatan:${k.id()}|" th:text="|${k.judul()}, ${@tgl.hari(k.mulai())}|"></option>
+            </select>
+            <span class="petunjuk">Diperlukan untuk tahap asesmen: tindak lanjut temuan asesor dicatat pada kegiatan ini.</span>
+            <div th:replace="~{layout/bagian :: kirim('Catat tahap', @{/akreditasi/pengajuan/{id}(id=${p.id()},bagian='tahap')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

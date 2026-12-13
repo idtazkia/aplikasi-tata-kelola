@@ -1,8 +1,11 @@
 package id.ac.tazkia.tatakelola.prodi;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -78,6 +81,25 @@ public class KueriProdi {
         return db.sql(RINGKAS + " order by n.nama").param("t", t).query(Ringkas.class).list();
     }
 
+    /** The list page: every filter is optional. */
+    public Halaman<Ringkas> cari(LocalDate t, String jenjang, String tahap, String teks, Integer hal) {
+        Map<String, Object> p = new HashMap<>(Map.of("t", t));
+        StringBuilder sql = new StringBuilder(RINGKAS);
+        if (jenjang != null) {
+            sql.append(" and p.jenjang = :jenjang");
+            p.put("jenjang", jenjang);
+        }
+        if (tahap != null) {
+            sql.append(" and tahap_pada(p.id, :t) = :tahap");
+            p.put("tahap", tahap);
+        }
+        if (teks != null) {
+            sql.append(" and position(lower(:teks) in lower(n.nama)) > 0");
+            p.put("teks", teks);
+        }
+        return Halaman.ambil(db, sql + " order by n.nama, p.id", p, Ringkas.class, hal);
+    }
+
     public Optional<Ringkas> ringkas(UUID id, LocalDate t) {
         return db.sql(RINGKAS + " and p.id = :id").param("t", t).param("id", id).query(Ringkas.class).optional();
     }
@@ -149,6 +171,30 @@ public class KueriProdi {
     public Optional<String> penanggung(UUID program, LocalDate t) {
         return db.sql("select lembaga from penanggung_akreditasi where program_id = ? and berlaku @> ?::date")
             .params(program, t).query(String.class).optional();
+    }
+
+    public record Penanggung(String lembaga, LocalDate mulai, LocalDate sampai) {
+    }
+
+    /** Every accreditor that has been responsible for a program, latest first. */
+    public List<Penanggung> daftarPenanggung(UUID program) {
+        return db.sql("""
+                select l.nama as lembaga, lower(pa.berlaku) as mulai, upper(pa.berlaku) - 1 as sampai
+                from penanggung_akreditasi pa join lembaga_akreditasi l on l.kode = pa.lembaga
+                where pa.program_id = ? order by lower(pa.berlaku) desc""").param(program).query(Penanggung.class).list();
+    }
+
+    public record RevisiProgram(UUID programId, String program, String permintaan, LocalDate tenggat) {
+    }
+
+    /** The unanswered revision requests of the report, with the program each belongs to. */
+    public List<RevisiProgram> revisiProgram(LocalDate sampai) {
+        return db.sql("""
+                select p.program_id, n.nama as program, r.permintaan, r.tenggat
+                from revisi_pengajuan r join pengajuan_prodi p on p.id = r.pengajuan_id
+                join nama_program n on n.program_id = p.program_id and n.berlaku @> p.diajukan
+                where r.dijawab is null and r.diterima <= ? order by r.tenggat, r.id""")
+            .param(sampai).query(RevisiProgram.class).list();
     }
 
     public List<KueriPilihan> lembaga() {

@@ -1,8 +1,11 @@
 package id.ac.tazkia.tatakelola.bahan;
 
 import id.ac.tazkia.tatakelola.akreditasi.KeadaanBukti;
+import id.ac.tazkia.tatakelola.bersama.Halaman;
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
@@ -82,51 +85,76 @@ class DataRujukanController {
     // --- Reading
 
     @GetMapping("/data-rujukan")
-    String daftar(@RequestParam(required = false) String cari, Model model) {
+    String daftar(@RequestParam(required = false) String cari, @RequestParam(required = false) UUID unit,
+                  @RequestParam(required = false) Integer hal, Model model) {
         model.addAttribute("cari", cari);
-        model.addAttribute("daftar", kueri.terbit(cari));
+        model.addAttribute("unit", unit);
+        model.addAttribute("daftarUnit", kueri.unitTerbit());
+        model.addAttribute("daftar", kueri.halamanTerbit(cari, unit, hal));
         return "bahan/data-daftar";
     }
 
+    enum BagianUnit { diminta, topik }
+
     /** The units the person fills data for, with their topics. */
     @GetMapping("/data-rujukan/unit")
-    String unit(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    @Tindakan(value = "tambah-topik", bila = "mengisi")
+    String unit(@RequestParam(required = false) BagianUnit bagian, @RequestParam(required = false) Integer hal, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         List<KueriKegiatan.PilihanId> unit = kegiatan.unitBolehCatat(pengguna.akunId());
         Map<KueriLembar.Topik, KueriLembar.Lembar> topik = new LinkedHashMap<>();
         unit.forEach(u -> topik.putAll(kueri.topikUnit(u.id())));
         model.addAttribute("daftarUnit", unit);
-        model.addAttribute("topik", topik);
-        model.addAttribute("diminta", kueri.permintaanTerbuka().stream()
-            .filter(r -> topik.keySet().stream().anyMatch(p -> p.id().equals(r.topikId()))).toList());
+        model.addAttribute("mengisi", !unit.isEmpty());
+        List<KueriLembar.Permintaan> diminta = kueri.permintaanTerbuka().stream()
+            .filter(r -> topik.keySet().stream().anyMatch(p -> p.id().equals(r.topikId()))).toList();
+        // What is asked for comes first, as long as there is any.
+        model.addAttribute("bagian", bagian != null ? bagian : diminta.isEmpty() ? BagianUnit.topik : BagianUnit.diminta);
+        model.addAttribute("topik", Halaman.dari(List.copyOf(topik.entrySet()), hal));
+        model.addAttribute("diminta", Halaman.dari(diminta, hal));
         return "bahan/data-unit";
     }
 
     @GetMapping("/data-rujukan/topik/{id}")
+    @Tindakan(value = "versi", bila = "menyusun")
     String topik(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriLembar.Topik p = ada(() -> kueri.topik(id));
-        boolean pengisi = akses.mengisi(pengguna.akunId(), p.unitId());
+        boolean pengisi = mengisi(pengguna, p.unitId());
         boolean terlibat = pengisi || akses.pengelola(pengguna.akunId());
         List<KueriLembar.Lembar> versi = kueri.versi(id);
         model.addAttribute("p", p);
-        model.addAttribute("pengisi", pengisi);
         model.addAttribute("versi", versi.stream().filter(l -> terlibat || l.pernahTerbit()).toList());
-        model.addAttribute("adaDraf", versi.stream().anyMatch(l -> !l.pernahTerbit()));
+        KueriLembar.Lembar draf = versi.stream().filter(l -> !l.pernahTerbit()).findFirst().orElse(null);
+        model.addAttribute("draf", pengisi ? draf : null);
+        model.addAttribute("menyusun", pengisi && draf == null);
+        model.addAttribute("pernah", !versi.isEmpty());
         model.addAttribute("diminta", terlibat ? kueri.permintaanTopik(id) : List.of());
         model.addAttribute("hariIni", LocalDate.now(jam));
         return "bahan/data-topik";
     }
 
     @GetMapping("/data-rujukan/lembar/{id}")
-    String lembar(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    @Tindakan(value = "memo", bila = "bermemo")
+    @Tindakan(value = "terbitkan", bila = "menerbitkan")
+    String lembar(@PathVariable UUID id, @RequestParam(required = false) String aksi, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriLembar.Lembar l = terbaca(id, pengguna);
-        boolean pengisi = akses.mengisi(pengguna.akunId(), l.unitId());
+        boolean pengisi = mengisi(pengguna, l.unitId());
         model.addAttribute("l", l);
         model.addAttribute("baris", kueri.baris(id));
-        model.addAttribute("versi", kueri.versi(l.topikId()).stream().filter(x -> !x.id().equals(id) && x.pernahTerbit()).toList());
+        // Published after this one; the reader of an old version is sent to it.
+        model.addAttribute("lebihBaru", !l.pernahTerbit() ? null : kueri.versi(l.topikId()).stream()
+            .filter(x -> x.pernahTerbit() && x.nomor() > l.nomor()).findFirst().orElse(null));
         model.addAttribute("pemakai", pengisi || akses.pengelola(pengguna.akunId()) ? kueri.pemakai(id) : List.of());
         model.addAttribute("sumberTerbaca", l.sumber() != null && keadaan.bolehBaca(l.sumber(), pengguna.akunId()));
         model.addAttribute("pengisi", pengisi);
-        model.addAttribute("kepala", akses.kepala(pengguna.akunId(), l.unitId()));
+        // Both ways of publishing need lines, each with its value.
+        List<KueriLembar.Baris> isi = kueri.baris(id);
+        boolean lengkap = l.draf() && !isi.isEmpty() && isi.stream().noneMatch(b -> b.nilai() == null);
+        model.addAttribute("lengkap", lengkap);
+        model.addAttribute("bermemo", lengkap && pengisi);
+        model.addAttribute("menerbitkan", lengkap && pengguna.boleh(Izin.ISI_DATA_RUJUKAN) && akses.kepala(pengguna.akunId(), l.unitId()));
+        if ("terbitkan".equals(aksi)) {
+            model.addAttribute("sumber", kueri.sumber(l.unitId(), pengguna.akunId()));
+        }
         if (l.draf() && pengisi) {
             KueriKegiatan.Naskah n = l.naskahId() == null ? null : kegiatan.naskah(l.naskahId());
             model.addAttribute("memo", n);
@@ -139,7 +167,7 @@ class DataRujukanController {
     @GetMapping("/data-rujukan/lembar/{id}/ubah")
     String formUbah(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriLembar.Lembar l = terbaca(id, pengguna);
-        if (!l.draf() || !akses.mengisi(pengguna.akunId(), l.unitId())) {
+        if (!l.draf() || !mengisi(pengguna, l.unitId())) {
             return "redirect:/data-rujukan/lembar/" + id;
         }
         tampilkan(model, l, l.perTanggal(), kueri.baris(id));
@@ -180,7 +208,7 @@ class DataRujukanController {
         List<KueriLembar.Baris> baris = baris(isian);
         try {
             layanan.simpan(id, perTanggal, baris);
-            redirect.addFlashAttribute("pesan", "Data disimpan sebagai draf.");
+            redirect.addFlashAttribute("pesan", "Data disimpan.");
             return "redirect:/data-rujukan/lembar/" + id;
         } catch (PerubahanDitolak e) {
             // What was typed stays on the page.
@@ -196,7 +224,7 @@ class DataRujukanController {
                 @RequestParam(required = false) String klas, RedirectAttributes redirect) {
         try {
             UUID n = layanan.buatMemo(id, new LayananLembar.Memo(kegiatanId, tempat, klas));
-            redirect.addFlashAttribute("pesan", "Draf memo disimpan. Periksa pratinjaunya, lalu ajukan untuk ditandatangani.");
+            redirect.addFlashAttribute("pesan", "Memo disusun. Periksa pratinjaunya, lalu ajukan untuk ditandatangani.");
             return "redirect:/kegiatan/naskah/" + n;
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", jelaskan(e));
@@ -211,8 +239,16 @@ class DataRujukanController {
 
     // --- Requests for one occasion (quality assurance)
 
+    enum BagianKeperluan { permintaan, wawancara }
+
     @GetMapping("/bahan/keperluan/{jenis}/{id}")
-    String keperluan(@PathVariable String jenis, @PathVariable UUID id, Model model) {
+    @Tindakan(value = "minta", bila = "pengelola")
+    @Tindakan(value = "susun", bila = "pengelola")
+    @Tindakan(value = "jawab", bila = "menjawab")
+    @Tindakan(value = "batal", bila = "membatalkan")
+    String keperluan(@PathVariable String jenis, @PathVariable UUID id, @RequestParam(required = false) BagianKeperluan bagian,
+                     @RequestParam(required = false) UUID permintaan, @RequestParam(required = false) Integer hal,
+                     @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         String k = keperluan(jenis, id);
         List<KueriLembar.Permintaan> semua = kueri.permintaanKeperluan(k);
         Map<UUID, List<KueriLembar.Lembar>> pilihan = new LinkedHashMap<>();
@@ -220,12 +256,18 @@ class DataRujukanController {
             pilihan.put(r.id(), kueri.versi(r.topikId()).stream()
                 .filter(l -> l.status().equals("terbit") && !l.id().equals(r.lembarId())).toList());
         }
-        model.addAttribute("judul", ada(() -> permintaan.judul(k)));
+        model.addAttribute("judul", ada(() -> this.permintaan.judul(k)));
         model.addAttribute("jenis", jenis);
         model.addAttribute("id", id);
         model.addAttribute("tautan", Rujukan.halaman(k));
-        model.addAttribute("permintaan", semua.stream().filter(r -> r.alasanBatal() == null).toList());
-        model.addAttribute("batal", semua.stream().filter(r -> r.alasanBatal() != null).toList());
+        model.addAttribute("bagian", bagian == null ? BagianKeperluan.permintaan : bagian);
+        model.addAttribute("permintaan", Halaman.dari(semua, hal));
+        model.addAttribute("pengelola", akses.pengelola(pengguna.akunId()));
+        KueriLembar.Permintaan terpilih = semua.stream().filter(r -> r.id().equals(permintaan) && r.alasanBatal() == null)
+            .findFirst().orElse(null);
+        model.addAttribute("r", terpilih);
+        model.addAttribute("membatalkan", terpilih != null);
+        model.addAttribute("menjawab", terpilih != null && !pilihan.get(terpilih.id()).isEmpty());
         model.addAttribute("pilihan", pilihan);
         model.addAttribute("bahan", bahan.keperluan(k).stream().map(b -> new BarisBahan(b, bahan.terbit(b.id()).orElse(null),
             bahan.draf(b.id()).orElse(null))).toList());
@@ -240,13 +282,13 @@ class DataRujukanController {
                  @RequestParam(required = false) String topik,
                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tenggat, RedirectAttributes redirect) {
         String k = keperluan(jenis, id);
-        return aksi("/bahan/keperluan/" + jenis + "/" + id, redirect, "Permintaan dikirim ke unit.",
+        return aksi("/bahan/keperluan/" + jenis + "/" + id, redirect, "Data diminta.",
             () -> permintaan.minta(k, unitId, topik, tenggat));
     }
 
     @PostMapping("/bahan/permintaan/{id}/jawab")
     String jawab(@PathVariable UUID id, @RequestParam UUID lembarId, RedirectAttributes redirect) {
-        return aksi(keKeperluan(id), redirect, "Versi itu dipakai.", () -> permintaan.jawab(id, lembarId));
+        return aksi(keKeperluan(id), redirect, "Versi data dipilih.", () -> permintaan.jawab(id, lembarId));
     }
 
     @PostMapping("/bahan/permintaan/{id}/batal")
@@ -255,6 +297,11 @@ class DataRujukanController {
     }
 
     // --- Helpers
+
+    /** The permission opens the pages, the unit's rule what is in them. */
+    private boolean mengisi(Pengguna pengguna, UUID unit) {
+        return pengguna.boleh(Izin.ISI_DATA_RUJUKAN) && akses.mengisi(pengguna.akunId(), unit);
+    }
 
     private void tampilkan(Model model, KueriLembar.Lembar l, LocalDate perTanggal, List<KueriLembar.Baris> baris) {
         KueriLembar.Lembar lama = kueri.sebelumnya(l).orElse(null);

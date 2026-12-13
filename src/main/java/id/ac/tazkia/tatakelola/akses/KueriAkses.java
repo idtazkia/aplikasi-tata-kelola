@@ -1,14 +1,21 @@
 package id.ac.tazkia.tatakelola.akses;
 
-import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
-import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Halaman;
+import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -81,19 +88,37 @@ public class KueriAkses {
             .params(orang, tanggal).query(JabatanBerwenang.class).list();
     }
 
-    /** Employees with their current roles, named for display ({@code peran}: comma-separated names). */
-    public List<PegawaiAkses> pegawai() {
-        return db.sql("""
-                select o.id, o.nama, o.email,
-                       coalesce((select string_agg(p.peran, ',' order by p.peran) from peran_orang p
-                                 where p.orang_id = o.id and p.dicabut_pada is null), '') as peran,
-                       exists (select 1 from blokir_masuk b where b.orang_id = o.id and b.sampai is null) as diblokir
-                from orang o where o.jenis = 'pegawai' order by o.nama""")
-            .query(PegawaiAkses.class).list().stream()
-            .map(p -> new PegawaiAkses(p.id(), p.nama(), p.email(), p.peran().isEmpty() ? ""
-                : java.util.Arrays.stream(p.peran().split(",")).map(x -> Peran.dari(x).nama())
-                    .collect(java.util.stream.Collectors.joining(", ")), p.diblokir()))
-            .toList();
+    /** Employees with the administrator roles they hold, named for display; a null filter is not applied. */
+    public Halaman<PegawaiAkses> pegawai(String teks, String peran, boolean diblokir, Integer hal) {
+        Map<String, Object> p = new HashMap<>();
+        StringBuilder q = new StringBuilder("""
+                select * from (
+                    select o.id, o.nama, o.email,
+                           coalesce((select string_agg(p.peran, ',' order by p.peran) from peran_orang p
+                                     where p.orang_id = o.id and p.dicabut_pada is null), '') as peran,
+                           exists (select 1 from blokir_masuk b where b.orang_id = o.id and b.sampai is null) as diblokir
+                    from orang o where o.jenis = 'pegawai') x
+                where true""");
+        if (ada(teks)) {
+            q.append(" and x.nama || ' ' || x.email ilike :teks");
+            p.put("teks", Pola.memuat(teks));
+        }
+        if (ada(peran)) {
+            q.append(" and :peran = any(string_to_array(x.peran, ','))");
+            p.put("peran", peran);
+        }
+        if (diblokir) {
+            q.append(" and x.diblokir");
+        }
+        Halaman<PegawaiAkses> h = Halaman.ambil(db, q.append(" order by x.nama, x.id").toString(), p, PegawaiAkses.class, hal);
+        return new Halaman<>(h.isi().stream()
+            .map(o -> new PegawaiAkses(o.id(), o.nama(), o.email(), o.peran().isEmpty() ? ""
+                : Arrays.stream(o.peran().split(",")).map(x -> Peran.dari(x).nama()).collect(Collectors.joining(", ")), o.diblokir()))
+            .toList(), h.nomor(), h.jumlah());
+    }
+
+    private static boolean ada(String teks) {
+        return teks != null && !teks.isBlank();
     }
 
     public java.util.Optional<Orang> orang(UUID id) {
@@ -124,15 +149,44 @@ public class KueriAkses {
             .param(orang).query(Blokir.class).list();
     }
 
-    /** The latest entries, newest first; {@code aksi} null for every action. */
-    public List<EntriJejak> jejak(String aksi, int batas) {
-        return db.sql("""
+    /** Entries newest first; a null filter is not applied. {@code dari} and {@code hingga} are days in {@code zona}, both included. */
+    public Halaman<EntriJejak> jejak(String orang, String aksi, LocalDate dari, LocalDate hingga, ZoneId zona, Integer hal) {
+        Map<String, Object> p = new HashMap<>();
+        StringBuilder q = new StringBuilder("""
                 select j.waktu,
                        coalesce(%s, j.email, 'Konfigurasi instalasi') as pelaku,
                        j.kapasitas, j.aksi, j.uraian
                 from jejak j left join akun a on a.id = j.akun_id left join orang o on o.id = a.orang_id
-                where (cast(? as varchar) is null or j.aksi = ?)
-                order by j.waktu desc, j.id desc limit ?""".formatted(namaPelaku("o", "a")))
-            .params(aksi, aksi, batas).query(EntriJejak.class).list();
+                where true""".formatted(namaPelaku("o", "a")));
+        if (ada(orang)) {
+            q.append(" and concat_ws(' ', %s, o.email, j.email) ilike :orang".formatted(namaPelaku("o", "a")));
+            p.put("orang", Pola.memuat(orang));
+        }
+        if (ada(aksi)) {
+            q.append(" and j.aksi = :aksi");
+            p.put("aksi", aksi);
+        }
+        if (dari != null) {
+            q.append(" and j.waktu >= :dari");
+            p.put("dari", dari.atStartOfDay(zona).toOffsetDateTime());
+        }
+        if (hingga != null) {
+            q.append(" and j.waktu < :hingga");
+            p.put("hingga", hingga.plusDays(1).atStartOfDay(zona).toOffsetDateTime());
+        }
+        return Halaman.ambil(db, q.append(" order by j.waktu desc, j.id desc").toString(), p, EntriJejak.class, hal);
+    }
+
+    /** Codes of the actions that the audit trail holds. */
+    public List<String> tindakanJejak() {
+        return db.sql("select distinct aksi from jejak").query(String.class).list();
+    }
+
+    /** A person's notifications, latest first. */
+    Halaman<Pemberitahuan.Isi> pemberitahuan(UUID orang, boolean belumDibaca, Integer hal) {
+        return Halaman.ambil(db, """
+                select id, waktu, teks, perubahan_id, dibaca_pada, rujukan from pemberitahuan
+                where orang_id = :orang and (dibaca_pada is null or not :belum) order by waktu desc, id desc""",
+            Map.of("orang", orang, "belum", belumDibaca), Pemberitahuan.Isi.class, hal);
     }
 }

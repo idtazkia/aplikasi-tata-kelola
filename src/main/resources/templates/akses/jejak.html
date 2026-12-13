@@ -2,33 +2,45 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Jejak Audit</title>
+    <title>Jejak audit</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Jejak Audit</h1>
-    <form class="sebaris" method="get" th:action="@{/akses/jejak}">
-        <label for="aksi">Tindakan</label>
-        <select id="aksi" name="aksi">
-            <option value="">semua</option>
-            <option th:each="a : ${namaAksi}" th:value="${a.key}" th:text="${a.value}" th:selected="${a.key == aksi}"></option>
-        </select>
-        <button type="submit" class="tombol">Tampilkan</button>
+    <header class="judul">
+        <div>
+            <h1>Jejak audit</h1>
+            <p>Catatan setiap tindakan di aplikasi ini. Catatan tidak dapat diubah atau dihapus.</p>
+        </div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/akses/jejak}">
+        <div class="isian lebar"><label for="orang">Nama atau email pelaku</label>
+            <input id="orang" type="search" name="orang" th:value="${param.orang}"></div>
+        <div class="isian"><label for="tindakan">Tindakan</label>
+            <select id="tindakan" name="tindakan">
+                <option value="">Semua</option>
+                <option th:each="a : ${daftarTindakan}" th:value="${a.key}" th:text="${a.value}"
+                        th:selected="${#strings.equals(param.tindakan, a.key)}"></option>
+            </select></div>
+        <div class="isian"><label for="dari">Dari tanggal</label>
+            <input id="dari" type="date" name="dari" th:value="${param.dari}"></div>
+        <div class="isian"><label for="hingga">Hingga tanggal</label>
+            <input id="hingga" type="date" name="hingga" th:value="${param.hingga}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p class="keterangan">200 entri terbaru. Jejak tidak dapat diubah atau dihapus.</p>
-    <p th:if="${daftar.isEmpty()}">Belum ada entri.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Jejak audit">
+    <p th:if="${daftar.kosong()}">Tidak ada catatan yang cocok.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Jejak audit">
         <thead><tr><th>Waktu</th><th>Pelaku</th><th>Sebagai</th><th>Tindakan</th><th>Uraian</th></tr></thead>
         <tbody>
-        <tr th:each="j : ${daftar}">
-            <td th:text="${@tgl.waktuDetik(j.waktu())}"></td>
+        <tr th:each="j : ${daftar.isi()}">
+            <td class="tanggal" th:text="${@tgl.waktuDetik(j.waktu())}"></td>
             <td th:text="${j.pelaku()}"></td>
-            <td th:text="${j.kapasitas() == null} ? '' : ${namaKapasitas.get(j.kapasitas())}"></td>
-            <td th:text="${namaAksi.get(j.aksi())}"></td>
+            <td th:text="${j.kapasitas() == null} ? '' : ${@namaJejak.kapasitas(j.kapasitas())}"></td>
+            <td th:text="${@namaJejak.tindakan(j.aksi())}"></td>
             <td th:text="${j.uraian()}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

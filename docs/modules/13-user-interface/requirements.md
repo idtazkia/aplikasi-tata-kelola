@@ -43,7 +43,7 @@ The third question stays in code. A head of unit with the permission to answer f
 - **UI-11** One to-do list on the home page replaces looking in five places (home, notifications, approvals, my obligations, follow-ups). The separate lists stay as filters of the same list.
 - **UI-12** The to-do list gains what it lacks today: a unit's yearly plan waiting for approval, and an indicator whose value is due.
 - **UI-13** A form a person may not save is refused when it is opened, not when it is saved.
-- **UI-14** *Daftar kegiatan* opens on the activities the person took part in when they record for no unit, with a switch to all activities.
+- **UI-14** *Kegiatan* opens on the activities the person took part in when they record for no unit, with a switch to all activities.
 - **UI-15** Pages on which an official decides (a change set, a decree under review, an audit plan, a yearly plan) are complete and usable at a width of 360 pixels.
 - **UI-16** One search field in the top bar finds people, decrees, register numbers, and activities. It returns only what the person may open.
 
@@ -61,6 +61,17 @@ The third question stays in code. A head of unit with the permission to answer f
 - **UI-34** Nothing written in these records before the change becomes readable by fewer people than the rule states: the unit concerned keeps its own history after its head changes.
 - **UI-35** The contents of an accreditation package, titles included, are read by quality assurance, the head of the program, and the administrator.
 - **UI-36** Readiness, estimated score, and assessors' findings of an accreditation round are read by the readers of UI-35, the Ketua and Wakil Ketua, and the owners of evidence cited in the round (R2).
+
+### Structure of pages
+
+Added 14 Dec 2026, after the first real data was loaded. Structure, names and language: `docs/ux/07-redesign.md`.
+
+- **UI-40** A page is a list, a record, a procedure or a report, and only one of them. A list that would mix kinds of record has a tab for each kind.
+- **UI-41** A list that grows with use shows 25 rows a page, with the number of rows found. Going to another page or tab keeps the filters. Filters stand in one row above the list.
+- **UI-42** A task that asks for input has a page of its own, reached from the list or record it belongs to. Opening it without the right answers 403 (UI-13).
+- **UI-43** A form that is refused comes back with the reason and what was typed, files excepted.
+- **UI-44** Nobody types an internal id: records are chosen by number, code or name.
+- **UI-45** The look belongs to the installation: its theme restyles every page without a change in the templates (ADR-0008).
 
 ## Out of scope
 

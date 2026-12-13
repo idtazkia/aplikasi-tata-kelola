@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="|Ubah izin ${dipilih.nama()}|">Ubah izin</title>
+</head>
+<body>
+<div layout:fragment="isi" class="peran-izin">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akses/peran(peran=${dipilih.kode()},bagian=${bagian})}" th:text="|Izin ${dipilih.nama()}|"></a></p>
+        <h1 th:text="|Ubah izin ${dipilih.nama()}|"></h1>
+        <p>Perubahan berlaku sejak halaman berikutnya dibuka.</p>
+        <p th:if="${dipilih != pegawai}">Semua orang memiliki izin peran Pegawai. Nilai "tidak" di sini tidak menutup
+            halaman yang diizinkan bagi semua pegawai.</p>
+        <form method="post" th:action="@{/akses/peran}">
+            <input type="hidden" name="peran" th:value="${dipilih.kode()}">
+            <input type="hidden" name="bagian" th:value="${bagian}">
+            <fieldset th:each="k : ${daftarKelompok}">
+                <legend th:text="${k.nama()}"></legend>
+                <th:block th:each="i : ${daftarIzin}" th:if="${i.kelompok() == k}"
+                          th:with="kini=${matriks.get(i).get(dipilih)},umum=${matriks.get(i).get(pegawai)},sudah=${dipilih != pegawai and umum.name() != 'TIDAK'}">
+                    <div class="izin">
+                        <label th:for="|izin-${i}|" th:text="${i.nama()}"></label>
+                        <span class="keterangan" th:if="${sudah}" th:id="|umum-${i}|" th:text="|semua pegawai: ${umum.nama()}|"></span>
+                        <input type="hidden" th:name="|semula_${i}|" th:value="${kini}">
+                        <select th:id="|izin-${i}|" th:name="|izin_${i}|" th:attr="aria-describedby=${sudah ? 'umum-' + i : null}">
+                            <option value="TIDAK" th:selected="${kini.name() == 'TIDAK'}"
+                                    th:unless="${dipilih.name() == 'ADMIN_SISTEM' and tetap.contains(i)}">tidak</option>
+                            <option value="BOLEH" th:selected="${kini.name() == 'BOLEH'}">boleh</option>
+                            <option value="MENU" th:selected="${kini.name() == 'MENU'}" th:if="${i.alamat() != null}">boleh, di menu</option>
+                        </select>
+                    </div>
+                </th:block>
+            </fieldset>
+            <div th:replace="~{layout/bagian :: kirim('Simpan izin', @{/akses/peran(peran=${dipilih.kode()},bagian=${bagian})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

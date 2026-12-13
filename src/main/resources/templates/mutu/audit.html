@@ -6,188 +6,157 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Audit ${a.kode()}|"></h1>
+    <p class="remah"><a th:href="@{/mutu/audit}">Audit mutu internal</a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|Audit ${a.kode()}|"></h1>
+            <p><span class="status" th:classappend="${a.status()}" th:text="${@label.mutu(a.status())}"></span>
+                <span th:if="${a.arsip()}">Dicatat dari arsip</span></p>
+        </div>
+        <div class="tindakan">
+            <form th:if="${siap and !a.arsip()}" method="post" th:action="@{/mutu/audit/{id}/ajukan(id=${a.id()})}">
+                <button type="submit" class="tombol">Ajukan ke Ketua</button>
+            </form>
+            <form th:if="${siap and a.arsip()}" method="post" th:action="@{/mutu/audit/{id}/arsip(id=${a.id()})}"
+                  x-data="konfirmasi" data-pesan="Catat audit arsip ini? Unit dan auditornya tidak dapat diubah lagi." x-on:submit="tanya">
+                <button type="submit" class="tombol">Catat audit arsip</button>
+            </form>
+            <a th:if="${pengelola}" class="tombol sekunder" th:href="@{/mutu/audit/{id}(id=${a.id()},aksi='keputusan-tim')}">Pilih SK tim audit</a>
+            <a th:if="${pengelola}" class="tombol sekunder" th:href="@{/bahan/keperluan/audit/{id}(id=${a.id()})}">Data rujukan</a>
+        </div>
+    </header>
+    <section class="giliran" th:if="${ketua or ubah or !tugasku.isEmpty()}" aria-labelledby="judul-giliran">
+        <h2 id="judul-giliran">Perlu dikerjakan</h2>
+        <ul>
+            <li th:if="${ketua}">Periksa unit, auditor, dan daftar periksa, lalu <a href="#judul-putusan">setujui atau kembalikan</a> rencana ini.</li>
+            <th:block th:if="${ubah}">
+                <li th:if="${auditi.isEmpty()}"><a th:href="@{/mutu/audit/{id}(id=${a.id()},aksi='auditi')}">Tambah unit yang diaudit</a></li>
+                <li th:unless="${tanpaKetua.isEmpty()}" th:text="|Tetapkan ketua auditor untuk ${#strings.listJoin(tanpaKetua, ', ')}.|"></li>
+                <li th:unless="${tanpaAnggota.isEmpty()}" th:text="|Tetapkan anggota auditor untuk ${#strings.listJoin(tanpaAnggota, ', ')}.|"></li>
+                <li th:unless="${konsolidasi.standarTanpaButir().isEmpty()}"><a th:href="@{/mutu/audit/{id}(id=${a.id()},bagian='butir')}"
+                    th:text="|Lengkapi daftar periksa untuk standar ${#strings.listJoin(konsolidasi.standarTanpaButir(), ', ')}|"></a></li>
+                <li th:if="${siap}" th:text="${a.arsip() ? 'Catat audit arsip setelah daftar periksanya lengkap.' : 'Ajukan rencana setelah daftar periksanya lengkap.'}"></li>
+            </th:block>
+            <li th:each="g : ${tugasku}"><a th:href="@{/mutu/auditi/{id}(id=${g.auditiId()})}" th:text="|${g.unit()}: ${g.sebagai() == 'kepala' ? 'jawab daftar periksa dan tanggapi temuan' : (g.sebagai() == 'ketua' ? 'nilai butir, catat temuan, dan finalkan laporan' : 'nilai butir dan catat temuan')}|"></a></li>
+        </ul>
+    </section>
     <dl>
         <dt>Tahun akademik</dt><dd th:text="${a.tahunAkademik()}"></dd>
         <dt>Tujuan</dt><dd th:text="${a.tujuan()}"></dd>
         <dt>Buku standar</dt><dd th:text="${a.rencanaStandarKode()}"></dd>
         <dt>Periode yang diaudit</dt><dd th:text="|${@tgl.hari(a.tinjauanMulai())} – ${@tgl.hari(a.tinjauanSampai())}|"></dd>
-        <dt>Status</dt><dd><span class="status" th:classappend="${a.status()}" th:text="${@label.mutu(a.status())}"></span>
-            <span th:if="${a.disetujuiOleh()}" th:text="|oleh ${a.disetujuiOleh()}, ${@tgl.hari(a.disetujuiPada())}|"></span></dd>
-        <dt th:if="${a.catatanKembali()}">Catatan pengembalian</dt><dd th:if="${a.catatanKembali()}" th:text="${a.catatanKembali()}"></dd>
-        <dt>Keputusan tim</dt><dd th:text="${a.keputusanTim() ?: 'Belum ditautkan'}"></dd>
+        <th:block th:if="${a.disetujuiOleh()}"><dt>Disetujui</dt><dd th:text="|${a.disetujuiOleh()}, ${@tgl.hari(a.disetujuiPada())}|"></dd></th:block>
+        <th:block th:if="${a.catatanKembali()}"><dt>Catatan pengembalian</dt><dd th:text="${a.catatanKembali()}"></dd></th:block>
+        <dt>SK tim audit</dt><dd><a th:if="${a.keputusanTimId()}" th:href="@{/keputusan/{id}(id=${a.keputusanTimId()})}" th:text="${a.keputusanTim()}"></a><span
+            th:unless="${a.keputusanTimId()}">Belum dipilih</span></dd>
     </dl>
+    <nav class="tab" aria-label="Bagian audit">
+        <a th:href="@{/mutu/audit/{id}(id=${a.id()})}" th:attr="aria-current=${bagian == 'unit' ? 'page' : null}">Unit yang diaudit<span
+                class="jumlah" th:text="${#lists.size(auditi)}"></span></a>
+        <a th:href="@{/mutu/audit/{id}(id=${a.id()},bagian='butir')}" th:attr="aria-current=${bagian == 'butir' ? 'page' : null}">Daftar periksa<span
+                class="jumlah" th:text="${butir.jumlah()}"></span></a>
+        <a th:href="@{/mutu/audit/{id}(id=${a.id()},bagian='laporan')}" th:attr="aria-current=${bagian == 'laporan' ? 'page' : null}">Laporan konsolidasi</a>
+    </nav>
 
-    <p th:if="${pengelola}" class="aksi"><a class="tombol sekunder" th:href="@{/bahan/keperluan/audit/{id}(id=${a.id()})}">Data rujukan untuk audit ini</a></p>
-
-    <section aria-labelledby="judul-auditi">
-        <h2 id="judul-auditi">Unit yang diaudit</h2>
+    <section th:if="${bagian == 'unit'}" aria-label="Unit yang diaudit">
+        <p th:if="${ubah}"><a class="tombol sekunder" th:href="@{/mutu/audit/{id}(id=${a.id()},aksi='auditi')}">Tambah unit</a></p>
         <p th:if="${auditi.isEmpty()}">Belum ada unit yang diaudit.</p>
         <table th:unless="${auditi.isEmpty()}" aria-label="Unit yang diaudit">
-            <thead><tr><th>Unit</th><th>Tanggal</th><th>Standar</th><th>Tim</th><th>Laporan</th></tr></thead>
+            <thead><tr><th>Unit</th><th>Tanggal</th><th>Tempat</th><th>Standar</th><th>Auditor</th><th>Laporan</th></tr></thead>
             <tbody>
             <tr th:each="x : ${auditi}">
-                <td><a th:if="${terbaca.contains(x.id())}" th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="${x.unit()}"></a>
-                    <span th:unless="${terbaca.contains(x.id())}" th:text="${x.unit()}"></span></td>
-                <td th:text="|${@tgl.hari(x.mulai())} – ${@tgl.hari(x.selesai())}, ${x.tempat()} (${@label.mutu(x.moda())})|"></td>
-                <td th:text="${#strings.listJoin(x.standar(), ', ')}"></td>
+                <td><a th:if="${terbaca.contains(x.id())}" th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="${x.unit()}"></a><span
+                        th:unless="${terbaca.contains(x.id())}" th:text="${x.unit()}"></span></td>
+                <td th:text="${@tgl.hari(x.mulai()) + (x.mulai().equals(x.selesai()) ? '' : ' – ' + @tgl.hari(x.selesai()))}"></td>
+                <td th:text="|${x.tempat()} (${#strings.toLowerCase(@label.mutu(x.moda()))})|"></td>
+                <td class="nomor" th:text="${#strings.listJoin(x.standar(), ', ')}"></td>
                 <td>
-                    <ul>
-                        <li th:each="o : ${tim.get(x.id())}"><span th:text="|${o.nama()} (${@label.mutu(o.peran())})|"></span>
-                            <form th:if="${pengelola and a.status() == 'draf'}" method="post"
-                                  th:action="@{/mutu/auditi/{id}/auditor/{o}/hapus(id=${x.id()},o=${o.orangId()})}">
-                                <button type="submit" class="tombol sekunder">Hapus</button>
+                    <ul th:unless="${tim.get(x.id()).isEmpty()}">
+                        <li th:each="o : ${tim.get(x.id())}"><span th:text="${o.nama() + (o.ketua() ? ' (ketua)' : '')}"></span>
+                            <form th:if="${ubah}" method="post" th:action="@{/mutu/auditi/{id}/auditor/{o}/hapus(id=${x.id()},o=${o.orangId()})}">
+                                <button type="submit" class="tautan">Hapus</button>
                             </form></li>
                     </ul>
-                    <details th:if="${pengelola and a.status() == 'draf'}">
-                        <summary>Tetapkan auditor</summary>
-                        <form method="post" th:action="@{/mutu/auditi/{id}/auditor(id=${x.id()})}">
-                            <label th:for="|orang-${x.id()}|">Pegawai</label>
-                            <select th:id="|orang-${x.id()}|" name="orangId">
-                                <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
-                            </select>
-                            <label th:for="|peran-${x.id()}|">Peran</label>
-                            <select th:id="|peran-${x.id()}|" name="peran">
-                                <option value="ketua">Ketua auditor</option>
-                                <option value="anggota">Anggota</option>
-                            </select>
-                            <div class="aksi"><button type="submit" class="tombol sekunder">Tetapkan</button></div>
-                        </form>
-                    </details>
+                    <a th:if="${ubah}" th:href="@{/mutu/audit/{id}(id=${a.id()},aksi='auditor',auditi=${x.id()})}">Tetapkan auditor</a>
                 </td>
                 <td th:text="${x.laporanFinalPada() == null ? 'Belum final' : 'Final ' + @tgl.hari(x.laporanFinalPada())}"></td>
             </tr>
             </tbody>
         </table>
-        <details th:if="${pengelola and a.status() == 'draf'}">
-            <summary>Tambah unit yang diaudit</summary>
-            <form method="post" th:action="@{/mutu/audit/{id}/auditi(id=${a.id()})}">
-                <label for="unitId">Unit</label>
-                <select id="unitId" name="unitId">
-                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-                </select>
-                <label for="mulai">Mulai</label>
-                <input id="mulai" type="date" name="mulai">
-                <label for="selesai">Selesai</label>
-                <input id="selesai" type="date" name="selesai">
-                <label for="standar">Kode standar yang diaudit (pisahkan dengan koma)</label>
-                <input id="standar" type="text" name="standar">
-                <label for="tempat">Tempat</label>
-                <input id="tempat" type="text" name="tempat">
-                <label for="moda">Moda</label>
-                <select id="moda" name="moda">
-                    <option value="luring">Luring</option>
-                    <option value="daring">Daring</option>
-                    <option value="hibrida">Hibrida</option>
-                </select>
-                <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
-            </form>
-        </details>
     </section>
 
-    <section aria-labelledby="judul-butir">
-        <h2 id="judul-butir">Daftar periksa</h2>
-        <p th:if="${butir.isEmpty()}">Belum ada butir periksa.</p>
-        <table th:unless="${butir.isEmpty()}" aria-label="Butir periksa">
-            <thead><tr><th>Kode</th><th>Standar</th><th>Pertanyaan</th><th>Bukti</th></tr></thead>
+    <section th:if="${bagian == 'butir'}" aria-label="Daftar periksa">
+        <p th:if="${pengelola}"><a class="tombol sekunder" th:href="@{/mutu/audit/{id}(id=${a.id()},aksi='butir')}">Tambah butir periksa</a></p>
+        <p th:if="${butir.kosong()}">Belum ada butir periksa.</p>
+        <table th:unless="${butir.kosong()}" aria-label="Butir periksa">
+            <thead><tr><th>Kode</th><th>Standar</th><th>Pertanyaan</th><th>Bukti yang diminta</th></tr></thead>
             <tbody>
-            <tr th:each="b : ${butir}">
-                <td th:text="${b.kode()}"></td>
-                <td th:text="${b.pernyataanKode()}"></td>
+            <tr th:each="b : ${butir.isi()}">
+                <td class="nomor" th:text="${b.kode()}"></td>
+                <td class="nomor" th:text="${b.pernyataanKode()}"></td>
                 <td th:text="${b.pertanyaan()}"></td>
-                <td th:text="${b.jenisBukti() == 'aplikasi' ? @label.mutu('aplikasi') + ': ' + b.pencari() + ' ' + b.parameter() : @label.mutu('unggah') + ': ' + (b.uraianBukti() ?: '')}"></td>
+                <td><th:block th:if="${b.jenisBukti() == 'aplikasi'}"><span th:text="${@label.mutu(b.pencari())}"></span>
+                        <span class="keterangan" th:text="${pencarian.get(b.id())}"></span></th:block>
+                    <th:block th:if="${b.jenisBukti() == 'unggah'}"><span>File PDF</span>
+                        <span class="keterangan" th:text="${b.uraianBukti()}"></span></th:block></td>
             </tr>
             </tbody>
         </table>
-        <details th:if="${pengelola}">
-            <summary>Tambah butir periksa</summary>
-            <form method="post" th:action="@{/mutu/audit/{id}/butir(id=${a.id()})}">
-                <label for="kodeButir">Kode</label>
-                <input id="kodeButir" type="text" name="kode">
-                <label for="pernyataanKode">Kode standar atau pernyataan</label>
-                <input id="pernyataanKode" type="text" name="pernyataanKode">
-                <label for="pertanyaan">Pertanyaan</label>
-                <textarea id="pertanyaan" name="pertanyaan" rows="2"></textarea>
-                <label for="jenisBukti">Jenis bukti</label>
-                <select id="jenisBukti" name="jenisBukti">
-                    <option value="aplikasi">Catatan aplikasi</option>
-                    <option value="unggah">Berkas unggahan</option>
-                </select>
-                <label for="pencari">Pencarian (bukti dari aplikasi)</label>
-                <select id="pencari" name="pencari">
-                    <option value="">Tidak ada</option>
-                    <option th:each="p : ${daftarPencari}" th:value="${p}" th:text="${p}"></option>
-                </select>
-                <label for="parameter">Parameter pencarian (JSON)</label>
-                <input id="parameter" type="text" name="parameter">
-                <label for="uraianBukti">Uraian bukti (berkas unggahan)</label>
-                <input id="uraianBukti" type="text" name="uraianBukti">
-                <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
-            </form>
-        </details>
+        <nav th:replace="~{layout/bagian :: halaman(${butir})}"></nav>
     </section>
 
-    <section aria-labelledby="judul-konsolidasi">
-        <h2 id="judul-konsolidasi">Laporan konsolidasi</h2>
-        <p th:text="|Temuan yang perlu ditindaklanjuti: ${konsolidasi.temuan()}; ditutup: ${konsolidasi.ditutup()}.|"></p>
-        <table th:unless="${konsolidasi.perKategori().isEmpty()}" aria-label="Temuan per kategori">
-            <thead><tr><th>Kategori</th><th>Jumlah</th></tr></thead>
-            <tbody>
-            <tr th:each="e : ${konsolidasi.perKategori()}"><td th:text="${@label.mutu(e.key)}"></td><td th:text="${e.value}"></td></tr>
-            </tbody>
-        </table>
-        <table th:unless="${konsolidasi.perUnit().isEmpty()}" aria-label="Temuan per unit">
-            <thead><tr><th>Unit</th><th>Temuan</th></tr></thead>
-            <tbody>
-            <tr th:each="e : ${konsolidasi.perUnit()}"><td th:text="${e.key}"></td><td th:text="${e.value}"></td></tr>
-            </tbody>
-        </table>
-        <table th:unless="${konsolidasi.perStandar().isEmpty()}" aria-label="Temuan per standar">
-            <thead><tr><th>Standar</th><th>Temuan</th></tr></thead>
-            <tbody>
-            <tr th:each="e : ${konsolidasi.perStandar()}"><td th:text="${e.key}"></td><td th:text="${e.value}"></td></tr>
-            </tbody>
-        </table>
-        <table th:unless="${konsolidasi.perHasil().isEmpty()}" aria-label="Hasil butir">
-            <thead><tr><th>Hasil butir</th><th>Jumlah</th></tr></thead>
-            <tbody>
-            <tr th:each="e : ${konsolidasi.perHasil()}"><td th:text="${@label.mutu(e.key)}"></td><td th:text="${e.value}"></td></tr>
-            </tbody>
-        </table>
+    <section th:if="${bagian == 'laporan'}" aria-label="Laporan konsolidasi">
+        <p th:text="|${konsolidasi.temuan()} temuan perlu ditindaklanjuti, ${konsolidasi.ditutup()} sudah selesai.|"></p>
         <p th:unless="${konsolidasi.standarTanpaButir().isEmpty()}"
-           th:text="|Standar dalam lingkup tanpa butir periksa: ${#strings.listJoin(konsolidasi.standarTanpaButir(), ', ')}|"></p>
+           th:text="|Standar tanpa butir periksa: ${#strings.listJoin(konsolidasi.standarTanpaButir(), ', ')}.|"></p>
+        <div class="berdampingan">
+            <table th:unless="${konsolidasi.perKategori().isEmpty()}" aria-label="Temuan per kategori">
+                <thead><tr><th>Kategori</th><th class="angka">Temuan</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${konsolidasi.perKategori()}"><td th:text="${@label.mutu(e.key)}"></td><td class="angka" th:text="${e.value}"></td></tr>
+                </tbody>
+            </table>
+            <table th:unless="${konsolidasi.perHasil().isEmpty()}" aria-label="Hasil butir">
+                <thead><tr><th>Hasil butir</th><th class="angka">Butir</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${konsolidasi.perHasil()}"><td th:text="${@label.mutu(e.key)}"></td><td class="angka" th:text="${e.value}"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <th:block th:unless="${konsolidasi.perUnit().isEmpty()}">
+            <h2>Temuan per unit</h2>
+            <table th:replace="~{mutu/audit :: hitungan(${konsolidasi.perUnit()}, 'Temuan per unit', 'Unit')}"></table>
+            <h2>Temuan per standar</h2>
+            <table th:replace="~{mutu/audit :: hitungan(${konsolidasi.perStandar()}, 'Temuan per standar', 'Standar')}"></table>
+        </th:block>
         <th:block th:unless="${konsolidasi.praktikBaik().isEmpty()}">
-            <h3>Praktik baik</h3>
-            <ul><li th:each="t : ${konsolidasi.praktikBaik()}" th:text="|${t.kode()} ${t.unit()}: ${t.kondisi()}|"></li></ul>
+            <h2>Praktik baik</h2>
+            <ul><li th:each="t : ${konsolidasi.praktikBaik()}"><a th:href="@{/mutu/temuan/{id}(id=${t.id()})}" th:text="${t.kode()}"></a>
+                <span th:text="|${t.unit()}: ${t.kondisi()}|"></span></li></ul>
         </th:block>
     </section>
 
-    <section th:if="${pengelola or ketua}" aria-labelledby="judul-penetapan">
-        <h2 id="judul-penetapan">Penetapan</h2>
-        <th:block th:if="${pengelola and a.status() == 'draf'}">
-            <form method="post" th:action="@{/mutu/audit/{id}/keputusan-tim(id=${a.id()})}">
-                <label for="keputusan">ID keputusan tim audit</label>
-                <input id="keputusan" type="text" name="keputusan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Tautkan keputusan</button></div>
-            </form>
-            <form th:unless="${a.arsip()}" method="post" th:action="@{/mutu/audit/{id}/ajukan(id=${a.id()})}">
-                <div class="aksi"><button type="submit" class="tombol">Ajukan kepada Ketua</button></div>
-            </form>
-            <form th:if="${a.arsip()}" method="post" th:action="@{/mutu/audit/{id}/arsip(id=${a.id()})}">
-                <div class="aksi"><button type="submit" class="tombol">Catat audit arsip</button></div>
-            </form>
-        </th:block>
-        <th:block th:if="${ketua}">
+    <section class="keputusan" th:if="${ketua}" aria-labelledby="judul-putusan">
+        <h2 id="judul-putusan">Persetujuan Ketua</h2>
+        <p>Persetujuan mendaftarkan kegiatan audit setiap unit dan memberi tahu kepala unitnya.</p>
+        <div class="tindakan">
             <form method="post" th:action="@{/mutu/audit/{id}/setujui(id=${a.id()})}">
-                <div class="aksi"><button type="submit" class="tombol">Setujui</button></div>
+                <button type="submit" class="tombol">Setujui</button>
             </form>
-            <form method="post" th:action="@{/mutu/audit/{id}/kembalikan(id=${a.id()})}">
-                <label for="catatan">Catatan pengembalian</label>
-                <input id="catatan" type="text" name="catatan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Kembalikan</button></div>
-            </form>
-        </th:block>
+            <a class="tombol sekunder" th:href="@{/mutu/audit/{id}(id=${a.id()},aksi='kembalikan')}">Kembalikan</a>
+        </div>
     </section>
+
+    <th:block th:if="${false}">
+        <!-- Findings of each unit or standard, a column for each category. -->
+        <table th:fragment="hitungan (data, nama, kolom)" th:attr="aria-label=${nama}" th:with="kategori=${ {'kts_mayor','kts_minor','observasi','praktik_baik'} }">
+            <thead><tr><th th:text="${kolom}"></th><th th:each="k : ${kategori}" class="angka" th:text="${@label.mutu(k)}"></th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${data}"><td th:text="${e.key}"></td>
+                <td th:each="k : ${kategori}" class="angka" th:text="${e.value.containsKey(k) ? e.value.get(k) : 0}"></td></tr>
+            </tbody>
+        </table>
+    </th:block>
 </div>
 </body>
 </html>

@@ -86,7 +86,7 @@ public class LayananKewajiban {
             String kapasitas = wajibPengelola();
             wajib(mulai, "kewajiban_mulai_wajib", "Tanggal mulai berlaku kewajiban wajib diisi.");
             if (db.sql("select exists (select 1 from kewajiban where kode = ?)").param(i.kode()).query(Boolean.class).single()) {
-                throw new PerubahanDitolak("kewajiban_kode_ada", "Kode kewajiban " + i.kode() + " sudah dipakai.");
+                throw new PerubahanDitolak("kewajiban_kode_ada", "Kode kewajiban " + i.kode() + " sudah digunakan.");
             }
             periksa(i);
             UUID id = sisip(i, mulai, null);
@@ -113,7 +113,7 @@ public class LayananKewajiban {
                     "Kewajiban " + kode + " tidak berlaku pada " + mulai + "."));
             if (!((java.sql.Date) v.get("mulai")).toLocalDate().isBefore(mulai)) {
                 throw new PerubahanDitolak("kewajiban_ubah_sesudah_mulai",
-                    "Perubahan berlaku sesudah versi yang berlaku dimulai; ubah tanggal mulainya.");
+                    "Pilih tanggal sesudah versi yang berlaku sekarang dimulai.");
             }
             periksa(i);
             db.sql("update kewajiban set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date) where id = ?")
@@ -133,7 +133,7 @@ public class LayananKewajiban {
         jalankan(() -> {
             String kapasitas = wajibPengelola();
             wajib(tanggal, "kewajiban_tutup_tanggal", "Tanggal penutupan wajib diisi.");
-            wajib(alasan, "kewajiban_tutup_beralasan", "Alasan penutupan kewajiban wajib diisi.");
+            wajib(alasan, "kewajiban_tutup_beralasan", "Alasan penutupan wajib diisi.");
             UUID id = db.sql("select id from kewajiban where kode = ? and berlaku @> ?::date").params(kode, tanggal)
                 .query(UUID.class).optional()
                 .orElseThrow(() -> new PerubahanDitolak("kewajiban_tidak_berlaku",
@@ -141,7 +141,7 @@ public class LayananKewajiban {
             if (db.sql("select exists (select 1 from kewajiban where kode = ? and lower(berlaku) > ?::date)").params(kode, tanggal)
                     .query(Boolean.class).single()) {
                 throw new PerubahanDitolak("kewajiban_versi_sesudah",
-                    "Kewajiban " + kode + " sudah memiliki versi sesudah " + tanggal + "; tutup dari versi terakhir.");
+                    "Kewajiban " + kode + " sudah memiliki versi sesudah " + tanggal + ". Pilih tanggal dalam masa versi terakhir.");
             }
             db.sql("update kewajiban set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?::date), alasan_tutup = ? where id = ?")
                 .params(tanggal, alasan.strip(), id).update();
@@ -224,13 +224,13 @@ public class LayananKewajiban {
         jalankan(() -> {
             KueriKewajiban.JatuhTempo j = kueri.jatuhTempo(jatuhTempo);
             if (!kueriKegiatan.bolehCatatKegiatan(kegiatan, Pelaku.wajib(), hariIni())) {
-                throw new PerubahanDitolak("bukan_perekam_unit", "Anda tidak berhak mencatat kegiatan itu.");
+                throw new PerubahanDitolak("bukan_perekam_unit", "Tidak berhak mencatat kegiatan itu.");
             }
             cocok(j, kegiatan);
             if (j.kegiatanId() != null && !j.kegiatanId().equals(kegiatan) && db.sql(
                     "select dibatalkan_pada is null from kegiatan where id = ?").param(j.kegiatanId()).query(Boolean.class).single()) {
                 throw new PerubahanDitolak("jatuh_tempo_sudah_bertaut",
-                    "Jatuh tempo ini sudah ditautkan dengan kegiatan lain; batalkan kegiatan itu lebih dahulu.");
+                    "Jatuh tempo ini sudah ditautkan dengan kegiatan lain. Batalkan kegiatan itu lebih dahulu.");
             }
             db.sql("update jatuh_tempo set " + Pelaku.UBAH + ", kegiatan_id = ? where id = ?").params(kegiatan, jatuhTempo).update();
             jejak.catat("tautkan_jatuh_tempo", "perekam", "jatuh_tempo", jatuhTempo, "Menautkan kegiatan " + kegiatan);
@@ -366,7 +366,7 @@ public class LayananKewajiban {
             .listOfRows().stream().findFirst().orElseThrow(() -> new PerubahanDitolak("kegiatan_tidak_ada", "Kegiatan " + kegiatan + " tidak ada."));
         if (!j.jenisKegiatan().equals(k.get("jenis")) || !j.unitId().equals(k.get("unit_id"))) {
             throw new PerubahanDitolak("jatuh_tempo_kegiatan_tidak_cocok",
-                "Kegiatan harus berjenis " + j.jenisKegiatan() + " dan diselenggarakan " + j.unit() + ".");
+                "Kegiatan harus berjenis " + kueriKegiatan.jenisKegiatan(j.jenisKegiatan()).orElseThrow().nama() + " dan diselenggarakan " + j.unit() + ".");
         }
     }
 
@@ -406,7 +406,7 @@ public class LayananKewajiban {
 
     private static JsonNode medan(JsonNode n, String nama) {
         if (!n.hasNonNull(nama)) {
-            throw new PerubahanDitolak("impor_medan_wajib", "Medan " + nama + " wajib ada: " + n);
+            throw new PerubahanDitolak("impor_medan_wajib", "Kolom " + nama + " wajib ada: " + n);
         }
         return n.get(nama);
     }

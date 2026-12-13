@@ -4,6 +4,7 @@ import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -18,8 +19,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -41,15 +42,20 @@ class StrukturController {
 
     record PeringatanTampil(String jabatan, String orang, String pesan) {}
 
+    /** Tabs of the structure; the first one opens. */
+    private static final List<String> BAGIAN = List.of("unit", "badan", "fungsi", "kosong");
+
     private final KueriOrganisasi kueri;
     private final LayananKoreksi koreksi;
     private final PenjelasPenolakan penjelas;
     private final Clock jam;
 
     private final Jejak jejak;
+    private final JenisUnitRepository jenisUnit;
 
     StrukturController(KueriOrganisasi kueri, LayananKoreksi koreksi, PenjelasPenolakan penjelas, Clock jam,
-                       Jejak jejak) {
+                       Jejak jejak, JenisUnitRepository jenisUnit) {
+        this.jenisUnit = jenisUnit;
         this.jejak = jejak;
         this.kueri = kueri;
         this.koreksi = koreksi;
@@ -59,10 +65,15 @@ class StrukturController {
 
     @GetMapping
     String struktur(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
-                    Model model) {
+                    @RequestParam(required = false) String bagian, Model model) {
         if (tanggal == null) {
             return "redirect:/organisasi?tanggal=" + LocalDate.now(jam);
         }
+        String tab = bagian == null || bagian.isEmpty() ? BAGIAN.getFirst() : bagian;
+        if (!BAGIAN.contains(tab)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "bagian " + bagian);
+        }
+        model.addAttribute("bagian", tab);
         List<KueriOrganisasi.UnitStruktur> unit = kueri.struktur(tanggal);
         Map<UUID, List<KueriOrganisasi.Jabatan>> jabatanPerUnit = kueri.jabatan(tanggal).stream()
             .collect(Collectors.groupingBy(KueriOrganisasi.Jabatan::unitId));
@@ -70,6 +81,11 @@ class StrukturController {
             .map(u -> simpul(u, unit, jabatanPerUnit, tanggal)).toList();
         model.addAttribute("tanggal", tanggal);
         model.addAttribute("akar", akar);
+        model.addAttribute("jumlahUnit", unit.size());
+        model.addAttribute("unitJabatan", unit.stream()
+            .collect(Collectors.toMap(KueriOrganisasi.UnitStruktur::unitId, KueriOrganisasi.UnitStruktur::nama)));
+        model.addAttribute("namaJenis", jenisUnit.findAllByOrderByKode().stream()
+            .collect(Collectors.toMap(JenisUnit::getKode, JenisUnit::getNama)));
         model.addAttribute("peringatan", kueri.peringatan(tanggal).stream()
             .map(p -> new PeringatanTampil(nama(p.jabatanId(), tanggal), nama(p.orangId(), tanggal), p.pesan())).toList());
         model.addAttribute("kosong", kueri.jabatanKosong(tanggal));
@@ -95,9 +111,10 @@ class StrukturController {
     }
 
     @GetMapping("/unit/{id}")
+    @Tindakan(value = "koreksi", bila = "bolehKoreksi")
     String unit(@PathVariable UUID id,
                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
-                Model model) {
+                @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         if (tanggal == null) {
             return "redirect:/organisasi/unit/" + id + "?tanggal=" + LocalDate.now(jam);
         }
@@ -107,7 +124,9 @@ class StrukturController {
         }
         model.addAttribute("id", id);
         model.addAttribute("tanggal", tanggal);
-        model.addAttribute("nama", kueri.namaUnitPada(id, tanggal).map(KueriOrganisasi.Nama::nama).orElse(null));
+        String nama = kueri.namaUnitPada(id, tanggal).map(KueriOrganisasi.Nama::nama).orElse(null);
+        model.addAttribute("nama", nama);
+        model.addAttribute("bolehKoreksi", nama != null && pengguna.boleh(Izin.KOREKSI_ORGANISASI));
         model.addAttribute("namaTerakhir", riwayat.stream().filter(r -> r.apa().equals("nama")).reduce((a, b) -> b)
             .orElseThrow().nilai());
         model.addAttribute("riwayat", riwayat);
@@ -138,6 +157,7 @@ class StrukturController {
      * else's record is recorded in the audit trail (ACC-24).
      */
     @GetMapping("/orang/{id}")
+    @Tindakan(value = "koreksi", bila = "bolehKoreksi")
     String orang(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriOrganisasi.Orang orang = kueri.orang(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada"));
@@ -148,6 +168,7 @@ class StrukturController {
         }
         model.addAttribute("orang", orang);
         model.addAttribute("dataPribadi", admin || diriSendiri);
+        model.addAttribute("bolehKoreksi", pengguna.boleh(Izin.KOREKSI_ORGANISASI));
         model.addAttribute("riwayat", kueri.riwayatOrang(id));
         return "organisasi/orang";
     }
@@ -177,20 +198,22 @@ class StrukturController {
     }
 
     @GetMapping("/orang")
-    String daftarOrang(Model model) {
-        model.addAttribute("daftar", kueri.orang());
+    String daftarOrang(@RequestParam(required = false) String teks, @RequestParam(required = false) String jenis,
+                       @RequestParam(required = false) Integer hal, Model model) {
+        model.addAttribute("daftar", kueri.cariOrang(teks, jenis, hal));
         return "organisasi/daftar-orang";
     }
 
     @GetMapping("/fakta-tanpa-sk")
     String faktaTanpaSk(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggal,
-                        @RequestParam(defaultValue = "false") boolean impor, Model model) {
+                        @RequestParam(defaultValue = "false") boolean impor,
+                        @RequestParam(required = false) String fakta, @RequestParam(required = false) Integer hal, Model model) {
         if (tanggal == null) {
             return "redirect:/organisasi/fakta-tanpa-sk?tanggal=" + LocalDate.now(jam);
         }
         model.addAttribute("tanggal", tanggal);
         model.addAttribute("impor", impor);
-        model.addAttribute("daftar", kueri.faktaTanpaSk(tanggal, impor));
+        model.addAttribute("daftar", kueri.faktaTanpaSk(tanggal, impor, fakta, hal));
         return "organisasi/fakta-tanpa-sk";
     }
 

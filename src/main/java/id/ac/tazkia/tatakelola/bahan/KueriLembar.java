@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.bahan;
 
 import id.ac.tazkia.tatakelola.akreditasi.KeadaanBukti;
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
@@ -8,6 +9,7 @@ import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +67,13 @@ public class KueriLembar {
             select l.id, l.topik_id, p.nama as topik, p.unit_id, (select nama from nama_unit_pada(p.unit_id, l.per_tanggal)) as unit,
                    l.nomor, l.per_tanggal, l.naskah_id, n.status as naskah_status, n.alasan_kembali, l.sumber, l.terbit_pada
             from lembar l join topik_rujukan p on p.id = l.topik_id left join naskah_kegiatan n on n.id = l.naskah_id""";
+
+    private static final String TERBIT = LEMBAR + "\n" + """
+            where l.terbit_pada is not null and l.nomor = (select max(x.nomor) from lembar x where x.topik_id = l.topik_id)
+               and (p.nama ilike :pola or (select nama from nama_unit_pada(p.unit_id, :t)) ilike :pola
+                    or exists (select 1 from baris_lembar b where b.lembar_id = l.id and b.label ilike :pola))""";
+
+    private static final String URUT_TERBIT = " order by unit, lower(p.nama), l.id";
 
     private static final String PERMINTAAN = """
             select r.id, r.keperluan, r.topik_id, p.nama as topik, p.unit_id, (select nama from nama_unit_pada(p.unit_id, :t)) as unit,
@@ -130,12 +139,56 @@ public class KueriLembar {
     /** The latest published version of every topic; {@code teks} in the topic, the unit, or a line. */
     public List<Lembar> terbit(String teks) {
         String pola = Pola.memuat(teks == null ? "" : teks);
-        return db.sql(LEMBAR + """
-                 where l.terbit_pada is not null and l.nomor = (select max(x.nomor) from lembar x where x.topik_id = l.topik_id)
-                   and (p.nama ilike :pola or (select nama from nama_unit_pada(p.unit_id, :t)) ilike :pola
-                        or exists (select 1 from baris_lembar b where b.lembar_id = l.id and b.label ilike :pola))
-                order by unit, lower(p.nama)""").param("pola", pola).param("t", hariIni()).query(Mentah.class).list().stream()
+        return db.sql(TERBIT + URUT_TERBIT).param("pola", pola).param("t", hariIni()).query(Mentah.class).list().stream()
             .map(this::jadi).toList();
+    }
+
+    /** As {@link #terbit(String)}, one page of it, of one unit when {@code unit} is given. */
+    public Halaman<Lembar> halamanTerbit(String teks, UUID unit, Integer hal) {
+        Map<String, Object> q = new HashMap<>(Map.of("pola", Pola.memuat(teks == null ? "" : teks), "t", hariIni()));
+        String batas = "";
+        if (unit != null) {
+            batas = " and p.unit_id = :unit";
+            q.put("unit", unit);
+        }
+        Halaman<Mentah> m = Halaman.ambil(db, TERBIT + batas + URUT_TERBIT, q, Mentah.class, hal);
+        return new Halaman<>(m.isi().stream().map(this::jadi).toList(), m.nomor(), m.jumlah());
+    }
+
+    /** Units with published data, for the filter. */
+    public List<KueriKegiatan.PilihanId> unitTerbit() {
+        return db.sql("""
+                select id, (select nama from nama_unit_pada(id, :t)) as nama from unit
+                where id in (select p.unit_id from topik_rujukan p join lembar l on l.topik_id = p.id where l.terbit_pada is not null)
+                order by nama""").param("t", hariIni()).query(KueriKegiatan.PilihanId.class).list();
+    }
+
+    /** A document published data may rest on; {@code jenis} is the kind of record. */
+    public record Sumber(String jenis, String rujukan, String nama) {
+    }
+
+    /**
+     * What {@link LayananLembar#terbitkan} accepts from the account for a unit: decrees in force, controlled
+     * documents issued, and the unit's own signed documents and final evidence.
+     */
+    public List<Sumber> sumber(UUID unit, UUID akun) {
+        return db.sql("""
+                select jenis, jenis || ':' || id as rujukan, nama from (
+                    select 'keputusan' as jenis, id, nomor_teks || ' tentang ' || tentang as nama, tanggal_ditetapkan as urut from keputusan
+                    where id in (select keputusan_berlaku(:t)) and nomor_teks is not null
+                    union all
+                    select 'naskah', n.id, n.nomor_teks || ', ' || k.judul, n.tanggal
+                    from naskah_kegiatan n join kegiatan k on k.id = n.kegiatan_id where k.unit_id = :u and n.status = 'ditandatangani'
+                    union all
+                    select 'bukti', b.id, to_char(k.mulai, 'DD-MM-YYYY') || ', ' || k.judul || ', ' || lower(j.nama), k.mulai
+                    from bukti b join kegiatan k on k.id = b.kegiatan_id join jenis_artefak j on j.kode = b.jenis_artefak
+                    where k.unit_id = :u and k.dibatalkan_pada is null and status_bukti(b.id, :t) = 'final'
+                    union all
+                    select 'dokumen', d.id, d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul, null
+                    from dokumen_terkendali d where exists (select 1 from revisi_dokumen r join nomor n on n.id = r.nomor_id
+                                                            where r.dokumen_id = d.id and n.status = 'ditetapkan')) x
+                order by jenis, urut desc, nama""").param("t", hariIni()).param("u", unit).query(Sumber.class).list().stream()
+            .filter(x -> keadaan.bolehBaca(x.rujukan(), akun)).toList();
     }
 
     /** Activities of the memo's type held by the unit, latest first: the memo can be drafted in one of them. */

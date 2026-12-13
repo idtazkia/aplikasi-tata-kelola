@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tandai menyimpang</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/monev(periode=${periode})}" th:text="|Hasil monev ${periode}|"></a></p>
+        <h1>Tandai menyimpang</h1>
+        <p>Digunakan bila pelaksanaannya tidak sesuai dengan standar, apa pun angka capaiannya. Baris ini lalu memerlukan analisis dan tindak lanjut.</p>
+        <dl>
+            <dt>Indikator</dt><dd th:text="|${b.indikatorKode()} ${b.indikatorNama()}|"></dd>
+            <dt>Unit</dt><dd th:text="${b.unit()}"></dd>
+            <dt>Periode</dt><dd th:text="${b.periode()}"></dd>
+            <th:block th:if="${b.hasil()}"><dt>Hasil</dt><dd th:text="${@label.mutu(b.hasil())}"></dd></th:block>
+            <th:block th:if="${b.menyimpang()}"><dt>Menyimpang</dt><dd th:text="${b.alasanMenyimpang()}"></dd></th:block>
+        </dl>
+
+        <form method="post" th:action="@{/mutu/monev/menyimpang}">
+            <input type="hidden" name="indikator" th:value="${b.indikatorKode()}">
+            <input type="hidden" name="unitId" th:value="${b.unitId()}">
+            <input type="hidden" name="periode" th:value="${b.periode()}">
+            <input type="hidden" name="menyimpang" value="true">
+            <label for="alasan">Alasan</label>
+            <textarea id="alasan" name="alasan" rows="3" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Tandai menyimpang', @{/mutu/monev(periode=${periode})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

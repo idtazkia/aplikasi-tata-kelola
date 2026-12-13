@@ -10,20 +10,20 @@ Menu **Tugas persetujuan** membuka daftar tugas di beranda yang dibatasi pada pe
 
 ## Memutuskan langkah
 
-Pilih judul perubahan. Halaman perubahan menampilkan butir, pratinjau struktur, langkah yang sudah diputuskan, dan bagian keputusan untuk langkah yang menunggu.
+Pilih judul perubahan. Halaman perubahan menampilkan butirnya, dan tab **Persetujuan** menampilkan langkah yang sudah diputuskan. Tombol keputusan ada di bawah isi. **Setujui dengan catatan** membuka isian catatan.
 
 ![Bagian keputusan](screenshots/persetujuan/keputusan.png)
 
 | Tombol | Akibat |
 |---|---|
 | Setujui | Perubahan berlanjut ke langkah berikutnya. Persetujuan pada langkah terakhir memberlakukan perubahan |
-| Kembalikan | Perubahan kembali ke pengaju sebagai draf untuk diperbaiki. Catatan wajib diisi |
-| Tolak | Perubahan selesai dengan status ditolak. Catatan wajib diisi |
+| Kembalikan | Perubahan kembali ke pengaju sebagai draf. Hal yang perlu diperbaiki wajib diisi |
+| Tolak | Perubahan selesai dengan status ditolak. Alasan wajib diisi |
 
 Langkah pertimbangan Senat mewajibkan **Rujukan notulen rapat Senat**. Keputusan tercatat dengan nama pejabat dan jabatan yang dijalankannya, misalnya "Plh. Ketua", dan tidak dapat diubah.
 
 ## Pemberitahuan
 
-**Pemberitahuan** di kanan atas mencantumkan pemberitahuan terbaru: langkah yang menunggu keputusan, serta perubahan yang dikembalikan, ditolak, atau diberlakukan. Pilih pemberitahuan untuk membuka perubahannya. **Tandai semua sudah dibaca** mengosongkan hitungan pada menu.
+**Pemberitahuan** di kanan atas mencantumkan pemberitahuan dari yang terbaru; tab **Belum dibaca** membatasinya: langkah yang menunggu keputusan, serta perubahan yang dikembalikan, ditolak, atau diberlakukan. Pilih pemberitahuan untuk membuka perubahannya. **Tandai semua sudah dibaca** mengosongkan hitungan pada menu.
 
 ![Pemberitahuan](screenshots/persetujuan/pemberitahuan.png)

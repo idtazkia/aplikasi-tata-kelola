@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Koreksi kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar" th:with="k=${d.ringkas()}">
+        <p class="remah"><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a></p>
+        <h1>Koreksi kegiatan</h1>
+        <p>Kegiatan sudah dimulai, sehingga hanya unit, jenis, dan tanggalnya yang dapat dikoreksi. Data sebelumnya tetap terbaca di bagian Koreksi. Mengoreksi jenis tidak mengubah daftar bukti yang diminta.</p>
+        <form method="post" th:action="@{/kegiatan/{id}/koreksi(id=${k.id()})}">
+            <label for="kolom">Data yang dikoreksi</label>
+            <select id="kolom" name="kolom" required>
+                <option value="">Pilih data</option>
+                <option th:each="x : ${ {'mulai','selesai','jenis','unit_id'} }" th:value="${x}" th:text="${@label.kolomKegiatan(x)}"></option>
+            </select>
+            <div data-bila="kolom=mulai" hidden><label for="baruMulai">Tanggal mulai yang benar</label>
+                <input id="baruMulai" type="date" name="baru" th:value="${k.mulai()}" required></div>
+            <div data-bila="kolom=selesai" hidden><label for="baruSelesai">Tanggal selesai yang benar</label>
+                <input id="baruSelesai" type="date" name="baru" th:value="${k.selesai()}" required></div>
+            <div data-bila="kolom=jenis" hidden><label for="baruJenis">Jenis yang benar</label>
+                <select id="baruJenis" name="baru"><option th:each="j : ${daftarJenis}" th:value="${j.kode()}" th:text="${j.nama()}" th:selected="${j.kode() == k.jenis()}"></option></select></div>
+            <div data-bila="kolom=unit_id" hidden><label for="baruUnit">Unit yang benar</label>
+                <select id="baruUnit" name="baru"><option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}" th:selected="${u.id() == k.unitId()}"></option></select></div>
+            <label for="alasan">Alasan koreksi</label>
+            <textarea id="alasan" name="alasan" rows="2" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Koreksi kegiatan', @{/kegiatan/{id}(id=${k.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -11,13 +11,17 @@
     <meta name="csrf-header" th:if="${_csrf}" th:content="${_csrf.headerName}">
     <title layout:title-pattern="$CONTENT_TITLE — Tata Kelola">Tata Kelola</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <!-- The installation's own look, above the layer of app.css (ADR-0008). -->
+    <link rel="stylesheet" th:href="@{/tema/tema.css}">
     <script defer th:src="@{/vendor/htmx-2.0.10.min.js}"></script>
     <script defer th:src="@{/js/komponen.js}"></script>
     <script defer th:src="@{/vendor/alpine-csp-3.15.12.min.js}"></script>
 </head>
 <body>
-<header>
-    <a class="merek" th:href="@{/}">Tata Kelola</a>
+<a class="lewati" href="#isi">Langsung ke isi halaman</a>
+<header class="kepala-situs">
+    <a class="merek" th:href="@{/}"><span class="aplikasi">Tata Kelola</span> <span class="institusi" th:text="${institusi}"></span></a>
+    <button type="button" class="tombol sekunder buka-menu" th:if="${pengguna}" aria-controls="menu" aria-expanded="false">Menu</button>
     <form class="cari" th:if="${pengguna}" method="get" th:action="@{/cari}" role="search" aria-label="Seluruh aplikasi">
         <input type="search" name="teks" required minlength="2" th:value="${teksCari}"
                aria-label="Kata yang dicari" placeholder="Orang, keputusan, nomor, kegiatan">
@@ -32,7 +36,7 @@
 </header>
 <div class="tata-letak" th:classappend="${pengguna} ? 'bermenu'">
     <!-- Entries and groups come from the roles of the user (MenuPengguna); the page decides nothing. -->
-    <nav th:if="${pengguna}" aria-label="Menu utama">
+    <nav class="menu" id="menu" th:if="${pengguna}" aria-label="Menu utama">
         <th:block th:each="g : ${menu}">
             <th:block th:if="${g.nama().isEmpty()}"><ul th:replace="~{layout/menu :: entri (${g.entri()})}"></ul></th:block>
             <details th:unless="${g.nama().isEmpty()}" th:open="${g.terbuka()}">
@@ -42,15 +46,17 @@
         </th:block>
     </nav>
     <div class="isi">
-        <main>
+        <main id="isi">
             <p class="pesan" th:if="${pesan}" th:text="${pesan}" role="status"></p>
             <p class="penolakan" th:if="${galat}" th:text="${galat}" role="alert"></p>
+            <!-- What was typed into a form that was refused (PemeriksaTindakan); js/komponen.js puts it back. -->
+            <template id="isian-kembali" th:if="${isian}" th:attr="data-isian=${isian},data-alamat=${alamatIsian}"></template>
             <div layout:fragment="isi">
                 <p>Isi halaman.</p>
             </div>
         </main>
-        <footer>
-            Aplikasi Tata Kelola · AGPL-3.0
+        <footer class="kaki">
+            Aplikasi Tata Kelola, lisensi AGPL-3.0
         </footer>
     </div>
 </div>

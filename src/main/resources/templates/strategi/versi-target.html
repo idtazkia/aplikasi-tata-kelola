@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tetapkan target</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()},bagian='indikator')}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Tetapkan target</h1>
+        <form method="post" th:action="@{/strategi/versi/{id}/target(id=${v.id()})}">
+            <label for="indikatorKode">Indikator</label>
+            <select id="indikatorKode" name="indikatorKode">
+                <option th:each="i : ${daftarIndikator}" th:value="${i.kode()}" th:text="|${i.kode()} ${i.nama()}|"></option>
+            </select>
+            <div class="berdampingan">
+                <div><label for="unitId">Unit</label>
+                    <select id="unitId" name="unitId">
+                        <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+                    </select></div>
+                <div><label for="periode">Periode</label>
+                    <input id="periode" type="text" name="periode" required>
+                    <span class="petunjuk">2027, 2027/2028, atau 20271 sesuai periode indikator.</span></div>
+            </div>
+            <div class="berdampingan">
+                <div><label for="nilai">Nilai</label>
+                    <input id="nilai" type="number" step="any" name="nilai"></div>
+                <div><label for="peringkat">Peringkat</label>
+                    <input id="peringkat" type="text" name="peringkat">
+                    <span class="petunjuk">Untuk indikator dengan satuan peringkat, misalnya Unggul.</span></div>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Tetapkan', @{/strategi/versi/{id}(id=${v.id()},bagian='indikator')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

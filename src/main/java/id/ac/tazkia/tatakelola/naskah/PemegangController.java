@@ -57,7 +57,7 @@ class PemegangController {
     String konfirmasi(@PathVariable UUID id, RedirectAttributes redirect) {
         return lakukan(redirect, () -> {
             layanan.konfirmasiSurel(id);
-            redirect.addFlashAttribute("pesan", "Surel pada dokumen pengangkatan dikonfirmasi.");
+            redirect.addFlashAttribute("pesan", "Email pada dokumen pengangkatan dikonfirmasi.");
         });
     }
 
@@ -87,7 +87,7 @@ class PemegangController {
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
         } catch (KlienTawqi.TawqiGagal e) {
-            redirect.addFlashAttribute("galat", "Tawqi tidak dapat dihubungi atau menolak: " + e.getMessage());
+            redirect.addFlashAttribute("galat", "Pengiriman ke Tawqi gagal. " + e.getMessage());
         }
         return "redirect:/keputusan/tawqi";
     }

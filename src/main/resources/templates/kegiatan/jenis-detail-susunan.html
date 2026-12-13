@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah susunan bukti</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kegiatan/jenis/{kode}(kode=${j.kode()})}" th:text="${j.nama()}"></a></p>
+        <h1>Ubah susunan bukti</h1>
+        <p>Perubahan berlaku untuk kegiatan yang didaftarkan sejak tanggal mulainya. Kegiatan yang sudah terdaftar tetap menggunakan susunan sebelumnya.</p>
+        <form method="post" th:action="@{/kegiatan/jenis/susunan}">
+            <input type="hidden" name="jenisKegiatan" th:value="${j.kode()}">
+            <label for="jenisArtefak">Jenis bukti</label>
+            <select id="jenisArtefak" name="jenisArtefak" required><option value="">Pilih jenis bukti</option>
+                <option th:each="a : ${daftarJenisArtefak}" th:value="${a.kode()}" th:text="${a.nama()}" th:selected="${a.kode() == artefak}"></option></select>
+            <label for="wajib">Menjadi</label>
+            <select id="wajib" name="wajib" required><option value="">Pilih</option><option value="wajib">Wajib</option><option value="pilihan">Pilihan</option><option value="hapus">Tidak diminta lagi</option></select>
+            <label for="mulai">Berlaku mulai</label>
+            <input id="mulai" type="date" name="mulai" required>
+            <div th:replace="~{layout/bagian :: kirim('Simpan susunan', @{/kegiatan/jenis/{kode}(kode=${j.kode()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

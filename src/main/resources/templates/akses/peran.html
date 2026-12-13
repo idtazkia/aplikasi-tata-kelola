@@ -5,69 +5,39 @@
     <title>Peran dan izin</title>
 </head>
 <body>
-<div layout:fragment="isi" class="peran-izin">
-    <h1>Peran dan izin</h1>
-    <p class="keterangan">Peran seseorang mengikuti jabatan, fungsi, dan tugas auditnya. Dua peran administrator diberikan
-        di halaman <a th:href="@{/akses}">Akses</a>. Halaman ini mengatur apa yang boleh dilakukan setiap peran dan entri
-        mana yang muncul di menunya. Perubahan berlaku sejak halaman berikutnya dibuka.</p>
-
-    <form class="sebaris" method="get" th:action="@{/akses/peran}">
-        <label for="peran">Ubah izin peran</label>
-        <select id="peran" name="peran" required>
-            <option value="">Pilih peran</option>
-            <option th:each="p : ${daftarPeran}" th:value="${p.kode()}" th:text="${p.nama()}" th:selected="${p == dipilih}"></option>
-        </select>
-        <button type="submit" class="tombol">Tampilkan</button>
-    </form>
-
-    <form th:if="${dipilih != null}" method="post" th:action="@{/akses/peran}">
-        <h2 th:text="|Izin ${dipilih.nama()}|">Izin</h2>
-        <p class="keterangan" th:if="${dipilih != pegawai}">Izin peran Pegawai berlaku bagi semua orang, jadi nilai "tidak"
-            di sini tidak menutup halaman yang sudah terbuka bagi semua pegawai.</p>
-        <input type="hidden" name="peran" th:value="${dipilih.kode()}">
-        <fieldset th:each="k : ${daftarKelompok}">
-            <legend th:text="${k.nama()}"></legend>
-            <th:block th:each="i : ${daftarIzin}" th:if="${i.kelompok() == k}" 
-                      th:with="kini=${matriks.get(i).get(dipilih)},umum=${matriks.get(i).get(pegawai)},sudah=${dipilih != pegawai and umum.name() != 'TIDAK'}">
-                <div class="izin">
-                    <label th:for="|izin-${i}|" th:text="${i.nama()}"></label>
-                    <span class="keterangan" th:if="${sudah}" th:id="|umum-${i}|" th:text="|semua pegawai: ${umum.nama()}|"></span>
-                    <input type="hidden" th:name="|semula_${i}|" th:value="${kini}">
-                    <select th:id="|izin-${i}|" th:name="|izin_${i}|" th:attr="aria-describedby=${sudah ? 'umum-' + i : null}">
-                        <option value="TIDAK" th:selected="${kini.name() == 'TIDAK'}"
-                                th:unless="${dipilih.name() == 'ADMIN_SISTEM' and tetap.contains(i)}">tidak</option>
-                        <option value="BOLEH" th:selected="${kini.name() == 'BOLEH'}">boleh</option>
-                        <option value="MENU" th:selected="${kini.name() == 'MENU'}" th:if="${i.alamat() != null}">boleh, di menu</option>
-                    </select>
-                </div>
-            </th:block>
-        </fieldset>
-        <div class="aksi"><button type="submit" class="tombol utama">Simpan</button></div>
-    </form>
-
-    <th:block th:if="${dipilih == null}">
-        <h2>Semua peran</h2>
-        <p class="keterangan">● boleh dan ada di menu, ○ boleh, kosong berarti tidak boleh.</p>
-        <div class="gulir" tabindex="0" role="region" aria-label="Tabel peran dan izin">
-            <table>
-                <thead>
-                <tr>
-                    <th scope="col">Izin</th>
-                    <th scope="col" th:each="p : ${daftarPeran}"><a th:href="@{/akses/peran(peran=${p.kode()})}" th:text="${p.nama()}"></a></th>
-                </tr>
-                </thead>
-                <tbody th:each="k : ${daftarKelompok}">
-                <tr><th scope="rowgroup" class="kelompok" th:colspan="${daftarPeran.length + 1}" th:text="${k.nama()}"></th></tr>
-                <tr th:each="i : ${daftarIzin}" th:if="${i.kelompok() == k}">
-                    <th scope="row" th:text="${i.nama()}"></th>
-                    <td th:each="p : ${daftarPeran}" th:with="n=${matriks.get(i).get(p).name()}">
-                        <span th:unless="${n == 'TIDAK'}" th:title="${matriks.get(i).get(p).nama()}" th:text="${n == 'MENU'} ? '●' : '○'"></span>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+<div layout:fragment="isi">
+    <header class="judul">
+        <div>
+            <h1>Peran dan izin</h1>
+            <p>Izin menentukan halaman yang dapat dibuka suatu peran dan menu yang muncul di sebelah kiri. Peran seseorang mengikuti
+                jabatan, fungsi, dan tugas auditnya; dua peran administrator diberikan di halaman <a th:href="@{/akses}">Akses</a>.</p>
         </div>
-    </th:block>
+        <div class="tindakan"><a class="tombol" th:href="@{/akses/peran(peran=${dipilih.kode()},bagian=${bagian},aksi='ubah')}">Ubah izin</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/akses/peran}">
+        <div class="isian"><label for="peran">Peran</label>
+            <select id="peran" name="peran" required>
+                <option th:each="p : ${daftarPeran}" th:value="${p.kode()}" th:text="${p.nama()}" th:selected="${p == dipilih}"></option>
+            </select></div>
+        <div class="isian"><label for="bagian">Bagian</label>
+            <select id="bagian" name="bagian">
+                <option value="">Semua</option>
+                <option th:each="k : ${semuaKelompok}" th:value="${k.name()}" th:text="${k.nama()}" th:selected="${k == bagian}"></option>
+            </select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p class="keterangan" th:if="${dipilih != pegawai}">Semua orang juga memiliki izin peran Pegawai. Izin itu tidak diulang di sini.</p>
+    <p th:if="${dimiliki.isEmpty()}">Peran ini belum memiliki izin di bagian ini. Tambahkan dengan tombol Ubah izin.</p>
+    <table th:unless="${dimiliki.isEmpty()}" th:attr="aria-label=|Izin ${dipilih.nama()}|">
+        <thead><tr><th>Izin</th><th>Bagian</th><th>Tampil di menu</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${dimiliki}">
+            <th scope="row" th:text="${i.nama()}"></th>
+            <td th:text="${i.kelompok().nama()}"></td>
+            <td th:text="${matriks.get(i).get(dipilih).name() == 'MENU' ? 'Ya, pada ' + (i.grup().nama().isEmpty() ? 'baris teratas' : i.grup().nama()) : 'Tidak'}"></td>
+        </tr>
+        </tbody>
+    </table>
 </div>
 </body>
 </html>

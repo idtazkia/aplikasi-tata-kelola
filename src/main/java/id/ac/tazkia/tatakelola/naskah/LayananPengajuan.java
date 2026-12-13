@@ -145,7 +145,7 @@ public class LayananPengajuan {
             posisi = tawqi.posisi(kode).orElseThrow(() -> new PerubahanDitolak("tawqi_tanpa_pemegang",
                 "Tawqi tidak mencatat pemegang jabatan " + kode + " hari ini."));
         } catch (KlienTawqi.TawqiGagal e) {
-            throw new PerubahanDitolak("tawqi_gagal", "Tawqi tidak dapat diperiksa: " + e.getMessage());
+            throw new PerubahanDitolak("tawqi_gagal", "Penanda tangan tidak dapat diperiksa di Tawqi. " + e.getMessage());
         }
         String email = db.sql("select email from orang where id = ?").param(x.orangId()).query(String.class).single();
         KlienTawqi.Pemegang diTawqi = plh ? posisi.actingHolder() : posisi.holder();

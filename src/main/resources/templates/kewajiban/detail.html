@@ -2,55 +2,59 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Kewajiban</title>
+    <title th:text="${k.judul()}">Kewajiban</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${riwayat.getLast().judul()}"></h1>
-    <h2>Versi</h2>
-    <table aria-label="Versi kewajiban">
-        <thead><tr><th>Berlaku</th><th>Sumber</th><th>Pemilik</th><th>Berlaku untuk</th><th>Jadwal</th><th>Didaftarkan / diingatkan</th></tr></thead>
-        <tbody>
-        <tr th:each="k : ${riwayat}">
-            <td th:text="|${@tgl.hari(k.mulai())} s.d. ${k.sampai() == null ? 'sekarang' : @tgl.hari(k.sampai().minusDays(1))}${k.alasanTutup() == null ? '' : ' (ditutup: ' + k.alasanTutup() + ')'}|"></td>
-            <td th:text="${k.sumber()}"></td>
-            <td th:text="${k.pemilik()}"></td>
-            <td th:text="${k.cakupan()}"></td>
-            <td th:text="${k.jadwal()}"></td>
-            <td th:text="|${k.hariSebelum()} / ${k.hariIngat()} hari sebelum|"></td>
-        </tr>
-        </tbody>
-    </table>
-    <h2>Jatuh tempo</h2>
-    <p th:if="${jatuhTempo.isEmpty()}">Belum ada jatuh tempo.</p>
-    <table th:unless="${jatuhTempo.isEmpty()}" aria-label="Jatuh tempo">
-        <thead><tr><th>Periode</th><th>Unit</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
-        <tbody>
-        <tr th:each="j : ${jatuhTempo}">
+    <p class="remah"><a th:href="@{/kewajiban}">Kewajiban</a></p>
+    <header class="judul">
+        <h1 th:text="${k.judul()}"></h1>
+        <div class="tindakan" th:if="${mengubah}">
+            <a class="tombol" th:href="@{/kewajiban/v/{kode}(kode=${kode},aksi='ubah')}">Ubah kewajiban</a>
+            <a class="tombol sekunder" th:href="@{/kewajiban/v/{kode}(kode=${kode},aksi='tutup')}">Tutup kewajiban</a>
+        </div>
+    </header>
+    <p th:if="${k.alasanTutup()}" class="penolakan" th:text="|Ditutup mulai ${@tgl.hari(k.sampai())}. Alasan: ${k.alasanTutup()}|"></p>
+    <dl>
+        <dt>Pemilik</dt><dd th:text="${k.pemilik()}"></dd>
+        <dt>Berlaku untuk</dt><dd th:text="${k.cakupan()}"></dd>
+        <dt>Jadwal</dt><dd th:text="${k.jadwal()}"></dd>
+        <dt>Sumber</dt><dd th:text="${k.sumber()}"></dd>
+        <dt>Kegiatan didaftarkan</dt><dd th:text="|${k.hariSebelum()} hari sebelum jatuh tempo|"></dd>
+        <dt>Pengingat</dt><dd th:text="|${k.hariIngat()} hari sebelum jatuh tempo|"></dd>
+    </dl>
+    <nav class="tab" aria-label="Bagian kewajiban">
+        <a th:href="@{/kewajiban/v/{kode}(kode=${kode})}" th:attr="aria-current=${bagian.name() == 'jatuh_tempo'} ? 'page'">Jatuh tempo<span class="jumlah" th:text="${jatuhTempo.jumlah()}"></span></a>
+        <a th:href="@{/kewajiban/v/{kode}(kode=${kode},bagian='versi')}" th:attr="aria-current=${bagian.name() == 'versi'} ? 'page'">Versi<span class="jumlah" th:text="${riwayat.size()}"></span></a>
+    </nav>
+    <th:block th:if="${bagian.name() == 'jatuh_tempo'}">
+        <p th:if="${jatuhTempo.kosong()}">Belum ada jatuh tempo.</p>
+        <table th:unless="${jatuhTempo.kosong()}" aria-label="Jatuh tempo">
+            <thead><tr><th>Jatuh tempo</th><th>Periode</th><th>Unit</th><th>Status</th></tr></thead>
+            <tbody>
+        <tr th:each="j : ${jatuhTempo.isi()}">
+            <td class="tanggal" th:text="${@tgl.hari(j.tanggal())}"></td>
             <td><a th:href="@{/kewajiban/jatuh-tempo/{id}(id=${j.id()})}" th:text="${j.periode()}"></a></td>
             <td th:text="${j.unit()}"></td>
-            <td th:text="${@tgl.hari(j.tanggal())}"></td>
-            <td><span class="status" th:classappend="${j.status()}" th:text="${@label.statusJatuhTempo(j.status())}"></span></td>
+            <td th:text="${@label.statusJatuhTempo(j.status())}"></td>
+        </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${jatuhTempo})}"></nav>
+    </th:block>
+    <table th:if="${bagian.name() == 'versi'}" aria-label="Versi kewajiban">
+        <thead><tr><th>Berlaku sejak</th><th>Hingga</th><th>Pemilik</th><th>Berlaku untuk</th><th>Jadwal</th><th>Sumber</th></tr></thead>
+        <tbody>
+        <tr th:each="v : ${riwayat}">
+            <td class="tanggal" th:text="${@tgl.hari(v.mulai())}"></td>
+            <td class="tanggal" th:text="${v.sampai() == null ? 'Masih berlaku' : @tgl.hari(v.sampai().minusDays(1))}"></td>
+            <td th:text="${v.pemilik()}"></td>
+            <td th:text="${v.cakupan()}"></td>
+            <td th:text="${v.jadwal()}"></td>
+            <td th:text="${v.sumber()}"></td>
         </tr>
         </tbody>
     </table>
-    <th:block th:if="${pengelola}">
-        <h2>Ubah mulai tanggal</h2>
-        <form method="post" th:action="@{/kewajiban/v/{kode}/ubah(kode=${kode})}">
-            <th:block th:replace="~{kewajiban/form :: medan(${isian})}"></th:block>
-            <label for="mulai">Berlaku sejak</label>
-            <input id="mulai" type="date" name="mulai">
-            <div class="aksi"><button type="submit" class="tombol">Simpan versi baru</button></div>
-        </form>
-        <h2>Tutup kewajiban</h2>
-        <form method="post" th:action="@{/kewajiban/v/{kode}/tutup(kode=${kode})}">
-            <label for="tanggalTutup">Tidak berlaku sejak</label>
-            <input id="tanggalTutup" type="date" name="tanggal">
-            <label for="alasanTutup">Alasan</label>
-            <input id="alasanTutup" type="text" name="alasan">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tutup kewajiban</button></div>
-        </form>
-    </th:block>
 </div>
 </body>
 </html>

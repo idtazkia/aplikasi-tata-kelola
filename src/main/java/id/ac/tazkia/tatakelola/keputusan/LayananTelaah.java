@@ -104,7 +104,7 @@ public class LayananTelaah {
                 }
                 if (x.stream().allMatch(o -> o.orangId().equals(pengirim))) {
                     throw new PerubahanDitolak("penelaah_pengirim", "Jabatan " + p.jabatan()
-                        + " Anda jalankan sendiri; pengirim tidak menelaah keputusannya. Pilih penelaah lain.");
+                        + " dijalankan oleh pengirim sendiri. Pilih penelaah lain.");
                 }
                 db.sql("insert into telaah_keputusan (id, keputusan_id, putaran, peran, jabatan_id) values (?, ?, ?, ?, ?)")
                     .params(Uuid7.baru(), id, putaran, p.peran(), p.jabatanId()).update();
@@ -127,7 +127,7 @@ public class LayananTelaah {
                 .orElseThrow(() -> new PerubahanDitolak("telaah_tidak_menunggu",
                     "Telaah ini tidak sedang menunggu: sudah diputuskan, belum gilirannya, atau keputusannya sudah ditarik."));
             Pelaksana x = pelaksana(l.jabatanId()).stream().filter(o -> p.adalah(o.orangId())).findFirst()
-                .orElseThrow(() -> new PerubahanDitolak("bukan_penelaah", "Anda tidak menjalankan jabatan " + l.jabatan() + " hari ini."));
+                .orElseThrow(() -> new PerubahanDitolak("bukan_penelaah", "Telaah ini untuk yang menjalankan jabatan " + l.jabatan() + " hari ini."));
             if (k.telaahDiajukanOleh().equals(p.akunId())) {
                 throw new PerubahanDitolak("pengirim_tidak_menelaah", "Pengirim tidak menelaah keputusannya sendiri.");
             }

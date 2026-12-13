@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.kegiatan;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
@@ -12,8 +13,11 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -85,48 +89,115 @@ class KegiatanController {
 
     // --- Lists and the record
 
-    /** Own activities or all of them (Module 13, UI-14): who records for no unit starts with their own. */
-    enum Milik { saya, semua }
+    /** Own activities, those of the units the person records for, or all of them (Module 13, UI-14). */
+    enum Milik { saya, unit, semua }
+
+    enum Bagian { ringkasan, bukti, naskah, tindak_lanjut, koreksi }
 
     @GetMapping("/kegiatan")
     String daftar(@RequestParam(required = false) UUID unit, @RequestParam(required = false) String jenis,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dari,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sampai,
-                  @RequestParam(required = false) String kelengkapan, @RequestParam(required = false) Milik milik,
+                  @RequestParam(required = false) String kelengkapan, @RequestParam(required = false) Milik milik, @RequestParam(required = false) Integer hal,
                   @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        String lengkap = kelengkapan == null || kelengkapan.isBlank() ? null : kelengkapan;
-        String j = jenis == null || jenis.isBlank() ? null : jenis;
-        boolean perekam = !kueri.unitBolehCatat(pengguna.akunId()).isEmpty();
+        String lengkap = isi(kelengkapan);
+        String j = isi(jenis);
+        boolean semuaUnit = pengguna.boleh(Izin.CATAT_KEGIATAN_SEMUA);
+        List<UUID> unitPerekam = kueri.unitBolehCatat(pengguna.akunId()).stream().map(KueriKegiatan.PilihanId::id).toList();
+        // Who records for every unit has no units of their own to single out.
+        boolean tabUnit = !semuaUnit && !unitPerekam.isEmpty();
         boolean tanpaSaringan = unit == null && j == null && dari == null && sampai == null && lengkap == null;
-        boolean saya = pengguna.orangId() != null && (milik == null ? tanpaSaringan && !perekam : milik == Milik.saya);
-        KueriKegiatan.Kriteria f = new KueriKegiatan.Kriteria(j, unit, true, dari, sampai, lengkap, null, saya ? pengguna.orangId() : null);
-        model.addAttribute("daftar", kueri.cari(f));
+        Milik m = milik != null ? milik : tanpaSaringan && unitPerekam.isEmpty() ? Milik.saya : Milik.semua;
+        if (m == Milik.saya && pengguna.orangId() == null || m == Milik.unit && !tabUnit) {
+            m = Milik.semua;
+        }
+        KueriKegiatan.Kriteria f = new KueriKegiatan.Kriteria(j, unit, true, dari, sampai, lengkap, null,
+            m == Milik.saya ? pengguna.orangId() : null);
+        model.addAttribute("daftar", kueri.halaman(f, m == Milik.unit ? unitPerekam : null, hal));
         model.addAttribute("f", f);
-        model.addAttribute("milik", saya ? Milik.saya : Milik.semua);
+        model.addAttribute("milik", m);
+        model.addAttribute("tabSaya", pengguna.orangId() != null);
+        model.addAttribute("tabUnit", tabUnit);
         model.addAttribute("daftarUnit", kueri.unit(""));
         model.addAttribute("daftarJenis", kueri.jenisKegiatan(hariIni()));
-        model.addAttribute("bolehCatat", perekam);
-        if (pengguna.boleh(Izin.CATAT_KEGIATAN_SEMUA)) {
-            model.addAttribute("terlambat", kueri.terlambat(hariIni()));
+        model.addAttribute("bolehCatat", !unitPerekam.isEmpty());
+        if (semuaUnit) {
+            model.addAttribute("terlambat", kueri.jumlah(new KueriKegiatan.Kriteria(null, null, true, null, null, "terlambat",
+                null, null), null));
         }
         return "kegiatan/daftar";
     }
 
     @GetMapping("/kegiatan/{id}")
-    String detail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    @Tindakan(value = "lampirkan", bila = "mencatat")
+    @Tindakan(value = "rujukan", bila = "mencatat")
+    @Tindakan(value = "final", bila = "menandaiFinal")
+    @Tindakan(value = "artefak", bila = "mencatat")
+    @Tindakan(value = "tindak-lanjut", bila = "mencatat")
+    @Tindakan(value = "koreksi", bila = "mengoreksi")
+    @Tindakan(value = "batal", bila = "mencatat")
+    String detail(@PathVariable UUID id, @RequestParam(required = false) Bagian bagian,
+                  @RequestParam(required = false) String aksi, @RequestParam(required = false) UUID bukti,
+                  @RequestParam(required = false) String jenis,
+                  @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriKegiatan.Detail d = ada(() -> kueri.detail(id));
+        boolean perekam = kueri.bolehCatatKegiatan(id, pengguna.akunId(), hariIni());
+        String status = d.ringkas().status();
+        KueriKegiatan.Bukti dipilih = d.bukti().stream().filter(b -> b.id().equals(bukti)).findFirst().orElse(null);
         model.addAttribute("d", d);
+        model.addAttribute("bagian", bagian == null ? Bagian.ringkasan : bagian);
         model.addAttribute("tindakLanjut", kueri.untuk(pengguna.akunId(), d.tindakLanjut()));
         model.addAttribute("bacaBukti", kueri.bolehBacaBukti(id, pengguna.akunId(), hariIni()));
-        model.addAttribute("perekam", kueri.bolehCatatKegiatan(d.ringkas().id(), pengguna.akunId(), hariIni()));
         model.addAttribute("naskah", kueri.naskahKegiatan(id));
-        model.addAttribute("daftarJabatan", kueri.jabatan(""));
-        model.addAttribute("daftarJenisArtefak", kueri.jenisArtefak(hariIni()));
+        model.addAttribute("koreksi", kueri.terbaca(d.koreksi()));
+        model.addAttribute("perekam", perekam);
+        model.addAttribute("mencatat", perekam && !status.equals("batal"));
+        model.addAttribute("mengoreksi", perekam && !List.of("batal", "direncanakan").contains(status));
+        model.addAttribute("menandaiFinal", perekam && dipilih != null && draf(dipilih));
         model.addAttribute("daftarBernaskah", kueri.jenisBernaskah(hariIni()));
-        model.addAttribute("daftarUnit", kueri.unitBolehCatat(pengguna.akunId()));
-        model.addAttribute("daftarJenis", kueri.jenisKegiatan(hariIni()));
-        model.addAttribute("hariIni", hariIni());
+        model.addAttribute("bukti", dipilih);
+        model.addAttribute("jenis", jenis);
+        if (aksi != null) {
+            pilihanTindakan(aksi, d, pengguna, model);
+        }
         return "kegiatan/detail";
+    }
+
+    /** An uploaded document that still has to be read and marked final (ACT-21). */
+    private static boolean draf(KueriKegiatan.Bukti b) {
+        return b.keadaan().equals("draf") && b.sumber().equals("berkas");
+    }
+
+    private void pilihanTindakan(String aksi, KueriKegiatan.Detail d, Pengguna pengguna, Model model) {
+        switch (aksi) {
+            case "rujukan" -> {
+                int dari = d.ringkas().mulai().getYear() - 1;
+                int hingga = d.ringkas().selesai().getYear() + 1;
+                model.addAttribute("dari", dari);
+                model.addAttribute("hingga", hingga);
+                // A list of records shows only what the person may list.
+                if (pengguna.boleh(Izin.LIHAT_NOMOR)) {
+                    model.addAttribute("daftarNomor", kueri.nomorDirujuk(pengguna.akunId(), dari, hingga));
+                }
+                if (pengguna.boleh(Izin.LIHAT_KEPUTUSAN)) {
+                    model.addAttribute("daftarKeputusan", kueri.keputusanDirujuk(dari, hingga));
+                }
+                if (pengguna.boleh(Izin.KELOLA_NASKAH_MASUK)) {
+                    model.addAttribute("daftarAgenda", kueri.agendaDirujuk(dari, hingga));
+                }
+            }
+            case "artefak" -> {
+                List<String> ada = d.artefak().stream().map(KueriKegiatan.Artefak::jenisArtefak).toList();
+                model.addAttribute("daftarJenisArtefak",
+                    kueri.jenisArtefak(hariIni()).stream().filter(a -> !ada.contains(a.kode())).toList());
+            }
+            case "tindak-lanjut" -> model.addAttribute("daftarJabatan", kueri.jabatan(""));
+            case "koreksi" -> {
+                model.addAttribute("daftarUnit", kueri.unitBolehCatat(pengguna.akunId()));
+                model.addAttribute("daftarJenis", kueri.jenisKegiatan(hariIni()));
+            }
+            default -> { }
+        }
     }
 
     @GetMapping("/kegiatan/bukti/{id}")
@@ -194,7 +265,7 @@ class KegiatanController {
                   @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model, RedirectAttributes redirect) {
         try {
             layanan.ubah(id, form.daftar());
-            redirect.addFlashAttribute("pesan", "Kegiatan disimpan.");
+            redirect.addFlashAttribute("pesan", "Perubahan kegiatan disimpan.");
             return "redirect:/kegiatan/" + id;
         } catch (PerubahanDitolak e) {
             model.addAttribute("galat", jelaskan(e));
@@ -207,7 +278,7 @@ class KegiatanController {
     @PostMapping("/kegiatan/{id}/koreksi")
     String koreksi(@PathVariable UUID id, @RequestParam String kolom, @RequestParam String baru,
                    @RequestParam String alasan, RedirectAttributes redirect) {
-        return aksi(id, redirect, "Koreksi dicatat.", () -> layanan.koreksi(id, kolom, baru, alasan));
+        return aksi(id, redirect, "Kegiatan dikoreksi.", () -> layanan.koreksi(id, kolom, baru, alasan));
     }
 
     @PostMapping("/kegiatan/{id}/batal")
@@ -217,7 +288,7 @@ class KegiatanController {
 
     @PostMapping("/kegiatan/{id}/artefak")
     String artefak(@PathVariable UUID id, @RequestParam String jenisArtefak, RedirectAttributes redirect) {
-        return aksi(id, redirect, "Artefak pilihan ditambahkan.", () -> layanan.tambahArtefak(id, jenisArtefak));
+        return aksi(id, redirect, "Jenis bukti ditambahkan.", () -> layanan.tambahArtefak(id, jenisArtefak));
     }
 
     // --- Evidence
@@ -230,7 +301,7 @@ class KegiatanController {
                      @RequestParam(required = false) String isiRingkasan, @RequestParam(required = false) UUID menggantikan,
                      RedirectAttributes redirect) {
         byte[] isi = bytes(berkas);
-        return aksi(id, redirect, "Bukti dilampirkan.", () -> layanan.lampirkanBerkas(id, jenisArtefak,
+        return aksi(id, redirect, "File dilampirkan.", () -> layanan.lampirkanBerkas(id, jenisArtefak,
             new LayananKegiatan.Berkas(berkas.getOriginalFilename(), berkas.getContentType(), isi), akhir,
             new LayananKegiatan.Isi(isiTanggal, isiNomor, isiPenandatangan, isiRingkasan), menggantikan));
     }
@@ -239,7 +310,7 @@ class KegiatanController {
     String rujukan(@PathVariable UUID id, @RequestParam String jenisArtefak, @RequestParam String sumber,
                    @RequestParam UUID rujukan, @RequestParam(required = false) UUID menggantikan,
                    RedirectAttributes redirect) {
-        return aksi(id, redirect, "Bukti dilampirkan dengan rujukan.",
+        return aksi(id, redirect, "Dokumen dihubungkan.",
             () -> layanan.lampirkanRujukan(id, jenisArtefak, sumber, rujukan, menggantikan));
     }
 
@@ -259,30 +330,54 @@ class KegiatanController {
     String tindakLanjut(@PathVariable UUID id, @RequestParam String uraian, @RequestParam(required = false) UUID jabatan,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tenggat,
                         RedirectAttributes redirect) {
-        return aksi(id, redirect, "Tindak lanjut dicatat.", () -> layanan.catatTindakLanjut(id, uraian, jabatan, tenggat));
+        return aksi(id, redirect, "Tindak lanjut dicatat.", () -> layanan.catatTindakLanjut(id, uraian, jabatan, tenggat))
+            + "?bagian=tindak_lanjut";
     }
 
     @GetMapping("/tindak-lanjut")
-    String tindakLanjutSaya(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("daftar", kueri.tindakLanjutTerbuka(pengguna.akunId()));
+    String tindakLanjutSaya(@RequestParam(defaultValue = "false") boolean selesai, @RequestParam(required = false) Integer hal,
+                            @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        model.addAttribute("daftar", kueri.tindakLanjutMilik(pengguna.akunId(), selesai, hal));
+        model.addAttribute("selesai", selesai);
+        model.addAttribute("jumlahBelum", kueri.jumlahTindakLanjutMilik(pengguna.akunId(), false));
+        model.addAttribute("jumlahSelesai", kueri.jumlahTindakLanjutMilik(pengguna.akunId(), true));
+        model.addAttribute("semua", pengguna.boleh(Izin.TUTUP_TINDAK_LANJUT_SEMUA));
+        model.addAttribute("hariIni", hariIni());
         return "kegiatan/tindak-lanjut";
     }
 
     @GetMapping("/tindak-lanjut/{id}")
-    String tindakLanjutDetail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    @Tindakan(value = "tutup", bila = "bolehTutup")
+    @Tindakan(value = "buka", bila = "bolehBuka")
+    String tindakLanjutDetail(@PathVariable UUID id, @RequestParam(required = false) String aksi,
+                              @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriKegiatan.TindakLanjut t = ada(() -> kueri.tindakLanjut(id));
         if (!kueri.bolehBaca(pengguna.akunId(), "tindak_lanjut:" + id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        List<KueriKegiatan.Riwayat> riwayat = kueri.riwayatTindakLanjut(id);
+        boolean pemilik = kueri.pemilikTindakLanjut(pengguna.akunId(), id);
         model.addAttribute("t", t);
-        model.addAttribute("riwayat", kueri.riwayatTindakLanjut(id));
+        model.addAttribute("riwayat", riwayat);
+        model.addAttribute("judul", Stream.concat(Stream.ofNullable(t.ditutupDengan()),
+                riwayat.stream().map(KueriKegiatan.Riwayat::rujukan).filter(Objects::nonNull)).distinct()
+            .collect(Collectors.toMap(r -> r, r -> kueri.statusUntuk(pengguna.akunId(), r).judul())));
+        model.addAttribute("bolehTutup", pemilik && t.status().equals("terbuka"));
+        model.addAttribute("bolehBuka", pemilik && t.status().equals("selesai"));
+        if ("tutup".equals(aksi)) {
+            LocalDate sejak = ada(() -> kueri.detail(t.kegiatanId())).ringkas().mulai();
+            model.addAttribute("sejak", sejak);
+            model.addAttribute("daftarKegiatan", kueri.kegiatanSejak(sejak));
+            model.addAttribute("daftarKeputusan", kueri.keputusanDirujuk(sejak.getYear(), hariIni().getYear()));
+            model.addAttribute("daftarDokumen", kueri.dokumenDirujuk());
+        }
         return "kegiatan/tindak-lanjut-detail";
     }
 
     @PostMapping("/tindak-lanjut/{id}/tutup")
     String tutup(@PathVariable UUID id, @RequestParam String catatan, @RequestParam String rujukan,
                  RedirectAttributes redirect) {
-        return aksiTl(id, redirect, "Tindak lanjut ditutup.", () -> layanan.tutupTindakLanjut(id, catatan, rujukan));
+        return aksiTl(id, redirect, "Tindak lanjut diselesaikan.", () -> layanan.tutupTindakLanjut(id, catatan, rujukan));
     }
 
     @PostMapping("/tindak-lanjut/{id}/buka")
@@ -310,6 +405,10 @@ class KegiatanController {
     }
 
     // --- Helpers
+
+    private static String isi(String s) {
+        return s == null || s.isBlank() ? null : s.strip();
+    }
 
     private void pilihan(Pengguna pengguna, Model model) {
         model.addAttribute("daftarUnit", kueri.unitBolehCatat(pengguna.akunId()));

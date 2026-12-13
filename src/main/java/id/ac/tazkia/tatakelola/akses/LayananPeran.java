@@ -76,7 +76,7 @@ public class LayananPeran {
             for (Izin i : berubah) {
                 Nilai lama = kini.get(i).get(peran);
                 if (lama != semula.get(i)) {
-                    throw new PerubahanDitolak("izin_berubah", "Izin %s untuk %s sudah diubah orang lain menjadi \"%s\". Muat ulang halaman ini."
+                    throw new PerubahanDitolak("izin_berubah", "Izin %s untuk %s sudah diubah orang lain menjadi \"%s\". Periksa nilainya di halaman ini, lalu simpan lagi."
                         .formatted(i.nama(), peran.nama(), lama.nama()));
                 }
                 ubah(peran, i, lama, baru.get(i), kini.get(i));
@@ -94,7 +94,7 @@ public class LayananPeran {
         }
         if (baru == Nilai.TIDAK && baris.entrySet().stream().allMatch(x -> x.getKey() == peran || x.getValue() == Nilai.TIDAK)) {
             throw new PerubahanDitolak("izin_peran_terakhir", "Izin " + i.nama() + " hanya dimiliki " + peran.nama()
-                + ". Pilih \"boleh\" agar entrinya hilang dari menu, atau beri izin itu kepada peran lain lebih dahulu.");
+                + ". Pilih \"boleh\" agar entrinya hilang dari menu, atau beri izin itu kepada peran lain terlebih dahulu.");
         }
         if (baru == Nilai.TIDAK) {
             db.sql("delete from peran_izin where peran = ? and izin = ?").params(peran.kode(), i.name()).update();

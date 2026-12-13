@@ -93,7 +93,7 @@ class PencariBawaan {
 
             public void periksaParameter(JsonNode p) {
                 if (p.size() != 0) {
-                    throw new PerubahanDitolak("pencari_parameter_sah", "Pencarian ini tidak memakai parameter.");
+                    throw new PerubahanDitolak("pencari_parameter_sah", "Pencarian ini tidak memiliki isian tambahan.");
                 }
             }
 
@@ -110,7 +110,7 @@ class PencariBawaan {
     private static List<String> daftar(JsonNode p, String nama) {
         JsonNode x = p.get(nama);
         if (x == null || !x.isArray() || x.isEmpty()) {
-            throw new PerubahanDitolak("pencari_parameter_sah", "Parameter " + nama + " wajib berupa daftar yang tidak kosong.");
+            throw new PerubahanDitolak("pencari_parameter_sah", "Isian " + nama + " pada pencarian wajib memuat minimal satu pilihan.");
         }
         List<String> hasil = new ArrayList<>();
         x.forEach(v -> hasil.add(v.asString()));
@@ -120,7 +120,7 @@ class PencariBawaan {
     private static String teks(JsonNode p, String nama) {
         JsonNode x = p.get(nama);
         if (x == null || !x.isString() || x.asString().isBlank()) {
-            throw new PerubahanDitolak("pencari_parameter_sah", "Parameter " + nama + " wajib diisi.");
+            throw new PerubahanDitolak("pencari_parameter_sah", "Isian " + nama + " pada pencarian wajib diisi.");
         }
         return x.asString().strip();
     }

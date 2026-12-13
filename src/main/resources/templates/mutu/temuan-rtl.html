@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Susun RTL</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/temuan/{id}(id=${t.id()})}" th:text="|Temuan ${t.kode()}|"></a></p>
+        <h1>Susun RTL</h1>
+        <p th:text="${t.kondisi()}"></p>
+        <dl th:if="${t.rekomendasi()}"><dt>Rekomendasi</dt><dd th:text="${t.rekomendasi()}"></dd></dl>
+        <form method="post" th:action="@{/mutu/temuan/{id}/rtl(id=${t.id()})}">
+            <label for="tindakan">Tindakan</label>
+            <textarea id="tindakan" name="tindakan" rows="3" required></textarea>
+            <label for="tenggat">Tenggat</label>
+            <input id="tenggat" type="date" name="tenggat" required>
+            <span class="petunjuk" th:unless="${a.arsip()}" th:text="|Paling lambat ${@tgl.hari(batas)}. Perpanjangan diputuskan di RTM.|"></span>
+            <div th:replace="~{layout/bagian :: kirim('Simpan RTL', @{/mutu/temuan/{id}(id=${t.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

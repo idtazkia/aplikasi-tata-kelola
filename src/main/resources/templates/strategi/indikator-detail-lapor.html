@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Laporkan capaian</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/indikator/{kode}(kode=${i.kode()})}" th:text="|${i.kode()} ${i.nama()}|"></a></p>
+        <h1>Laporkan capaian</h1>
+        <p th:text="${i.definisi()}"></p>
+        <form method="post" th:action="@{/strategi/indikator/{kode}/capaian(kode=${i.kode()})}" enctype="multipart/form-data">
+            <label for="unitId">Unit</label>
+            <select id="unitId" name="unitId">
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+            </select>
+            <label for="periode">Periode</label>
+            <input id="periode" type="text" name="periode" required>
+            <span class="petunjuk" th:switch="${i.jenisPeriode()}"><span th:case="'tahun'">Tahun, misalnya 2027.</span><span
+                    th:case="'tahun_akademik'">Tahun akademik, misalnya 2027/2028.</span><span
+                    th:case="'semester'">Semester, misalnya 20271 untuk semester ganjil 2027/2028.</span></span>
+            <th:block th:if="${i.satuan() != 'peringkat'}">
+                <label for="nilai" th:text="|Nilai (${#strings.toLowerCase(@label.strategi(i.satuan()))})|"></label>
+                <input id="nilai" type="number" step="any" name="nilai" required>
+            </th:block>
+            <th:block th:if="${i.satuan() == 'peringkat'}">
+                <label for="peringkat">Peringkat</label>
+                <select id="peringkat" name="peringkat">
+                    <option th:each="e : ${skala}" th:value="${e.value}" th:text="${e.value}"></option>
+                </select>
+            </th:block>
+            <fieldset>
+                <legend>Bukti</legend>
+                <p class="keterangan">Lampirkan file, atau sebutkan kegiatan, keputusan, atau nomor naskah yang tercatat di aplikasi ini.</p>
+                <label for="berkas">File bukti</label>
+                <input id="berkas" type="file" name="berkas">
+                <label for="bukti">Rujukan rekaman, satu per baris</label>
+                <textarea id="bukti" name="bukti" rows="2"></textarea>
+                <span class="petunjuk">Salin dari bagian Rujukan pada halaman rekaman, misalnya kegiatan:&lt;id&gt;.</span>
+            </fieldset>
+            <label><input type="checkbox" name="baseline" value="true"> Nilai awal sebelum rencana berjalan (baseline)</label>
+            <div th:replace="~{layout/bagian :: kirim('Laporkan', @{/strategi/indikator/{kode}(kode=${i.kode()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

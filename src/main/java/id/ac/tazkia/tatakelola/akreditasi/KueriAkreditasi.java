@@ -1,7 +1,8 @@
 package id.ac.tazkia.tatakelola.akreditasi;
 
-import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
 import id.ac.tazkia.tatakelola.mutu.KueriMutu;
 import id.ac.tazkia.tatakelola.mutu.PencariBukti;
@@ -26,8 +27,10 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -230,6 +233,24 @@ public class KueriAkreditasi {
         return db.sql(PENGAJUAN + " where p.gelombang_id = ? order by unit").param(gelombang).query(Pengajuan.class).list();
     }
 
+    /** Rounds of every batch, newest batch first; {@code keputusan}: {@code belum} or {@code sudah}. */
+    public Halaman<Pengajuan> cariPengajuan(UUID gelombang, String keputusan, Integer hal) {
+        StringBuilder sql = new StringBuilder(PENGAJUAN).append(" where true");
+        Map<String, Object> q = new LinkedHashMap<>();
+        if (gelombang != null) {
+            sql.append(" and g.id = :gelombang");
+            q.put("gelombang", gelombang);
+        }
+        if (keputusan != null) {
+            sql.append(switch (keputusan) {
+                case "belum" -> " and p.akreditasi_id is null";
+                case "sudah" -> " and p.akreditasi_id is not null";
+                default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "keputusan " + keputusan);
+            });
+        }
+        return Halaman.ambil(db, sql + " order by upper(g.tinjauan) desc, g.kode, unit, p.id", q, Pengajuan.class, hal);
+    }
+
     public Pengajuan pengajuan(UUID id) {
         return db.sql(PENGAJUAN + " where p.id = ?").param(id).query(Pengajuan.class).optional()
             .orElseThrow(() -> new PerubahanDitolak("pengajuan_akreditasi_tidak_ada", "Pengajuan akreditasi " + id + " tidak ada."));
@@ -255,6 +276,42 @@ public class KueriAkreditasi {
     public TemuanAsesmen satuTemuan(UUID id) {
         return db.sql(TEMUAN + " where x.id = ?").param(id).query(TemuanAsesmen.class).optional()
             .orElseThrow(() -> new PerubahanDitolak("temuan_asesmen_tidak_ada", "Temuan asesmen " + id + " tidak ada."));
+    }
+
+    // --- Choices for the pages
+
+    /** A statement of any plan or standards book, for the mapping of an item. */
+    public record PilihanPernyataan(String rencana, String kode, String teks) {
+    }
+
+    public List<PilihanPernyataan> pilihanPernyataan() {
+        return db.sql("""
+                select rencana, kode, teks from (
+                    select distinct on (r.kode, p.kode) r.kode as rencana, p.kode, p.teks, p.urutan
+                    from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id join rencana r on r.id = v.rencana_id
+                    where v.status <> 'batal' order by r.kode, p.kode, v.nomor desc) x
+                order by x.rencana, x.urutan, x.kode""").query(PilihanPernyataan.class).list();
+    }
+
+    /** A record to choose as evidence, by its reference. */
+    public record PilihanBukti(String rujukan, String judul) {
+    }
+
+    public List<PilihanBukti> pilihanDokumen() {
+        return db.sql("""
+                select 'dokumen:' || d.id as rujukan, d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul as judul
+                from dokumen_terkendali d where exists (select 1 from revisi_dokumen r where r.dokumen_id = d.id) order by 2""")
+            .query(PilihanBukti.class).list();
+    }
+
+    /** The indicator periods of a unit that have a target or a figure. */
+    public List<PilihanBukti> pilihanIndikator(UUID unit) {
+        return db.sql("""
+                select 'indikator:' || x.kode || ':' || x.periode as rujukan,
+                       x.periode || ' ' || (select i.nama from indikator i where i.kode = x.kode order by lower(i.berlaku) desc limit 1) as judul
+                from (select indikator_kode as kode, periode from capaian_indikator where unit_id = :unit
+                      union select indikator_kode, periode from target_indikator where unit_id = :unit) x
+                order by x.periode desc, 2""").param("unit", unit).query(PilihanBukti.class).list();
     }
 
     // --- Readiness (C5)
@@ -411,7 +468,7 @@ public class KueriAkreditasi {
         return Pita.untuk(i.pita(), n.nilai())
             .map(b -> new Skor(i, b.skor(), n.nilai(), periode, n.asal(), b.teks(), null, null, null))
             .orElseGet(() -> new Skor(i, null, n.nilai(), periode, n.asal(), null, null, null,
-                "angka " + Pita.angka(n.nilai()) + " tidak masuk pita mana pun"));
+                "angka " + Pita.angka(n.nilai()) + " di luar semua rentang skor"));
     }
 
     /** The item as the account may read it: a closed record it cites keeps kind and number, without a link (UI-32). */

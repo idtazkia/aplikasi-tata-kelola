@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Impor dari YAML</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kegiatan/jenis}">Jenis kegiatan</a></p>
+        <h1>Impor dari YAML</h1>
+        <p>File memuat daftar jenis bukti dan jenis kegiatan beserta susunannya. Jika satu baris ditolak, tidak ada yang disimpan.</p>
+        <form method="post" enctype="multipart/form-data" th:action="@{/kegiatan/jenis/impor}">
+            <label for="berkas">File YAML</label>
+            <input id="berkas" type="file" name="berkas" required>
+            <div th:replace="~{layout/bagian :: kirim('Impor dari YAML', @{/kegiatan/jenis})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

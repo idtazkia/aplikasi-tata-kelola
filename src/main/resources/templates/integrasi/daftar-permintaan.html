@@ -6,33 +6,45 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Permintaan naskah</h1>
-    <p class="keterangan">Naskah yang diminta aplikasi lain untuk diterbitkan di sini.</p>
+    <header class="judul">
+        <div>
+            <h1>Permintaan naskah</h1>
+            <p>Naskah yang diminta aplikasi lain untuk diterbitkan di sini.</p>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Kelompok permintaan">
+        <a th:href="@{/permintaan(kelompok='perlu')}" th:attr="aria-current=${kelompok == 'perlu' ? 'page' : null}">Perlu tindakan<span
+                class="jumlah" th:text="${jumlahPerlu}"></span></a>
+        <a th:href="@{/permintaan(kelompok='gagal')}" th:attr="aria-current=${kelompok == 'gagal' ? 'page' : null}">Pemberitahuan gagal<span
+                class="jumlah" th:text="${jumlahGagal}"></span></a>
+        <a th:href="@{/permintaan(kelompok='semua')}" th:attr="aria-current=${kelompok == 'semua' ? 'page' : null}">Semua permintaan</a>
+    </nav>
 
-    <section th:unless="${perlu.isEmpty()}" aria-label="Perlu tindakan">
-        <h2>Perlu tindakan</h2>
-        <table>
+    <section th:if="${kelompok == 'perlu'}" aria-label="Perlu tindakan">
+        <p th:if="${daftar.kosong()}">Tidak ada permintaan yang menunggu tindakan.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Permintaan yang perlu tindakan">
             <thead><tr><th>Perihal</th><th>Aplikasi</th><th>Diterima</th><th>Yang ditunggu</th></tr></thead>
             <tbody>
-            <tr th:each="p : ${perlu}">
+            <tr th:each="p : ${daftar.isi()}">
                 <td><a th:href="@{/permintaan/{id}(id=${p.id()})}" th:text="${p.perihal()}"></a></td>
                 <td th:text="${p.aplikasi()}"></td>
-                <td th:text="${@tgl.waktu(p.dibuatPada())}"></td>
+                <td class="tanggal" th:text="${@tgl.waktu(p.dibuatPada())}"></td>
                 <td th:text="${p.status() == 'diperiksa'} ? 'Periksa draf keputusan' : ${p.tertundaKarena()}"></td>
             </tr>
             </tbody>
         </table>
     </section>
 
-    <section th:unless="${gagal.isEmpty()}" aria-label="Peristiwa gagal">
-        <h2>Peristiwa yang gagal dikirim</h2>
-        <table>
-            <thead><tr><th>Aplikasi</th><th>Peristiwa</th><th>Terjadi</th><th>Penyebab</th><th></th></tr></thead>
+    <section th:if="${kelompok == 'gagal'}" aria-label="Pemberitahuan gagal">
+        <p>Pemberitahuan berikut tidak diterima aplikasi tujuannya. Hubungi penanggung jawab aplikasi itu, lalu kirim ulang.</p>
+        <p th:if="${daftar.kosong()}">Semua pemberitahuan sudah terkirim.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Pemberitahuan gagal">
+            <thead><tr><th>Aplikasi</th><th>Pemberitahuan</th><th>Terjadi</th><th>Penyebab</th><th></th></tr></thead>
             <tbody>
-            <tr th:each="e : ${gagal}">
+            <tr th:each="e : ${daftar.isi()}">
                 <td th:text="${e.aplikasi()}"></td>
                 <td th:text="${@label.peristiwa(e.peristiwa())}"></td>
-                <td th:text="${@tgl.waktu(e.dibuatPada())}"></td>
+                <td class="tanggal" th:text="${@tgl.waktu(e.dibuatPada())}"></td>
                 <td th:text="${e.galat()}"></td>
                 <td><form method="post" th:action="@{/permintaan/peristiwa/{id}/kirim(id=${e.id()})}">
                     <button type="submit" class="tombol sekunder">Kirim ulang</button></form></td>
@@ -41,34 +53,37 @@
         </table>
     </section>
 
-    <h2>Semua permintaan</h2>
-    <form method="get" th:action="@{/permintaan}" class="saring" aria-label="Saring permintaan">
-        <label for="aplikasi">Aplikasi</label>
-        <select id="aplikasi" name="aplikasi">
-            <option value="">Semua</option>
-            <option th:each="a : ${daftarAplikasi}" th:value="${a.id()}" th:text="${a.nama()}" th:selected="${a.id() == pengirim}"></option>
-        </select>
-        <label for="status">Status</label>
-        <select id="status" name="status">
-            <option value="">Semua</option>
-            <option th:each="s : ${@label.daftarStatusPermintaan()}" th:value="${s.key}" th:text="${s.value}" th:selected="${s.key == status}"></option>
-        </select>
-        <div class="aksi"><button type="submit" class="tombol">Tampilkan</button></div>
-    </form>
-    <p th:if="${daftar.isEmpty()}">Tidak ada permintaan yang cocok.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Permintaan">
-        <thead><tr><th>Perihal</th><th>Jenis</th><th>Nomor</th><th>Aplikasi</th><th>Diterima</th><th>Status</th></tr></thead>
-        <tbody>
-        <tr th:each="p : ${daftar}">
-            <td><a th:href="@{/permintaan/{id}(id=${p.id()})}" th:text="${p.perihal()}"></a></td>
-            <td th:text="${p.jenis()}"></td>
-            <td th:text="${p.nomor()}"></td>
-            <td th:text="${p.aplikasi()}"></td>
-            <td th:text="${@tgl.waktu(p.dibuatPada())}"></td>
-            <td><span class="status" th:classappend="${p.status()}" th:text="${@label.statusPermintaan(p.status())}"></span></td>
-        </tr>
-        </tbody>
-    </table>
+    <th:block th:if="${kelompok == 'semua'}">
+        <form method="get" th:action="@{/permintaan}" class="saringan" aria-label="Saring permintaan">
+            <input type="hidden" name="kelompok" value="semua">
+            <div class="isian"><label for="aplikasi">Aplikasi</label>
+                <select id="aplikasi" name="aplikasi">
+                    <option value="">Semua</option>
+                    <option th:each="a : ${daftarAplikasi}" th:value="${a.id()}" th:text="${a.nama()}" th:selected="${a.id() == pengirim}"></option>
+                </select></div>
+            <div class="isian"><label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">Semua</option>
+                    <option th:each="s : ${@label.daftarStatusPermintaan()}" th:value="${s.key}" th:text="${s.value}" th:selected="${s.key == status}"></option>
+                </select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${daftar.kosong()}">Tidak ada permintaan yang cocok.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Permintaan">
+            <thead><tr><th>Perihal</th><th>Jenis</th><th>Nomor</th><th>Aplikasi</th><th>Diterima</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td><a th:href="@{/permintaan/{id}(id=${p.id()})}" th:text="${p.perihal()}"></a></td>
+                <td th:text="${p.jenis()}"></td>
+                <td class="nomor" th:text="${p.nomor()}"></td>
+                <td th:text="${p.aplikasi()}"></td>
+                <td class="tanggal" th:text="${@tgl.waktu(p.dibuatPada())}"></td>
+                <td th:text="${@label.statusPermintaan(p.status())}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

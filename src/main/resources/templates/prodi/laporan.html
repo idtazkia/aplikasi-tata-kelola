@@ -6,27 +6,48 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Laporan program studi</h1>
-    <form method="get" th:action="@{/prodi/laporan}">
-        <label for="dari">Dari tanggal</label>
-        <input id="dari" type="date" name="dari" th:value="${dari}">
-        <label for="sampai">Sampai tanggal</label>
-        <input id="sampai" type="date" name="sampai" th:value="${sampai}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    <header class="judul"><h1>Laporan program studi</h1></header>
+    <form class="saringan" method="get" th:action="@{/prodi/laporan}">
+        <div class="isian"><label for="dari">Dari</label>
+            <input id="dari" type="date" name="dari" required th:value="${dari}"></div>
+        <div class="isian"><label for="sampai">Hingga</label>
+            <input id="sampai" type="date" name="sampai" required th:value="${sampai}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
     <th:block th:if="${l}">
-        <h2 th:text="|Akreditasi berakhir (${l.akreditasiBerakhir().size() + l.akreditasiInstitusiBerakhir().size()})|"></h2>
-        <ul>
-            <li th:each="p : ${l.akreditasiBerakhir()}"><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a>,
-                <span th:text="|${p.peringkat()}, berakhir ${@tgl.hari(p.akreditasiSampai())}|"></span></li>
-            <li th:each="a : ${l.akreditasiInstitusiBerakhir()}" th:text="|Institusi: ${a.nomor()}, berakhir ${@tgl.hari(a.sampai())}|"></li>
-        </ul>
-        <h2 th:text="|Permintaan revisi belum dijawab (${l.revisiTerbuka().size()})|"></h2>
-        <ul><li th:each="r : ${l.revisiTerbuka()}" th:text="|${r.permintaan()}, tenggat ${@tgl.hari(r.tenggat())}|"></li></ul>
-        <h2 th:text="|Usulan belum diputuskan (${l.usulanTanpaKeputusan().size()})|"></h2>
-        <ul><li th:each="p : ${l.usulanTanpaKeputusan()}"><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></li></ul>
-        <h2 th:text="|Dalam penutupan (${l.penutupan().size()})|"></h2>
-        <ul><li th:each="p : ${l.penutupan()}"><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></li></ul>
+        <h2>Akreditasi berakhir</h2>
+        <p th:if="${l.akreditasiBerakhir().isEmpty() and l.akreditasiInstitusiBerakhir().isEmpty()}">Tidak ada akreditasi yang berakhir pada periode ini.</p>
+        <table th:unless="${l.akreditasiBerakhir().isEmpty() and l.akreditasiInstitusiBerakhir().isEmpty()}" aria-label="Akreditasi berakhir">
+            <thead><tr><th>Unit</th><th>Peringkat</th><th>Berlaku hingga</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${l.akreditasiInstitusiBerakhir()}"><td><a th:href="@{/akreditasi-institusi}">Institusi</a></td><td th:text="${a.peringkat()}"></td><td class="tanggal" th:text="${@tgl.hari(a.sampai())}"></td></tr>
+            <tr th:each="p : ${l.akreditasiBerakhir()}"><td><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></td><td th:text="${p.peringkat()}"></td><td class="tanggal" th:text="${@tgl.hari(p.akreditasiSampai())}"></td></tr>
+            </tbody>
+        </table>
+        <h2>Permintaan revisi belum dijawab</h2>
+        <p th:if="${revisi.isEmpty()}">Semua permintaan revisi sudah dijawab.</p>
+        <table th:unless="${revisi.isEmpty()}" aria-label="Permintaan revisi belum dijawab">
+            <thead><tr><th>Program studi</th><th>Permintaan</th><th>Tenggat</th></tr></thead>
+            <tbody>
+            <tr th:each="v : ${revisi}"><td><a th:href="@{/prodi/{id}(id=${v.programId()},bagian='pengajuan')}" th:text="${v.program()}"></a></td><td th:text="${v.permintaan()}"></td><td class="tanggal" th:text="${@tgl.hari(v.tenggat())}"></td></tr>
+            </tbody>
+        </table>
+        <h2>Usulan belum diajukan</h2>
+        <p th:if="${l.usulanTanpaKeputusan().isEmpty()}">Tidak ada usulan yang belum diajukan.</p>
+        <table th:unless="${l.usulanTanpaKeputusan().isEmpty()}" aria-label="Usulan belum diajukan">
+            <thead><tr><th>Program studi</th><th>Jenjang</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${l.usulanTanpaKeputusan()}"><td><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></td><td th:text="${#strings.capitalize(p.jenjang())}"></td></tr>
+            </tbody>
+        </table>
+        <h2>Dalam penutupan</h2>
+        <p th:if="${l.penutupan().isEmpty()}">Tidak ada program studi dalam penutupan.</p>
+        <table th:unless="${l.penutupan().isEmpty()}" aria-label="Dalam penutupan">
+            <thead><tr><th>Program studi</th><th>Jenjang</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${l.penutupan()}"><td><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></td><td th:text="${#strings.capitalize(p.jenjang())}"></td></tr>
+            </tbody>
+        </table>
     </th:block>
 </div>
 </body>

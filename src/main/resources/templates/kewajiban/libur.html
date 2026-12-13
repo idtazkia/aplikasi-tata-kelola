@@ -6,43 +6,50 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Kalender akademik dan hari libur</h1>
-    <h2>Kalender akademik</h2>
-    <p class="keterangan">Disusun pembawa fungsi penyusunan kalender akademik dalam kegiatan kewajibannya dan berlaku sejak ditandatangani.</p>
-    <p th:if="${kalender.isEmpty()}">Belum ada kalender akademik.</p>
-    <th:block th:each="k : ${kalender}">
-        <h3 th:text="|Tahun akademik ${k.tahunAkademik()}, berlaku sejak ${@tgl.hari(k.berlakuSejak())}|"></h3>
-        <p><a th:href="@{/kegiatan/{id}(id=${k.kegiatanId()})}">Kegiatan dan naskahnya</a></p>
-        <table th:aria-label="|Kalender ${k.tahunAkademik()}|">
-            <thead><tr><th>Semester</th><th>Acuan</th><th>Tanggal</th></tr></thead>
-            <tbody>
-            <th:block th:each="s : ${k.tanggal()}">
-                <tr th:each="a : ${s.value}">
-                    <td th:text="${#strings.capitalize(s.key)}"></td>
-                    <td th:text="${@label.acuanAkademik(a.key)}"></td>
-                    <td th:text="${@tgl.hari(a.value)}"></td>
+    <header class="judul">
+        <div>
+            <h1>Kalender akademik dan hari libur</h1>
+            <p>Dasar penghitungan jatuh tempo kewajiban.</p>
+        </div>
+        <div class="tindakan" th:if="${menetapkan and bagian.name() == 'libur'}"><a class="tombol" th:href="@{/kewajiban/libur(bagian='libur',aksi='tetapkan')}">Tetapkan hari libur</a></div>
+    </header>
+    <nav class="tab" aria-label="Jenis kalender">
+        <a th:href="@{/kewajiban/libur}" th:attr="aria-current=${bagian.name() == 'akademik'} ? 'page'">Kalender akademik</a>
+        <a th:href="@{/kewajiban/libur(bagian='libur')}" th:attr="aria-current=${bagian.name() == 'libur'} ? 'page'">Hari libur</a>
+    </nav>
+    <form th:unless="${daftarTahun.isEmpty()}" class="saringan" method="get" th:action="@{/kewajiban/libur}">
+        <input type="hidden" name="bagian" th:value="${bagian}">
+        <div class="isian"><label for="tahun" th:text="${bagian.name() == 'libur'} ? 'Tahun' : 'Tahun akademik'"></label>
+            <select id="tahun" name="tahun"><option th:each="y : ${daftarTahun}" th:value="${y}" th:text="${y}" th:selected="${y == tahun}"></option></select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <th:block th:if="${bagian.name() == 'akademik'}">
+        <p th:if="${kalender.isEmpty()}">Belum ada kalender akademik. Kalender berlaku sejak naskahnya ditandatangani dalam kegiatan penyusunan kalender akademik.</p>
+        <section th:each="k,i : ${kalender}" th:with="ganjil=${k.tanggal()['ganjil']},genap=${k.tanggal()['genap']}">
+            <h2 th:text="${i.first} ? |Berlaku sejak ${@tgl.hari(k.berlakuSejak())}| : |Versi sebelumnya, berlaku sejak ${@tgl.hari(k.berlakuSejak())}|"></h2>
+            <table th:aria-label="|Kalender ${k.tahunAkademik()}|">
+                <thead><tr><th>Acuan</th><th>Semester ganjil</th><th>Semester genap</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${daftarAcuan}">
+                    <td th:text="${#strings.capitalize(@label.acuanAkademik(a))}"></td>
+                    <td class="tanggal" th:text="${@tgl.hari(ganjil.get(a))}"></td>
+                    <td class="tanggal" th:text="${@tgl.hari(genap.get(a))}"></td>
                 </tr>
-            </th:block>
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+            <p><a th:href="@{/kegiatan/{id}(id=${k.kegiatanId()},bagian='naskah')}">Naskah kalender</a></p>
+        </section>
     </th:block>
-    <h2>Hari libur</h2>
-    <p class="keterangan">Tenggat dalam hari kerja hanya dihitung untuk tahun yang hari liburnya sudah ditetapkan.</p>
-    <th:block th:each="y : ${tahun}">
-        <h3 th:text="|${y.tahun()} (${y.dasar()})|"></h3>
-        <ul><li th:each="h : ${y.hari()}" th:text="|${@tgl.hari(h.tanggal())}: ${h.keterangan()}|"></li></ul>
-    </th:block>
-    <th:block th:if="${pengguna.boleh('KELOLA_HARI_LIBUR')}">
-        <h3>Tetapkan hari libur satu tahun</h3>
-        <form method="post" th:action="@{/kewajiban/libur}">
-            <label for="tahun">Tahun</label>
-            <input id="tahun" type="number" name="tahun">
-            <label for="dasar">Dasar (keputusan bersama menteri, keputusan Ketua)</label>
-            <input id="dasar" type="text" name="dasar">
-            <label for="daftarLibur">Satu baris per hari: TTTT-BB-HH keterangan</label>
-            <textarea id="daftarLibur" name="daftar" rows="10"></textarea>
-            <div class="aksi"><button type="submit" class="tombol">Tetapkan</button></div>
-        </form>
+    <th:block th:if="${bagian.name() == 'libur'}">
+        <p th:if="${libur == null}">Belum ada hari libur yang ditetapkan. Tenggat dalam hari kerja dihitung sesudah hari libur tahunnya ditetapkan.</p>
+        <th:block th:if="${libur}">
+            <p th:text="|Dasar: ${libur.dasar()}|"></p>
+            <table th:aria-label="|Hari libur ${libur.tahun()}|">
+                <thead><tr><th>Tanggal</th><th>Keterangan</th></tr></thead>
+                <tbody><tr th:each="h : ${libur.hari()}"><td class="tanggal" th:text="${@tgl.hari(h.tanggal())}"></td><td th:text="${h.keterangan()}"></td></tr></tbody>
+            </table>
+            <p th:if="${menetapkan}"><a th:href="@{/kewajiban/libur(bagian='libur',aksi='tetapkan',tahun=${tahun})}" th:text="|Ubah hari libur ${tahun}|"></a></p>
+        </th:block>
     </th:block>
 </div>
 </body>

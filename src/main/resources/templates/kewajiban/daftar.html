@@ -6,26 +6,37 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Kewajiban</h1>
-    <p th:if="${pengelola}" class="aksi"><a class="tombol" th:href="@{/kewajiban/baru}">Tambah kewajiban</a></p>
-    <form method="get" th:action="@{/kewajiban}">
-        <label for="tanggal">Pada tanggal</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    <header class="judul">
+        <div>
+            <h1>Kewajiban</h1>
+            <p>Tugas berulang yang diminta standar, SOP, atau peraturan. Jatuh temponya dibuat otomatis menurut jadwalnya.</p>
+        </div>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/kewajiban/baru}">Tambah kewajiban</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/kewajiban}" role="search">
+        <div class="isian lebar"><label for="cari">Judul atau sumber</label><input id="cari" type="search" name="cari" th:value="${cari}"></div>
+        <div class="isian"><label for="unit">Berlaku untuk unit</label>
+            <select id="unit" name="unit">
+                <option value="">Semua</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unit}"></option>
+            </select></div>
+        <div class="isian"><label for="tanggal">Berlaku pada</label><input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p th:if="${daftar.isEmpty()}">Belum ada kewajiban pada tanggal ini.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Kewajiban">
-        <thead><tr><th>Kewajiban</th><th>Sumber</th><th>Pemilik</th><th>Berlaku untuk</th><th>Jadwal</th></tr></thead>
+    <p th:if="${daftar.kosong()}" th:text="|Tidak ada kewajiban yang cocok dan berlaku pada ${@tgl.hari(tanggal)}. Kewajiban yang mulai berlaku sesudahnya tampil dengan tanggal yang lebih akhir.|"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Kewajiban">
+        <thead><tr><th>Kewajiban</th><th>Pemilik</th><th>Berlaku untuk</th><th>Jadwal</th><th>Sumber</th></tr></thead>
         <tbody>
-        <tr th:each="k : ${daftar}">
+        <tr th:each="k : ${daftar.isi()}">
             <td><a th:href="@{/kewajiban/v/{kode}(kode=${k.kode()})}" th:text="${k.judul()}"></a></td>
-            <td th:text="${k.sumber()}"></td>
             <td th:text="${k.pemilik()}"></td>
             <td th:text="${k.cakupan()}"></td>
             <td th:text="${k.jadwal()}"></td>
+            <td th:text="${k.sumber()}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

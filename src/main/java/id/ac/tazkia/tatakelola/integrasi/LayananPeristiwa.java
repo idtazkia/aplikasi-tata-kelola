@@ -194,7 +194,7 @@ public class LayananPeristiwa implements PengamatOrganisasi, PengamatBahan {
                     , status = 'menunggu', percobaan = 0, kirim_pada = ? where id = ? and status = 'gagal'""")
                 .params(OffsetDateTime.now(jam), id).update();
             if (n == 0) {
-                throw new PerubahanDitolak("peristiwa_tidak_gagal", "Peristiwa ini tidak sedang gagal.");
+                throw new PerubahanDitolak("peristiwa_tidak_gagal", "Pemberitahuan ini tidak sedang gagal.");
             }
             jejak.catat("kirim_ulang_peristiwa", Peran.ADMIN_ORGANISASI, "peristiwa_aplikasi", id,
                 "Mengirim ulang peristiwa " + id + " ke aplikasi penerimanya");

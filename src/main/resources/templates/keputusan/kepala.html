@@ -3,27 +3,36 @@
 <body>
 <!-- The header fields of a draft, shared by the new and edit pages. -->
 <th:block th:fragment="kolom">
-    <label for="penerbit">Penerbit</label>
-    <select id="penerbit" name="penerbit">
-        <option value="">—</option>
-        <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="|${p.kode()} — ${p.nama()}|"
-                th:selected="${p.kode() == form.penerbit()}"></option>
-    </select>
-    <label for="klas">Klasifikasi</label>
-    <select id="klas" name="klas">
-        <option value="">—</option>
-        <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"
-                th:selected="${k.kode() == form.klas()}"></option>
-    </select>
     <label for="tentang">Tentang</label>
     <input id="tentang" type="text" name="tentang" th:value="${form.tentang()}">
+    <div class="berdampingan">
+        <div><label for="penerbit">Penerbit</label>
+            <select id="penerbit" name="penerbit">
+                <option value="">Pilih penerbit</option>
+                <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="|${p.kode()} — ${p.nama()}|"
+                        th:selected="${p.kode() == form.penerbit()}"></option>
+            </select></div>
+        <div><label for="klas">Klasifikasi</label>
+            <select id="klas" name="klas">
+                <option value="">Pilih klasifikasi</option>
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"
+                        th:selected="${k.kode() == form.klas()}"></option>
+            </select></div>
+    </div>
     <label for="tempat">Tempat penetapan</label>
     <input id="tempat" type="text" name="tempat" th:value="${form.tempat()}">
-    <label class="centang"><input type="checkbox" name="sejakDitetapkan" value="true" th:checked="${form.sejakDitetapkan()}"> Berlaku sejak tanggal ditetapkan</label>
-    <label for="tanggalBerlaku">Mulai berlaku (kosongkan bila sejak tanggal ditetapkan)</label>
-    <input id="tanggalBerlaku" type="date" name="tanggalBerlaku" th:value="${form.tanggalBerlaku()}">
-    <label for="berlakuSampai">Berlaku sampai (kosongkan bila tidak berakhir)</label>
-    <input id="berlakuSampai" type="date" name="berlakuSampai" th:value="${form.berlakuSampai()}">
+    <fieldset>
+        <legend>Masa berlaku</legend>
+        <label class="centang"><input type="checkbox" name="sejakDitetapkan" value="true" th:checked="${form.sejakDitetapkan()}"> Berlaku sejak tanggal ditetapkan</label>
+        <div class="berdampingan">
+            <div><label for="tanggalBerlaku">Mulai berlaku</label>
+                <input id="tanggalBerlaku" type="date" name="tanggalBerlaku" th:value="${form.tanggalBerlaku()}">
+                <span class="petunjuk">Kosongkan bila berlaku sejak tanggal ditetapkan.</span></div>
+            <div><label for="berlakuSampai">Berlaku hingga</label>
+                <input id="berlakuSampai" type="date" name="berlakuSampai" th:value="${form.berlakuSampai()}">
+                <span class="petunjuk">Kosongkan bila masa berlakunya tidak dibatasi.</span></div>
+        </div>
+    </fieldset>
 </th:block>
 </body>
 </html>

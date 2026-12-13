@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Minta data</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id})}" th:text="|Data dan bahan wawancara, ${judul}|"></a></p>
+        <h1>Minta data</h1>
+        <p>Permintaan masuk ke daftar tugas pengisi data unit itu.</p>
+        <form method="post" th:action="@{/bahan/keperluan/{jenis}/{id}/permintaan(jenis=${jenis},id=${id})}">
+            <label for="unitId">Unit</label>
+            <select id="unitId" name="unitId" required>
+                <option value="">Pilih unit</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+            </select>
+            <label for="topik">Topik</label>
+            <input id="topik" type="text" name="topik" list="daftar-topik" maxlength="150" required>
+            <datalist id="daftar-topik"><option th:each="n : ${daftarTopik}" th:value="${n}"></option></datalist>
+            <span class="petunjuk">Gunakan nama topik yang sudah ada bila datanya sama.</span>
+            <label for="tenggat">Tenggat</label>
+            <input id="tenggat" type="date" name="tenggat" required>
+            <div th:replace="~{layout/bagian :: kirim('Minta data', @{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

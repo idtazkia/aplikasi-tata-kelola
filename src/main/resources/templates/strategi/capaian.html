@@ -6,17 +6,17 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Laporan capaian ${periode}|"></h1>
-    <form method="get" th:action="@{/strategi/capaian}" class="tanpa-cetak">
-        <label for="periode">Periode (tahun, tahun akademik, atau semester)</label>
-        <input id="periode" type="text" name="periode" th:value="${periode}">
-        <label for="tanggal">Rencana yang berlaku pada</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    <header class="judul"><h1 th:text="|Laporan capaian ${periode}|"></h1></header>
+    <form method="get" th:action="@{/strategi/capaian}" class="saringan tanpa-cetak">
+        <div class="isian lebar"><label for="periode">Periode (tahun, tahun akademik, atau semester)</label>
+            <input id="periode" type="text" name="periode" th:value="${periode}"></div>
+        <div class="isian"><label for="tanggal">Rencana yang berlaku pada</label>
+            <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
     <p th:if="${baris.isEmpty()}">Tidak ada target untuk periode ini pada rencana yang berlaku.</p>
     <table th:unless="${baris.isEmpty()}" aria-label="Capaian">
-        <thead><tr><th>Indikator</th><th>Rencana</th><th>Unit</th><th>Periode</th><th>Target</th><th>Capaian</th><th>Tercapai</th><th>Metode</th></tr></thead>
+        <thead><tr><th>Indikator</th><th>Rencana</th><th>Unit</th><th>Periode</th><th class="angka">Target</th><th>Capaian</th><th>Tercapai</th><th>Metode</th></tr></thead>
         <tbody>
         <tr th:each="b : ${baris}">
             <td><a th:href="@{/strategi/indikator/{kode}(kode=${b.indikatorKode()})}" th:text="${b.indikatorKode()}"></a>

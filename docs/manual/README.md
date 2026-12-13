@@ -4,7 +4,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 
 | Bab | Isi | Pembaca |
 |---|---|---|
-| [Masuk dan Akses Saya](01-masuk.md) | Masuk dengan akun Google institusi, pesan penolakan, halaman Akses Saya, keluar | Semua pegawai |
+| [Masuk dan Akses saya](01-masuk.md) | Masuk dengan akun Google institusi, pesan penolakan, halaman Akses saya, keluar | Semua pegawai |
 | [Beranda](15-beranda.md) | Daftar tugas menurut urutan mendesak, pencarian, kalender institusi per bulan dan per tahun | Semua pegawai |
 | [Ringkasan Kinerja](16-ringkasan-kinerja.md) | Angka satu tahun: indikator, audit, survei, akreditasi, kewajiban | Semua pegawai |
 | [Struktur Organisasi](02-struktur.md) | Struktur pada suatu tanggal, halaman unit dan orang, fakta tanpa SK | Semua pegawai |

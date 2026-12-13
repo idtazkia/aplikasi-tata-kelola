@@ -2,19 +2,21 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Impor Sejarah</title>
+    <title>Impor sejarah</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Impor Sejarah Organisasi</h1>
-    <p class="keterangan">Memuat sejarah organisasi dari berkas YAML ke aplikasi yang masih kosong: jenis unit,
-        lalu perubahan-perubahan menurut urutan tanggal, masing-masing diberlakukan pada rute impor tanpa persetujuan.
-        Perubahan yang ditolak menghentikan impor; perubahan sebelumnya tetap tercatat.</p>
-    <form method="post" th:action="@{/impor}" enctype="multipart/form-data">
-        <label for="berkas">Berkas YAML</label>
-        <input id="berkas" type="file" name="berkas" accept=".yaml,.yml" required>
-        <div class="aksi"><button type="submit" class="tombol">Impor</button></div>
-    </form>
+    <div class="lembar">
+        <h1>Impor sejarah</h1>
+        <p>Memuat sejarah organisasi dari file YAML ke aplikasi yang masih kosong. Jenis unit dimuat terlebih dahulu, lalu
+            perubahan organisasi menurut urutan tanggal. Setiap perubahan langsung berlaku tanpa persetujuan.</p>
+        <p>Impor berhenti pada perubahan pertama yang ditolak. Perubahan sebelumnya tetap tersimpan.</p>
+        <form method="post" th:action="@{/impor}" enctype="multipart/form-data">
+            <label for="berkas">File YAML</label>
+            <input id="berkas" type="file" name="berkas" accept=".yaml,.yml" required>
+            <div class="aksi"><button type="submit" class="tombol">Impor</button></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

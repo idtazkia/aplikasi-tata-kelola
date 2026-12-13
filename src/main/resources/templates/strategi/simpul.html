@@ -28,7 +28,7 @@
     </li>
 </ul>
 
-<td th:fragment="target(b)" th:text="${b.target() != null ? b.target().stripTrailingZeros().toPlainString() : (b.targetPeringkat() != null ? @kueriStrategi.namaPeringkat(b.skalaKode(), b.targetPeringkat()) : '')}"></td>
+<td class="angka" th:fragment="target(b)" th:text="${b.target() != null ? b.target().stripTrailingZeros().toPlainString() : (b.targetPeringkat() != null ? @kueriStrategi.namaPeringkat(b.skalaKode(), b.targetPeringkat()) : '')}"></td>
 
 <td th:fragment="nilai(b)">
     <th:block th:if="${b.nilai() != null}">

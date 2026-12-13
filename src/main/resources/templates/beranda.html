@@ -10,22 +10,22 @@
         <h1 id="judul-bahan">Bahan wawancara</h1>
         <ul>
             <li th:each="b : ${bahan}"><a th:href="@{/bahan/{id}(id=${b.bahanId()})}" th:text="${b.judul()}"></a>
-                <span class="keterangan" th:text="|${b.kegiatan()}, sampai ${@tgl.hari(b.selesai())}|"></span></li>
+                <span class="keterangan" th:text="|${b.kegiatan()}, hingga ${@tgl.hari(b.selesai())}|"></span></li>
         </ul>
     </section>
 
     <section class="tugas" aria-labelledby="judul-tugas">
-        <h1 id="judul-tugas">Tugas Anda<span class="lencana" th:unless="${tugas.isEmpty()}" th:text="${tugas.size()}"></span></h1>
+        <h1 id="judul-tugas">Tugas saya<span class="lencana" th:unless="${tugas.isEmpty()}" th:text="${tugas.size()}"></span></h1>
         <nav class="saring" aria-label="Saring tugas" th:if="${jenisTugas != null or saringan.size() > 1}">
             <a th:href="@{/}" th:attr="aria-current=${jenisTugas == null} ? 'true'">Semua</a>
             <a th:each="s : ${saringan}" th:href="@{/(tugas=${s.jenis().name()})}" th:attr="aria-current=${s.jenis() == jenisTugas} ? 'true'"
                th:text="|${s.jenis().nama()} (${s.jumlah()})|"></a>
         </nav>
         <p class="keterangan" th:if="${tugas.isEmpty()}"
-           th:text="|Tidak ada tugas${jenisTugas == null ? '' : ' ' + #strings.toLowerCase(jenisTugas.nama())} sampai ${hariTugas} hari ke depan.|"></p>
+           th:text="|Tidak ada tugas${jenisTugas == null ? '' : ' ' + #strings.toLowerCase(jenisTugas.nama())} hingga ${hariTugas} hari ke depan.|"></p>
         <ol th:unless="${tugas.isEmpty()}" aria-label="Tugas"><th:block th:replace="~{:: butir-tugas(${tugas})}"></th:block></ol>
         <th:block th:unless="${berikutnya.isEmpty()}">
-            <h2>Sesudah itu, sampai satu tahun</h2>
+            <h2>Sesudah itu, hingga satu tahun</h2>
             <ol aria-label="Tugas berikutnya"><th:block th:replace="~{:: butir-tugas(${berikutnya})}"></th:block></ol>
         </th:block>
         <p th:if="${jenisTugas != null and jenisTugas.name() == 'kewajiban' and pengguna.boleh('LIHAT_JATUH_TEMPO')}"><a

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah lampiran</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/keputusan/{id}/ubah(id=${d.k().id()},bagian='hubungan')}" th:text="|Draf: ${d.k().tentang()}|"></a></p>
+        <h1>Tambah lampiran</h1>
+        <form method="post" th:action="@{/keputusan/{id}/lampiran(id=${d.k().id()})}" enctype="multipart/form-data">
+            <label for="judulLampiran">Judul lampiran</label>
+            <input id="judulLampiran" type="text" name="judul" required>
+            <label for="berkasLampiran">File PDF</label>
+            <input id="berkasLampiran" type="file" name="berkas" accept="application/pdf" required>
+            <div th:replace="~{layout/bagian :: kirim('Tambah lampiran', @{/keputusan/{id}/ubah(id=${d.k().id()},bagian='hubungan')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -6,89 +6,96 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Monitoring dan evaluasi</h1>
-    <p class="keterangan">Capaian indikator standar mutu per unit dan periode. Baris yang belum mencapai target atau dinilai
-        menyimpang perlu analisis dan tindak lanjut sebelum laporan monev periode itu final. Penilaian, analisis, dan tindak
-        lanjut tampil hanya untuk unit yang Anda baca.</p>
-    <h2>Laporan monev</h2>
-    <p th:if="${laporan.isEmpty()}">Belum ada laporan monev.</p>
-    <table th:unless="${laporan.isEmpty()}" aria-label="Laporan monev">
-        <thead><tr><th>Kegiatan</th><th>Periode</th><th>Tanggal</th><th>Kelengkapan</th></tr></thead>
-        <tbody>
-        <tr th:each="l : ${laporan}">
-            <td><a th:href="@{/kegiatan/{id}(id=${l.kegiatanId()})}" th:text="${l.judul()}"></a></td>
-            <td><a th:href="@{/mutu/monev(periode=${l.periode()})}" th:text="${l.periode()}"></a></td>
-            <td th:text="${@tgl.hari(l.mulai())}"></td>
-            <td th:text="${@label.kelengkapan(l.kelengkapan())}"></td>
-        </tr>
-        </tbody>
-    </table>
-    <form method="get" th:action="@{/mutu/monev}">
-        <label for="periode">Periode (2026, 2026/2027, 20261)</label>
-        <input id="periode" type="text" name="periode" th:value="${periode}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
-    </form>
-    <th:block th:if="${baris}">
-        <p th:if="${baris.isEmpty()}">Tidak ada target indikator standar pada periode ini.</p>
-        <table th:unless="${baris.isEmpty()}" aria-label="Hasil monev">
-            <thead><tr><th>Indikator</th><th>Unit</th><th>Target</th><th>Capaian</th><th>Hasil</th><th>Analisis dan tindak lanjut</th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Monitoring dan evaluasi</h1>
+            <p th:if="${bagian == 'hasil'}">Capaian indikator standar mutu per unit. Analisis dan tindak lanjut hanya tampil untuk unit yang boleh dibaca.</p>
+            <p th:if="${bagian == 'laporan'}">Laporan monev setiap periode, dicatat sebagai kegiatan.</p>
+        </div>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/mutu/monev(aksi='daftar',bagian='laporan')}">Daftarkan laporan monev</a></div>
+    </header>
+    <nav class="tab" aria-label="Bagian monev">
+        <a th:href="@{/mutu/monev(periode=${periode})}" th:attr="aria-current=${bagian == 'hasil' ? 'page' : null}">Hasil per periode</a>
+        <a th:href="@{/mutu/monev(bagian='laporan')}" th:attr="aria-current=${bagian == 'laporan' ? 'page' : null}">Laporan monev<span class="jumlah" th:text="${laporan.jumlah()}"></span></a>
+    </nav>
+    <th:block th:if="${bagian == 'laporan'}">
+        <p th:if="${laporan.kosong()}">Belum ada laporan monev.</p>
+        <table th:unless="${laporan.kosong()}" aria-label="Laporan monev">
+            <thead><tr><th>Kegiatan</th><th>Periode</th><th>Tanggal</th><th>Bukti</th></tr></thead>
             <tbody>
-            <tr th:each="b : ${baris}">
-                <td th:text="|${b.indikatorKode()} ${b.indikatorNama()}|"></td>
-                <td th:text="${b.unit()}"></td>
-                <td th:text="${b.target() ?: b.targetPeringkat()}"></td>
-                <td th:text="${b.nilai() ?: (b.peringkat() ?: 'Belum ada')}"></td>
-                <td><span th:if="${b.hasil()}" th:text="${@label.mutu(b.hasil())}"></span>
-                    <strong th:if="${b.menyimpang()}" th:text="|${@label.mutu('menyimpang')}: ${b.alasanMenyimpang()}|"></strong>
-                    <form th:if="${pengelola}" method="post" th:action="@{/mutu/monev/menyimpang}">
-                        <input type="hidden" name="indikator" th:value="${b.indikatorKode()}">
-                        <input type="hidden" name="unitId" th:value="${b.unitId()}">
-                        <input type="hidden" name="periode" th:value="${b.periode()}">
-                        <input type="hidden" name="menyimpang" th:value="${!b.menyimpang()}">
-                        <th:block th:unless="${b.menyimpang()}">
-                            <label th:for="|alasan-${b.indikatorKode()}-${b.unitId()}|">Alasan menyimpang</label>
-                            <input th:id="|alasan-${b.indikatorKode()}-${b.unitId()}|" type="text" name="alasan">
-                        </th:block>
-                        <button type="submit" class="tombol sekunder" th:text="${b.menyimpang() ? 'Cabut penilaian menyimpang' : 'Nilai menyimpang'}"></button>
-                    </form>
-                </td>
-                <td>
-                    <span th:if="${b.analisis()}" th:text="${b.analisis()}"></span>
-                    <a th:if="${b.tindakLanjutId()}" th:href="@{/tindak-lanjut/{id}(id=${b.tindakLanjutId()})}"
-                       th:text="|Tindak lanjut (${@label.statusTindakLanjut(b.statusTindakLanjut())})|"></a>
-                    <details th:if="${pengelola and b.perluTindakan() and b.tindakLanjutId() == null and kegiatanMonev != null}">
-                        <summary>Catat analisis</summary>
-                        <form method="post" th:action="@{/mutu/monev/{k}/analisis(k=${kegiatanMonev})}">
-                            <input type="hidden" name="periode" th:value="${b.periode()}">
-                            <input type="hidden" name="indikator" th:value="${b.indikatorKode()}">
-                            <input type="hidden" name="unitId" th:value="${b.unitId()}">
-                            <label th:for="|analisis-${b.indikatorKode()}-${b.unitId()}|">Analisis</label>
-                            <textarea th:id="|analisis-${b.indikatorKode()}-${b.unitId()}|" name="analisis" rows="2"></textarea>
-                            <label th:for="|tindakan-${b.indikatorKode()}-${b.unitId()}|">Tindak lanjut</label>
-                            <input th:id="|tindakan-${b.indikatorKode()}-${b.unitId()}|" type="text" name="tindakan">
-                            <label th:for="|jabatan-${b.indikatorKode()}-${b.unitId()}|">Pemilik</label>
-                            <select th:id="|jabatan-${b.indikatorKode()}-${b.unitId()}|" name="jabatanId">
-                                <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option>
-                            </select>
-                            <label th:for="|tenggat-${b.indikatorKode()}-${b.unitId()}|">Tenggat</label>
-                            <input th:id="|tenggat-${b.indikatorKode()}-${b.unitId()}|" type="date" name="tenggat">
-                            <div class="aksi"><button type="submit" class="tombol">Simpan</button></div>
-                        </form>
-                    </details>
-                </td>
+            <tr th:each="l : ${laporan.isi()}">
+                <td><a th:href="@{/kegiatan/{id}(id=${l.kegiatanId()})}" th:text="${l.judul()}"></a></td>
+                <td class="nomor"><a th:href="@{/mutu/monev(periode=${l.periode()})}" th:text="${l.periode()}"></a></td>
+                <td class="tanggal" th:text="${@tgl.hari(l.mulai())}"></td>
+                <td th:text="${@label.kelengkapan(l.kelengkapan())}"></td>
             </tr>
             </tbody>
         </table>
+        <nav th:replace="~{layout/bagian :: halaman(${laporan})}"></nav>
     </th:block>
-    <details th:if="${pengelola}">
-        <summary>Daftarkan laporan monev</summary>
-        <form method="post" th:action="@{/mutu/monev}">
-            <label for="periodeBaru">Periode</label>
-            <input id="periodeBaru" type="text" name="periode">
-            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
-            <div class="aksi"><button type="submit" class="tombol">Daftarkan</button></div>
+    <th:block th:if="${bagian == 'hasil'}">
+        <form class="saringan" method="get" th:action="@{/mutu/monev}">
+            <div class="isian"><label for="periode">Periode</label>
+                <select id="periode" name="periode">
+                    <option value="">Pilih periode</option>
+                    <option th:each="p : ${daftarPeriode}" th:value="${p}" th:text="${p}" th:selected="${p == periode}"></option>
+                </select></div>
+            <div class="isian"><label for="unit">Unit</label>
+                <select id="unit" name="unit">
+                    <option value="">Semua</option>
+                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unit}"></option>
+                </select></div>
+            <div class="isian"><label for="hasil">Hasil</label>
+                <select id="hasil" name="hasil">
+                    <option value="">Semua</option>
+                    <option value="perlu" th:if="${pengelola}" th:selected="${#strings.equals(param.hasil, 'perlu')}">Belum ditindaklanjuti</option>
+                    <option th:each="h : ${ {'melampaui','mencapai','belum_mencapai'} }" th:value="${h}" th:text="${@label.mutu(h)}"
+                            th:selected="${#strings.equals(param.hasil, h)}"></option>
+                    <option value="menyimpang" th:selected="${#strings.equals(param.hasil, 'menyimpang')}">Menyimpang</option>
+                    <option value="tanpa" th:selected="${#strings.equals(param.hasil, 'tanpa')}">Belum ada capaian</option>
+                </select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
         </form>
-    </details>
+        <p th:if="${daftarPeriode.isEmpty()}">Buku standar belum memuat target indikator.</p>
+        <p th:if="${!daftarPeriode.isEmpty() and periode == null}">Pilih periode untuk menampilkan hasil monev.</p>
+        <p th:if="${pengelola and jumlahPerlu != null and jumlahPerlu > 0 and kegiatanMonev == null}"
+           th:text="|${jumlahPerlu} baris perlu analisis dan tindak lanjut. Daftarkan laporan monev ${periode} terlebih dahulu.|"></p>
+        <p th:if="${pengelola and jumlahPerlu != null and jumlahPerlu > 0 and kegiatanMonev != null}"><a
+                th:href="@{/mutu/monev(periode=${periode},hasil='perlu')}" th:text="|${jumlahPerlu} baris perlu analisis dan tindak lanjut|"></a></p>
+        <th:block th:if="${baris}">
+            <p th:if="${baris.kosong()}">Tidak ada indikator standar yang cocok pada periode ini.</p>
+            <table th:unless="${baris.kosong()}" aria-label="Hasil monev">
+                <thead><tr><th>Indikator</th><th>Nama</th><th>Unit</th><th class="angka">Target</th><th class="angka">Capaian</th><th>Hasil</th><th>Analisis dan tindak lanjut</th></tr></thead>
+                <tbody>
+                <tr th:each="b : ${baris.isi()}">
+                    <td class="nomor"><a th:href="@{/strategi/indikator/{kode}(kode=${b.indikatorKode()})}" th:text="${b.indikatorKode()}"></a></td>
+                    <td th:text="${b.indikatorNama()}"></td>
+                    <td th:text="${b.unit()}"></td>
+                    <td class="angka" th:text="${b.target() != null ? b.target().stripTrailingZeros().toPlainString() : (b.targetPeringkat() == null ? '' : @kueriStrategi.namaPeringkatIndikator(b.indikatorKode(), b.targetPeringkat()))}"></td>
+                    <td class="angka" th:text="${b.nilai() != null ? b.nilai().stripTrailingZeros().toPlainString() : (b.peringkat() == null ? 'Belum ada' : @kueriStrategi.namaPeringkatIndikator(b.indikatorKode(), b.peringkat()))}"></td>
+                    <td><span th:if="${b.hasil()}" th:text="${@label.mutu(b.hasil())}"></span>
+                        <span th:if="${b.menyimpang()}" class="keterangan" th:text="|Menyimpang: ${b.alasanMenyimpang()}|"></span>
+                        <th:block th:if="${pengelola}">
+                            <div th:unless="${b.menyimpang()}"><a th:href="@{/mutu/monev(periode=${periode},aksi='menyimpang',indikator=${b.indikatorKode()},unitId=${b.unitId()})}">Tandai menyimpang</a></div>
+                            <form th:if="${b.menyimpang()}" method="post" th:action="@{/mutu/monev/menyimpang}">
+                                <input type="hidden" name="indikator" th:value="${b.indikatorKode()}">
+                                <input type="hidden" name="unitId" th:value="${b.unitId()}">
+                                <input type="hidden" name="periode" th:value="${b.periode()}">
+                                <input type="hidden" name="menyimpang" value="false">
+                                <button type="submit" class="tautan">Hapus tanda menyimpang</button>
+                            </form>
+                        </th:block></td>
+                    <td><span th:if="${b.analisis()}" th:text="${b.analisis()}"></span>
+                        <a th:if="${b.tindakLanjutId()}" th:href="@{/tindak-lanjut/{id}(id=${b.tindakLanjutId()})}"
+                           th:text="|Tindak lanjut: ${#strings.toLowerCase(@label.statusTindakLanjut(b.statusTindakLanjut()))}|"></a>
+                        <a th:if="${pengelola and b.perluTindakan() and b.tindakLanjutId() == null and kegiatanMonev != null}"
+                           th:href="@{/mutu/monev(periode=${periode},aksi='analisis',indikator=${b.indikatorKode()},unitId=${b.unitId()})}">Catat analisis</a></td>
+                </tr>
+                </tbody>
+            </table>
+            <nav th:replace="~{layout/bagian :: halaman(${baris})}"></nav>
+        </th:block>
+    </th:block>
 </div>
 </body>
 </html>

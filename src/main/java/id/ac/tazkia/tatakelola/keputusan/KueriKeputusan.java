@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
 import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
@@ -203,6 +204,117 @@ public class KueriKeputusan {
             .toList();
     }
 
+    /** The tabs of the decree list. */
+    public static final String INSTITUSI = "institusi";
+    public static final String LUAR = "luar";
+    public static final String PROSES = "proses";
+
+    private static final Map<String, String> SYARAT = Map.of(
+        INSTITUSI, "k.status in ('ditetapkan', 'dicatat') and k.penerbit is not null",
+        LUAR, "k.status in ('ditetapkan', 'dicatat') and k.penerbit_luar is not null",
+        PROSES, "k.status not in ('ditetapkan', 'dicatat')");
+
+    /** {@code penerbit}: a code of the register on one tab, the issuer's name on the other. */
+    public record Saringan(String cari, String penerbit, Integer tahun, boolean berlaku) {
+    }
+
+    /** {@code keadaan}: what sets the decree apart from one in force as issued; null for that one. */
+    public record Baris(UUID id, String status, String nomor, String tentang, String penerbit, String unit,
+                        LocalDate tanggalDitetapkan, LocalDate tanggalBerlaku, LocalDate berlakuSampai, String keadaan) {
+    }
+
+    private static final String DAFTAR = """
+            select k.id, k.status, coalesce(k.nomor_teks, '') as nomor, k.tentang, x.nama as penerbit,
+                   (select nama from nama_unit_pada(k.unit_penyusun_id, :t::date)) as unit,
+                   k.tanggal_ditetapkan, k.tanggal_berlaku, k.berlaku_sampai, k.dibuat_pada,
+                   case when k.status not in ('ditetapkan', 'dicatat') then null
+                        when k.tanggal_berlaku > :t::date then 'belum_berlaku'
+                        when k.berlaku_sampai < :t::date then 'berakhir'
+                        when k.id not in (select keputusan_berlaku(:t::date)) then 'dicabut'
+                        when exists (select 1 from relasi_keputusan r where r.terhadap_id = k.id
+                                     and r.keputusan_id in (select keputusan_berlaku(:t::date))) then 'diubah' end as keadaan
+            from keputusan k
+            cross join lateral (select coalesce(k.penerbit_luar,
+                (select n.nama from penerbit pn
+                 cross join lateral nama_jabatan_pada(pn.jabatan_id, coalesce(k.tanggal_ditetapkan, :t::date)) n
+                 where pn.kode = k.penerbit)) as nama) x
+            where %s""";
+
+    /** One tab of the list, filtered; the newest first. */
+    public Halaman<Baris> halaman(Pengguna p, String kelompok, Saringan s, Integer hal) {
+        Map<String, Object> params = params(p);
+        return Halaman.ambil(db, saring(p, kelompok, s, params)
+            + " order by tanggal_ditetapkan desc nulls first, dibuat_pada desc, id", params, Baris.class, hal);
+    }
+
+    public long jumlah(Pengguna p, String kelompok) {
+        return db.sql("select count(*) from keputusan k where " + syarat(p, kelompok)).params(params(p))
+            .query(Long.class).single();
+    }
+
+    /** Issuers of the decrees on a tab that the person may read: codes, or names of outside issuers. */
+    public List<String> penerbit(Pengguna p, String kelompok) {
+        return db.sql("select distinct coalesce(k.penerbit_luar, k.penerbit) from keputusan k where " + syarat(p, kelompok)
+            + " order by 1").params(params(p)).query(String.class).list();
+    }
+
+    public List<Integer> tahun(Pengguna p, String kelompok) {
+        return db.sql("select distinct extract(year from k.tanggal_ditetapkan)::int from keputusan k where "
+            + syarat(p, kelompok) + " order by 1 desc").params(params(p)).query(Integer.class).list();
+    }
+
+    private static String saring(Pengguna p, String kelompok, Saringan s, Map<String, Object> params) {
+        StringBuilder sql = new StringBuilder("select * from (" + DAFTAR.formatted(syarat(p, kelompok)));
+        if (s.penerbit() != null && !s.penerbit().isBlank()) {
+            sql.append(" and coalesce(k.penerbit_luar, k.penerbit) = :penerbit");
+            params.put("penerbit", s.penerbit());
+        }
+        if (s.tahun() != null) {
+            sql.append(" and extract(year from k.tanggal_ditetapkan) = :tahun");
+            params.put("tahun", s.tahun());
+        }
+        sql.append(") d where true");
+        if (s.cari() != null && !s.cari().isBlank()) {
+            sql.append(" and strpos(lower(concat_ws(' ', tentang, nomor, penerbit)), lower(:cari)) > 0");
+            params.put("cari", s.cari().strip());
+        }
+        if (s.berlaku()) {
+            sql.append(" and (keadaan is null or keadaan = 'diubah')");
+        }
+        return sql.toString();
+    }
+
+    private static String syarat(Pengguna p, String kelompok) {
+        String s = SYARAT.get(kelompok);
+        if (s == null) {
+            throw new IllegalArgumentException("kelompok keputusan tidak dikenal: " + kelompok);
+        }
+        // Without a person there is nobody whose readership could be looked up.
+        return bacaSemua(p) ? s : s + (p.orangId() == null ? " and false" : " and " + BOLEH_BACA);
+    }
+
+    private Map<String, Object> params(Pengguna p) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("t", hariIni());
+        if (p.orangId() != null) {
+            m.put("orang", p.orangId());
+        }
+        return m;
+    }
+
+    /** What the administrator has to look at; {@code tanggal} null when the decree has ended already. */
+    public record Tindak(UUID keputusanId, String nomor, String uraian, String sebab, LocalDate tanggal) {
+    }
+
+    /** DEC-23 and DEC-32 as one list: facts that lost their decree first, then ends by date. */
+    public List<Tindak> perluTindakan() {
+        List<Tindak> semua = new ArrayList<>(dasarGugur().stream()
+            .map(g -> new Tindak(g.keputusanId(), g.nomor(), g.uraian(), "Keputusan dasarnya " + g.sebab(), null)).toList());
+        semua.addAll(peringatan().stream()
+            .map(x -> new Tindak(x.keputusanId(), x.nomor(), x.tentang(), x.uraian(), x.tanggal())).toList());
+        return semua;
+    }
+
     public Detail detail(UUID id) {
         LocalDate t = hariIni();
         LayananKeputusan.Baris k = db.sql(LayananKeputusan.KOLOM_BARIS).param(id).query(LayananKeputusan.Baris.class).single();
@@ -276,6 +388,16 @@ public class KueriKeputusan {
             .param(id).query(Telaah.class).list();
         return new Detail(k, r.penerbit(), r.berlaku(), bagian, diktum, lampiran, keluar, masuk, pembaca, pengajuan,
             dokumen, judul, status, unit, penelaah, telaah);
+    }
+
+    /** Drafts of this application the user may read, to attach a plan to. */
+    public List<Ringkasan> draf(Pengguna p) {
+        return terbaca(p, "k.status = 'draf' and k.asal = 'diterbitkan'", " order by k.dibuat_pada desc");
+    }
+
+    /** Archive decrees and those of outside issuers. */
+    public List<Ringkasan> tercatat(Pengguna p) {
+        return terbaca(p, "k.status = 'dicatat'", " order by k.tanggal_ditetapkan desc");
     }
 
     /** Decrees set or recorded that the user may read, for choosing what a draft amends, revokes, or cites. */

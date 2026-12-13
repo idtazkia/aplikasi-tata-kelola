@@ -69,10 +69,10 @@ public class LayananKode {
             int n = db.sql("update " + daftar + " set " + Pelaku.UBAH + ", berlaku = daterange(lower(berlaku), ?) where kode = ? and upper_inf(berlaku)")
                 .params(sampai.plusDays(1), kode).update();
             if (n == 0) {
-                throw new PerubahanDitolak("kode_tidak_terbuka", "Kode %s tidak ada atau sudah ditutup.".formatted(kode));
+                throw new PerubahanDitolak("kode_tidak_terbuka", "Kode %s tidak ada atau sudah diakhiri.".formatted(kode));
             }
             jejak.catat("ubah_kode_register", Peran.ADMIN_ORGANISASI, daftar, null,
-                "Menutup kode %s, berlaku sampai %s".formatted(kode, sampai));
+                "Menutup kode %s, berlaku hingga %s".formatted(kode, sampai));
         });
     }
 

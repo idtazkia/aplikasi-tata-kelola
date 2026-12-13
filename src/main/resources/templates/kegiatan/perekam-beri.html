@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Beri hak perekam</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akses/perekam}">Perekam kegiatan</a></p>
+        <h1>Beri hak perekam</h1>
+        <form method="post" th:action="@{/akses/perekam}">
+            <label for="orang">Pegawai</label>
+            <select id="orang" name="orang" required><option value="">Pilih pegawai</option>
+                <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
+            <label for="unit">Unit</label>
+            <select id="unit" name="unit" required><option value="">Pilih unit</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}"></option></select>
+            <label for="alasan">Alasan</label>
+            <textarea id="alasan" name="alasan" rows="2" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Beri hak perekam', @{/akses/perekam})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

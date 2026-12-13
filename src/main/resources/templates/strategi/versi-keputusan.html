@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Lampirkan ke keputusan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Lampirkan ke keputusan</h1>
+        <p>Rencana berlaku pada tanggal berlaku keputusan, sesudah keputusan itu ditetapkan.</p>
+        <p th:if="${keputusanDraf.isEmpty()}">Belum ada draf keputusan. <a th:href="@{/keputusan/baru}">Susun keputusan</a> lebih dahulu.</p>
+        <form th:unless="${keputusanDraf.isEmpty()}" method="post" th:action="@{/strategi/versi/{id}/keputusan(id=${v.id()})}">
+            <label for="keputusan">Draf keputusan</label>
+            <select id="keputusan" name="keputusan" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="k : ${keputusanDraf}" th:value="${k.id()}"
+                        th:text="|${k.nomor().isEmpty() ? '' : k.nomor() + ', '}${#strings.abbreviate(k.tentang(), 110)}|"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Lampirkan', @{/strategi/versi/{id}(id=${v.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -6,25 +6,38 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Fakta tanpa SK</h1>
-    <p class="keterangan">Unit, jabatan, dan pemegang jabatan yang berlaku pada tanggal itu dengan dasar selain SK.</p>
-    <form class="sebaris" method="get" th:action="@{/organisasi/fakta-tanpa-sk}">
-        <label for="tanggal">Per tanggal</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <label class="pilihan"><input type="checkbox" name="impor" value="true" th:checked="${impor}"> hanya hasil impor</label>
-        <button type="submit" class="tombol">Tampilkan</button>
+    <header class="judul">
+        <div>
+            <h1>Fakta tanpa SK</h1>
+            <p>Unit, jabatan, dan pemegang jabatan yang berlaku pada tanggal ini dengan dasar selain SK.</p>
+        </div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/organisasi/fakta-tanpa-sk}">
+        <div class="isian"><label for="tanggal">Per tanggal</label>
+            <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+        <div class="isian"><label for="fakta">Jenis</label>
+            <select id="fakta" name="fakta">
+                <option value="">Semua</option>
+                <option th:each="f : ${ {'unit','jabatan','pemegang'} }" th:value="${f}" th:text="${@label.fakta(f)}"
+                        th:selected="${#strings.equals(param.fakta, f)}"></option>
+            </select></div>
+        <label class="centang"><input type="checkbox" name="impor" value="true" th:checked="${impor}"> Hanya hasil impor</label>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p th:if="${daftar.isEmpty()}">Tidak ada.</p>
-    <table th:unless="${daftar.isEmpty()}">
-        <thead><tr><th>Fakta</th><th>Dasar</th><th>Keterangan dasar</th></tr></thead>
+    <p th:if="${daftar.kosong()}">Semua fakta pada tanggal ini berdasar SK.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Fakta tanpa SK">
+        <thead><tr><th>Jenis</th><th>Fakta</th><th>Dasar</th><th>Keterangan dasar</th></tr></thead>
         <tbody>
-        <tr th:each="f : ${daftar}">
-            <td><span class="jenis" th:text="${f.fakta()}">unit</span> <span th:text="${f.keterangan()}"></span></td>
+        <tr th:each="f : ${daftar.isi()}">
+            <td th:text="${@label.fakta(f.fakta())}"></td>
+            <td th:text="${f.keterangan()}"></td>
             <td th:text="${@label.dasar(f.jenisDasar())}"></td>
-            <td><a th:href="@{/perubahan/{id}(id=${f.perubahanId()})}" th:text="${f.keteranganDasar()}"></a></td>
+            <td><a th:if="${pengguna.boleh('KELOLA_PERUBAHAN')}" th:href="@{/perubahan/{id}(id=${f.perubahanId()})}" th:text="${f.keteranganDasar()}"></a>
+                <span th:unless="${pengguna.boleh('KELOLA_PERUBAHAN')}" th:text="${f.keteranganDasar()}"></span></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

@@ -1,8 +1,9 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
-import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
@@ -48,11 +49,19 @@ class PermintaanController {
     }
 
     @GetMapping
-    String daftar(@RequestParam(name = "aplikasi", required = false) UUID pengirim,
-                  @RequestParam(required = false) String status, Model model) {
-        model.addAttribute("perlu", kueri.perluTindakan());
-        model.addAttribute("gagal", kueri.peristiwaGagal());
-        model.addAttribute("daftar", kueri.cari(pengirim, status, 200));
+    String daftar(@RequestParam(required = false) String kelompok,
+                  @RequestParam(name = "aplikasi", required = false) UUID pengirim,
+                  @RequestParam(required = false) String status, @RequestParam(required = false) Integer hal, Model model) {
+        String tab = kelompok == null ? "perlu" : kelompok;
+        model.addAttribute("kelompok", tab);
+        model.addAttribute("jumlahPerlu", kueri.perluTindakan().size());
+        model.addAttribute("jumlahGagal", kueri.peristiwaGagal().size());
+        model.addAttribute("daftar", switch (tab) {
+            case "perlu" -> Halaman.dari(kueri.perluTindakan(), hal);
+            case "gagal" -> Halaman.dari(kueri.peristiwaGagal(), hal);
+            case "semua" -> kueri.cari(pengirim, status, hal);
+            default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "kelompok " + kelompok);
+        });
         model.addAttribute("daftarAplikasi", aplikasi.daftar());
         model.addAttribute("pengirim", pengirim);
         model.addAttribute("status", status);
@@ -60,11 +69,14 @@ class PermintaanController {
     }
 
     @GetMapping("/{id}")
+    @Tindakan(value = "tolak", bila = "bolehTolak")
     String permintaan(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         LayananPermintaan.Baris p = wajibTerbaca(id, pengguna);
         model.addAttribute("p", p);
         model.addAttribute("peristiwa", kueri.peristiwa(id));
-        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_PERMINTAAN));
+        boolean admin = pengguna.boleh(Izin.KELOLA_PERMINTAAN);
+        model.addAttribute("admin", admin);
+        model.addAttribute("bolehTolak", admin && p.status().equals("diperiksa"));
         return "integrasi/permintaan";
     }
 
@@ -76,13 +88,13 @@ class PermintaanController {
 
     @PostMapping("/{id}/tolak")
     String tolak(@PathVariable UUID id, @RequestParam String alasan, RedirectAttributes redirect) {
-        return lakukan("/permintaan/" + id, redirect, "Permintaan ditolak; aplikasi pengirim diberi tahu.",
+        return lakukan("/permintaan/" + id, redirect, "Permintaan ditolak dan aplikasi pengirim diberi tahu.",
             () -> layanan.tolak(id, alasan));
     }
 
     @PostMapping("/peristiwa/{id}/kirim")
     String kirimUlang(@PathVariable UUID id, RedirectAttributes redirect) {
-        return lakukan("/permintaan", redirect, "Peristiwa akan dikirim ulang pada pemrosesan berikutnya.",
+        return lakukan("/permintaan?kelompok=gagal", redirect, "Pemberitahuan akan dikirim ulang dalam beberapa saat.",
             () -> peristiwa.kirimUlang(id));
     }
 

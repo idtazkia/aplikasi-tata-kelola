@@ -162,7 +162,7 @@ public class ImporRegister {
             String status = teks(n, "status");
             if (!List.of("dicadangkan", "batal").contains(status)) {
                 throw new PerubahanDitolak("impor_status_sah", label + ": status " + status
-                    + " tidak sah; berkas ditandatangani dilampirkan sesudah impor.");
+                    + " tidak sah; file bertanda tangan dilampirkan setelah impor.");
             }
             java.util.UUID id = register.sisipkanBaris(reg, u, sisipan, opsional(n, "klas"), opsional(n, "subjenis"), tgl,
                 teks(n, "perihal"), register.penandatangan(penerbit, tgl).orElse(null), "dicadangkan",

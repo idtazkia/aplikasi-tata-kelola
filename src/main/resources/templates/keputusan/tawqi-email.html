@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Konfirmasi email</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <p class="remah"><a th:href="@{/keputusan/tawqi}">Pemeriksaan Tawqi</a></p>
+    <div class="berdokumen">
+        <div>
+            <h1>Konfirmasi email</h1>
+            <p th:text="|${p.nama()}, ${p.plh() ? 'Plh. ' : p.status() == 'plt' ? 'Plt. ' : ''}${p.jabatan()}|"></p>
+            <p>Tawqi mengenali penanda tangan dari emailnya. Pastikan alamat itu tercantum pada dokumen pengangkatan.</p>
+            <form method="post" th:action="@{/keputusan/tawqi/pemegang/{id}/surel(id=${p.id()})}">
+                <label class="centang"><input type="checkbox" required>
+                    <span th:text="|Saya sudah membaca dokumen ini dan email ${p.email()} tercantum di dalamnya|"></span></label>
+                <div th:replace="~{layout/bagian :: kirim('Konfirmasi email', @{/keputusan/tawqi})}"></div>
+            </form>
+            <p><a th:href="@{/keputusan/tawqi/pemegang/{id}/dokumen(id=${p.id()})}">Buka dokumen</a></p>
+        </div>
+        <div class="dokumen"><iframe title="Dokumen pengangkatan" th:src="@{/keputusan/tawqi/pemegang/{id}/dokumen(id=${p.id()})} + '#navpanes=0&amp;view=FitH'"></iframe></div>
+    </div>
+</div>
+</body>
+</html>

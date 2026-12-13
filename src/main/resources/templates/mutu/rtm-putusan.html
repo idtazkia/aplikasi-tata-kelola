@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat putusan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()})}" th:text="${r.judul()}"></a></p>
+        <h1>Catat putusan</h1>
+        <form method="post" th:action="@{/mutu/rtm/{id}/putusan(id=${r.kegiatanId()})}">
+            <label for="uraian">Putusan</label>
+            <textarea id="uraian" name="uraian" rows="3" required></textarea>
+            <div class="berdampingan">
+                <div><label for="jabatanId">Penanggung jawab</label>
+                    <select id="jabatanId" name="jabatanId" required>
+                        <option value="">Pilih jabatan</option>
+                        <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option>
+                    </select></div>
+                <div><label for="tenggat">Tenggat</label>
+                    <input id="tenggat" type="date" name="tenggat" required></div>
+            </div>
+            <label for="menjawab">Masukan yang dijawab</label>
+            <select id="menjawab" name="menjawab">
+                <option value="">Tidak ada</option>
+                <optgroup th:each="k : ${daftarMenjawab}" th:label="${k.key}">
+                    <option th:each="m : ${k.value}" th:value="${m.rujukan()}" th:text="${#strings.abbreviate(m.judul(), 110)}"></option>
+                </optgroup>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Catat putusan', @{/mutu/rtm/{id}(id=${r.kegiatanId()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

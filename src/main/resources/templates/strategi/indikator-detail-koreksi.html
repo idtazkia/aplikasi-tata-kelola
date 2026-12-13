@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Koreksi capaian</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/indikator/{kode}(kode=${i.kode()})}" th:text="|${i.kode()} ${i.nama()}|"></a></p>
+        <h1>Koreksi capaian</h1>
+        <dl>
+            <dt>Unit</dt><dd th:text="${dikoreksi.unit()}"></dd>
+            <dt>Periode</dt><dd th:text="${dikoreksi.periode()}"></dd>
+            <dt>Nilai tersimpan</dt>
+            <dd th:text="${dikoreksi.nilai() != null ? dikoreksi.nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkat(i.skalaKode(), dikoreksi.nilaiPeringkat())}"></dd>
+        </dl>
+        <p>Nilai lama tetap terbaca di riwayat capaian.</p>
+        <form method="post" th:action="@{/strategi/capaian/{id}/koreksi(id=${dikoreksi.id()})}">
+            <th:block th:if="${i.satuan() != 'peringkat'}">
+                <label for="nilai" th:text="|Nilai (${#strings.toLowerCase(@label.strategi(i.satuan()))})|"></label>
+                <input id="nilai" type="number" step="any" name="nilai" required>
+            </th:block>
+            <th:block th:if="${i.satuan() == 'peringkat'}">
+                <label for="peringkat">Peringkat</label>
+                <select id="peringkat" name="peringkat">
+                    <option th:each="e : ${skala}" th:value="${e.value}" th:text="${e.value}"></option>
+                </select>
+            </th:block>
+            <label for="alasan">Alasan koreksi</label>
+            <textarea id="alasan" name="alasan" rows="2" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Simpan koreksi', @{/strategi/indikator/{kode}(kode=${i.kode()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

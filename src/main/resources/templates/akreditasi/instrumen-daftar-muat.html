@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Muat instrumen</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi/instrumen}">Instrumen akreditasi</a></p>
+        <h1>Muat instrumen</h1>
+        <p>File berisi kriteria, indikator beserta kunci skornya, dan butir bukti satu versi instrumen. Bila satu bagian salah, seluruh file ditolak.</p>
+        <form method="post" enctype="multipart/form-data" th:action="@{/akreditasi/instrumen}">
+            <label for="berkas">File instrumen (YAML)</label>
+            <input id="berkas" type="file" name="berkas" accept=".yaml,.yml" required>
+            <div th:replace="~{layout/bagian :: kirim('Muat instrumen', @{/akreditasi/instrumen})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -6,45 +6,78 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Laporan siklus SPMI</h1>
-    <form method="get" th:action="@{/mutu/siklus}">
-        <label for="tahun">Tahun akademik (2026/2027)</label>
-        <input id="tahun" type="text" name="tahun" th:value="${tahun}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    <header class="judul">
+        <div>
+            <h1 th:text="${s == null ? 'Laporan siklus SPMI' : 'Laporan siklus SPMI ' + s.tahunAkademik()}"></h1>
+            <p th:if="${s}" th:text="|${@tgl.hari(s.mulai())} – ${@tgl.hari(s.akhir())}|"></p>
+        </div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/mutu/siklus}">
+        <div class="isian"><label for="tahun">Tahun akademik</label>
+            <input id="tahun" type="text" name="tahun" th:value="${tahun}" placeholder="2026/2027" required></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
     <th:block th:if="${s}">
-        <p th:text="|${s.tahunAkademik()}: ${@tgl.hari(s.mulai())} – ${@tgl.hari(s.akhir())}.|"></p>
         <p th:unless="${s.tahapKosong().isEmpty()}"><strong>Tahap tanpa catatan:</strong>
             <span th:each="k, st : ${s.tahapKosong()}" th:text="|${@label.mutu(k)}${st.last ? '' : ', '}|"></span></p>
 
         <h2>Penetapan</h2>
         <p th:if="${s.standar().isEmpty()}">Tidak ada buku standar yang berlaku.</p>
-        <ul><li th:each="x : ${s.standar()}" th:text="|${x.kode()} versi ${x.nomor()}, berlaku ${@tgl.hari(x.berlakuMulai())}${x.keputusan() == null ? '' : ', ' + x.keputusan()}|"></li></ul>
+        <table th:unless="${s.standar().isEmpty()}" aria-label="Buku standar">
+            <thead><tr><th>Buku standar</th><th>Versi</th><th>Berlaku sejak</th><th>Keputusan</th></tr></thead>
+            <tbody><tr th:each="x : ${s.standar()}"><td th:text="${x.kode()}"></td><td class="nomor" th:text="${x.nomor()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(x.berlakuMulai())}"></td><td th:text="${x.keputusan()}"></td></tr></tbody>
+        </table>
 
         <h2>Pelaksanaan</h2>
         <p th:if="${s.monev().isEmpty()}">Tidak ada laporan monev.</p>
-        <ul><li th:each="x : ${s.monev()}"><a th:href="@{/kegiatan/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
-            <span th:text="|(${x.periode()}, ${@label.kelengkapan(x.kelengkapan())})|"></span></li></ul>
+        <table th:unless="${s.monev().isEmpty()}" aria-label="Laporan monev">
+            <thead><tr><th>Laporan monev</th><th>Periode</th><th>Bukti</th></tr></thead>
+            <tbody><tr th:each="x : ${s.monev()}"><td><a th:href="@{/kegiatan/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a></td>
+                <td class="nomor" th:text="${x.periode()}"></td><td th:text="${@label.kelengkapan(x.kelengkapan())}"></td></tr></tbody>
+        </table>
 
         <h2>Evaluasi</h2>
+        <h3>Audit</h3>
         <p th:if="${s.audit().isEmpty()}">Tidak ada audit mutu internal.</p>
-        <ul><li th:each="x : ${s.audit()}"><a th:href="@{/mutu/audit/{id}(id=${x.id()})}" th:text="${x.kode()}"></a>
-            <span th:text="|: ${x.auditi()} unit, ${x.temuan()} temuan, ${x.ditutup()} ditutup|"></span></li></ul>
+        <table th:unless="${s.audit().isEmpty()}" aria-label="Audit mutu internal">
+            <thead><tr><th>Audit</th><th class="angka">Unit</th><th class="angka">Temuan</th><th class="angka">Selesai</th></tr></thead>
+            <tbody><tr th:each="x : ${s.audit()}"><td><a th:href="@{/mutu/audit/{id}(id=${x.id()})}" th:text="${x.kode()}"></a></td>
+                <td class="angka" th:text="${x.auditi()}"></td><td class="angka" th:text="${x.temuan()}"></td><td class="angka" th:text="${x.ditutup()}"></td></tr></tbody>
+        </table>
+        <h3>Survei</h3>
         <p th:if="${s.survei().isEmpty()}">Tidak ada survei kepuasan.</p>
-        <ul><li th:each="x : ${s.survei()}" th:text="|${x.judul()} (${@label.mutu(x.kelompok())}): respons ${x.tingkat()}%${x.kurang() ? ', di bawah minimum ' + x.minimum() + '%' : ''}|"></li></ul>
+        <table th:unless="${s.survei().isEmpty()}" aria-label="Survei kepuasan">
+            <thead><tr><th>Survei</th><th>Kelompok</th><th class="angka">Tingkat respons</th><th class="angka">Minimum</th></tr></thead>
+            <tbody><tr th:each="x : ${s.survei()}"><td th:text="${x.judul()}"></td><td th:text="${@label.mutu(x.kelompok())}"></td>
+                <td class="angka"><span th:text="|${#numbers.formatDecimal(x.tingkat(), 1, 'POINT', 2, 'COMMA')}%|"></span> <strong th:if="${x.kurang()}">kurang</strong></td>
+                <td class="angka" th:text="${x.minimum() == null ? '' : x.minimum().stripTrailingZeros().toPlainString() + '%'}"></td></tr></tbody>
+        </table>
 
         <h2>Pengendalian</h2>
         <p th:if="${s.rtm().isEmpty()}">Tidak ada RTM.</p>
-        <ul><li th:each="x : ${s.rtm()}"><a th:if="${rtmTerbaca.contains(x.kegiatanId())}" th:href="@{/mutu/rtm/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
-            <span th:unless="${rtmTerbaca.contains(x.kegiatanId())}" th:text="${x.judul()}"></span>
-            <span th:text="|: ${x.putusan()} putusan, ${x.terbuka()} belum selesai|"></span></li></ul>
+        <table th:unless="${s.rtm().isEmpty()}" aria-label="RTM">
+            <thead><tr><th>RTM</th><th class="angka">Putusan</th><th class="angka">Belum selesai</th></tr></thead>
+            <tbody><tr th:each="x : ${s.rtm()}"><td><a th:if="${rtmTerbaca.contains(x.kegiatanId())}" th:href="@{/mutu/rtm/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a><span
+                    th:unless="${rtmTerbaca.contains(x.kegiatanId())}" th:text="${x.judul()}"></span></td>
+                <td class="angka" th:text="${x.putusan()}"></td><td class="angka" th:text="${x.terbuka()}"></td></tr></tbody>
+        </table>
 
         <h2>Peningkatan</h2>
+        <h3>Standar</h3>
         <p th:if="${s.revisi().isEmpty()}">Tidak ada revisi buku standar.</p>
-        <ul><li th:each="x : ${s.revisi()}" th:text="|${x.kode()} versi ${x.nomor()} (${@label.strategi(x.status())}): ${x.berubah()} pernyataan berubah, ${x.tanpaAlasan()} tanpa alasan|"></li></ul>
+        <table th:unless="${s.revisi().isEmpty()}" aria-label="Revisi buku standar">
+            <thead><tr><th>Revisi buku standar</th><th>Versi</th><th>Status</th><th class="angka">Pernyataan berubah</th><th class="angka">Tanpa alasan</th></tr></thead>
+            <tbody><tr th:each="x : ${s.revisi()}"><td th:text="${x.kode()}"></td><td class="nomor" th:text="${x.nomor()}"></td><td th:text="${@label.strategi(x.status())}"></td>
+                <td class="angka" th:text="${x.berubah()}"></td><td class="angka" th:text="${x.tanpaAlasan()}"></td></tr></tbody>
+        </table>
+        <h3>Benchmarking</h3>
         <p th:if="${s.benchmarking().isEmpty()}">Tidak ada benchmarking.</p>
-        <ul><li th:each="x : ${s.benchmarking()}"><a th:href="@{/kegiatan/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
-            <span th:text="${x.tindakLanjut() == 0 ? ': tanpa tindak lanjut' : ': ' + x.tindakLanjut() + ' tindak lanjut'}"></span></li></ul>
+        <table th:unless="${s.benchmarking().isEmpty()}" aria-label="Benchmarking">
+            <thead><tr><th>Benchmarking</th><th class="angka">Tindak lanjut</th></tr></thead>
+            <tbody><tr th:each="x : ${s.benchmarking()}"><td><a th:href="@{/kegiatan/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a></td>
+                <td class="angka" th:text="${x.tindakLanjut()}"></td></tr></tbody>
+        </table>
     </th:block>
 </div>
 </body>

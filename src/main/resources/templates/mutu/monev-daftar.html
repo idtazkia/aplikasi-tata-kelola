@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Daftarkan laporan monev</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/monev(bagian='laporan')}">Laporan monev</a></p>
+        <h1>Daftarkan laporan monev</h1>
+        <form method="post" th:action="@{/mutu/monev}">
+            <label for="periode">Periode</label>
+            <input id="periode" type="text" name="periode" required>
+            <span class="petunjuk">Tahun (2027), tahun akademik (2026/2027), atau semester (20261).</span>
+            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
+            <div th:replace="~{layout/bagian :: kirim('Daftarkan', @{/mutu/monev(bagian='laporan')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

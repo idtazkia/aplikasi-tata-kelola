@@ -2,33 +2,51 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Usulan program studi</title>
+    <title>Catat usulan program studi</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Catat usulan program studi</h1>
-    <p class="keterangan">Usulan mendapat kegiatan dosir untuk dokumen usulan, dengan daftar dokumen sesuai formulir portal.</p>
-    <form method="post" th:action="@{/prodi/baru}">
-        <label for="jenjang">Jenjang</label>
-        <select id="jenjang" name="jenjang"><option th:each="j : ${daftarJenjang}" th:value="${j}" th:text="${j}"></option></select>
-        <label for="nama">Nama program studi (nomenklatur Permendikbudristek 16/2024)</label>
-        <input id="nama" type="text" name="nama">
-        <label for="gelar">Gelar lulusan</label>
-        <input id="gelar" type="text" name="gelar">
-        <label for="rumpun">Rumpun ilmu</label>
-        <input id="rumpun" type="text" name="rumpun">
-        <label for="rencanaInduk">Rencana unit induk (bila belum ada, misalnya fakultas yang akan dibentuk)</label>
-        <input id="rencanaInduk" type="text" name="rencanaInduk">
-        <label for="unitInduk">Unit pemegang dosir (unit induk, atau institusi bila induknya belum ada)</label>
-        <select id="unitInduk" name="unitInduk"><option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option></select>
-        <label for="penanggungJawab">Penanggung jawab</label>
-        <select id="penanggungJawab" name="penanggungJawab"><option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
-        <label for="tanggalUsulan">Usulan dimulai</label>
-        <input id="tanggalUsulan" type="date" name="tanggal">
-        <label for="tim">Tim penyusun</label>
-        <select id="tim" name="tim" multiple size="6"><option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
-        <div class="aksi"><button type="submit" class="tombol">Catat usulan</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi}">Program studi</a></p>
+        <h1>Catat usulan program studi</h1>
+        <p>Setelah dicatat, usulan mendapat satu kegiatan untuk melampirkan dokumennya, dengan daftar dokumen sesuai formulir portal.</p>
+        <form method="post" th:action="@{/prodi/baru}">
+            <label for="nama">Nama program studi</label>
+            <input id="nama" type="text" name="nama" required>
+            <span class="petunjuk">Sesuai nomenklatur Permendikbudristek 16/2024.</span>
+            <div class="berdampingan">
+                <div><label for="jenjang">Jenjang</label>
+                    <select id="jenjang" name="jenjang" required>
+                        <option value="">Pilih jenjang</option>
+                        <option th:each="j : ${daftarJenjang}" th:value="${j}" th:text="${#strings.capitalize(j)}"></option>
+                    </select></div>
+                <div><label for="gelar">Gelar lulusan</label>
+                    <input id="gelar" type="text" name="gelar" required></div>
+            </div>
+            <label for="rumpun">Rumpun ilmu</label>
+            <input id="rumpun" type="text" name="rumpun" required>
+            <label for="unitInduk">Unit pengelola usulan</label>
+            <select id="unitInduk" name="unitInduk" required>
+                <option value="">Pilih unit</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+            </select>
+            <span class="petunjuk">Unit induk program studi, atau institusi bila unit induknya belum ada.</span>
+            <label for="rencanaInduk">Rencana unit induk</label>
+            <input id="rencanaInduk" type="text" name="rencanaInduk">
+            <span class="petunjuk">Diisi bila unit induknya belum ada, misalnya fakultas yang akan dibentuk.</span>
+            <label for="tanggal">Tanggal usulan dimulai</label>
+            <input id="tanggal" type="date" name="tanggal" required>
+            <label for="penanggungJawab">Penanggung jawab</label>
+            <select id="penanggungJawab" name="penanggungJawab" required>
+                <option value="">Pilih pegawai</option>
+                <option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option>
+            </select>
+            <label for="tim">Tim penyusun</label>
+            <select id="tim" name="tim" multiple size="8"><option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
+            <span class="petunjuk">Pilih beberapa nama dengan Ctrl atau Cmd.</span>
+            <div th:replace="~{layout/bagian :: kirim('Catat usulan', @{/prodi})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

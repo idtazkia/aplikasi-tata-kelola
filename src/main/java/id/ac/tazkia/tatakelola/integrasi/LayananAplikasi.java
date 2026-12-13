@@ -87,7 +87,7 @@ public class LayananAplikasi {
     public UUID daftarkan(Isian a) {
         if (a.kode() == null || !a.kode().matches("[a-z][a-z0-9-]{0,15}")) {
             throw new PerubahanDitolak("aplikasi_kode_sah",
-                "Kode aplikasi paling panjang 16 karakter: huruf kecil, angka, dan tanda hubung, diawali huruf.");
+                "Kode aplikasi maksimal 16 karakter: huruf kecil, angka, dan tanda hubung, diawali huruf.");
         }
         periksa(a);
         return jalankan(() -> {

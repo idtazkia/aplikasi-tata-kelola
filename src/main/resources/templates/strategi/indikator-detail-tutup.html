@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tutup periode</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/indikator/{kode}(kode=${i.kode()})}" th:text="|${i.kode()} ${i.nama()}|"></a></p>
+        <h1>Tutup periode</h1>
+        <p>Setelah periode ditutup, capaian periode itu disimpan dan tidak dapat dilaporkan atau dikoreksi lagi.</p>
+        <p th:unless="${tertutup.isEmpty()}" th:text="|Sudah ditutup: ${#strings.listJoin(tertutup, ', ')}.|"></p>
+        <form method="post" th:action="@{/strategi/indikator/{kode}/tutup(kode=${i.kode()})}">
+            <label for="periode">Periode</label>
+            <input id="periode" type="text" name="periode" required>
+            <span class="petunjuk" th:switch="${i.jenisPeriode()}"><span th:case="'tahun'">Tahun, misalnya 2027.</span><span
+                    th:case="'tahun_akademik'">Tahun akademik, misalnya 2027/2028.</span><span
+                    th:case="'semester'">Semester, misalnya 20271 untuk semester ganjil 2027/2028.</span></span>
+            <div th:replace="~{layout/bagian :: kirim('Tutup periode', @{/strategi/indikator/{kode}(kode=${i.kode()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

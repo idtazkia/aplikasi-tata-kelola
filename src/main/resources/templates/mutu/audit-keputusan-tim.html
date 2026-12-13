@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Pilih SK tim audit</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/audit/{id}(id=${a.id()})}" th:text="|Audit ${a.kode()}|"></a></p>
+        <h1>Pilih SK tim audit</h1>
+        <form method="post" th:action="@{/mutu/audit/{id}/keputusan-tim(id=${a.id()})}">
+            <label for="keputusan">Keputusan</label>
+            <select id="keputusan" name="keputusan" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="k : ${daftarKeputusan}" th:value="${k.id()}" th:text="|${k.nomor()} ${k.tentang()}|"
+                        th:selected="${k.id().equals(a.keputusanTimId())}"></option>
+            </select>
+            <span class="petunjuk">Keputusan yang sudah ditetapkan atau dicatat.</span>
+            <div th:replace="~{layout/bagian :: kirim('Simpan', @{/mutu/audit/{id}(id=${a.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

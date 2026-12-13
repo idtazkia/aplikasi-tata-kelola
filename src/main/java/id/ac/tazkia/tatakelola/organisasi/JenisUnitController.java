@@ -1,6 +1,8 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -37,8 +40,8 @@ class JenisUnitController {
     }
 
     @GetMapping
-    String daftar(Model model) {
-        model.addAttribute("daftar", repo.findAllByOrderByKode());
+    String daftar(@RequestParam(required = false) Integer hal, Model model) {
+        model.addAttribute("daftar", Halaman.dari(repo.findAllByOrderByKode(), hal));
         return "jenis-unit/daftar";
     }
 
@@ -110,7 +113,7 @@ class JenisUnitController {
             if (!"jenis_unit_kode_unik".equals(namaConstraint(e))) {
                 throw e;
             }
-            hasil.rejectValue("kode", "ganda", "kode sudah dipakai");
+            hasil.rejectValue("kode", "ganda", "kode sudah digunakan");
             return false;
         }
     }

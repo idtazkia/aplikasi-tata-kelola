@@ -2,26 +2,50 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Perubahan Organisasi</title>
+    <title>Perubahan organisasi</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Perubahan Organisasi</h1>
-    <p><a class="tombol" th:href="@{/perubahan/baru}">Buat perubahan</a></p>
-    <p th:if="${daftar.isEmpty()}">Belum ada perubahan.</p>
-    <table th:unless="${daftar.isEmpty()}">
-        <thead><tr><th>Berlaku</th><th>Judul</th><th>Dasar</th><th>Rute</th><th>Status</th><th>Butir</th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Perubahan organisasi</h1>
+            <p>Unit, jabatan, pemegang jabatan, badan, dan fungsi berubah melalui halaman ini, dengan dasar dan tanggal berlakunya.</p>
+        </div>
+        <div class="tindakan"><a class="tombol" th:href="@{/perubahan/baru}">Buat perubahan</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/perubahan}">
+        <div class="isian lebar"><label for="teks">Judul atau dasar</label>
+            <input id="teks" type="search" name="teks" th:value="${param.teks}"></div>
+        <div class="isian"><label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">Semua</option>
+                <option th:each="s : ${ {'draf','diajukan','dalam_persetujuan','disetujui','diberlakukan','ditolak','ditarik'} }" th:value="${s}"
+                        th:text="${@label.statusPerubahan(s)}" th:selected="${#strings.equals(param.status, s)}"></option>
+            </select></div>
+        <div class="isian"><label for="dasar">Dasar</label>
+            <select id="dasar" name="dasar">
+                <option value="">Semua</option>
+                <option th:each="d : ${ {'sk','bukti_lain','tidak_terdokumentasi'} }" th:value="${d}" th:text="${@label.dasar(d)}"
+                        th:selected="${#strings.equals(param.dasar, d)}"></option>
+            </select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}">Tidak ada perubahan organisasi yang cocok.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Perubahan organisasi">
+        <thead><tr><th>Berlaku</th><th>Judul</th><th>Dasar</th><th>Rute</th><th>Status</th><th class="angka">Butir</th></tr></thead>
         <tbody>
-        <tr th:each="r : ${daftar}">
-            <td th:text="${@tgl.format(r.tanggalBerlaku(), r.presisiTanggal())}"></td>
-            <td><a th:href="@{/perubahan/{id}(id=${r.id()})}" th:text="${r.judul()}">Judul</a></td>
+        <tr th:each="r : ${daftar.isi()}">
+            <td class="tanggal" th:text="${@tgl.format(r.tanggalBerlaku(), r.presisiTanggal())}"></td>
+            <td><a th:href="@{/perubahan/{id}(id=${r.id()})}" th:text="${r.judul()}"></a></td>
             <td th:text="${@label.dasar(r.jenisDasar())}"></td>
             <td th:text="${@label.rute(r.rute())}"></td>
-            <td><span class="status" th:classappend="${r.status()}" th:text="${@label.statusPerubahan(r.status())}"></span></td>
-            <td th:text="${r.jumlahItem()}"></td>
+            <td><span th:unless="${r.status() == 'diberlakukan'}" class="status" th:classappend="${r.status()}" th:text="${@label.statusPerubahan(r.status())}"></span>
+                <span th:if="${r.status() == 'diberlakukan'}" th:text="${@label.statusPerubahan(r.status())}"></span></td>
+            <td class="angka" th:text="${r.jumlahItem()}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

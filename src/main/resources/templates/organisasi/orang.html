@@ -2,62 +2,47 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title th:text="${orang.nama()}">Orang</title>
+    <title th:text="|${orang.nama()}|">Orang</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${orang.nama()}">Nama</h1>
+    <p class="remah"><a th:href="@{/organisasi/orang}">Orang</a></p>
+    <header class="judul">
+        <h1 th:text="${orang.nama()}"></h1>
+        <div class="tindakan" th:if="${bolehKoreksi}">
+            <a class="tombol sekunder" th:href="@{/organisasi/orang/{id}(id=${orang.id()},aksi='koreksi')}">Koreksi data</a>
+            <form th:if="${riwayat.isEmpty()}" method="post" th:action="@{/organisasi/orang/{id}/hapus(id=${orang.id()})}"
+                  x-data="konfirmasi" x-on:submit="tanya" th:data-pesan="|Hapus ${orang.nama()}? Hanya untuk data yang salah input.|">
+                <button type="submit" class="tombol bahaya">Hapus orang</button>
+            </form>
+        </div>
+    </header>
     <dl class="data">
         <dt>Jenis</dt><dd th:text="${@label.jenisOrang(orang.jenis())}"></dd>
         <th:block th:if="${dataPribadi}">
-            <dt>NIP</dt><dd th:text="${orang.nip()} ?: '—'"></dd>
-            <dt>NIDN</dt><dd th:text="${orang.nidn()} ?: '—'"></dd>
+            <dt>NIP</dt><dd th:text="${orang.nip()} ?: 'Tidak ada'"></dd>
+            <dt>NIDN</dt><dd th:text="${orang.nidn()} ?: 'Tidak ada'"></dd>
         </th:block>
-        <dt>Surel</dt><dd th:text="${orang.email()}"></dd>
+        <dt>Email</dt><dd th:text="${orang.email()}"></dd>
         <th:block th:if="${dataPribadi}">
             <dt>Ponsel</dt><dd th:text="${orang.ponsel()}"></dd>
         </th:block>
     </dl>
 
     <h2>Riwayat jabatan</h2>
-    <p th:if="${riwayat.isEmpty()}">Tidak pernah memegang jabatan.</p>
-    <table th:unless="${riwayat.isEmpty()}">
-        <thead><tr><th>Jabatan</th><th>Status</th><th>Mulai</th><th>Sampai</th><th>Dasar</th></tr></thead>
+    <p th:if="${riwayat.isEmpty()}">Belum pernah memegang jabatan.</p>
+    <table th:unless="${riwayat.isEmpty()}" aria-label="Riwayat jabatan">
+        <thead><tr><th>Jabatan</th><th>Status</th><th>Mulai</th><th>Hingga</th><th>Dasar</th></tr></thead>
         <tbody>
         <tr th:each="r : ${riwayat}">
             <td th:text="${r.jabatan()}"></td>
-            <td th:text="${r.status()}"></td>
-            <td th:text="${@tgl.format(r.mulai(), r.presisi())}"></td>
-            <td th:text="${r.sampai() == null} ? 'sekarang' : ${@tgl.hari(r.sampai())}"></td>
+            <td th:text="${@label.statusPemegang(r.status())}"></td>
+            <td class="tanggal" th:text="${@tgl.format(r.mulai(), r.presisi())}"></td>
+            <td class="tanggal" th:text="${r.sampai() == null} ? 'Sekarang' : ${@tgl.hari(r.sampai())}"></td>
             <td th:text="${@label.dasar(r.jenisDasar())}"></td>
         </tr>
         </tbody>
     </table>
-
-    <th:block th:if="${pengguna.boleh('KOREKSI_ORGANISASI')}">
-    <h2>Koreksi data</h2>
-    <p class="keterangan">Untuk data yang salah sejak awal. Gelar yang berubah dicatat melalui perubahan organisasi.</p>
-    <form method="post" th:action="@{/organisasi/orang/{id}/koreksi(id=${orang.id()})}">
-        <label for="kolom">Data</label>
-        <select id="kolom" name="kolom" required>
-            <option value="nama">Nama</option>
-            <option value="nip">NIP</option>
-            <option value="nidn">NIDN</option>
-            <option value="email">Surel</option>
-            <option value="ponsel">Ponsel</option>
-        </select>
-        <label for="nilai">Nilai yang benar</label>
-        <input id="nilai" name="nilai" type="text" required>
-        <label for="alasan">Alasan</label>
-        <input id="alasan" name="alasan" type="text" required>
-        <div class="aksi"><button type="submit" class="tombol">Koreksi</button></div>
-    </form>
-
-    <form th:if="${riwayat.isEmpty()}" method="post" th:action="@{/organisasi/orang/{id}/hapus(id=${orang.id()})}"
-          x-data="konfirmasi" x-on:submit="tanya" th:data-pesan="|Hapus ${orang.nama()}? Hanya untuk data yang salah input.|">
-        <div class="aksi"><button type="submit" class="tautan">Hapus orang ini</button></div>
-    </form>
-    </th:block>
 </div>
 </body>
 </html>

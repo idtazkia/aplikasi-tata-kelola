@@ -56,7 +56,7 @@ public class LayananJenisKegiatan {
             wajibAdmin();
             if (db.sql("select exists (select 1 from jenis_artefak where kode = ?)").param(a.kode())
                     .query(Boolean.class).single()) {
-                throw new PerubahanDitolak("kode_pernah_dipakai", "Kode " + a.kode() + " sudah pernah dipakai dan tidak dipakai ulang.");
+                throw new PerubahanDitolak("kode_pernah_dipakai", "Kode " + a.kode() + " sudah pernah digunakan. Gunakan kode lain.");
             }
             db.sql("""
                     insert into jenis_artefak (kode, nama, berkas, naskah, jenis_naskah, subjenis, internal_bawaan, berlaku)
@@ -73,7 +73,7 @@ public class LayananJenisKegiatan {
             wajibAdmin();
             if (db.sql("select exists (select 1 from jenis_kegiatan where kode = ?)").param(j.kode())
                     .query(Boolean.class).single()) {
-                throw new PerubahanDitolak("kode_pernah_dipakai", "Kode " + j.kode() + " sudah pernah dipakai dan tidak dipakai ulang.");
+                throw new PerubahanDitolak("kode_pernah_dipakai", "Kode " + j.kode() + " sudah pernah digunakan. Gunakan kode lain.");
             }
             db.sql("""
                     insert into jenis_kegiatan (kode, nama, hari_lengkap, butuh_tindak_lanjut, berlaku)
@@ -169,7 +169,7 @@ public class LayananJenisKegiatan {
     private static JsonNode wajib(JsonNode n, String nama) {
         JsonNode v = n.get(nama);
         if (v == null || v.isNull()) {
-            throw new PerubahanDitolak("impor_medan_wajib", "Medan " + nama + " wajib ada: " + n);
+            throw new PerubahanDitolak("impor_medan_wajib", "Kolom " + nama + " wajib ada: " + n);
         }
         return v;
     }

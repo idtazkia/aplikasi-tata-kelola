@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tetapkan auditor</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/audit/{id}(id=${a.id()})}" th:text="|Audit ${a.kode()}|"></a></p>
+        <h1>Tetapkan auditor</h1>
+        <p th:text="|${satu.unit()}, ${@tgl.hari(satu.mulai())}${satu.mulai().equals(satu.selesai()) ? '' : ' – ' + @tgl.hari(satu.selesai())}.|"></p>
+        <p class="keterangan">Tim terdiri atas satu ketua dan minimal satu anggota. Pejabat unit itu, anggota badan di dalamnya, dan atasan mereka tidak dapat menjadi auditor.</p>
+        <form method="post" th:action="@{/mutu/auditi/{id}/auditor(id=${satu.id()})}">
+            <label for="orangId">Pegawai</label>
+            <select id="orangId" name="orangId" required>
+                <option value="">Pilih pegawai</option>
+                <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
+            </select>
+            <label for="peran">Peran</label>
+            <select id="peran" name="peran">
+                <option value="ketua">Ketua auditor</option>
+                <option value="anggota">Anggota</option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Tetapkan', @{/mutu/audit/{id}(id=${a.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

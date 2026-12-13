@@ -1,40 +1,68 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
-<head><title>Pengajuan akreditasi</title></head>
+<head>
+    <title>Pengajuan akreditasi</title>
+</head>
 <body>
 <div layout:fragment="isi">
-    <h1>Pengajuan akreditasi</h1>
-    <p class="keterangan">Keadaan butir dihitung dari catatan yang dikutip. Bukti yang berubah sesudah diterima kembali menunggu penilaian.
-        Jumlah butir tampil untuk pengajuan yang Anda baca.</p>
-    <p th:if="${gelombang.isEmpty()}">Belum ada gelombang akreditasi.</p>
-    <section th:each="g : ${gelombang}">
-        <h2><a th:href="@{/akreditasi/gelombang/{id}(id=${g.id()})}" th:text="${g.kode()}"></a></h2>
-        <p th:text="|${g.instrumen()}; tinjauan ${@tgl.hari(g.tinjauanMulai())} s.d. ${@tgl.hari(g.tinjauanSampai())}|"></p>
-        <p th:if="${pengajuan.get(g.id()).isEmpty()}">Belum ada pengajuan pada gelombang ini.</p>
-        <table th:unless="${pengajuan.get(g.id()).isEmpty()}" th:aria-label="|Pengajuan ${g.kode()}|">
-            <thead><tr><th>Unit</th><th>Diterima</th><th>Menunggu penilaian</th><th>Dikembalikan</th><th>Belum final</th>
-                <th>Belum ada bukti</th><th>Absen struktural</th><th>Keputusan</th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Pengajuan akreditasi</h1>
+            <p th:if="${bagian == 'pengajuan'}">Jumlah butir menurut keadaan buktinya, tampil untuk pengajuan yang kesiapannya boleh dibaca.</p>
+            <p th:if="${bagian == 'gelombang'}">Pengajuan beberapa unit dengan instrumen dan periode yang sama.</p>
+        </div>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/akreditasi/gelombang/baru}">Buka gelombang</a></div>
+    </header>
+    <nav class="tab" aria-label="Bagian akreditasi">
+        <a th:href="@{/akreditasi}" th:attr="aria-current=${bagian == 'pengajuan' ? 'page' : null}">Pengajuan</a>
+        <a th:href="@{/akreditasi(bagian='gelombang')}" th:attr="aria-current=${bagian == 'gelombang' ? 'page' : null}">Gelombang<span
+                class="jumlah" th:text="${#lists.size(daftarGelombang)}"></span></a>
+    </nav>
+    <th:block th:if="${bagian == 'pengajuan'}">
+        <form class="saringan" method="get" th:action="@{/akreditasi}">
+            <div class="isian"><label for="gelombang">Gelombang</label>
+                <select id="gelombang" name="gelombang">
+                    <option value="">Semua</option>
+                    <option th:each="g : ${daftarGelombang}" th:value="${g.id()}" th:text="${g.kode()}" th:selected="${g.id() == gelombang}"></option>
+                </select></div>
+            <div class="isian"><label for="keputusan">Keputusan</label>
+                <select id="keputusan" name="keputusan">
+                    <option value="">Semua</option>
+                    <option value="belum" th:selected="${#strings.equals(param.keputusan, 'belum')}">Belum ada</option>
+                    <option value="sudah" th:selected="${#strings.equals(param.keputusan, 'sudah')}">Sudah ada</option>
+                </select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${daftar.kosong()}" th:text="${param.isEmpty() ? 'Belum ada pengajuan. Pengajuan ditambahkan di halaman gelombangnya.' : 'Tidak ada pengajuan yang cocok.'}"></p>
+        <table th:unless="${daftar.kosong()}" aria-label="Pengajuan akreditasi">
+            <thead><tr><th>Unit</th><th>Gelombang</th><th class="angka">Diterima</th><th class="angka">Menunggu penilaian</th><th class="angka">Dikembalikan</th>
+                <th class="angka">Belum final</th><th class="angka">Belum ada bukti</th><th class="angka">Absen struktural</th><th>Keputusan</th></tr></thead>
             <tbody>
-            <tr th:each="p : ${pengajuan.get(g.id())}">
+            <tr th:each="p : ${daftar.isi()}">
                 <td><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="${p.unit()}"></a></td>
-                <th:block th:if="${hitung.containsKey(p.id())}"><td th:each="h : ${hitung.get(p.id())}" th:text="${h.value}"></td></th:block>
-                <th:block th:unless="${hitung.containsKey(p.id())}"><td th:each="n : ${#numbers.sequence(1, 6)}">–</td></th:block>
+                <td class="nomor"><a th:href="@{/akreditasi/gelombang/{id}(id=${p.gelombangId()})}" th:text="${p.gelombang()}"></a></td>
+                <th:block th:if="${hitung.containsKey(p.id())}"><td class="angka" th:each="h : ${hitung.get(p.id())}" th:text="${h.value}"></td></th:block>
+                <th:block th:unless="${hitung.containsKey(p.id())}"><td class="angka" th:each="n : ${#numbers.sequence(1, 6)}">–</td></th:block>
                 <td th:text="${p.keputusan() ?: 'Belum ada'}"></td>
             </tr>
             </tbody>
         </table>
-    </section>
-    <details th:if="${pengelola and !daftarInstrumen.isEmpty()}">
-        <summary>Buka gelombang</summary>
-        <form method="get" th:action="@{/akreditasi/gelombang/baru}">
-            <label for="instrumen">Instrumen</label>
-            <select id="instrumen" name="instrumen">
-                <option th:each="i : ${daftarInstrumen}" th:value="${i.id()}" th:text="|${i.nama()} versi ${i.versi()}|"></option>
-            </select>
-            <div class="aksi"><button type="submit" class="tombol">Lanjut</button></div>
-        </form>
-    </details>
+    </th:block>
+    <th:block th:if="${bagian == 'gelombang'}">
+        <p th:if="${daftar.kosong()}">Belum ada gelombang akreditasi.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Gelombang akreditasi">
+            <thead><tr><th>Kode</th><th>Instrumen</th><th>Periode yang ditinjau</th></tr></thead>
+            <tbody>
+            <tr th:each="g : ${daftar.isi()}">
+                <td class="nomor"><a th:href="@{/akreditasi/gelombang/{id}(id=${g.id()})}" th:text="${g.kode()}"></a></td>
+                <td th:text="${g.instrumen()}"></td>
+                <td th:text="|${@tgl.hari(g.tinjauanMulai())} – ${@tgl.hari(g.tinjauanSampai())}|"></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

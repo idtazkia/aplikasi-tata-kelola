@@ -2,6 +2,8 @@
 
 Every page of the application as of 12 Dec 2026, from the controllers: 94 screens, 55 of them in the menu. Left out: the API, file downloads and previews, one address that only redirects (`/akreditasi/temuan/{id}`), and the error page.
 
+This is the inventory the redesign started from. On 14 Dec 2026 every page was rebuilt (`07-redesign.md`): the addresses stayed, forms inside lists and records became procedures on pages of their own (`?aksi=`), long records got tabs, and *Daftar keputusan*, *Daftar kegiatan*, *Daftar kewajiban*, *Cari nomor*, and *Temuan rantai rencana* are now *Keputusan*, *Kegiatan*, *Kewajiban*, *Nomor naskah*, and *Temuan rencana*.
+
 Titles are the Indonesian names a user sees, with *(rincian)* added here to tell a detail page from its list.
 
 | Kind | Meaning | Number |
@@ -49,7 +51,7 @@ The menu column marks screens with a menu entry; the others are reached from a l
 
 | Id | Screen | Address | Kind | Purpose | Menu |
 |---|---|---|---|---|---|
-| REG-1 | Cari nomor | `/register` | list | Search numbers by subject, issuer, date, state | yes |
+| REG-1 | Nomor naskah | `/register` | list | Search numbers by subject, issuer, date, state | yes |
 | REG-2 | Nomor (rincian) | `/register/nomor/{id}` | detail | One number: document, state, file, corrections |  |
 | REG-3 | Dokumen terkendali | `/register/dokumen` | list | SOP, forms, standards with their valid revision | yes |
 | REG-4 | Alokasikan nomor | `/register/alokasi` | form | Reserve a number for a document written elsewhere | yes |
@@ -61,7 +63,7 @@ The menu column marks screens with a menu entry; the others are reached from a l
 
 | Id | Screen | Address | Kind | Purpose | Menu |
 |---|---|---|---|---|---|
-| DEC-1 | Daftar keputusan | `/keputusan` | list | Decrees the person may read, and drafts of their units | yes |
+| DEC-1 | Keputusan | `/keputusan` | list | Decrees the person may read, and drafts of their units | yes |
 | DEC-2 | Keputusan (rincian) | `/keputusan/{id}` | detail | Text, decisions, relations, review, signing state |  |
 | DEC-3 | Susun keputusan | `/keputusan/baru` | form | Start a draft | yes |
 | DEC-4 | Draf keputusan | `/keputusan/{id}/ubah` | form | Write the draft: 10 sections, 17 forms |  |
@@ -74,7 +76,7 @@ The menu column marks screens with a menu entry; the others are reached from a l
 
 | Id | Screen | Address | Kind | Purpose | Menu |
 |---|---|---|---|---|---|
-| ACT-1 | Daftar kegiatan | `/kegiatan` | list | Activities by unit, type, period, completeness | yes |
+| ACT-1 | Kegiatan | `/kegiatan` | list | Activities by unit, type, period, completeness | yes |
 | ACT-2 | Kegiatan (rincian) | `/kegiatan/{id}` | detail | Record, evidence, documents, follow-ups |  |
 | ACT-3 | Daftarkan kegiatan | `/kegiatan/baru` | form | Register an activity | yes |
 | ACT-4 | Ubah kegiatan | `/kegiatan/{id}/ubah` | form | Edit a planned activity |  |
@@ -102,13 +104,13 @@ The menu column marks screens with a menu entry; the others are reached from a l
 | STR-1 | Visi dan misi | `/strategi/vmts` | detail | Vision, mission, goals in force | yes |
 | STR-2 | Rencana | `/strategi` | list | Plans: strategic, operational, units' yearly | yes |
 | STR-3 | Rencana (rincian) | `/strategi/rencana/{id}` | detail | Versions of one plan |  |
-| STR-4 | Versi rencana | `/strategi/versi/{id}` | form | Statements, links, indicators, targets, adoption: 5 sections, 17 forms |  |
+| STR-4 | Versi rencana | `/strategi/versi/{id}` | detail | Statements, indicators and targets, findings as three tabs; 13 procedures on pages of their own |  |
 | STR-5 | Jejak pernyataan | `/strategi/pernyataan/{id}` | report | From a statement up to its source and down to activities |  |
 | STR-6 | Jejak kegiatan | `/strategi/kegiatan/{id}` | report | From an activity up to the vision |  |
 | STR-7 | Indikator | `/strategi/indikator` | list | Indicators by responsible position | yes |
 | STR-8 | Indikator (rincian) | `/strategi/indikator/{kode}` | detail | Definition, targets, report a value |  |
 | STR-9 | Laporan capaian | `/strategi/capaian` | report | Targets against realization | yes |
-| STR-10 | Temuan rantai rencana | `/strategi/temuan` | report | Broken or missing links between plans | yes |
+| STR-10 | Temuan rencana | `/strategi/temuan` | report | Findings counted per plan and kind; suspected findings | yes |
 
 ## Quality cycle
 
@@ -145,7 +147,7 @@ The menu column marks screens with a menu entry; the others are reached from a l
 |---|---|---|---|---|---|
 | OBL-1 | Kewajiban saya | `/kewajiban/saya` | task | Occurrences the person owns | yes |
 | OBL-2 | Jatuh tempo | `/kewajiban/kalender` | list | Occurrences by period, unit, state | yes |
-| OBL-3 | Daftar kewajiban | `/kewajiban` | list | Recurring duties with source and owner | yes |
+| OBL-3 | Kewajiban | `/kewajiban` | list | Recurring duties with source and owner | yes |
 | OBL-4 | Kewajiban (rincian) | `/kewajiban/v/{kode}` | detail | Terms, versions, occurrences |  |
 | OBL-5 | Tambah kewajiban | `/kewajiban/baru` | form | New recurring duty |  |
 | OBL-6 | Jatuh tempo (rincian) | `/kewajiban/jatuh-tempo/{id}` | detail | One occurrence and the activity that meets it |  |

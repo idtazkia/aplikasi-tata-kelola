@@ -37,7 +37,7 @@ class CariNomor implements SumberCari {
         // A number of the archive has no page of its own: the link opens the register's search on it.
         Stream<Hasil> arsip = kueri.cariArsip(teks).stream().map(a -> new Hasil(a.teks() == null ? "Nomor tidak terbaca" : a.teks(),
             "Arsip. " + a.perihal(),
-            "/register?cari=&teks=" + UriUtils.encode(a.teks() == null ? a.perihal() : a.teks(), StandardCharsets.UTF_8)));
+            "/register?kelompok=arsip&teks=" + UriUtils.encode(a.teks() == null ? a.perihal() : a.teks(), StandardCharsets.UTF_8)));
         return Stream.concat(nomor, arsip).limit(batas).toList();
     }
 }

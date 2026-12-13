@@ -6,19 +6,37 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${l.topik()}, ${l.unit()}|"></h1>
-    <dl class="data">
-        <dt>Per tanggal</dt><dd th:text="${@tgl.hari(l.perTanggal())}"></dd>
-        <dt>Keadaan</dt><dd><span class="status" th:classappend="${l.status()}" th:text="${@label.lembar(l.status())}"></span>
-            <span th:if="${l.nomor()}" th:text="|versi ${l.nomor()}, ${@tgl.waktu(l.terbitPada())}|"></span></dd>
-        <dt th:if="${l.sumber()}">Sumber</dt>
-        <dd th:if="${l.sumber()}"><a th:if="${sumberTerbaca}" th:href="@{${l.sumberTautan()}}" th:text="${l.sumberJudul()}"></a>
-            <span th:unless="${sumberTerbaca}" th:text="${l.sumberJudul()}"></span></dd>
-    </dl>
-    <p th:if="${l.alasanKembali()}" class="peringatan" th:text="|Memo ditolak penanda tangan: ${l.alasanKembali()}|"></p>
+    <p class="remah"><a th:href="@{/data-rujukan}">Data rujukan</a> <a th:href="@{/data-rujukan/topik/{id}(id=${l.topikId()})}" th:text="|${l.topik()}, ${l.unit()}|"></a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="${l.nomor() == null} ? |${l.topik()}, ${l.unit()}| : |${l.topik()}, ${l.unit()}, versi ${l.nomor()}|"></h1>
+            <p><span class="status" th:classappend="${l.status()}" th:text="${@label.lembar(l.status())}"></span></p>
+        </div>
+        <div class="tindakan" th:if="${l.draf() and pengisi}">
+            <a class="tombol" th:classappend="${lengkap} ? 'sekunder'" th:href="@{/data-rujukan/lembar/{id}/ubah(id=${l.id()})}">Isi data</a>
+            <a th:if="${bermemo}" class="tombol" th:href="@{/data-rujukan/lembar/{id}(id=${l.id()},aksi='memo')}" th:text="${memo == null ? 'Susun memo' : 'Perbarui memo'}"></a>
+            <a th:if="${menerbitkan}" class="tombol sekunder" th:href="@{/data-rujukan/lembar/{id}(id=${l.id()},aksi='terbitkan')}">Terbitkan dari dokumen</a>
+        </div>
+    </header>
+    <p th:if="${l.alasanKembali()}" class="penolakan" th:text="|Memo ditolak penanda tangan. Alasan: ${l.alasanKembali()}|"></p>
     <p th:if="${l.status() == 'sumber_gugur'}" class="peringatan">Sumber data ini sudah dicabut atau tidak berlaku lagi. Susun versi baru dengan sumber yang berlaku.</p>
-
-    <p th:if="${baris.isEmpty()}">Belum ada baris.</p>
+    <p th:if="${lebihBaru}" class="peringatan">Ada versi yang lebih baru: <a th:href="@{/data-rujukan/lembar/{id}(id=${lebihBaru.id()})}" th:text="|versi ${lebihBaru.nomor()}, per ${@tgl.hari(lebihBaru.perTanggal())}|"></a>.</p>
+    <p th:if="${l.draf() and pengisi and !lengkap}" class="peringatan">Isi nilai setiap baris sebelum data diterbitkan.</p>
+    <p th:if="${l.draf() and pengisi and lengkap}">Data terbit sesudah memonya ditandatangani kepala unit. Kepala unit juga dapat menerbitkannya dari dokumen yang sudah ada.</p>
+    <dl>
+        <dt>Per tanggal</dt><dd th:text="${@tgl.hari(l.perTanggal())}"></dd>
+        <th:block th:if="${l.sumber()}">
+            <dt>Sumber</dt>
+            <dd><a th:if="${sumberTerbaca}" th:href="@{${l.sumberTautan()}}" th:text="${l.sumberJudul()}"></a>
+                <span th:unless="${sumberTerbaca}" th:text="${l.sumberJudul()}"></span></dd>
+            <dt>Terbit</dt><dd th:text="${@tgl.waktu(l.terbitPada())}"></dd>
+        </th:block>
+        <th:block th:if="${pengisi and !l.pernahTerbit() and l.naskahId() != null}"><dt>Memo</dt>
+            <dd><a th:href="@{/kegiatan/naskah/{id}(id=${l.naskahId()})}" th:text="${l.draf() ? 'Buka draf memo' : 'Buka memo yang menunggu tanda tangan'}"></a></dd></th:block>
+        <th:block th:unless="${pemakai.isEmpty()}"><dt>Digunakan untuk</dt>
+            <dd th:each="r : ${pemakai}" th:text="${r.keperluanJudul()}"></dd></th:block>
+    </dl>
+    <p th:if="${baris.isEmpty()}">Data ini belum diisi.</p>
     <table th:unless="${baris.isEmpty()}" aria-label="Isi data">
         <thead><tr><th>Uraian</th><th>Nilai</th><th>Keterangan</th></tr></thead>
         <tbody>
@@ -29,54 +47,6 @@
         </tr>
         </tbody>
     </table>
-
-    <p th:if="${l.status() == 'menunggu_tanda_tangan' and pengisi}"><a th:href="@{/kegiatan/naskah/{id}(id=${l.naskahId()})}">Lihat memo yang menunggu tanda tangan</a></p>
-    <th:block th:if="${l.draf() and pengisi}">
-        <p class="aksi"><a class="tombol" th:href="@{/data-rujukan/lembar/{id}/ubah(id=${l.id()})}">Isi data</a></p>
-        <section aria-labelledby="judul-memo">
-            <h2 id="judul-memo">Terbitkan dengan memo</h2>
-            <p class="keterangan">Memo ditandatangani kepala unit. Data terbit saat memo ditandatangani.</p>
-            <p th:if="${memo}"><a th:href="@{/kegiatan/naskah/{id}(id=${memo.id()})}">Buka draf memo untuk pratinjau dan pengajuan</a></p>
-            <form method="post" th:action="@{/data-rujukan/lembar/{id}/memo(id=${l.id()})}">
-                <th:block th:unless="${memo}">
-                    <label for="kegiatanId">Kegiatan yang memuat memo</label>
-                    <select id="kegiatanId" name="kegiatanId">
-                        <option value="">Daftarkan kegiatan baru</option>
-                        <option th:each="k : ${daftarKegiatan}" th:value="${k.id()}" th:text="${k.nama()}"></option>
-                    </select>
-                </th:block>
-                <label for="tempat">Tempat penerbitan</label>
-                <input id="tempat" type="text" name="tempat">
-                <label for="klas">Klasifikasi</label>
-                <select id="klas" name="klas">
-                    <option value="">Pilih klasifikasi</option>
-                    <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"
-                            th:selected="${memo != null and memo.klas() == k.kode()}"></option>
-                </select>
-                <div class="aksi"><button type="submit" class="tombol" th:text="${memo == null ? 'Buat memo' : 'Perbarui memo'}"></button></div>
-            </form>
-        </section>
-        <section th:if="${kepala}" aria-labelledby="judul-sumber">
-            <h2 id="judul-sumber">Terbitkan dari dokumen yang sudah ada</h2>
-            <p class="keterangan">Sumbernya keputusan yang berlaku, naskah kegiatan yang sudah ditandatangani, bukti kegiatan yang final, atau dokumen terkendali. Anda menyatakan bahwa isi data sesuai dengan dokumen itu.</p>
-            <form method="post" th:action="@{/data-rujukan/lembar/{id}/terbitkan(id=${l.id()})}">
-                <label for="rujukan">Alamat halaman dokumen di aplikasi ini</label>
-                <input id="rujukan" type="text" name="rujukan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Terbitkan</button></div>
-            </form>
-        </section>
-    </th:block>
-
-    <section th:unless="${versi.isEmpty()}" aria-labelledby="judul-versi">
-        <h2 id="judul-versi">Versi lain</h2>
-        <ul><li th:each="x : ${versi}"><a th:href="@{/data-rujukan/lembar/{id}(id=${x.id()})}"
-                th:text="|Versi ${x.nomor()}, per ${@tgl.hari(x.perTanggal())}|"></a></li></ul>
-    </section>
-    <section th:unless="${pemakai.isEmpty()}" aria-labelledby="judul-pemakai">
-        <h2 id="judul-pemakai">Dipakai untuk</h2>
-        <ul><li th:each="r : ${pemakai}" th:text="${r.keperluanJudul()}"></li></ul>
-    </section>
-    <p><a th:href="@{/data-rujukan/topik/{id}(id=${l.topikId()})}">Semua versi topik ini</a></p>
 </div>
 </body>
 </html>

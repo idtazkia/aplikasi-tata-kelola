@@ -4,7 +4,7 @@ Beranda terbuka setelah pengguna masuk. Halaman ini berisi daftar tugas pengguna
 
 ![Beranda dengan kalender bulanan](screenshots/beranda/bulan.png)
 
-## Tugas Anda
+## Tugas saya
 
 Daftar ini mengumpulkan pekerjaan pengguna dari semua bagian aplikasi. Judul tugas membuka halaman tempat tugas dikerjakan. Tugas hilang dari daftar setelah dikerjakan, tanpa perlu ditandai selesai.
 
@@ -19,7 +19,7 @@ Tugas diurutkan dari yang paling mendesak:
 
 Jumlah hari pada urutan keempat diatur saat aplikasi dipasang. Akreditasi yang akan berakhir muncul lebih awal, yaitu sejak pengingat pertamanya.
 
-Daftar dapat dibatasi menurut jenisnya, misalnya **Persetujuan**, **Kewajiban**, atau **Tindak lanjut**. Angka di belakang nama jenis adalah jumlah tugasnya, dan jenis tanpa tugas tidak ditampilkan. Saat dibatasi, tugas yang jatuh tempo lebih lama lagi, sampai satu tahun ke depan, muncul di bawah **Sesudah itu, sampai satu tahun**. Pilih **Semua** untuk kembali ke daftar lengkap. Menu **Tugas persetujuan** dan **Kewajiban saya** membuka daftar yang sama dengan jenis yang sudah dipilih.
+Daftar dapat dibatasi menurut jenisnya, misalnya **Persetujuan**, **Kewajiban**, atau **Tindak lanjut**. Angka di belakang nama jenis adalah jumlah tugasnya, dan jenis tanpa tugas tidak ditampilkan. Saat dibatasi, tugas yang jatuh tempo lebih lama lagi, hingga satu tahun ke depan, muncul di bawah **Sesudah itu, hingga satu tahun**. Pilih **Semua** untuk kembali ke daftar lengkap. Menu **Tugas persetujuan** dan **Kewajiban saya** membuka daftar yang sama dengan jenis yang sudah dipilih.
 
 | Penerima | Tugas yang muncul |
 |---|---|
@@ -33,17 +33,17 @@ Daftar dapat dibatasi menurut jenisnya, misalnya **Persetujuan**, **Kewajiban**,
 | Pemilik kewajiban | Jatuh tempo yang belum terpenuhi |
 | Kepala unit yang diaudit, auditor, Ketua, dan pembawa fungsi penjaminan mutu | Langkah audit mutu internal yang menjadi bagiannya |
 | Kepala program studi dan pembawa fungsi penjaminan mutu | Bukti akreditasi yang perlu diperbaiki atau dinilai, akreditasi yang akan berakhir |
-| Administrator data organisasi | Keputusan yang ditolak atau belum terkirim ke Tawqi, keputusan yang akan berakhir, nomor tanpa berkas, permintaan dari aplikasi lain |
+| Administrator data organisasi | Keputusan yang ditolak atau belum terkirim ke Tawqi, keputusan yang akan berakhir, nomor tanpa file, permintaan dari aplikasi lain |
 
-Naskah dengan beberapa penanda tangan tetap tampil sampai semua penanda tangan selesai. Abaikan baris tersebut bila Anda sudah menandatanganinya.
+Naskah dengan beberapa penanda tangan tetap tampil hingga semua penanda tangan selesai, termasuk bagi yang sudah menandatanganinya.
 
 ## Pencarian
 
-Isian di bagian atas setiap halaman mencari orang, keputusan, nomor naskah, dan kegiatan sekaligus. Ketik sekurang-kurangnya dua huruf, lalu pilih **Telusuri**. Orang dicari menurut nama, keputusan menurut perihal, nomor, atau penerbit, nomor naskah menurut nomor atau perihal, dan kegiatan menurut judul.
+Isian di bagian atas setiap halaman mencari orang, keputusan, nomor naskah, dan kegiatan sekaligus. Ketik minimal dua huruf, lalu pilih **Telusuri**. Orang dicari menurut nama, keputusan menurut perihal, nomor, atau penerbit, nomor naskah menurut nomor atau perihal, dan kegiatan menurut judul.
 
 ![Hasil pencarian](screenshots/beranda/cari.png)
 
-Hasilnya hanya memuat catatan yang dapat Anda buka. Keputusan yang tidak boleh Anda baca dan perihal nomor yang tertutup tidak muncul. Setiap jenis menampilkan paling banyak sepuluh hasil; tambahkan kata untuk mempersempitnya.
+Hasilnya hanya memuat catatan yang dapat dibuka pengguna. Keputusan yang tidak boleh dibacanya dan perihal nomor yang tertutup tidak muncul. Setiap jenis catatan memiliki tab dengan jumlah hasilnya. Satu jenis menampilkan maksimal 200 hasil; tambahkan kata untuk mempersempitnya.
 
 ## Kalender
 

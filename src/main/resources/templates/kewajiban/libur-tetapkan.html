@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tetapkan hari libur</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kewajiban/libur(bagian='libur')}">Hari libur</a></p>
+        <h1>Tetapkan hari libur</h1>
+        <p>Isi daftar lengkap satu tahun. Daftar ini menggantikan daftar tahun yang sama yang sudah tercatat.</p>
+        <form method="post" th:action="@{/kewajiban/libur}">
+            <label for="tahun">Tahun</label>
+            <input id="tahun" type="number" name="tahun" required th:value="${lama?.tahun()}">
+            <label for="dasar">Dasar</label>
+            <input id="dasar" type="text" name="dasar" required th:value="${lama?.dasar()}">
+            <span class="petunjuk">Misalnya keputusan bersama menteri atau keputusan Ketua.</span>
+            <label for="daftar">Hari libur</label>
+            <textarea id="daftar" name="daftar" rows="16" required th:text="${lamaBaris}"></textarea>
+            <span class="petunjuk">Satu hari per baris, tanggal lalu keterangan. Contoh: 2027-08-17 Hari Kemerdekaan</span>
+            <div th:replace="~{layout/bagian :: kirim('Tetapkan hari libur', @{/kewajiban/libur(bagian='libur')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

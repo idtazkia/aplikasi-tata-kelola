@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Petakan butir</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi/instrumen/{id}(id=${i.id()},bagian='butir')}">Butir bukti</a></p>
+        <h1>Petakan butir</h1>
+        <p>Butir yang dipetakan menunjukkan pernyataan standar atau rencana yang menjawabnya.</p>
+        <dl>
+            <dt>Butir</dt><dd th:text="|${satu.nomor()}, indikator ${satu.indikatorKode()}|"></dd>
+            <dt>Bukti yang diminta</dt><dd th:text="${satu.buktiDiminta()}"></dd>
+        </dl>
+        <p th:if="${daftarPernyataan.isEmpty()}">Belum ada buku standar atau rencana yang memuat pernyataan.</p>
+        <form th:unless="${daftarPernyataan.isEmpty()}" method="post" th:action="@{/akreditasi/instrumen/{i}/butir/{b}/pernyataan(i=${i.id()},b=${satu.id()})}">
+            <label for="rencana">Buku standar atau rencana</label>
+            <select id="rencana" name="rencana" required>
+                <option value="">Pilih buku standar atau rencana</option>
+                <option th:each="r : ${daftarPernyataan}" th:value="${r.key}" th:text="${r.key}"></option>
+            </select>
+            <div th:each="r, n : ${daftarPernyataan}" th:attr="data-bila=|rencana=${r.key}|">
+                <label th:for="|pernyataan-${n.index}|">Pernyataan</label>
+                <select th:id="|pernyataan-${n.index}|" name="pernyataan" required>
+                    <option value="">Pilih pernyataan</option>
+                    <option th:each="x : ${r.value}" th:value="${x.kode()}" th:text="|${x.kode()} ${#strings.abbreviate(x.teks(), 110)}|"></option>
+                </select>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Petakan', @{/akreditasi/instrumen/{id}(id=${i.id()},bagian='butir')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

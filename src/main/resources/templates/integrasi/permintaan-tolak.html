@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tolak permintaan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/permintaan/{id}(id=${p.id()})}" th:text="${p.perihal()}"></a></p>
+        <h1>Tolak permintaan</h1>
+        <p>Draf keputusannya dibatalkan dan aplikasi pengirim diberi tahu beserta alasannya.</p>
+        <form method="post" th:action="@{/permintaan/{id}/tolak(id=${p.id()})}">
+            <label for="alasan">Alasan</label>
+            <input id="alasan" type="text" name="alasan">
+            <div class="aksi"><button type="submit" class="tombol bahaya">Tolak permintaan</button>
+                <a th:href="@{/permintaan/{id}(id=${p.id()})}">Batal</a></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

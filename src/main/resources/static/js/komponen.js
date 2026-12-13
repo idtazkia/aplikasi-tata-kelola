@@ -128,3 +128,61 @@ function namaiKolom(akar) {
 }
 document.addEventListener('DOMContentLoaded', () => namaiKolom(document))
 document.addEventListener('htmx:afterSettle', () => namaiKolom(document))
+
+// A form that was refused comes back with what was typed (PemeriksaTindakan). Files cannot be put
+// back; the browser does not allow it.
+document.addEventListener('DOMContentLoaded', () => {
+    const t = document.getElementById('isian-kembali')
+    if (t === null) {
+        return
+    }
+    const form = Array.from(document.querySelectorAll('main form'))
+        .find(f => new URL(f.action).pathname === t.dataset.alamat)
+    if (form === undefined) {
+        return
+    }
+    const isian = JSON.parse(t.dataset.isian)
+    const urut = {}
+    Array.from(form.elements).filter(e => e.name !== '' && e.type !== 'hidden' && e.type !== 'file').forEach(e => {
+        const nilai = isian[e.name]
+        if (e.type === 'checkbox' || e.type === 'radio') {
+            e.checked = nilai !== undefined && nilai.includes(e.value)
+        } else if (e.multiple) {
+            Array.from(e.options).forEach(o => { o.selected = nilai !== undefined && nilai.includes(o.value) })
+        } else if (nilai !== undefined) {
+            urut[e.name] = (urut[e.name] ?? -1) + 1
+            if (nilai[urut[e.name]] !== undefined) {
+                e.value = nilai[urut[e.name]]
+            }
+        }
+        e.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+})
+
+// Fields that only one choice needs: <div data-bila="metode=hitung lapor"> shows while the field
+// "metode" of its form holds one of the values. A hidden part is not sent.
+function tampilkanBila(form) {
+    form.querySelectorAll('[data-bila]').forEach(d => {
+        const [nama, nilai] = d.dataset.bila.split('=')
+        const tampil = nilai.split(' ').includes(new FormData(form).get(nama))
+        d.hidden = !tampil
+        d.querySelectorAll('input, select, textarea').forEach(e => { e.disabled = !tampil })
+    })
+}
+document.addEventListener('DOMContentLoaded', () => {
+    new Set(Array.from(document.querySelectorAll('[data-bila]')).map(d => d.closest('form'))).forEach(f => {
+        tampilkanBila(f)
+        f.addEventListener('change', () => tampilkanBila(f))
+    })
+})
+
+// The menu on a narrow screen: the button of the header opens and closes it.
+document.addEventListener('DOMContentLoaded', () => {
+    const tombol = document.querySelector('.buka-menu')
+    if (tombol) {
+        tombol.addEventListener('click', () => {
+            const terbuka = document.getElementById('menu').classList.toggle('terbuka')
+            tombol.setAttribute('aria-expanded', String(terbuka))
+        })
+    }
+})

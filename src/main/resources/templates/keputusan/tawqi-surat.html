@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat surat pengangkatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/keputusan/tawqi}">Pemeriksaan Tawqi</a></p>
+        <h1 th:text="${p.dokumenSha256() == null ? 'Catat surat pengangkatan' : 'Ganti surat pengangkatan'}"></h1>
+        <p th:text="|${p.nama()}, ${p.plh() ? 'Plh. ' : p.status() == 'plt' ? 'Plt. ' : ''}${p.jabatan()}|"></p>
+        <form method="post" enctype="multipart/form-data" th:action="@{/keputusan/tawqi/pemegang/{id}/dokumen(id=${p.id()})}">
+            <div class="berdampingan">
+                <div><label for="nomor">Nomor surat</label>
+                    <input id="nomor" type="text" name="nomor" required></div>
+                <div><label for="tanggal">Tanggal surat</label>
+                    <input id="tanggal" type="date" name="tanggal" required></div>
+            </div>
+            <label for="berkas">File surat (PDF)</label>
+            <input id="berkas" type="file" name="berkas" accept="application/pdf" required>
+            <span class="petunjuk" th:text="|Surat harus memuat alamat email ${p.email()}.|"></span>
+            <div th:replace="~{layout/bagian :: kirim('Simpan surat', @{/keputusan/tawqi})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -11,12 +11,12 @@ import jakarta.validation.constraints.Size;
  */
 public record JenisUnitForm(
     @NotBlank(message = "wajib diisi")
-    @Size(max = 20, message = "paling banyak 20 karakter")
+    @Size(max = 20, message = "maksimal 20 karakter")
     @Pattern(regexp = "[a-z][a-z0-9_]*", message = "huruf kecil, angka, atau garis bawah, diawali huruf")
     String kode,
 
     @NotBlank(message = "wajib diisi")
-    @Size(max = 100, message = "paling banyak 100 karakter")
+    @Size(max = 100, message = "maksimal 100 karakter")
     String nama) {
 
     static JenisUnitForm kosong() {

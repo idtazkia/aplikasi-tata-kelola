@@ -24,8 +24,8 @@ public enum Izin {
     KELOLA_JENIS_UNIT(Kelompok.ORGANISASI, "Jenis unit", "/jenis-unit", GrupMenu.PENGATURAN),
     IMPOR_SEJARAH(Kelompok.ORGANISASI, "Impor sejarah", "/impor", GrupMenu.MUAT),
 
-    LIHAT_NOMOR(Kelompok.REGISTER, "Cari nomor", "/register", GrupMenu.CARI),
-    LIHAT_NOMOR_TERTUTUP(Kelompok.REGISTER, "Perihal dan berkas nomor tertutup"),
+    LIHAT_NOMOR(Kelompok.REGISTER, "Nomor naskah", "/register", GrupMenu.CARI),
+    LIHAT_NOMOR_TERTUTUP(Kelompok.REGISTER, "Perihal dan file nomor tertutup"),
     LIHAT_DOKUMEN_TERKENDALI(Kelompok.REGISTER, "Dokumen terkendali", "/register/dokumen", GrupMenu.CARI),
     KELOLA_DOKUMEN_TERKENDALI(Kelompok.REGISTER, "Mencatat dokumen terkendali"),
     KELOLA_NOMOR(Kelompok.REGISTER, "Alokasikan nomor", "/register/alokasi", GrupMenu.SEKRETARIAT),
@@ -33,7 +33,7 @@ public enum Izin {
     KELOLA_KODE_REGISTER(Kelompok.REGISTER, "Kode register", "/register/kode", GrupMenu.PENGATURAN),
     IMPOR_REGISTER(Kelompok.REGISTER, "Impor register", "/register/impor", GrupMenu.MUAT),
 
-    LIHAT_KEPUTUSAN(Kelompok.KEPUTUSAN, "Daftar keputusan", "/keputusan", GrupMenu.CARI),
+    LIHAT_KEPUTUSAN(Kelompok.KEPUTUSAN, "Keputusan", "/keputusan", GrupMenu.CARI),
     LIHAT_KEPUTUSAN_SEMUA(Kelompok.KEPUTUSAN, "Membaca semua keputusan dan draf"),
     SUSUN_KEPUTUSAN(Kelompok.KEPUTUSAN, "Susun keputusan", "/keputusan/baru", GrupMenu.KERJA),
     TELAAH_KEPUTUSAN(Kelompok.KEPUTUSAN, "Menelaah draf keputusan"),
@@ -47,7 +47,7 @@ public enum Izin {
     TULIS_SURAT(Kelompok.SURAT, "Surat dan memo", "/surat", GrupMenu.KERJA),
     KELOLA_SURAT_SEMUA(Kelompok.SURAT, "Membaca dan menyusun surat semua unit"),
 
-    LIHAT_KEGIATAN(Kelompok.KEGIATAN, "Daftar kegiatan", "/kegiatan", GrupMenu.CARI),
+    LIHAT_KEGIATAN(Kelompok.KEGIATAN, "Kegiatan", "/kegiatan", GrupMenu.CARI),
     CATAT_KEGIATAN(Kelompok.KEGIATAN, "Daftarkan kegiatan", "/kegiatan/baru", GrupMenu.KERJA),
     UBAH_KEGIATAN(Kelompok.KEGIATAN, "Mengubah kegiatan, bukti, dan naskahnya"),
     CATAT_KEGIATAN_SEMUA(Kelompok.KEGIATAN, "Mencatat kegiatan semua unit dan kegiatan arsip"),
@@ -71,8 +71,8 @@ public enum Izin {
     LAPOR_CAPAIAN(Kelompok.STRATEGI, "Melaporkan nilai indikator"),
     LAPOR_CAPAIAN_SEMUA(Kelompok.STRATEGI, "Melaporkan nilai semua indikator dan unit"),
     LIHAT_CAPAIAN(Kelompok.STRATEGI, "Laporan capaian", "/strategi/capaian", GrupMenu.LAPORAN),
-    LIHAT_TEMUAN_RENCANA(Kelompok.STRATEGI, "Temuan rantai rencana", "/strategi/temuan", GrupMenu.MUTU),
-    NILAI_TEMUAN_RENCANA(Kelompok.STRATEGI, "Menilai temuan rantai rencana"),
+    LIHAT_TEMUAN_RENCANA(Kelompok.STRATEGI, "Temuan rencana", "/strategi/temuan", GrupMenu.MUTU),
+    NILAI_TEMUAN_RENCANA(Kelompok.STRATEGI, "Menilai temuan rencana"),
 
     LIHAT_STANDAR(Kelompok.MUTU, "Standar mutu", "/strategi?jenis=standar", GrupMenu.MUTU),
     LIHAT_MONEV(Kelompok.MUTU, "Monev", "/mutu/monev", GrupMenu.MUTU),
@@ -102,7 +102,7 @@ public enum Izin {
 
     LIHAT_KEWAJIBAN_SAYA(Kelompok.KEWAJIBAN, "Kewajiban saya", "/kewajiban/saya", GrupMenu.KERJA),
     LIHAT_JATUH_TEMPO(Kelompok.KEWAJIBAN, "Jatuh tempo", "/kewajiban/kalender", GrupMenu.MUTU),
-    LIHAT_KEWAJIBAN(Kelompok.KEWAJIBAN, "Daftar kewajiban", "/kewajiban", GrupMenu.MUTU),
+    LIHAT_KEWAJIBAN(Kelompok.KEWAJIBAN, "Kewajiban", "/kewajiban", GrupMenu.MUTU),
     LIHAT_LAPORAN_KEWAJIBAN(Kelompok.KEWAJIBAN, "Laporan kewajiban", "/kewajiban/laporan", GrupMenu.LAPORAN),
     LIHAT_KALENDER(Kelompok.KEWAJIBAN, "Kalender dan hari libur", "/kewajiban/libur", GrupMenu.CARI),
     PENUHI_KEWAJIBAN(Kelompok.KEWAJIBAN, "Memulai kegiatan untuk kewajiban"),

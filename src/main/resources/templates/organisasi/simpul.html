@@ -6,7 +6,7 @@
     <div class="unit" th:attr="data-kode=${s.unit().kode()}">
         <a th:href="@{/organisasi/unit/{id}(id=${s.unit().unitId()}, tanggal=${tanggal})}" th:text="${s.unit().nama()}">Unit</a>
         <span class="kode" th:text="${s.unit().kode()}">KODE</span>
-        <span class="jenis" th:text="${s.unit().jenis()}">jenis</span>
+        <span class="jenis" th:text="${namaJenis.get(s.unit().jenis())}">jenis</span>
     </div>
     <ul class="jabatan" th:unless="${s.jabatan().isEmpty()}">
         <li th:each="j : ${s.jabatan()}" th:attr="data-kode=${j.jabatan().kode()}">

@@ -1,0 +1,12 @@
+/*
+ * Example theme (ADR-0008): the smallest one, colours and a font. An installation points
+ * tatakelola.tampilan.tema at a directory of its own; every file beside tema.css is served with it,
+ * so a logo, a font or a picture is named by a relative url().
+ */
+@layer tema {
+    :root {
+        --utama: #14532d;
+        --utama-latar: #e7f3eb;
+        --fokus: #86c79b;
+    }
+}

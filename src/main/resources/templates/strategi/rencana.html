@@ -6,7 +6,16 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${r.kode()} ${r.judul()}|"></h1>
+    <p class="remah"><a th:href="@{/strategi}">Rencana</a></p>
+    <header class="judul">
+        <h1 th:text="|${r.kode()} ${r.judul()}|"></h1>
+        <div class="tindakan" th:if="${pengelola}">
+            <form method="post" th:action="@{/strategi/rencana/{id}/revisi(id=${r.id()})}">
+                <button type="submit" class="tombol">Buka revisi</button>
+            </form>
+            <a class="tombol sekunder" th:href="@{/strategi/rencana/{id}(id=${r.id()},aksi='kutipan')}">Catat dokumen pengutip</a>
+        </div>
+    </header>
     <dl>
         <dt>Jenis</dt><dd th:text="${@label.strategi(r.jenis())}"></dd>
         <dt>Unit</dt><dd th:text="${r.unit()}"></dd>
@@ -14,7 +23,7 @@
     </dl>
     <h2>Versi</h2>
     <table aria-label="Versi">
-        <thead><tr><th>Versi</th><th>Status</th><th>Berlaku</th><th>Ditetapkan dengan</th></tr></thead>
+        <thead><tr><th>Versi</th><th>Status</th><th>Masa berlaku</th><th>Ditetapkan dengan</th></tr></thead>
         <tbody>
         <tr th:each="v : ${versi}">
             <td><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|Versi ${v.nomor()}${v.arsip() ? ' (arsip)' : ''}|"></a></td>
@@ -24,23 +33,14 @@
         </tr>
         </tbody>
     </table>
-    <form th:if="${pengelola}" method="post" th:action="@{/strategi/rencana/{id}/revisi(id=${r.id()})}">
-        <div class="aksi"><button type="submit" class="tombol">Buka revisi</button></div>
-    </form>
 
-    <h2>Dokumen yang mengutip</h2>
-    <p class="keterangan">Dokumen di luar aplikasi yang menyalin teks pernyataan; terdaftar untuk diterbitkan ulang bila teksnya berubah.</p>
-    <p th:if="${kutipan.isEmpty()}">Belum ada.</p>
-    <ul th:unless="${kutipan.isEmpty()}">
-        <li th:each="k : ${kutipan}" th:text="|${k.kode()}: ${k.dokumen()}|"></li>
-    </ul>
-    <form th:if="${pengelola}" method="post" th:action="@{/strategi/rencana/{id}/kutipan(id=${r.id()})}">
-        <label for="kode">Kode pernyataan</label>
-        <input id="kode" type="text" name="kode">
-        <label for="dokumen">Dokumen</label>
-        <input id="dokumen" type="text" name="dokumen">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Catat</button></div>
-    </form>
+    <h2>Dokumen pengutip</h2>
+    <p class="keterangan">Dokumen di luar aplikasi yang menyalin teks pernyataan. Dokumen itu perlu diterbitkan ulang bila teksnya berubah.</p>
+    <p th:if="${kutipan.isEmpty()}">Belum ada yang tercatat.</p>
+    <table th:unless="${kutipan.isEmpty()}" aria-label="Dokumen pengutip">
+        <thead><tr><th>Pernyataan</th><th>Dokumen</th></tr></thead>
+        <tbody><tr th:each="k : ${kutipan}"><td class="nomor" th:text="${k.kode()}"></td><td th:text="${k.dokumen()}"></td></tr></tbody>
+    </table>
 </div>
 </body>
 </html>

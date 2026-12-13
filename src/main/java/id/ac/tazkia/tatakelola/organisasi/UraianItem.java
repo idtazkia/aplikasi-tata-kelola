@@ -75,9 +75,9 @@ public class UraianItem {
             case ItemPerubahan.TetapkanUrutanPlh i -> "Plh %s, menurut urutan: %s".formatted(n.dari(i.jabatan()),
                 i.pengganti().stream().map(n::dari).collect(Collectors.joining(", ")));
             case ItemPerubahan.Angkat i -> "Angkat %s sebagai %s %s%s".formatted(n.dari(i.orang()), sebutan(i.status()),
-                n.dari(i.jabatan()), i.sampai() == null ? "" : " sampai " + TanggalBerpresisi.format(i.sampai(), "hari"));
+                n.dari(i.jabatan()), i.sampai() == null ? "" : " hingga " + TanggalBerpresisi.format(i.sampai(), "hari"));
             case ItemPerubahan.Akhiri i -> "Akhiri %s sebagai %s".formatted(n.dari(i.orang()), n.dari(i.jabatan()));
-            case ItemPerubahan.CatatKetidakhadiran i -> "%s (%s) berhalangan sampai %s".formatted(n.dari(i.orang()),
+            case ItemPerubahan.CatatKetidakhadiran i -> "%s (%s) berhalangan hingga %s".formatted(n.dari(i.orang()),
                 n.dari(i.jabatan()), TanggalBerpresisi.format(i.sampai(), "hari"));
             case ItemPerubahan.UbahGelar i -> "Gelar %s menjadi: %s / %s".formatted(n.dari(i.orang()),
                 i.gelarDepan() == null ? "-" : i.gelarDepan(), i.gelarBelakang() == null ? "-" : i.gelarBelakang());
@@ -86,7 +86,7 @@ public class UraianItem {
             case ItemPerubahan.BentukBadan i -> "Bentuk %s %s [%s] lingkup %s%s%s%s".formatted(i.jenisBadan().replace('_', ' '),
                 i.nama(), i.kode(), n.dari(i.unit()), Boolean.TRUE.equals(i.wajibKetua()) ? ", wajib ketua" : "",
                 Boolean.TRUE.equals(i.wajibSekretaris()) ? ", wajib sekretaris" : "",
-                i.minAnggota() == null ? "" : ", paling sedikit " + i.minAnggota() + " anggota")
+                i.minAnggota() == null ? "" : ", minimal " + i.minAnggota() + " anggota")
                 + (i.larangan() == null || i.larangan().isEmpty() ? ""
                     : "; tidak boleh menjadi ketua atau sekretaris: " + i.larangan().stream().map(n::dari).collect(Collectors.joining(", ")));
             case ItemPerubahan.BubarkanBadan i -> "Bubarkan " + n.dari(i.badan());
@@ -94,7 +94,7 @@ public class UraianItem {
                 i.jabatan() != null ? n.dari(i.jabatan()) + " (karena jabatan)" : n.dari(i.orang()), i.peran(), n.dari(i.badan()));
             case ItemPerubahan.AkhiriAnggota i -> "Akhiri %s dari %s".formatted(
                 i.jabatan() != null ? n.dari(i.jabatan()) : n.dari(i.orang()), n.dari(i.badan()));
-            case ItemPerubahan.TugaskanFungsi i -> "Fungsi %s untuk %s dibawa %s".formatted(i.fungsi().replace('_', ' '),
+            case ItemPerubahan.TugaskanFungsi i -> "Fungsi %s untuk %s dijalankan %s".formatted(i.fungsi().replace('_', ' '),
                 n.dari(i.cakupan()), n.dari(i.unit() != null ? i.unit() : i.jabatan() != null ? i.jabatan() : i.badan()));
             case ItemPerubahan.AkhiriFungsi i -> "Akhiri fungsi %s untuk %s".formatted(i.fungsi().replace('_', ' '), n.dari(i.cakupan()));
             case ItemPerubahan.UbahKebijakanPelaksana i -> "Batas hari Plh menjadi " + i.batasHariPlh();

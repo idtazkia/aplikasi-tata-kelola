@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah isi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/bahan/{id}/ubah(id=${b.id()})}" th:text="|Susun ${v.judul()}|"></a></p>
+        <h1>Tambah isi</h1>
+        <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+            <label for="bagian">Bagian</label>
+            <select id="bagian" name="bagian" required>
+                <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+            </select>
+            <label for="jenis">Jenis isi</label>
+            <select id="jenis" name="jenis" required>
+                <option value="">Pilih jenis isi</option>
+                <option th:each="x : ${ {'lembar', 'vmts', 'indikator', 'survei', 'dokumen', 'temuan', 'teks'} }" th:value="${x}" th:text="${@label.butirBahan(x)}"></option>
+            </select>
+            <div data-bila="jenis=lembar" hidden>
+                <label for="lembar">Data</label>
+                <select id="lembar" name="rujukan" required>
+                    <option value="">Pilih data yang sudah terbit</option>
+                    <option th:each="x : ${daftarLembar}" th:value="|lembar:${x.id()}|" th:text="|${x.topik()}, ${x.unit()}, per ${@tgl.hari(x.perTanggal())}|"></option>
+                </select>
+            </div>
+            <div data-bila="jenis=indikator" hidden>
+                <label for="indikator">Indikator</label>
+                <select id="indikator" name="rujukan" required>
+                    <option value="">Pilih indikator</option>
+                    <option th:each="x : ${daftarIndikator}" th:value="${x.kode()}" th:text="|${x.nama()} (${x.kode()})|"></option>
+                </select>
+            </div>
+            <div data-bila="jenis=vmts indikator" hidden>
+                <label for="unitId">Unit</label>
+                <select id="unitId" name="unitId" required>
+                    <option value="">Pilih unit</option>
+                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unitProgram}"></option>
+                </select>
+            </div>
+            <div data-bila="jenis=indikator" hidden>
+                <label for="periode">Periode</label>
+                <input id="periode" type="text" name="periode" maxlength="9" required>
+                <span class="petunjuk">Sesuai jenis periode indikator. Contoh: 2027, 2026/2027, atau 20261.</span>
+            </div>
+            <div data-bila="jenis=survei" hidden>
+                <label for="survei">Survei</label>
+                <select id="survei" name="rujukan" required>
+                    <option value="">Pilih survei</option>
+                    <option th:each="x : ${daftarSurvei}" th:value="|kegiatan:${x.kegiatanId()}|" th:text="|${x.judul()}, ${x.periode()}|"></option>
+                </select>
+                <span class="petunjuk">Daftar hanya memuat survei yang jumlah respondennya memenuhi batas minimal.</span>
+                <label for="teksSurvei">Tindak lanjut dari hasil survei (opsional)</label>
+                <textarea id="teksSurvei" name="teks" rows="4"></textarea>
+            </div>
+            <div data-bila="jenis=dokumen" hidden>
+                <label for="dokumen">Dokumen terkendali</label>
+                <select id="dokumen" name="rujukan" required>
+                    <option value="">Pilih dokumen</option>
+                    <option th:each="x : ${daftarDokumen}" th:value="|dokumen:${x.id()}|" th:text="|${x.kode()} ${x.judul()}|"></option>
+                </select>
+            </div>
+            <div data-bila="jenis=temuan" hidden>
+                <label for="temuan">Temuan audit atau asesor</label>
+                <select id="temuan" name="rujukan" required>
+                    <option value="">Pilih temuan</option>
+                    <option th:each="x : ${daftarTemuan}" th:value="${x.rujukan()}" th:text="${x.nama()}"></option>
+                </select>
+                <label for="teksTemuan">Kalimat untuk pembaca</label>
+                <textarea id="teksTemuan" name="teks" rows="4" required></textarea>
+                <span class="petunjuk">Tulis temuannya dan perbaikan yang sudah dikerjakan.</span>
+            </div>
+            <div data-bila="jenis=teks" hidden>
+                <label for="teks">Teks</label>
+                <textarea id="teks" name="teks" rows="6" required></textarea>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Tambah isi', @{/bahan/{id}/ubah(id=${b.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

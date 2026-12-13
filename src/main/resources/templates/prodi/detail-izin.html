@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat izin</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()})}" th:text="${d.ringkas().nama()}"></a></p>
+        <h1>Catat izin</h1>
+        <p th:if="${daftarUnit.isEmpty()}">Belum ada unit program studi yang dapat dipilih. Dirikan unitnya lewat <a th:href="@{/perubahan/baru}">perubahan struktur</a>, mulai tanggal berlaku izin.</p>
+        <form th:unless="${daftarUnit.isEmpty()}" method="post" th:action="@{/prodi/{id}/beroperasi(id=${d.ringkas().id()})}">
+            <label for="keputusanIzin">Keputusan izin</label>
+            <select id="keputusanIzin" name="keputusanIzin" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="k : ${daftarKeputusan}" th:value="${k.id()}" th:text="|${k.nomor()} ${#strings.abbreviate(k.tentang(), 100)}|"></option>
+            </select>
+            <span class="petunjuk">Program studi beroperasi mulai tanggal berlaku keputusan ini.</span>
+            <label for="unit">Unit program studi</label>
+            <select id="unit" name="unit" required>
+                <option value="">Pilih unit</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+            </select>
+            <span class="petunjuk">Unit didirikan lewat perubahan struktur mulai tanggal yang sama.</span>
+            <div th:replace="~{layout/bagian :: kirim('Catat izin', @{/prodi/{id}(id=${d.ringkas().id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

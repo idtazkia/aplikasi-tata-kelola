@@ -1,7 +1,11 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -143,15 +147,32 @@ public class KueriOrganisasi {
      * positions, holdings, each described with the names valid on that date.
      */
     public List<FaktaTanpaSk> faktaTanpaSk(LocalDate tanggal, boolean hanyaImpor) {
-        return db.sql("""
+        return db.sql(FAKTA_TANPA_SK + URUT_FAKTA).param("t", tanggal).param("impor", hanyaImpor)
+            .query(FaktaTanpaSk.class).list();
+    }
+
+    /** The same, a page at a time; {@code fakta} is {@code unit}, {@code jabatan}, {@code pemegang}, or null for all. */
+    public Halaman<FaktaTanpaSk> faktaTanpaSk(LocalDate tanggal, boolean hanyaImpor, String fakta, Integer hal) {
+        Map<String, Object> p = new HashMap<>(Map.of("t", tanggal, "impor", hanyaImpor));
+        String q = FAKTA_TANPA_SK;
+        if (fakta != null && !fakta.isBlank()) {
+            q += " and f.fakta = :fakta";
+            p.put("fakta", fakta);
+        }
+        return Halaman.ambil(db, q + URUT_FAKTA, p, FaktaTanpaSk.class, hal);
+    }
+
+    private static final String URUT_FAKTA = " order by f.fakta, f.keterangan, f.perubahan_buka, f.id";
+
+    private static final String FAKTA_TANPA_SK = """
                 with fakta as (
-                    select 'unit' as fakta, un.nama as keterangan, un.perubahan_buka
+                    select 'unit' as fakta, un.nama as keterangan, un.perubahan_buka, un.id
                     from unit_nama un where un.berlaku @> :t
                     union all
-                    select 'jabatan', jn.nama, jn.perubahan_buka
+                    select 'jabatan', jn.nama, jn.perubahan_buka, jn.id
                     from jabatan_nama jn where jn.berlaku @> :t
                     union all
-                    select 'pemegang', o.nama || ' sebagai ' || jn.nama || ' (' || p.status || ')', p.perubahan_buka
+                    select 'pemegang', o.nama || ' sebagai ' || jn.nama || ' (' || p.status || ')', p.perubahan_buka, p.id
                     from pemegang_jabatan p
                     join orang o on o.id = p.orang_id
                     join jabatan_nama jn on jn.jabatan_id = p.jabatan_id and jn.berlaku @> :t
@@ -159,11 +180,7 @@ public class KueriOrganisasi {
                 )
                 select f.fakta, f.keterangan, c.jenis_dasar, c.keterangan_dasar, c.rute, c.id as perubahan_id
                 from fakta f join perubahan c on c.id = f.perubahan_buka
-                where c.jenis_dasar <> 'sk' and (not :impor or c.rute = 'impor')
-                order by f.fakta, f.keterangan""")
-            .param("t", tanggal).param("impor", hanyaImpor)
-            .query(FaktaTanpaSk.class).list();
-    }
+                where c.jenis_dasar <> 'sk' and (not :impor or c.rute = 'impor')""";
 
     /**
      * Policy warnings on a date (ORG-12c, ORG-15): a Plh holding longer than the acting policy in
@@ -297,6 +314,21 @@ public class KueriOrganisasi {
     public List<Orang> orang() {
         return db.sql("select id, jenis, nama, email, ponsel, nip, nidn from orang order by nama")
             .query(Orang.class).list();
+    }
+
+    /** People by part of their name or email and by kind, a page at a time; a null filter is not applied. */
+    public Halaman<Orang> cariOrang(String teks, String jenis, Integer hal) {
+        Map<String, Object> p = new HashMap<>();
+        StringBuilder q = new StringBuilder("select id, jenis, nama, email, ponsel, nip, nidn from orang where true");
+        if (teks != null && !teks.isBlank()) {
+            q.append(" and nama || ' ' || email ilike :teks");
+            p.put("teks", Pola.memuat(teks));
+        }
+        if (jenis != null && !jenis.isBlank()) {
+            q.append(" and jenis = :jenis");
+            p.put("jenis", jenis);
+        }
+        return Halaman.ambil(db, q.append(" order by nama, id").toString(), p, Orang.class, hal);
     }
 
     public Optional<Orang> orang(UUID id) {

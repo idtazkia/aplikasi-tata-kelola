@@ -1,31 +1,35 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <body>
+<!-- Fields of the activity that a monitoring report, a survey, or an RTM is recorded as. -->
 <th:block th:fragment="medan">
-    <label for="unitId">Unit</label>
-    <select id="unitId" name="unitId">
-        <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-    </select>
     <label for="judul">Judul kegiatan</label>
-    <input id="judul" type="text" name="judul">
-    <label for="mulai">Mulai</label>
-    <input id="mulai" type="date" name="mulai">
-    <label for="selesai">Selesai</label>
-    <input id="selesai" type="date" name="selesai">
-    <label for="tempat">Tempat</label>
-    <input id="tempat" type="text" name="tempat">
-    <label for="moda">Moda</label>
-    <select id="moda" name="moda">
-        <option value="luring">Luring</option>
-        <option value="daring">Daring</option>
-        <option value="hibrida">Hibrida</option>
-    </select>
-    <label for="penanggungJawab">Penanggung jawab</label>
-    <select id="penanggungJawab" name="penanggungJawab">
-        <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
-    </select>
-    <label for="alasanTerlambat">Alasan terlambat didaftarkan (bila sudah dimulai)</label>
+    <input id="judul" type="text" name="judul" required>
+    <div class="berdampingan">
+        <div><label for="unitId">Unit penyelenggara</label>
+            <select id="unitId" name="unitId" required>
+                <option value="">Pilih unit</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+            </select></div>
+        <div><label for="penanggungJawab">Penanggung jawab</label>
+            <select id="penanggungJawab" name="penanggungJawab" required>
+                <option value="">Pilih pegawai</option>
+                <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
+            </select></div>
+        <div><label for="mulai">Mulai</label>
+            <input id="mulai" type="date" name="mulai" required></div>
+        <div><label for="selesai">Selesai</label>
+            <input id="selesai" type="date" name="selesai" required></div>
+        <div><label for="tempat">Tempat</label>
+            <input id="tempat" type="text" name="tempat" required></div>
+        <div><label for="moda">Pelaksanaan</label>
+            <select id="moda" name="moda">
+                <option th:each="m : ${ {'luring','daring','hibrida'} }" th:value="${m}" th:text="${@label.mutu(m)}"></option>
+            </select></div>
+    </div>
+    <label for="alasanTerlambat">Alasan terlambat dicatat</label>
     <input id="alasanTerlambat" type="text" name="alasanTerlambat">
+    <span class="petunjuk">Wajib diisi bila kegiatan sudah dimulai sebelum hari ini.</span>
 </th:block>
 </body>
 </html>

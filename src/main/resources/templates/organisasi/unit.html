@@ -2,45 +2,37 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title th:text="${namaTerakhir}">Unit</title>
+    <title th:text="|${nama != null ? nama : namaTerakhir}|">Unit</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${nama != null} ? ${nama} : ${namaTerakhir}">Unit</h1>
-    <p class="keterangan" th:if="${nama == null}">Unit ini tidak ada pada <span th:text="${@tgl.hari(tanggal)}"></span>.</p>
+    <p class="remah"><a th:href="@{/organisasi(tanggal=${tanggal})}" th:text="|Struktur organisasi per ${@tgl.hari(tanggal)}|"></a></p>
+    <header class="judul">
+        <h1 th:text="${nama != null} ? ${nama} : ${namaTerakhir}"></h1>
+        <div class="tindakan" th:if="${bolehKoreksi}">
+            <a class="tombol sekunder" th:href="@{/organisasi/unit/{id}(id=${id},tanggal=${tanggal},aksi='koreksi')}">Koreksi nama</a>
+        </div>
+    </header>
+    <p th:if="${nama == null}">Unit ini tidak ada pada <span th:text="${@tgl.hari(tanggal)}"></span>.</p>
+    <dl th:unless="${pendahulu.isEmpty() and penerus.isEmpty()}">
+        <th:block th:unless="${pendahulu.isEmpty()}"><dt>Meneruskan</dt><dd th:text="${#strings.listJoin(pendahulu, ', ')}"></dd></th:block>
+        <th:block th:unless="${penerus.isEmpty()}"><dt>Diteruskan oleh</dt><dd th:text="${#strings.listJoin(penerus, ', ')}"></dd></th:block>
+    </dl>
 
     <h2>Riwayat</h2>
-    <table class="riwayat">
+    <table class="riwayat" aria-label="Riwayat unit">
         <thead><tr><th>Sejak</th><th>Perihal</th><th>Menjadi</th><th>Dasar</th></tr></thead>
         <tbody>
         <tr th:each="r : ${riwayat}">
-            <td th:text="${@tgl.format(r.mulai(), r.presisi())}">2003</td>
-            <td th:text="${r.apa() == 'nama'} ? 'Nama' : 'Induk'">Nama</td>
-            <td th:text="${r.nilai()}">STMIK</td>
-            <td><span th:text="${r.perubahan()}">Perubahan</span>
+            <td class="tanggal" th:text="${@tgl.format(r.mulai(), r.presisi())}"></td>
+            <td th:text="${r.apa() == 'nama'} ? 'Nama' : 'Induk'"></td>
+            <td th:text="${r.nilai()}"></td>
+            <td><span th:text="${r.perubahan()}"></span>
                 <span class="dasar" th:classappend="${r.jenisDasar() != 'sk'} ? 'tanpa-sk'"
                       th:text="|${@label.dasar(r.jenisDasar())}: ${r.keteranganDasar()}|"></span></td>
         </tr>
         </tbody>
     </table>
-
-    <p th:unless="${pendahulu.isEmpty()}">Meneruskan: <span th:text="${#strings.listJoin(pendahulu, ', ')}"></span></p>
-    <p th:unless="${penerus.isEmpty()}">Diteruskan oleh: <span th:text="${#strings.listJoin(penerus, ', ')}"></span></p>
-
-    <section th:if="${nama != null and pengguna.boleh('KOREKSI_ORGANISASI')}">
-        <h2>Koreksi nama</h2>
-        <p class="keterangan">Untuk nama yang salah sejak awal. Nama berubah menurut waktu dicatat melalui
-            <a th:href="@{/perubahan/baru}">perubahan organisasi</a>, bukan koreksi.</p>
-        <form method="post" th:action="@{/organisasi/unit/{id}/koreksi-nama(id=${id})}"
-              x-data="konfirmasi" x-on:submit="tanya" data-pesan="Koreksi berlaku untuk semua tanggal yang memakai nama ini. Lanjutkan?">
-            <input type="hidden" name="tanggal" th:value="${tanggal}">
-            <label for="nama">Nama yang benar</label>
-            <input id="nama" name="nama" type="text" th:value="${nama}" maxlength="200" required>
-            <label for="alasan">Alasan</label>
-            <input id="alasan" name="alasan" type="text" required>
-            <div class="aksi"><button type="submit" class="tombol">Koreksi</button></div>
-        </form>
-    </section>
 </div>
 </body>
 </html>

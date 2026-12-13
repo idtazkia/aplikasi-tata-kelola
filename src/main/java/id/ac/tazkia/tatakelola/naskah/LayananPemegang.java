@@ -61,32 +61,53 @@ public class LayananPemegang {
             return tawqiId != null && diakhiriPada == null;
         }
 
+        /** Whether the appointing letter may still be recorded here: no decree appoints, Tawqi has nothing yet. */
+        public boolean menungguSurat() {
+            return !berSk && tawqiId == null;
+        }
+
+        public boolean menungguKonfirmasi() {
+            return dokumenSha256 != null && !surelDikonfirmasi && tawqiId == null;
+        }
+
         /** What Tawqi requires and this holding lacks (P4). */
         public List<String> kurang() {
-            List<String> k = new ArrayList<>();
+            return lengkapi().stream().map(Kurang::uraian).toList();
+        }
+
+        public List<Kurang> lengkapi() {
+            List<Kurang> k = new ArrayList<>();
+            String surat = "/keputusan/tawqi?aksi=surat&pemegang=" + id;
             if (dokumenSha256 == null) {
-                k.add("dokumen pengangkatan belum ada");
+                k.add(menungguSurat() ? new Kurang("dokumen pengangkatan belum ada", "Catat surat pengangkatan", surat)
+                    : new Kurang("dokumen pengangkatan belum ada", berSk ? "Buka keputusan" : null,
+                        berSk ? "/keputusan/" + keputusanId : null));
             } else {
                 if (dokumenNomor == null) {
-                    k.add("dokumen pengangkatan tanpa nomor");
+                    k.add(new Kurang("dokumen pengangkatan tanpa nomor", null, null));
                 }
                 if (dokumenTanggal == null) {
-                    k.add("dokumen pengangkatan tanpa tanggal");
+                    k.add(new Kurang("dokumen pengangkatan tanpa tanggal", null, null));
                 }
                 if (!surelDikonfirmasi) {
-                    k.add("surel " + email + " pada dokumen belum dikonfirmasi");
+                    k.add(new Kurang("email " + email + " pada dokumen belum dikonfirmasi", "Konfirmasi email",
+                        "/keputusan/tawqi?aksi=email&pemegang=" + id));
                 }
             }
             if (nip == null) {
-                k.add("NIP belum tercatat");
+                k.add(new Kurang("NIP belum tercatat", "Catat NIP", "/organisasi/orang/" + orangId));
             }
             if (sampai == null) {
-                k.add("hari terakhir masa jabatan belum ditetapkan");
+                k.add(new Kurang("hari terakhir masa jabatan belum ditetapkan", "Susun perubahan", "/perubahan/baru"));
             } else if (!sampai.isAfter(mulai)) {
-                k.add("masa jabatan satu hari tidak diterima Tawqi");
+                k.add(new Kurang("masa jabatan satu hari tidak diterima Tawqi", null, null));
             }
             return k;
         }
+    }
+
+    /** One thing missing, with the name and address of the page that completes it; null when no page does. */
+    public record Kurang(String uraian, String tindakan, String alamat) {
     }
 
     /** A line of the page: the holding, its state, and what explains it. */
@@ -133,7 +154,7 @@ public class LayananPemegang {
             if (perluDiakhiri(p)) {
                 return new Baris(p, "akan_diakhiri", penjelasan(p, "berakhir " + tanggal(p.sampai())));
             }
-            return perluKoreksi(p) ? new Baris(p, "koreksi", penjelasan(p, "NIP atau NIDN dikoreksi sesudah dikirim")) : new Baris(p, "terkirim", List.of());
+            return perluKoreksi(p) ? new Baris(p, "koreksi", penjelasan(p, "NIP atau NIDN dikoreksi setelah dikirim")) : new Baris(p, "terkirim", List.of());
         }
         if (!p.kurang().isEmpty()) {
             return new Baris(p, "belum_lengkap", p.kurang());
@@ -144,7 +165,7 @@ public class LayananPemegang {
         Optional<Pemegang> pendahulu = semua.stream().filter(x -> x.diTawqi() && x.jabatanId().equals(p.jabatanId())
             && x.plh() == p.plh() && !x.sampaiTerkirim().isBefore(p.mulai()) && !x.sampaiTerkirim().isBefore(t)).findFirst();
         if (pendahulu.isPresent()) {
-            return new Baris(p, "menunggu", List.of(pendahulu.get().nama() + " masih tercatat di Tawqi sampai "
+            return new Baris(p, "menunggu", List.of(pendahulu.get().nama() + " masih tercatat di Tawqi hingga "
                 + tanggal(pendahulu.get().sampaiTerkirim())));
         }
         return new Baris(p, "siap", List.of());
@@ -176,7 +197,7 @@ public class LayananPemegang {
             throw new PerubahanDitolak("pengangkatan_wajib_isi", "Isi nomor dan tanggal surat pengangkatan.");
         }
         if (pdf.length < TANDA_PDF.length || !java.util.Arrays.equals(TANDA_PDF, java.util.Arrays.copyOf(pdf, TANDA_PDF.length))) {
-            throw new PerubahanDitolak("berkas_bukan_pdf", "Berkas " + nama + " bukan PDF.");
+            throw new PerubahanDitolak("berkas_bukan_pdf", "File " + nama + " bukan PDF.");
         }
         String sha = berkas.simpan(pdf);
         jalankan(() -> {
@@ -196,7 +217,7 @@ public class LayananPemegang {
         jalankan(() -> {
             buatBaris(id);
             ubah(id, "email_surel = ?, email_sha256 = ?", p.email(), p.dokumenSha256());
-            catat("konfirmasi_surel_sk", p, "Menyatakan surel " + p.email() + " tercantum pada dokumen " + p.dokumenNomor()
+            catat("konfirmasi_surel_sk", p, "Menyatakan email " + p.email() + " tercantum pada dokumen " + p.dokumenNomor()
                 + " untuk " + sebut(p));
         });
     }
@@ -312,8 +333,8 @@ public class LayananPemegang {
         if (!p.email().equalsIgnoreCase(h.email()) || !p.mulai().equals(h.termStart()) || !p.sampai().equals(h.termEnd())
             || p.plh() != h.acting()) {
             // Tawqi answers with the holder this PDF appointed before (P7).
-            throw new KlienTawqi.TawqiGagal(409, "Dokumen " + p.dokumenNomor() + " sudah dipakai di Tawqi untuk mengangkat "
-                + h.email() + " pada jabatan " + p.kode() + ", " + tanggal(h.termStart()) + " s.d. " + tanggal(h.termEnd())
+            throw new KlienTawqi.TawqiGagal(409, "Dokumen " + p.dokumenNomor() + " sudah digunakan di Tawqi untuk mengangkat "
+                + h.email() + " pada jabatan " + p.kode() + ", " + tanggal(h.termStart()) + " hingga " + tanggal(h.termEnd())
                 + "; pengangkatan lain membutuhkan dokumen lain");
         }
         jalankan(() -> {
@@ -321,7 +342,7 @@ public class LayananPemegang {
             ubah(p.id(), "tawqi_id = ?, nip = ?, nidn = ?, sampai = ?, dikirim_pada = ?, galat = null, galat_muatan = null",
                 h.id(), p.nip(), p.nidn(), p.sampai(), OffsetDateTime.now(jam));
             jejak.catat("angkat_tawqi", kapasitas, "pemegang_jabatan", p.id(), "Mengirim " + sebut(p) + " ke Tawqi, "
-                + tanggal(p.mulai()) + " s.d. " + tanggal(p.sampai()));
+                + tanggal(p.mulai()) + " hingga " + tanggal(p.sampai()));
         });
     }
 

@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import id.ac.tazkia.tatakelola.register.KueriRegister;
@@ -100,7 +101,7 @@ class NaskahKegiatanController {
         model.addAttribute("form", new Form(jenisArtefak, null, null, null, null, null, null, List.of(), null, null, null,
             null, null, List.of()));
         model.addAttribute("naskah", naskahJenis(jenisArtefak));
-        pilihan(model);
+        pilihan(model, jenisArtefak);
         return "kegiatan/naskah-baru";
     }
 
@@ -116,36 +117,46 @@ class NaskahKegiatanController {
             model.addAttribute("kegiatan", ringkas(id));
             model.addAttribute("form", form);
             model.addAttribute("naskah", naskah);
-            pilihan(model);
+            pilihan(model, form.jenisArtefak());
             return "kegiatan/naskah-baru";
         }
     }
 
     @GetMapping("/kegiatan/naskah/{id}")
+    @Tindakan(value = "ubah", bila = "mengubah")
+    @Tindakan(value = "cabut", bila = "mencabut")
     String detail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriKegiatan.Naskah n = naskah(id);
         model.addAttribute("n", n);
         model.addAttribute("kegiatan", ringkas(n.kegiatanId()));
-        model.addAttribute("form", form(n));
+        Form form = form(n);
+        model.addAttribute("form", form);
         model.addAttribute("naskah", n.naskah());
         // A memo of reference data is written on its sheet (Module 14), not here.
-        model.addAttribute("lembar", n.naskah().equals("memo_data") ? teks(json.readTree(n.isi()), "lembar") : null);
+        String lembar = n.naskah().equals("memo_data") ? teks(json.readTree(n.isi()), "lembar") : null;
+        model.addAttribute("lembar", lembar);
         model.addAttribute("pembaca", bolehBaca(n, pengguna));
-        model.addAttribute("perekam", kueri.bolehCatatKegiatan(n.kegiatanId(), pengguna.akunId(),
-            LocalDate.now(jam)));
+        boolean perekam = kueri.bolehCatatKegiatan(n.kegiatanId(), pengguna.akunId(), LocalDate.now(jam));
+        model.addAttribute("perekam", perekam);
+        model.addAttribute("mengubah", perekam && n.status().equals("draf") && kueri.jenisBernaskah(LocalDate.now(jam)).stream()
+            .anyMatch(j -> j.kode().equals(n.jenisArtefak())));
+        model.addAttribute("mencabut", perekam && n.status().equals("ditandatangani"));
+        model.addAttribute("penanda", nama(form.penanda(), kueri.jabatan("")));
+        model.addAttribute("petugas", nama(form.petugas(), kueri.pegawai("")));
+        model.addAttribute("pimpinan", nama(form.pimpinan() == null ? List.of() : List.of(form.pimpinan()), kueri.pegawai("")));
         if (!n.status().equals("draf")) {
             model.addAttribute("progres", layanan.progres(id));
             model.addAttribute("gagal", layanan.kirimanGagal(id));
             model.addAttribute("tertunda", layanan.tertunda(id).orElse(null));
         }
-        pilihan(model);
+        pilihan(model, n.jenisArtefak());
         return "kegiatan/naskah";
     }
 
     @PostMapping("/kegiatan/naskah/{id}")
     String simpan(@PathVariable UUID id, Form form, RedirectAttributes redirect) {
         KueriKegiatan.Naskah n = naskah(id);
-        return aksi(id, redirect, "Draf naskah disimpan.", () -> layanan.ubahDraf(id, form.draf(n.naskah())));
+        return aksi(id, redirect, "Perubahan naskah disimpan.", () -> layanan.ubahDraf(id, form.draf(n.naskah())));
     }
 
     @GetMapping("/kegiatan/naskah/{id}/pratinjau")
@@ -225,6 +236,10 @@ class NaskahKegiatanController {
             garis(isi, "keputusan"), kueri.penandaNaskah(n.id()));
     }
 
+    private static List<String> nama(List<UUID> id, List<KueriKegiatan.PilihanId> daftar) {
+        return id.stream().flatMap(x -> daftar.stream().filter(p -> p.id().equals(x))).map(KueriKegiatan.PilihanId::nama).toList();
+    }
+
     private static String teks(JsonNode n, String m) {
         return n.hasNonNull(m) ? n.get(m).asString() : null;
     }
@@ -259,8 +274,11 @@ class NaskahKegiatanController {
     }
 
     private String naskahJenis(String jenisArtefak) {
-        return kueri.semuaJenisArtefak().stream().filter(j -> j.kode().equals(jenisArtefak) && j.naskah() != null)
-            .map(KueriKegiatan.JenisLengkap::naskah).findFirst()
+        return jenis(jenisArtefak).naskah();
+    }
+
+    private KueriKegiatan.JenisLengkap jenis(String jenisArtefak) {
+        return kueri.semuaJenisArtefak().stream().filter(j -> j.kode().equals(jenisArtefak) && j.naskah() != null).findFirst()
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
@@ -276,7 +294,10 @@ class NaskahKegiatanController {
         }
     }
 
-    private void pilihan(Model model) {
+    private void pilihan(Model model, String jenisArtefak) {
+        KueriKegiatan.JenisLengkap jenis = jenis(jenisArtefak);
+        model.addAttribute("jenisNama", jenis.nama());
+        model.addAttribute("bernomor", jenis.jenisNaskah() != null);
         model.addAttribute("daftarPenerbit", register.penerbit());
         model.addAttribute("daftarKlas", register.klasifikasi());
         model.addAttribute("daftarJabatan", kueri.jabatan(""));

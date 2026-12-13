@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah pernyataan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Ubah pernyataan</h1>
+        <form method="post" th:action="@{/strategi/pernyataan/{id}/ubah(id=${satu.id()})}">
+            <input type="hidden" name="jenis" th:value="${satu.jenis()}">
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" name="kode" required th:value="${satu.kode()}">
+            <label for="teks">Teks</label>
+            <textarea id="teks" name="teks" rows="4" required th:text="${satu.teks()}"></textarea>
+            <label for="urutan">Nomor urut</label>
+            <input id="urutan" type="number" name="urutan" required th:value="${satu.urutan()}">
+            <fieldset th:if="${v.jenis() == 'renop' or v.jenis() == 'rip'}">
+                <legend>Pelaksanaan</legend>
+                <th:block th:if="${v.jenis() == 'renop'}">
+                    <label for="jabatanId">Penanggung jawab</label>
+                    <select id="jabatanId" name="jabatanId">
+                        <option value="">Pilih jabatan</option>
+                        <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}" th:selected="${j.jabatanId() == satu.jabatanId()}"></option>
+                    </select>
+                </th:block>
+                <div class="berdampingan">
+                    <div><label for="mulai">Mulai</label><input id="mulai" type="date" name="mulai" th:value="${satu.mulai()}"></div>
+                    <div><label for="selesai">Selesai</label><input id="selesai" type="date" name="selesai" th:value="${satu.selesai()}"></div>
+                </div>
+            </fieldset>
+            <div th:replace="~{layout/bagian :: kirim('Simpan', @{/strategi/versi/{id}(id=${v.id()})})}"></div>
+        </form>
+        <h2>Hapus pernyataan</h2>
+        <p>Turunan dan indikator yang dikutip pernyataan ini ikut terhapus dari draf.</p>
+        <form method="post" th:action="@{/strategi/pernyataan/{id}/hapus(id=${satu.id()})}"
+              x-data="konfirmasi" data-pesan="Hapus pernyataan ini dari draf?" x-on:submit="tanya">
+            <button type="submit" class="tombol bahaya">Hapus</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

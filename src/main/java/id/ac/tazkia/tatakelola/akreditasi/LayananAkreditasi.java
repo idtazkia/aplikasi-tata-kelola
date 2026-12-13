@@ -1,7 +1,9 @@
 package id.ac.tazkia.tatakelola.akreditasi;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.bersama.TanggalBerpresisi;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -10,6 +12,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -38,9 +41,11 @@ public class LayananAkreditasi {
     private final KeadaanBukti keadaan;
     private final KueriStrategi strategi;
     private final LayananKegiatan kegiatan;
+    private final Label label;
 
     LayananAkreditasi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, KueriAkreditasi kueri, KeadaanBukti keadaan,
-                      KueriStrategi strategi, LayananKegiatan kegiatan) {
+                      KueriStrategi strategi, LayananKegiatan kegiatan, Label label) {
+        this.label = label;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -62,7 +67,7 @@ public class LayananAkreditasi {
             wajibPengelola();
             wajib(kode, "gelombang_kode_isi", "Kode gelombang wajib diisi.");
             if (mulai == null || sampai == null || sampai.isBefore(mulai)) {
-                throw new PerubahanDitolak("gelombang_tinjauan_sah", "Periode tinjauan wajib diisi dan berakhir sesudah mulainya.");
+                throw new PerubahanDitolak("gelombang_tinjauan_sah", "Periode yang ditinjau wajib diisi, dan tanggal akhirnya tidak mendahului tanggal mulainya.");
             }
             KueriAkreditasi.Instrumen i = kueri.instrumen(instrumen);
             UUID id = Uuid7.baru();
@@ -125,12 +130,12 @@ public class LayananAkreditasi {
                 int lain = TAHAP.indexOf(t.tahap());
                 if ((lain < urutan && t.tanggal().isAfter(tanggal)) || (lain > urutan && t.tanggal().isBefore(tanggal))) {
                     throw new PerubahanDitolak("tahap_berurutan",
-                        "Tanggal tahap ini tidak berurutan dengan tahap lain yang sudah dicatat pada " + t.tanggal() + ".");
+                        "Tahap " + label.akreditasi(t.tahap()).toLowerCase(Locale.ROOT) + " sudah dicatat pada " + TanggalBerpresisi.format(t.tanggal(), "hari") + ".");
                 }
             }
             if (kegiatanId != null && db.sql("select exists (select 1 from kegiatan where id = ? and dibatalkan_pada is null)")
                     .param(kegiatanId).query(Boolean.class).single().equals(false)) {
-                throw new PerubahanDitolak("tahap_kegiatan_tidak_ada", "Kegiatan tahap tidak ada atau dibatalkan.");
+                throw new PerubahanDitolak("tahap_kegiatan_tidak_ada", "Kegiatan tahap tidak ada atau sudah dibatalkan.");
             }
             db.sql("""
                     insert into tahap_pengajuan (pengajuan_id, tahap, tanggal, kegiatan_id) values (?, ?, ?, ?)
@@ -175,7 +180,7 @@ public class LayananAkreditasi {
                 throw new PerubahanDitolak("temuan_kriteria_tidak_ada", "Instrumen tidak memiliki kriteria " + kriteria + ".");
             }
             if (kueri.tahap(pengajuan).stream().noneMatch(t -> t.tahap().equals(tahap))) {
-                throw new PerubahanDitolak("temuan_tahap_belum", "Tahap asesmen temuan ini belum dicatat pada pengajuan.");
+                throw new PerubahanDitolak("temuan_tahap_belum", "Tahap asesmen untuk temuan ini belum dicatat pada pengajuan.");
             }
             UUID id = Uuid7.baru();
             db.sql("insert into temuan_asesmen (id, pengajuan_id, tahap, kriteria_kode, uraian) values (?, ?, ?, ?, ?)")
@@ -196,7 +201,7 @@ public class LayananAkreditasi {
             UUID k = kueri.tahap(t.pengajuanId()).stream().filter(x -> x.tahap().equals(t.tahap())).findFirst()
                 .map(KueriAkreditasi.Tahap::kegiatanId)
                 .orElseThrow(() -> new PerubahanDitolak("temuan_tahap_tanpa_kegiatan",
-                    "Tindak lanjut dicatat pada kegiatan asesmen; pilih dahulu kegiatan tahap ini."));
+                    "Tindak lanjut dicatat pada kegiatan asesmen. Pilih kegiatan tahap ini terlebih dahulu."));
             UUID tl = kegiatan.catatTindakLanjutUntuk(k, tindakan, jabatan, tenggat, "temuan_asesmen:" + temuan, "penjaminan_mutu");
             db.sql("update temuan_asesmen set " + Pelaku.UBAH + ", tindak_lanjut_id = ? where id = ?").params(tl, temuan).update();
             return tl;
@@ -209,15 +214,15 @@ public class LayananAkreditasi {
         jalankan(() -> {
             KueriAkreditasi.Isian i = wajibKutip(isian);
             if (i.absenAlasan() != null) {
-                throw new PerubahanDitolak("butir_absen", "Butir ini dicatat absen struktural; cabut catatan itu dahulu.");
+                throw new PerubahanDitolak("butir_absen", "Butir ini dicatat absen struktural. Cabut catatan itu terlebih dahulu.");
             }
-            wajib(rujukan, "bukti_rujukan_wajib", "Rujukan bukti wajib diisi.");
+            wajib(rujukan, "bukti_rujukan_wajib", "Catatan yang dikutip wajib dipilih.");
             String r = rujukan.strip();
             KeadaanBukti.Keadaan k = keadaan.baca(r, i.unitId(), kueri.gelombang(i.gelombangId()).tinjauanSampai());
             UUID akun = Pelaku.wajib();
             if (!keadaan.bolehBaca(r, akun)) {
                 throw new PerubahanDitolak("bukti_tidak_terbaca",
-                    "Anda tidak berhak membaca berkas catatan ini, sehingga tidak dapat mengutipnya. Minta pembacanya mengutip.");
+                    "Catatan ini hanya dapat dikutip oleh orang yang boleh membaca filenya.");
             }
             db.sql("insert into bukti_butir (isian_id, rujukan, dikutip_oleh, dikutip_pada) values (?, ?, ?, ?)")
                 .params(isian, r, akun, OffsetDateTime.now(jam)).update();
@@ -230,7 +235,7 @@ public class LayananAkreditasi {
         jalankan(() -> {
             KueriAkreditasi.Isian i = wajibKutip(isian);
             if (db.sql("delete from bukti_butir where isian_id = ? and rujukan = ?").params(isian, rujukan).update() == 0) {
-                throw new PerubahanDitolak("bukti_butir_tidak_ada", "Butir ini tidak mengutip " + rujukan + ".");
+                throw new PerubahanDitolak("bukti_butir_tidak_ada", "Catatan ini tidak dikutip pada butir ini.");
             }
             jejak.catat("lepas_bukti_akreditasi", kapasitas(Pelaku.wajib()), "isian_butir", isian,
                 "Butir " + i.butir().nomor() + " tidak lagi mengutip " + rujukan);
@@ -256,8 +261,8 @@ public class LayananAkreditasi {
                 throw new PerubahanDitolak("butir_tanpa_bukti", "Butir " + i.butir().nomor() + " belum memiliki bukti untuk dinilai.");
             }
             if (putusan.equals("diterima") && i.status().equals("belum_final")) {
-                List<String> belum = i.bukti().stream().filter(k -> !k.akhir()).map(k -> k.judul() + " (" + k.keadaan() + ")").toList();
-                throw new PerubahanDitolak("bukti_belum_final", "Bukti belum final: " + String.join("; ", belum) + ".");
+                List<String> belum = i.bukti().stream().filter(k -> !k.akhir()).map(KeadaanBukti.Keadaan::judul).toList();
+                throw new PerubahanDitolak("bukti_belum_final", "belum final " + String.join("; ", belum) + ".");
             }
             db.sql("update isian_butir set " + Pelaku.UBAH + """
                     , putusan = ?, putusan_oleh = ?, putusan_pada = ?, putusan_hash = ?, catatan_kembali = ?
@@ -284,10 +289,10 @@ public class LayananAkreditasi {
             wajibPengelola();
             KueriAkreditasi.Isian i = wajibTerbuka(isian);
             if (alasan != null && !i.bukti().isEmpty()) {
-                throw new PerubahanDitolak("absen_berbukti", "Butir yang mengutip bukti tidak dicatat absen struktural.");
+                throw new PerubahanDitolak("absen_berbukti", "Butir yang sudah mengutip bukti tidak dapat dicatat absen struktural.");
             }
             if (alasan == null && i.absenAlasan() == null) {
-                throw new PerubahanDitolak("absen_belum_dicatat", "Butir ini tidak dicatat absen struktural.");
+                throw new PerubahanDitolak("absen_belum_dicatat", "Butir ini belum dicatat absen struktural.");
             }
             db.sql("update isian_butir set " + Pelaku.UBAH + ", absen_alasan = ? where id = ?").params(alasan, isian).update();
             jejak.catat("absen_akreditasi", "penjaminan_mutu", "isian_butir", isian, "Butir " + i.butir().nomor()
@@ -310,7 +315,7 @@ public class LayananAkreditasi {
             int maks = kueri.instrumen(p.instrumenId()).skorMaks();
             switch (i.kunci()) {
                 case "pita" -> throw new PerubahanDitolak("skor_pita_dihitung",
-                    "Skor indikator " + i.kode() + " dihitung dari angka " + i.indikatorKode() + ", tidak diisi.");
+                    "Skor indikator " + i.kode() + " dihitung dari angka " + i.indikatorKode() + " dan tidak diisi.");
                 case "terpenuhi" -> {
                     if (skor != 1 && skor != maks) {
                         throw new PerubahanDitolak("skor_terpenuhi", "Indikator " + i.kode() + " hanya terpenuhi (" + maks + ") atau tidak (1).");
@@ -318,7 +323,7 @@ public class LayananAkreditasi {
                 }
                 case "rubrik" -> {
                     if (skor < 1 || skor > maks) {
-                        throw new PerubahanDitolak("skor_rubrik", "Skor indikator " + i.kode() + " harus 1 sampai " + maks + ".");
+                        throw new PerubahanDitolak("skor_rubrik", "Skor indikator " + i.kode() + " harus 1 hingga " + maks + ".");
                     }
                 }
                 default -> throw new IllegalStateException("kunci tidak dikenal: " + i.kunci());
@@ -356,7 +361,7 @@ public class LayananAkreditasi {
     }
 
     private static PerubahanDitolak diputuskan() {
-        return new PerubahanDitolak("pengajuan_sudah_diputuskan", "Pengajuan sudah diputuskan lembaga akreditasi; bukti dan nilainya tidak berubah.");
+        return new PerubahanDitolak("pengajuan_sudah_diputuskan", "Pengajuan sudah diputuskan lembaga akreditasi. Bukti dan skornya tidak dapat diubah.");
     }
 
     private String kapasitas(UUID akun) {
@@ -365,7 +370,7 @@ public class LayananAkreditasi {
 
     private void wajibPengelola() {
         if (!kueri.pengelola(Pelaku.wajib())) {
-            throw new PerubahanDitolak("bukan_pengelola_mutu", "Hanya pembawa fungsi penjaminan mutu atau administrator yang melakukan ini.");
+            throw new PerubahanDitolak("bukan_pengelola_mutu", "Tindakan ini hanya untuk penjaminan mutu dan administrator.");
         }
     }
 

@@ -6,61 +6,68 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Temuan ${t.kode()}|"></h1>
-    <p><a th:if="${bacaLaporan}" th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="|${t.auditKode()}: ${t.unit()}|"></a>
-        <span th:unless="${bacaLaporan}" th:text="|${t.auditKode()}: ${t.unit()}|"></span></p>
+    <p class="remah"><a th:if="${bacaLaporan}" th:href="@{/mutu/auditi/{id}(id=${x.id()},bagian='temuan')}" th:text="|Audit ${t.unit()}|"></a><span
+            th:unless="${bacaLaporan}" th:text="|Audit ${t.unit()}|"></span></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|Temuan ${t.kode()}|"></h1>
+            <p th:text="|${@label.mutu(t.kategori())}, ${t.auditKode()}|"></p>
+        </div>
+        <div class="tindakan">
+            <a th:if="${menyusunRtl}" class="tombol" th:href="@{/mutu/temuan/{id}(id=${t.id()},aksi='rtl')}">Susun RTL</a>
+            <a th:if="${mengubahTenggat}" class="tombol sekunder" th:href="@{/mutu/temuan/{id}(id=${t.id()},aksi='tenggat')}">Ubah tenggat</a>
+        </div>
+    </header>
     <dl>
-        <dt>Kategori</dt><dd th:text="${@label.mutu(t.kategori())}"></dd>
-        <dt>Kriteria</dt><dd th:text="${t.pernyataanKode()}"></dd>
+        <dt>Standar</dt><dd class="nomor" th:text="${t.pernyataanKode()}"></dd>
         <dt>Kondisi</dt><dd th:text="${t.kondisi()}"></dd>
-        <dt th:if="${t.akarPenyebab()}">Akar penyebab</dt><dd th:if="${t.akarPenyebab()}" th:text="${t.akarPenyebab()}"></dd>
-        <dt th:if="${t.akibat()}">Akibat</dt><dd th:if="${t.akibat()}" th:text="${t.akibat()}"></dd>
-        <dt th:if="${t.rekomendasi()}">Rekomendasi</dt><dd th:if="${t.rekomendasi()}" th:text="${t.rekomendasi()}"></dd>
-        <dt>Konfirmasi</dt><dd th:text="${@label.mutu(t.statusKonfirmasi())}"></dd>
-        <dt th:if="${batas}">Tenggat RTL paling lambat</dt><dd th:if="${batas}" th:text="${@tgl.hari(batas)}"></dd>
+        <th:block th:if="${t.akarPenyebab()}"><dt>Akar penyebab</dt><dd th:text="${t.akarPenyebab()}"></dd></th:block>
+        <th:block th:if="${t.akibat()}"><dt>Akibat</dt><dd th:text="${t.akibat()}"></dd></th:block>
+        <th:block th:if="${t.rekomendasi()}"><dt>Rekomendasi</dt><dd th:text="${t.rekomendasi()}"></dd></th:block>
+        <th:block th:unless="${t.bukti().isEmpty()}"><dt>Bukti</dt><dd><ul>
+            <li th:each="r : ${t.bukti()}" th:with="alamat=${@rujukan.tautan(r)}"><a th:if="${@rujukan.terbaca(r)}" th:href="${alamat}" th:text="${@rujukan.judul(r)}"></a><span
+                    th:unless="${@rujukan.terbaca(r)}" th:text="${@rujukan.judul(r)}"></span></li></ul></dd></th:block>
+        <dt>Tanggapan unit</dt><dd th:text="${t.statusKonfirmasi() == 'diusulkan' ? 'Belum ditanggapi' : @label.mutu(t.statusKonfirmasi())}"></dd>
+        <th:block th:if="${t.alasanSanggah()}"><dt>Alasan sanggahan</dt><dd th:text="${t.alasanSanggah()}"></dd></th:block>
+        <th:block th:if="${t.putusanSanggah()}"><dt>Putusan sanggahan</dt><dd th:text="${t.putusanSanggah()}"></dd></th:block>
     </dl>
-    <section th:if="${t.kategori() != 'praktik_baik'}" aria-labelledby="judul-rtl">
+    <section th:if="${t.kategori() != 'praktik_baik' and x.laporanFinalPada() != null}" aria-labelledby="judul-rtl">
         <h2 id="judul-rtl">Rencana tindak lanjut</h2>
+        <p th:unless="${t.tindakLanjutId()}" th:text="|Belum ada. Tenggatnya paling lambat ${@tgl.hari(batas)}.|"></p>
         <th:block th:if="${t.tindakLanjutId()}">
-            <p><a th:href="@{/tindak-lanjut/{id}(id=${t.tindakLanjutId()})}" th:text="${t.tindakLanjut()}"></a></p>
-            <p th:text="|Tenggat ${@tgl.hari(t.tenggat())}; status ${@label.statusTindakLanjut(t.statusTindakLanjut())}|"></p>
+            <dl>
+                <dt>Tindakan</dt><dd><a th:href="@{/tindak-lanjut/{id}(id=${t.tindakLanjutId()})}" th:text="${t.tindakLanjut()}"></a></dd>
+                <dt>Tenggat</dt><dd th:text="|${@tgl.hari(t.tenggat())}, paling lambat ${@tgl.hari(batas)}|"></dd>
+                <dt>Status</dt><dd><span class="status" th:classappend="${t.statusTindakLanjut()}" th:text="${@label.statusTindakLanjut(t.statusTindakLanjut())}"></span></dd>
+            </dl>
             <table th:unless="${riwayat.isEmpty()}" aria-label="Riwayat RTL">
-                <thead><tr><th>Waktu</th><th>Aksi</th><th>Catatan</th><th>Oleh</th></tr></thead>
+                <thead><tr><th>Waktu</th><th>Perubahan</th><th>Catatan</th><th>Oleh</th></tr></thead>
                 <tbody>
                 <tr th:each="r : ${riwayat}">
-                    <td th:text="${@tgl.waktu(r.waktu())}"></td><td th:text="${r.aksi()}"></td>
+                    <td class="tanggal" th:text="${@tgl.waktu(r.waktu())}"></td><td th:text="${@label.mutu('rtl_' + r.aksi())}"></td>
                     <td th:text="${r.catatan()}"></td><td th:text="${r.oleh()}"></td>
                 </tr>
                 </tbody>
             </table>
-            <details th:if="${kepala and t.statusTindakLanjut() == 'terbuka'}">
-                <summary>Ubah tenggat</summary>
-                <form method="post" th:action="@{/mutu/temuan/{id}/tenggat(id=${t.id()})}">
-                    <label for="tenggatBaru">Tenggat baru</label>
-                    <input id="tenggatBaru" type="date" name="tenggat">
-                    <label for="alasanTenggat">Alasan</label>
-                    <input id="alasanTenggat" type="text" name="alasan">
-                    <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
-                </form>
-            </details>
-            <form th:if="${t.statusTindakLanjut() == 'menunggu_verifikasi'}" method="post"
-                  th:action="@{/mutu/temuan/{id}/verifikasi(id=${t.id()})}">
-                <label for="catatanVerifikasi">Catatan verifikasi</label>
-                <input id="catatanVerifikasi" type="text" name="catatan">
-                <div class="aksi">
-                    <button type="submit" name="diterima" value="true" class="tombol">Terima penutupan</button>
-                    <button type="submit" name="diterima" value="false" class="tombol sekunder">Kembalikan</button>
-                </div>
-            </form>
         </th:block>
-        <form th:if="${t.tindakLanjutId() == null and x.laporanFinalPada() != null and (kepala or pengelola)}" method="post"
-              th:action="@{/mutu/temuan/{id}/rtl(id=${t.id()})}">
-            <label for="tindakan">Tindakan</label>
-            <textarea id="tindakan" name="tindakan" rows="2"></textarea>
-            <label for="tenggat">Tenggat</label>
-            <input id="tenggat" type="date" name="tenggat">
-            <div class="aksi"><button type="submit" class="tombol">Catat RTL</button></div>
-        </form>
+    </section>
+    <section class="keputusan" th:if="${menanggapi}" aria-labelledby="judul-tanggapan">
+        <h2 id="judul-tanggapan">Tanggapan kepala unit</h2>
+        <div class="tindakan">
+            <form method="post" th:action="@{/mutu/temuan/{id}/terima(id=${t.id()})}">
+                <button type="submit" class="tombol">Terima</button>
+            </form>
+            <a class="tombol sekunder" th:href="@{/mutu/temuan/{id}(id=${t.id()},aksi='sanggah')}">Sanggah</a>
+        </div>
+    </section>
+    <section class="keputusan" th:if="${memutuskan}" aria-labelledby="judul-sanggahan">
+        <h2 id="judul-sanggahan">Putusan penjaminan mutu</h2>
+        <div class="tindakan"><a class="tombol" th:href="@{/mutu/temuan/{id}(id=${t.id()},aksi='putuskan')}">Putuskan sanggahan</a></div>
+    </section>
+    <section class="keputusan" th:if="${memverifikasi}" aria-labelledby="judul-verifikasi">
+        <h2 id="judul-verifikasi">Verifikasi penutupan</h2>
+        <p>Unit sudah menutup tindak lanjutnya. Periksa catatan dan buktinya, lalu verifikasi.</p>
+        <div class="tindakan"><a class="tombol" th:href="@{/mutu/temuan/{id}(id=${t.id()},aksi='verifikasi')}">Verifikasi penutupan</a></div>
     </section>
 </div>
 </body>

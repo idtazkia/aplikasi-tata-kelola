@@ -2,18 +2,21 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Impor Register</title>
+    <title>Impor register</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Impor Register</h1>
-    <p class="keterangan">Berkas YAML berisi daftar kode, penerbit, arsip nomor lama, dan nomor yang
-        diberikan secara manual sebelum aplikasi berjalan. Seluruh isi berkas diimpor dalam satu transaksi: satu kesalahan membatalkan semuanya.</p>
-    <form method="post" th:action="@{/register/impor}" enctype="multipart/form-data">
-        <label for="berkas">Berkas YAML</label>
-        <input id="berkas" type="file" name="berkas" accept=".yaml,.yml" required>
-        <div class="aksi"><button type="submit" class="tombol">Impor</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/register}">Register naskah</a></p>
+        <h1>Impor register</h1>
+        <p>File YAML berisi daftar kode, penerbit, arsip nomor lama, dan nomor yang diberikan secara manual sebelum aplikasi digunakan.
+            Bila ada satu kesalahan, tidak ada yang diimpor.</p>
+        <form method="post" th:action="@{/register/impor}" enctype="multipart/form-data">
+            <label for="berkas">File YAML</label>
+            <input id="berkas" type="file" name="berkas" accept=".yaml,.yml" required>
+            <div th:replace="~{layout/bagian :: kirim('Impor', @{/register})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

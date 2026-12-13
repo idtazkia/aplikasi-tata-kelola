@@ -2,113 +2,56 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Data rujukan untuk audit dan akreditasi</title>
+    <title>Data dan bahan wawancara</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Data dan bahan wawancara: ${judul}|"></h1>
-    <p><a th:href="@{${tautan}}">Kembali ke rencana audit atau pengajuan akreditasi</a></p>
-    <section aria-labelledby="judul-permintaan">
-        <h2 id="judul-permintaan">Permintaan data</h2>
-        <p th:if="${permintaan.isEmpty()}">Belum ada data yang diminta.</p>
-        <table th:unless="${permintaan.isEmpty()}" aria-label="Permintaan data">
-            <thead><tr><th>Unit</th><th>Topik</th><th>Tenggat</th><th>Keadaan</th><th>Tindakan</th></tr></thead>
+    <p class="remah"><a th:href="@{${tautan}}" th:text="${judul}"></a></p>
+    <header class="judul">
+        <h1>Data dan bahan wawancara</h1>
+        <div class="tindakan" th:if="${pengelola}">
+            <a class="tombol" th:classappend="${bagian.name() != 'permintaan'} ? 'sekunder'" th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id},aksi='minta')}">Minta data</a>
+            <a class="tombol" th:classappend="${bagian.name() != 'wawancara'} ? 'sekunder'" th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id},aksi='susun')}">Susun bahan</a>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Bagian data dan bahan">
+        <a th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id})}" th:attr="aria-current=${bagian.name() == 'permintaan'} ? 'page'">Permintaan data<span class="jumlah" th:text="${permintaan.jumlah()}"></span></a>
+        <a th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id},bagian='wawancara')}" th:attr="aria-current=${bagian.name() == 'wawancara'} ? 'page'">Bahan wawancara<span class="jumlah" th:text="${bahan.size()}"></span></a>
+    </nav>
+    <th:block th:if="${bagian.name() == 'permintaan'}">
+        <p th:if="${permintaan.kosong()}">Belum ada data yang diminta.</p>
+        <table th:unless="${permintaan.kosong()}" aria-label="Permintaan data">
+            <thead><tr><th>Topik</th><th>Unit</th><th>Tenggat</th><th>Status</th><th>Tindakan</th></tr></thead>
             <tbody>
-            <tr th:each="r : ${permintaan}">
-                <td th:text="${r.unit()}"></td>
+            <tr th:each="r : ${permintaan.isi()}">
                 <td><a th:if="${r.lembarId()}" th:href="@{/data-rujukan/lembar/{id}(id=${r.lembarId()})}" th:text="${r.topik()}"></a>
                     <a th:unless="${r.lembarId()}" th:href="@{/data-rujukan/topik/{id}(id=${r.topikId()})}" th:text="${r.topik()}"></a></td>
-                <td th:text="${@tgl.hari(r.tenggat())}"></td>
-                <td><span class="status" th:classappend="${r.status()}" th:text="${@label.lembar(r.status())}"></span></td>
-                <td>
-                    <details th:unless="${pilihan.get(r.id()).isEmpty()}">
-                        <summary>Pakai versi yang sudah terbit</summary>
-                        <form method="post" th:action="@{/bahan/permintaan/{id}/jawab(id=${r.id()})}">
-                            <label th:for="|lembar-${r.id()}|">Versi</label>
-                            <select th:id="|lembar-${r.id()}|" name="lembarId">
-                                <option th:each="l : ${pilihan.get(r.id())}" th:value="${l.id()}"
-                                        th:text="|Versi ${l.nomor()}, per ${@tgl.hari(l.perTanggal())}|"></option>
-                            </select>
-                            <div class="aksi"><button type="submit" class="tombol sekunder">Pakai</button></div>
-                        </form>
-                    </details>
-                    <details>
-                        <summary>Batalkan</summary>
-                        <form method="post" th:action="@{/bahan/permintaan/{id}/batal(id=${r.id()})}">
-                            <label th:for="|alasan-${r.id()}|">Alasan</label>
-                            <input th:id="|alasan-${r.id()}|" type="text" name="alasan">
-                            <div class="aksi"><button type="submit" class="tombol bahaya">Batalkan permintaan</button></div>
-                        </form>
-                    </details>
-                </td>
+                <td th:text="${r.unit()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(r.tenggat())}"></td>
+                <td th:text="${r.alasanBatal() == null} ? ${@label.lembar(r.status())} : |Dibatalkan. Alasan: ${r.alasanBatal()}|"></td>
+                <td><div class="tindakan" th:if="${pengelola and r.alasanBatal() == null}">
+                    <a th:unless="${pilihan.get(r.id()).isEmpty()}" th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id},aksi='jawab',permintaan=${r.id()})}" th:aria-label="|Pilih versi ${r.topik()}|">Pilih versi</a>
+                    <a th:href="@{/bahan/keperluan/{jenis}/{id}(jenis=${jenis},id=${id},aksi='batal',permintaan=${r.id()})}" th:aria-label="|Batalkan permintaan ${r.topik()}|">Batalkan</a></div></td>
             </tr>
             </tbody>
         </table>
-        <th:block th:unless="${batal.isEmpty()}">
-            <h3>Dibatalkan</h3>
-            <ul><li th:each="r : ${batal}" th:text="|${r.topik()}, ${r.unit()}: ${r.alasanBatal()}|"></li></ul>
-        </th:block>
-    </section>
-    <section aria-labelledby="judul-minta">
-        <h2 id="judul-minta">Minta data</h2>
-        <form method="post" th:action="@{/bahan/keperluan/{jenis}/{id}/permintaan(jenis=${jenis},id=${id})}">
-            <label for="unitId">Unit</label>
-            <select id="unitId" name="unitId">
-                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-            </select>
-            <label for="topik">Topik</label>
-            <input id="topik" type="text" name="topik" list="daftar-topik" maxlength="150">
-            <datalist id="daftar-topik"><option th:each="n : ${daftarTopik}" th:value="${n}"></option></datalist>
-            <label for="tenggat">Tenggat</label>
-            <input id="tenggat" type="date" name="tenggat">
-            <div class="aksi"><button type="submit" class="tombol">Minta data</button></div>
-        </form>
-    </section>
-    <section aria-labelledby="judul-bahan">
-        <h2 id="judul-bahan">Bahan wawancara</h2>
+        <nav th:replace="~{layout/bagian :: halaman(${permintaan})}"></nav>
+    </th:block>
+    <th:block th:if="${bagian.name() == 'wawancara'}">
         <p th:if="${bahan.isEmpty()}">Belum ada bahan wawancara.</p>
         <table th:unless="${bahan.isEmpty()}" aria-label="Bahan wawancara">
-            <thead><tr><th>Bahan</th><th>Untuk</th><th>Periode</th><th>Keadaan</th></tr></thead>
+            <thead><tr><th>Bahan</th><th>Untuk</th><th>Hari pertama</th><th>Hari terakhir</th><th>Status</th></tr></thead>
             <tbody>
             <tr th:each="x : ${bahan}" th:with="v=${x.terbit() ?: x.draf()}">
                 <td><a th:href="@{/bahan/{id}(id=${x.bahan().id()})}" th:text="${v.judul()}"></a></td>
-                <td th:text="|${@label.kelompokBahan(x.bahan().kelompok())}${x.bahan().program() == null ? '' : ' ' + x.bahan().program()}|"></td>
-                <td th:text="|${@tgl.hari(v.mulai())} sampai ${@tgl.hari(v.selesai())}|"></td>
-                <td th:text="${x.bahan().ditarik() ? 'Ditarik' : (x.terbit() == null ? 'Draf' : 'Versi ' + x.terbit().nomor() + (x.draf() == null ? '' : ', pengganti disusun'))}"></td>
+                <td th:text="|${@label.kelompokBahan(x.bahan().kelompok())}${x.bahan().program() == null ? '' : ' ' + x.bahan().program()}${x.bahan().unit().isEmpty() ? '' : ', ' + #strings.listJoin(x.bahan().unit(), ', ')}|"></td>
+                <td class="tanggal" th:text="${@tgl.hari(v.mulai())}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(v.selesai())}"></td>
+                <td th:text="${x.bahan().ditarik() ? 'Ditarik' : (x.terbit() == null ? 'Draf' : 'Terbit versi ' + x.terbit().nomor() + (x.draf() == null ? '' : ', pengganti sedang disusun'))}"></td>
             </tr>
             </tbody>
         </table>
-        <details>
-            <summary>Susun bahan baru</summary>
-            <form method="post" th:action="@{/bahan/keperluan/{jenis}/{id}/susun(jenis=${jenis},id=${id})}">
-                <label for="kelompok">Kelompok pembaca</label>
-                <select id="kelompok" name="kelompok">
-                    <option value="tendik">Tenaga kependidikan</option>
-                    <option value="dosen">Dosen</option>
-                    <option value="mahasiswa">Mahasiswa</option>
-                </select>
-                <label for="programId">Program studi (dosen dan mahasiswa)</label>
-                <select id="programId" name="programId">
-                    <option value="">Tanpa program studi</option>
-                    <option th:each="p : ${daftarProgram}" th:value="${p.id()}" th:text="${p.nama()}"></option>
-                </select>
-                <label for="unitBahan">Batasi pada unit (tenaga kependidikan)</label>
-                <select id="unitBahan" name="unitId" multiple size="5" aria-describedby="ket-unit">
-                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-                </select>
-                <p id="ket-unit" class="keterangan">Tanpa pilihan, bahan tampil di beranda semua pegawai.</p>
-                <label for="judulBahan">Judul</label>
-                <input id="judulBahan" type="text" name="judul" maxlength="150">
-                <label for="kegiatanBahan">Kegiatan yang dibaca pembaca, misalnya Asesmen lapangan</label>
-                <input id="kegiatanBahan" type="text" name="kegiatan" maxlength="150">
-                <label for="mulai">Hari pertama</label>
-                <input id="mulai" type="date" name="mulai">
-                <label for="selesai">Hari terakhir</label>
-                <input id="selesai" type="date" name="selesai">
-                <div class="aksi"><button type="submit" class="tombol">Susun bahan</button></div>
-            </form>
-        </details>
-    </section>
+    </th:block>
 </div>
 </body>
 </html>

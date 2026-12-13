@@ -1,19 +1,28 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
+import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Code lists, issuers, managers; incoming documents; controlled documents (design, pages). */
@@ -25,11 +34,13 @@ class KodeRegisterController {
     private final LayananAgenda agenda;
     private final KueriRegister kueri;
     private final PenjelasPenolakan penjelas;
+    private final KueriOrganisasi organisasi;
     private final JdbcClient db;
     private final Clock jam;
 
     KodeRegisterController(LayananKode kode, LayananAgenda agenda, KueriRegister kueri, PenjelasPenolakan penjelas,
-                           JdbcClient db, Clock jam) {
+                           KueriOrganisasi organisasi, JdbcClient db, Clock jam) {
+        this.organisasi = organisasi;
         this.kode = kode;
         this.agenda = agenda;
         this.kueri = kueri;
@@ -38,17 +49,35 @@ class KodeRegisterController {
         this.jam = jam;
     }
 
+    /** {@code daftar}: one of the code lists, penerbit, or izin; {@code kode} for the code being ended. */
     @GetMapping("/kode")
-    String kode(Model model) {
-        // Table name → its rows, in the order the page shows them.
-        java.util.Map<String, Object> daftarKode = new java.util.LinkedHashMap<>();
-        for (String daftar : java.util.List.of("jenis_naskah", "klasifikasi", "subjenis_surat", "jenis_dokumen")) {
-            daftarKode.put(daftar, kueri.riwayat(daftar));
+    @Tindakan(value = "tambah", bila = "daftarKode")
+    @Tindakan(value = "akhiri", bila = "bolehAkhiri")
+    @Tindakan(value = "penerbit", bila = "pengelola")
+    @Tindakan(value = "izin", bila = "pengelola")
+    String kode(@RequestParam(defaultValue = "jenis_naskah") String daftar, @RequestParam(required = false) String kode,
+                @RequestParam(required = false) Integer hal, Model model) {
+        model.addAttribute("daftar", daftar);
+        model.addAttribute("kode", kode);
+        model.addAttribute("pengelola", true);
+        model.addAttribute("daftarKode", LayananKode.DAFTAR.contains(daftar));
+        boolean akhiri = false;
+        if (LayananKode.DAFTAR.contains(daftar)) {
+            List<KueriRegister.KodeRiwayat> baris = kueri.riwayat(daftar);
+            akhiri = baris.stream().anyMatch(k -> k.kode().equals(kode) && k.sampai() == null);
+            model.addAttribute("baris", Halaman.dari(baris, hal));
+        } else if (daftar.equals("penerbit")) {
+            List<KueriRegister.PenerbitRiwayat> baris = kueri.riwayatPenerbit();
+            akhiri = baris.stream().anyMatch(k -> k.kode().equals(kode) && k.sampai() == null);
+            model.addAttribute("baris", Halaman.dari(baris, hal));
+            model.addAttribute("daftarJabatan", organisasi.jabatan(LocalDate.now(jam)));
+        } else if (daftar.equals("izin")) {
+            model.addAttribute("baris", Halaman.dari(kueri.izin(), hal));
+            model.addAttribute("daftarPenerbit", kueri.penerbit());
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        model.addAttribute("daftarKode", daftarKode);
-        model.addAttribute("penerbit", kueri.riwayatPenerbit());
-        model.addAttribute("daftarJenis", kueri.jenis());
-        model.addAttribute("daftarPenerbit", kueri.penerbit());
+        model.addAttribute("bolehAkhiri", akhiri);
         return "register/kode";
     }
 
@@ -58,33 +87,37 @@ class KodeRegisterController {
                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate mulai,
                       RedirectAttributes redirect) {
         Boolean semua = daftar.equals("jenis_naskah") ? Boolean.valueOf(semuaPenerbit != null && semuaPenerbit) : null;
-        return jalankan(redirect, "Kode ditambahkan.", () -> this.kode.tambahKode(daftar, kode, nama, semua, mulai));
+        return jalankan(redirect, daftar, "Kode ditambahkan.", () -> this.kode.tambahKode(daftar, kode, nama, semua, mulai));
     }
 
     @PostMapping("/kode/tutup")
     String tutupKode(@RequestParam String daftar, @RequestParam String kode,
                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sampai,
                      RedirectAttributes redirect) {
-        return jalankan(redirect, "Kode ditutup.", () -> this.kode.tutupKode(daftar, kode, sampai));
+        return jalankan(redirect, daftar, "Kode diakhiri.", () -> this.kode.tutupKode(daftar, kode, sampai));
     }
 
     @PostMapping("/penerbit")
     String tambahPenerbit(@RequestParam String kode, @RequestParam String jabatan,
                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate mulai,
                           RedirectAttributes redirect) {
-        return jalankan(redirect, "Penerbit ditambahkan.", () -> this.kode.tambahPenerbit(kode, jabatan, mulai));
+        return jalankan(redirect, "penerbit", "Penerbit ditambahkan.", () -> this.kode.tambahPenerbit(kode, jabatan, mulai));
     }
 
     @PostMapping("/izin")
     String izinkan(@RequestParam String jenis, @RequestParam String penerbit, RedirectAttributes redirect) {
-        return jalankan(redirect, "Izin ditambahkan.", () -> this.kode.izinkan(jenis, penerbit));
+        return jalankan(redirect, "izin", "Izin ditambahkan.", () -> this.kode.izinkan(jenis, penerbit));
     }
 
     @GetMapping("/masuk")
-    String masuk(@RequestParam(required = false) Integer tahun, Model model) {
-        int t = tahun == null ? LocalDate.now(jam).getYear() : tahun;
-        model.addAttribute("tahun", t);
-        model.addAttribute("daftar", agenda.masuk(t));
+    @Tindakan(value = "catat", bila = "pengelola")
+    String masuk(@RequestParam(required = false) Integer tahun, @RequestParam(required = false) String teks,
+                 @RequestParam(required = false) Integer hal, Model model) {
+        model.addAttribute("pengelola", true);
+        model.addAttribute("tahun", tahun);
+        model.addAttribute("teks", teks);
+        model.addAttribute("daftar", agenda.masuk(teks, tahun, hal));
+        model.addAttribute("pilihanTahun", agenda.tahunMasuk());
         model.addAttribute("hariIni", LocalDate.now(jam));
         return "register/masuk";
     }
@@ -105,10 +138,25 @@ class KodeRegisterController {
         return "redirect:/register/masuk";
     }
 
+    /** {@code dokumen}: the one being revised. */
     @GetMapping("/dokumen")
-    String dokumen(Model model) {
-        model.addAttribute("daftar", agenda.dokumen());
+    @Tindakan(value = "tambah", bila = "pengelola")
+    @Tindakan(value = "revisi", bila = "bolehRevisi")
+    String dokumen(@RequestParam(required = false) String teks, @RequestParam(required = false) String jenis,
+                   @RequestParam(required = false) UUID dokumen, @RequestParam(required = false) Integer hal,
+                   @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        boolean pengelola = pengguna.boleh(Izin.KELOLA_DOKUMEN_TERKENDALI);
+        model.addAttribute("pengelola", pengelola);
+        model.addAttribute("teks", teks);
+        model.addAttribute("jenis", jenis);
+        model.addAttribute("daftar", agenda.dokumen(teks, jenis, hal));
         model.addAttribute("daftarJenisDokumen", kueri.jenisDokumen());
+        if (pengelola) {
+            model.addAttribute("daftarKeputusan", kueri.keputusan(pengguna));
+            LayananAgenda.Dokumen d = agenda.dokumen().stream().filter(x -> x.id().equals(dokumen)).findFirst().orElse(null);
+            model.addAttribute("d", d);
+            model.addAttribute("bolehRevisi", d != null);
+        }
         model.addAttribute("daftarKlas", kueri.klasifikasi());
         return "register/dokumen";
     }
@@ -138,13 +186,13 @@ class KodeRegisterController {
         return "redirect:/register/dokumen";
     }
 
-    private String jalankan(RedirectAttributes redirect, String pesan, Runnable kerja) {
+    private String jalankan(RedirectAttributes redirect, String daftar, String pesan, Runnable kerja) {
         try {
             kerja.run();
             redirect.addFlashAttribute("pesan", pesan);
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
         }
-        return "redirect:/register/kode";
+        return "redirect:/register/kode?daftar=" + daftar;
     }
 }

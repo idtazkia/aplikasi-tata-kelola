@@ -121,7 +121,7 @@ public class LayananPermintaan implements PemilikPengajuan {
             if (ada.isPresent()) {
                 if (!hash.equals(ada.get().get("isi_sha256"))) {
                     throw new PerubahanDitolak("referensi_isi_beda",
-                        "Referensi " + p.referensi() + " sudah dipakai untuk permintaan dengan isi lain.");
+                        "Referensi " + p.referensi() + " sudah digunakan untuk permintaan dengan isi lain.");
                 }
                 return new Diterima((UUID) ada.get().get("id"), false);
             }
@@ -149,7 +149,7 @@ public class LayananPermintaan implements PemilikPengajuan {
     /** The request, checked by itself. */
     private IsiPermintaan urai(byte[] badan) {
         if (badan.length > BATAS_ISI) {
-            throw new PerubahanDitolak("isi_terlalu_besar", "Isi permintaan paling besar " + BATAS_ISI + " byte.");
+            throw new PerubahanDitolak("isi_terlalu_besar", "Isi permintaan maksimal " + BATAS_ISI + " byte.");
         }
         IsiPermintaan p = json.readValue(badan, IsiPermintaan.class);
         if (p == null) {

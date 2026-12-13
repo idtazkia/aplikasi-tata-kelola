@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Nyatakan ditutup</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()},bagian='penutupan')}" th:text="${d.ringkas().nama()}"></a></p>
+        <h1>Nyatakan ditutup</h1>
+        <p>Dilakukan setelah mahasiswa terakhir selesai dan unit program studi dibubarkan lewat <a th:href="@{/perubahan/baru}">perubahan struktur</a>.</p>
+        <form method="post" th:action="@{/prodi/{id}/ditutup(id=${d.ringkas().id()})}" x-data="konfirmasi" data-pesan="Nyatakan program studi ini ditutup? Tahap ini tidak dapat diubah lagi." x-on:submit="tanya">
+            <label for="tanggal">Tanggal ditutup</label>
+            <input id="tanggal" type="date" name="tanggal" required>
+            <div th:replace="~{layout/bagian :: kirim('Nyatakan ditutup', @{/prodi/{id}(id=${d.ringkas().id()},bagian='penutupan')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

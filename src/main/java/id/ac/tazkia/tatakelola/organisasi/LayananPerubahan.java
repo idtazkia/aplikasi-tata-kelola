@@ -1,12 +1,15 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -159,6 +162,34 @@ public class LayananPerubahan {
                 from perubahan p
                 order by p.tanggal_berlaku desc, p.id desc""")
             .query(Ringkasan.class).list();
+    }
+
+    /** Change sets by part of their title or basis, status, and kind of basis; a null filter is not applied. */
+    public Halaman<Ringkasan> cari(String teks, String status, String dasar, Integer hal) {
+        Map<String, Object> p = new HashMap<>();
+        StringBuilder q = new StringBuilder("""
+                select p.id, p.judul, p.tanggal_berlaku, p.presisi_tanggal, p.jenis_dasar, p.rute, p.status,
+                       (select count(*) from item_perubahan i where i.perubahan_id = p.id) as jumlah_item
+                from perubahan p where true""");
+        if (teks != null && !teks.isBlank()) {
+            q.append(" and p.judul || ' ' || p.keterangan_dasar ilike :teks");
+            p.put("teks", Pola.memuat(teks));
+        }
+        if (status != null && !status.isBlank()) {
+            q.append(" and p.status = :status");
+            p.put("status", status);
+        }
+        if (dasar != null && !dasar.isBlank()) {
+            q.append(" and p.jenis_dasar = :dasar");
+            p.put("dasar", dasar);
+        }
+        return Halaman.ambil(db, q.append(" order by p.tanggal_berlaku desc, p.id desc").toString(), p, Ringkasan.class, hal);
+    }
+
+    /** The order numbers of the items, in the order of {@link #item}; removing one leaves a gap. */
+    List<Integer> urutanItem(UUID perubahan) {
+        return db.sql("select urutan from item_perubahan where perubahan_id = ? order by urutan").param(perubahan)
+            .query(Integer.class).list();
     }
 
     public String status(UUID id) {

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Selesaikan tindak lanjut</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a></p>
+        <h1>Selesaikan tindak lanjut</h1>
+        <p>Pilih kegiatan, keputusan, atau dokumen yang melaksanakan tindak lanjut ini sebagai buktinya.</p>
+        <form method="post" th:action="@{/tindak-lanjut/{id}/tutup(id=${t.id()})}">
+            <label for="jenisRujukan">Dilaksanakan dengan</label>
+            <select id="jenisRujukan" name="jenisRujukan" required>
+                <option value="">Pilih jenis catatan</option>
+                <option value="kegiatan">Kegiatan</option>
+                <option value="keputusan">Keputusan</option>
+                <option value="dokumen">Dokumen terkendali</option>
+            </select>
+            <div data-bila="jenisRujukan=kegiatan" hidden>
+                <label for="rujukanKegiatan">Kegiatan</label>
+                <select id="rujukanKegiatan" name="rujukan" required>
+                    <option value="">Pilih kegiatan</option>
+                    <option th:each="k : ${daftarKegiatan}" th:value="|kegiatan:${k.id()}|" th:text="|${@tgl.hari(k.mulai())}, ${k.judul()} (${k.unit()})|"></option>
+                </select>
+                <span class="petunjuk" th:text="|Kegiatan sejak ${@tgl.hari(sejak)}, terbaru lebih dahulu.|"></span>
+            </div>
+            <div data-bila="jenisRujukan=keputusan" hidden>
+                <label for="rujukanKeputusan">Keputusan</label>
+                <select id="rujukanKeputusan" name="rujukan" required>
+                    <option value="">Pilih keputusan</option>
+                    <option th:each="x : ${daftarKeputusan}" th:value="|keputusan:${x.id()}|" th:text="${x.nama()}"></option>
+                </select>
+                <span class="petunjuk" th:text="|Keputusan sejak tahun ${sejak.year}, terbaru lebih dahulu.|"></span>
+            </div>
+            <div data-bila="jenisRujukan=dokumen" hidden>
+                <label for="rujukanDokumen">Dokumen</label>
+                <select id="rujukanDokumen" name="rujukan" required>
+                    <option value="">Pilih dokumen</option>
+                    <option th:each="x : ${daftarDokumen}" th:value="|dokumen:${x.id()}|" th:text="${x.nama()}"></option>
+                </select>
+            </div>
+            <label for="catatan">Catatan penyelesaian</label>
+            <textarea id="catatan" name="catatan" rows="3" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Selesaikan tindak lanjut', @{/tindak-lanjut/{id}(id=${t.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

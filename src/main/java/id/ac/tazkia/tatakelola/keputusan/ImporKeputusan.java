@@ -76,7 +76,7 @@ public class ImporKeputusan {
         Map<String, byte[]> isi = bukaZip(zip);
         List<String> yamlBerkas = isi.keySet().stream().filter(n -> n.endsWith(".yaml") || n.endsWith(".yml")).toList();
         if (yamlBerkas.size() != 1) {
-            throw new PerubahanDitolak("arsip_satu_yaml", "Arsip harus memuat tepat satu berkas YAML, ada " + yamlBerkas.size() + ".");
+            throw new PerubahanDitolak("arsip_satu_yaml", "Arsip harus memuat tepat satu file YAML, ada " + yamlBerkas.size() + ".");
         }
         JsonNode akar = yaml.readTree(isi.get(yamlBerkas.getFirst()));
         JsonNode daftar = wajib(akar, "keputusan");
@@ -87,7 +87,7 @@ public class ImporKeputusan {
                 throw new PerubahanDitolak("arsip_pindaian_tidak_ada", "Pindaian " + pindaian + " tidak ada dalam arsip.");
             }
             if (b.length < TANDA_PDF.length || !Arrays.equals(Arrays.copyOf(b, TANDA_PDF.length), TANDA_PDF)) {
-                throw new PerubahanDitolak("berkas_bukan_pdf", "Berkas " + pindaian + " bukan PDF.");
+                throw new PerubahanDitolak("berkas_bukan_pdf", "File " + pindaian + " bukan PDF.");
             }
         }
         try {
@@ -259,7 +259,7 @@ public class ImporKeputusan {
                 if (!e.isDirectory()) {
                     String nama = e.getName().substring(e.getName().lastIndexOf('/') + 1);
                     if (isi.put(nama, zip.readAllBytes()) != null) {
-                        throw new PerubahanDitolak("arsip_nama_ganda", "Nama berkas " + nama + " muncul dua kali dalam arsip.");
+                        throw new PerubahanDitolak("arsip_nama_ganda", "Nama file " + nama + " muncul dua kali dalam arsip.");
                     }
                 }
             }
@@ -267,7 +267,7 @@ public class ImporKeputusan {
             throw new UncheckedIOException(e);
         }
         if (isi.isEmpty()) {
-            throw new PerubahanDitolak("arsip_bukan_zip", "Berkas bukan arsip zip, atau kosong.");
+            throw new PerubahanDitolak("arsip_bukan_zip", "File bukan arsip zip, atau kosong.");
         }
         return isi;
     }

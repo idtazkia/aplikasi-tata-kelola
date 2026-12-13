@@ -20,6 +20,8 @@ Naskah disusun oleh perekam dan pejabat unit. Administrator data organisasi dapa
 3. Pilih pegawai yang dituju dan yang menerima tembusan. Untuk surat ke luar institusi, tulis nama, lembaga, dan alamatnya.
 4. Susun isinya per bagian, lalu klik **Simpan draf**.
 
+Menu **Surat dan memo** membagi naskah menurut keadaannya: **Ditandatangani**, **Menunggu tanda tangan**, **Draf**, dan **Dicabut**. Setiap tab menampilkan naskah terbaru lebih dahulu dan dapat disaring menurut perihal atau nomor, jenis, dan tahun.
+
 ![Menyusun memo](screenshots/surat/formulir.png)
 
 Isi naskah terdiri atas beberapa bagian yang dapat ditambah, dihapus, dan dipindahkan.
@@ -31,11 +33,11 @@ Isi naskah terdiri atas beberapa bagian yang dapat ditambah, dihapus, dan dipind
 | Rincian | Satu baris per rincian dengan bentuk `label: nilai`, misalnya `Hari: Senin` |
 | Tabel | Baris pertama berisi judul kolom. Sel dipisahkan tanda `\|`, atau ditempel langsung dari lembar kerja |
 
-Pilih **Tertutup** bila perihalnya tidak boleh terbaca semua pegawai. Di register, perihal naskah tertutup hanya terbaca oleh penanda tangan dan administrator data organisasi. Penerima membacanya di halaman surat.
+Pilih **Tertutup** bila perihalnya tidak boleh dibaca semua pegawai. Di register, perihal naskah tertutup hanya dapat dibaca penanda tangan dan administrator data organisasi. Penerima membacanya di halaman surat.
 
-Setelah draf tersimpan, lampiran PDF dapat ditambahkan. Lampiran digabungkan di belakang naskah dan ikut ditandatangani. Periksa hasilnya dengan **Pratinjau PDF**.
+Setelah draf tersimpan, pilih **Tambah lampiran** untuk lampiran PDF. Lampiran digabungkan di belakang naskah dan ikut ditandatangani. Naskah seperti yang akan dicetak tampil di samping datanya. **Ubah draf** membuka kembali formulirnya.
 
-Untuk naskah yang mirip dengan naskah terdahulu, buka naskah lama dan pilih **Susun naskah baru dari naskah ini**. Lampirannya tidak ikut disalin.
+Untuk naskah yang mirip dengan naskah terdahulu, buka naskah lama dan pilih **Susun ulang sebagai naskah baru**. Lampirannya tidak ikut disalin.
 
 ## Memeriksa penerima
 
@@ -54,7 +56,7 @@ Aplikasi tidak mencatat pegawai yang bekerja di sebuah unit tanpa jabatan dan ta
 
 ## Mengajukan untuk ditandatangani
 
-Klik **Ajukan untuk ditandatangani**. Nomor langsung diberikan dan naskah dikirim ke penanda tangan di Tawqi.
+Klik **Ajukan untuk ditandatangani** pada halaman naskah. Nomor langsung diberikan dan naskah dikirim ke penanda tangan di Tawqi.
 
 | Status | Arti | Yang dapat dilakukan |
 |---|---|---|
@@ -72,10 +74,10 @@ Penerima mendapat pemberitahuan saat naskah ditandatangani. Semua naskah untuk s
 
 ![Surat masuk](screenshots/surat/masuk.png)
 
-Berkas naskah hanya dapat dibuka oleh penerima, penanda tangan, penyusun di unitnya dan unit di atasnya, serta administrator data organisasi. Pegawai lain hanya melihat nomor, jenis, dan perihalnya di register. Orang yang menerima naskah karena jabatannya tetap dapat membukanya setelah tidak lagi menjabat. Penggantinya tidak otomatis mendapat akses.
+File naskah hanya dapat dibuka oleh penerima, penanda tangan, penyusun di unitnya dan unit di atasnya, serta administrator data organisasi. Pegawai lain hanya melihat nomor, jenis, dan perihalnya di register. Orang yang menerima naskah karena jabatannya tetap dapat membukanya setelah tidak lagi menjabat. Penggantinya tidak otomatis mendapat akses.
 
 ## Mencabut naskah
 
-Naskah yang sudah ditandatangani tidak dapat diubah. Bila isinya keliru, tulis **Alasan pencabutan** lalu klik **Cabut naskah**. Naskah dicabut di Tawqi, penerimanya diberi tahu, dan nomornya bertanda dicabut di register. Nomor itu tidak digunakan lagi. Kegiatan yang mencantumkan nomor tersebut sebagai bukti harus mencari bukti pengganti.
+Naskah yang sudah ditandatangani tidak dapat diubah. Bila isinya keliru, klik **Cabut naskah** dan tulis alasannya. Naskah dicabut di Tawqi, penerimanya diberi tahu, dan nomornya bertanda dicabut di register. Nomor itu tidak digunakan lagi. Kegiatan yang mencantumkan nomor tersebut sebagai bukti harus mencari bukti pengganti.
 
 ![Memo yang sudah ditandatangani](screenshots/surat/ditandatangani.png)

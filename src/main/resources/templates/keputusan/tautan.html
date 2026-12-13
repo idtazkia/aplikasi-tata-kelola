@@ -2,17 +2,18 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Tautan perubahan ke keputusan arsip</title>
+    <title>Tautan ke keputusan arsip</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Tautan perubahan ke keputusan arsip</h1>
-    <p class="keterangan">Perubahan data organisasi yang dasarnya menyebut nomor keputusan arsip. Konfirmasi
-        menautkan dasar perubahan ke keputusan itu; penolakan membiarkan teks dasarnya.</p>
-    <table>
-        <thead><tr><th>Perubahan</th><th>Dasar tercatat</th><th>Keputusan</th><th>Tindakan</th></tr></thead>
+    <header class="judul"><h1>Tautan ke keputusan arsip</h1></header>
+    <p class="keterangan">Dasar perubahan data organisasi di bawah ini menyebut nomor keputusan arsip. Konfirmasi bila keputusannya benar;
+        bila bukan, dasar perubahan tetap berupa teks.</p>
+    <p th:if="${calon.kosong()}">Tidak ada tautan yang perlu diperiksa.</p>
+    <table th:unless="${calon.kosong()}" aria-label="Tautan ke keputusan arsip">
+        <thead><tr><th>Perubahan</th><th>Dasar tercatat</th><th>Keputusan</th><th>Periksa</th></tr></thead>
         <tbody>
-        <tr th:each="c : ${calon}">
+        <tr th:each="c : ${calon.isi()}">
             <td th:text="${c.judul()}"></td>
             <td th:text="${c.keteranganDasar()}"></td>
             <td><a th:href="@{/keputusan/{id}(id=${c.keputusanId()})}" th:text="${c.nomor()}"></a>
@@ -26,9 +27,9 @@
                 </form>
             </td>
         </tr>
-        <tr th:if="${calon.isEmpty()}"><td colspan="4">Tidak ada calon tautan.</td></tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${calon})}"></nav>
 </div>
 </body>
 </html>

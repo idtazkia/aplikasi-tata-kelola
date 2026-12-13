@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah pembaca</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/keputusan/{id}(id=${d.k().id()})}" th:text="${d.k().nomorTeks() ?: 'Draf keputusan tentang ' + d.k().tentang()}"></a></p>
+        <h1>Tambah pembaca</h1>
+        <p>Pembaca yang sudah ditambahkan tidak dapat dikurangi.</p>
+        <form method="post" th:action="@{/keputusan/{id}/pembaca(id=${d.k().id()})}">
+            <div th:replace="~{keputusan/pilih-pembaca :: pilih('lebarPembaca')}"></div>
+            <label for="alasanPembaca">Alasan</label>
+            <input id="alasanPembaca" type="text" name="alasan" required>
+            <div th:replace="~{layout/bagian :: kirim('Tambah pembaca', @{/keputusan/{id}(id=${d.k().id()},bagian='pembaca')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

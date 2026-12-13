@@ -90,7 +90,7 @@ public class DaftarTugas {
         String sisa;
         if (x.tenggat() == null) {
             d = Desakan.menunggu;
-            sisa = "Menunggu Anda";
+            sisa = "Menunggu tindakan";
         } else {
             long hari = ChronoUnit.DAYS.between(t, x.tenggat());
             d = hari < 0 ? Desakan.terlambat : hari == 0 ? Desakan.hari_ini : Desakan.mendatang;

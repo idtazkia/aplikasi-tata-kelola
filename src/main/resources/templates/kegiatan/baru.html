@@ -6,12 +6,15 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Daftarkan kegiatan</h1>
-    <p th:if="${daftarUnit.isEmpty()}" class="peringatan">Anda tidak berhak mencatat kegiatan unit mana pun.</p>
-    <form th:unless="${daftarUnit.isEmpty()}" method="post" th:action="@{/kegiatan/baru}">
-        <div th:replace="~{kegiatan/form :: kolom}"></div>
-        <div class="aksi"><button type="submit" class="tombol">Daftarkan</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kegiatan}">Kegiatan</a></p>
+        <h1>Daftarkan kegiatan</h1>
+        <p th:if="${daftarUnit.isEmpty()}">Tidak ada unit yang kegiatannya boleh dicatat. Minta hak perekam kepada administrator sistem.</p>
+        <form th:unless="${daftarUnit.isEmpty()}" method="post" th:action="@{/kegiatan/baru}">
+            <div th:replace="~{kegiatan/form :: kolom}"></div>
+            <div th:replace="~{layout/bagian :: kirim('Daftarkan kegiatan', @{/kegiatan})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

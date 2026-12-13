@@ -3,7 +3,9 @@ package id.ac.tazkia.tatakelola.prodi;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.bersama.TanggalBerpresisi;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
@@ -12,6 +14,7 @@ import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -65,9 +68,11 @@ public class LayananProdi {
     private final KueriKegiatan kueriKegiatan;
     private final AturanOrganisasi organisasi;
     private final AturanUnitProgram aturanUnit;
+    private final Label label;
 
     LayananProdi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, LayananKegiatan kegiatan,
-                 KueriKegiatan kueriKegiatan, AturanOrganisasi organisasi, AturanUnitProgram aturanUnit, HakAkses hak) {
+                 KueriKegiatan kueriKegiatan, AturanOrganisasi organisasi, AturanUnitProgram aturanUnit, HakAkses hak, Label label) {
+        this.label = label;
         this.hak = hak;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
@@ -221,7 +226,7 @@ public class LayananProdi {
         jalankan(() -> {
             wajibAdmin();
             if (naskahMasuk == null) {
-                throw new PerubahanDitolak("tahap_dokumen", "Penolakan dicatat dengan suratnya dari agenda naskah masuk.");
+                throw new PerubahanDitolak("tahap_dokumen", "Pilih surat penolakan dari agenda surat masuk.");
             }
             tahap(program, "ditolak", diterima, null, naskahMasuk, null, null);
             jejak.catat("prodi_ditolak", "admin_organisasi", "program_studi", program, "Usulan ditolak");
@@ -274,7 +279,7 @@ public class LayananProdi {
                                    where u.id = ? and j.kode in ('institusi', 'prodi'))""")
                     .param(a.unitId()).query(Boolean.class).single()) {
                 throw new PerubahanDitolak("akreditasi_bukan_prodi_atau_institusi",
-                    "unit %s bukan program studi atau institusi".formatted(a.unitId()));
+                    "Hanya program studi yang memiliki unit, atau institusi, yang diakreditasi.");
             }
             UUID id = Uuid7.baru();
             db.sql("""
@@ -394,15 +399,17 @@ public class LayananProdi {
         if (akhir.isEmpty()) {
             if (!tahap.equals("usulan") && !tahap.equals("beroperasi")) {
                 throw new PerubahanDitolak("tahap_urutan",
-                    "program %s dimulai dari usulan, atau beroperasi bila sudah ada".formatted(program));
+                    "Tahap pertama adalah usulan, atau beroperasi untuk program studi yang sudah berjalan.");
             }
         } else {
             if (mulai.isBefore(akhir.get().mulai())) {
-                throw new PerubahanDitolak("tahap_tanggal_mundur", "tahap %s pada %s mendahului tahap terakhir pada %s"
-                    .formatted(tahap, mulai, akhir.get().mulai()));
+                throw new PerubahanDitolak("tahap_tanggal_mundur", "%s pada %s, tahap terakhir (%s) mulai %s."
+                    .formatted(label.tahapProdi(tahap), TanggalBerpresisi.format(mulai, "hari"), label.tahapProdi(akhir.get().tahap()).toLowerCase(Locale.ROOT),
+                        TanggalBerpresisi.format(akhir.get().mulai(), "hari")));
             }
             if (!SESUDAH.get(akhir.get().tahap()).contains(tahap)) {
-                throw new PerubahanDitolak("tahap_urutan", "dari %s tidak dapat ke %s".formatted(akhir.get().tahap(), tahap));
+                throw new PerubahanDitolak("tahap_urutan", "Dari %s tidak dapat ke %s."
+                    .formatted(label.tahapProdi(akhir.get().tahap()).toLowerCase(Locale.ROOT), label.tahapProdi(tahap).toLowerCase(Locale.ROOT)));
             }
         }
         // A permit or a closure takes effect on its decree's date; a program closes (ditutup) when its
@@ -411,7 +418,8 @@ public class LayananProdi {
             LocalDate berlaku = tanggalBerlaku(keputusan);
             if (!berlaku.equals(mulai)) {
                 throw new PerubahanDitolak("tahap_tanggal_keputusan",
-                    "tahap %s mulai %s, sedangkan keputusannya berlaku %s".formatted(tahap, mulai, berlaku));
+                    "%s mulai %s, sedangkan keputusannya berlaku %s."
+                        .formatted(label.tahapProdi(tahap), TanggalBerpresisi.format(mulai, "hari"), TanggalBerpresisi.format(berlaku, "hari")));
             }
         }
         db.sql("""
@@ -423,12 +431,12 @@ public class LayananProdi {
 
     private LocalDate tanggalBerlaku(UUID keputusan) {
         return db.sql("select tanggal_berlaku from keputusan where id = ?").param(keputusan).query(LocalDate.class).optional()
-            .orElseThrow(() -> new PerubahanDitolak("keputusan_tidak_ada", "Keputusan " + keputusan + " tidak ada."));
+            .orElseThrow(() -> new PerubahanDitolak("keputusan_tidak_ada", "Keputusan tidak ada."));
     }
 
     private void wajibAdmin() {
         if (!hak.boleh(Pelaku.wajib(), Izin.KELOLA_PRODI)) {
-            throw new PerubahanDitolak("bukan_admin_organisasi", "Program studi dicatat administrator data organisasi.");
+            throw new PerubahanDitolak("bukan_admin_organisasi", "Program studi dicatat oleh administrator data organisasi.");
         }
     }
 

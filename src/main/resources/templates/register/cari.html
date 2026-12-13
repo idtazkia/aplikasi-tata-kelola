@@ -2,95 +2,98 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Register Naskah</title>
+    <title>Register naskah</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Register Naskah</h1>
-    <p th:if="${admin}"><a class="tombol" th:href="@{/register/alokasi}">Alokasikan nomor</a></p>
+    <header class="judul">
+        <h1>Register naskah</h1>
+        <div class="tindakan" th:if="${admin}"><a class="tombol" th:href="@{/register/alokasi}">Alokasikan nomor</a></div>
+    </header>
+    <nav class="tab" aria-label="Kelompok nomor">
+        <a th:href="@{/register}" th:attr="aria-current=${kelompok == 'nomor' ? 'page' : null}">Nomor aplikasi<span class="jumlah" th:text="${jumlahNomor}"></span></a>
+        <a th:href="@{/register(kelompok='arsip')}" th:attr="aria-current=${kelompok == 'arsip' ? 'page' : null}">Arsip<span class="jumlah" th:text="${jumlahArsip}"></span></a>
+        <a th:if="${admin}" th:href="@{/register(kelompok='menunggu')}" th:attr="aria-current=${kelompok == 'menunggu' ? 'page' : null}">Menunggu file<span class="jumlah" th:text="${jumlahMenunggu}"></span></a>
+    </nav>
 
-    <section th:if="${admin and !terlambat.isEmpty()}" aria-label="Nomor menunggu berkas">
-        <h2>Nomor menunggu berkas</h2>
-        <p class="keterangan">Nomor yang dicadangkan lebih dari batas hari tanpa berkas bertanda tangan.
-            Lampirkan berkasnya, atau batalkan bila naskah tidak jadi ditandatangani.</p>
-        <table>
-            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Perihal</th></tr></thead>
+    <th:block th:if="${kelompok == 'nomor'}">
+        <form class="saringan" method="get" th:action="@{/register}" th:object="${filter}" aria-label="Cari nomor">
+            <div class="isian lebar"><label for="teks">Nomor atau perihal</label>
+                <input id="teks" type="search" th:field="*{teks}"></div>
+            <div class="isian sempit"><label for="jenis">Jenis</label>
+                <select id="jenis" th:field="*{jenis}"><option value="">Semua</option>
+                    <option th:each="k : ${daftarJenis}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option></select></div>
+            <div class="isian sempit"><label for="penerbit">Penerbit</label>
+                <select id="penerbit" th:field="*{penerbit}"><option value="">Semua</option>
+                    <option th:each="k : ${daftarPenerbit}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option></select></div>
+            <div class="isian sempit"><label for="klas">Klasifikasi</label>
+                <select id="klas" th:field="*{klas}"><option value="">Semua</option>
+                    <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option></select></div>
+            <div class="isian sempit"><label for="status">Status</label>
+                <select id="status" th:field="*{status}"><option value="">Semua</option>
+                    <option th:each="x : ${ {'dicadangkan','ditetapkan','dicabut','batal'} }" th:value="${x}" th:text="${@label.statusNomor(x)}"></option></select></div>
+            <div class="isian sempit"><label for="dari">Dari tanggal</label><input id="dari" type="date" th:field="*{dari}"></div>
+            <div class="isian sempit"><label for="sampai">Hingga tanggal</label><input id="sampai" type="date" th:field="*{sampai}"></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${daftar.kosong()}" th:text="${jumlahNomor == 0 ? 'Belum ada nomor yang dialokasikan. Nomor lama ada di Arsip.' : 'Tidak ada nomor yang cocok. Nomor lama ada di Arsip.'}"></p>
+        <table th:unless="${daftar.kosong()}" aria-label="Hasil pencarian">
+            <thead><tr><th>Nomor</th><th>Perihal</th><th>Penanda tangan</th><th>Tanggal</th><th>Status</th></tr></thead>
             <tbody>
-            <tr th:each="b : ${terlambat}">
-                <td><a th:href="@{/register/nomor/{id}(id=${b.id()})}" th:text="${b.teks()}"></a></td>
-                <td th:text="${@tgl.hari(b.tanggal())}"></td>
-                <td th:text="${b.terbaca()} ? ${b.perihal()} : 'Tertutup'"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <form method="get" th:action="@{/register}" th:object="${filter}" class="saring" aria-label="Cari nomor">
-        <label for="teks">Nomor atau perihal</label>
-        <input id="teks" type="search" th:field="*{teks}">
-        <label for="jenis">Jenis</label>
-        <select id="jenis" th:field="*{jenis}">
-            <option value="">Semua</option>
-            <option th:each="k : ${daftarJenis}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
-        </select>
-        <label for="penerbit">Penerbit</label>
-        <select id="penerbit" th:field="*{penerbit}">
-            <option value="">Semua</option>
-            <option th:each="k : ${daftarPenerbit}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
-        </select>
-        <label for="klas">Klasifikasi</label>
-        <select id="klas" th:field="*{klas}">
-            <option value="">Semua</option>
-            <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
-        </select>
-        <label for="status">Status</label>
-        <select id="status" th:field="*{status}">
-            <option value="">Semua</option>
-            <option value="dicadangkan">Dicadangkan</option>
-            <option value="ditetapkan">Ditetapkan</option>
-            <option value="dicabut">Dicabut</option>
-            <option value="batal">Batal</option>
-        </select>
-        <label for="dari">Dari tanggal</label>
-        <input id="dari" type="date" th:field="*{dari}">
-        <label for="sampai">Sampai tanggal</label>
-        <input id="sampai" type="date" th:field="*{sampai}">
-        <div class="aksi"><button type="submit" class="tombol" name="cari" value="1">Cari</button></div>
-    </form>
-
-    <th:block th:if="${dicari}">
-        <p th:if="${hasil.isEmpty() and arsip.isEmpty()}">Tidak ada nomor yang cocok.</p>
-        <table th:unless="${hasil.isEmpty()}" aria-label="Hasil pencarian">
-            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Perihal</th><th>Penandatangan</th><th>Status</th></tr></thead>
-            <tbody>
-            <tr th:each="b : ${hasil}">
-                <td><a th:href="@{/register/nomor/{id}(id=${b.id()})}" th:text="${b.teks()}"></a></td>
-                <td th:text="${@tgl.hari(b.tanggal())}"></td>
+            <tr th:each="b : ${daftar.isi()}">
+                <td class="nomor"><a th:href="@{/register/nomor/{id}(id=${b.id()})}" th:text="${b.teks()}"></a></td>
                 <td th:text="${b.terbaca()} ? ${b.perihal()} : 'Tertutup'"></td>
                 <td><span th:if="${b.penandatangan()}" th:text="|${b.penandatangan()}, ${b.penandatanganSebagai()}|"></span></td>
+                <td class="tanggal" th:text="${@tgl.hari(b.tanggal())}"></td>
                 <td><span class="status" th:classappend="${b.status()}" th:text="${@label.statusNomor(b.status())}"></span></td>
             </tr>
             </tbody>
         </table>
-        <section th:unless="${arsip.isEmpty()}" aria-label="Arsip nomor lama">
-            <h2>Arsip nomor 2024–2026</h2>
-            <p class="keterangan">Nomor yang dibaca dari naskah bertanda tangan sebelum register ini berjalan, apa adanya.</p>
+    </th:block>
+
+    <th:block th:if="${kelompok == 'arsip'}">
+        <form class="saringan" method="get" th:action="@{/register}" aria-label="Cari arsip">
+            <input type="hidden" name="kelompok" value="arsip">
+            <div class="isian lebar"><label for="teks">Nomor atau perihal</label>
+                <input id="teks" type="search" name="teks" th:value="${filter.teks()}"></div>
+            <div class="isian"><label for="tahun">Tahun</label>
+                <select id="tahun" name="tahun"><option value="">Semua</option>
+                    <option th:each="t : ${pilihanTahun}" th:value="${t}" th:text="${t}" th:selected="${t == tahun}"></option></select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p class="keterangan">Nomor yang dibaca dari naskah bertanda tangan sebelum register ini digunakan, ditulis apa adanya.</p>
+        <p th:if="${daftar.kosong()}" th:text="${jumlahArsip == 0 ? 'Belum ada nomor lama yang diimpor.' : 'Tidak ada nomor arsip yang cocok.'}"></p>
+        <table th:unless="${daftar.kosong()}" aria-label="Arsip nomor lama">
+            <thead><tr><th>Nomor</th><th>Perihal</th><th>Tanggal</th><th>Catatan</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${daftar.isi()}">
+                <td class="nomor" th:text="${a.teks() ?: 'Tidak terbaca'}"></td>
+                <td th:text="${a.perihal()}"></td>
+                <td class="tanggal" th:text="${a.tanggal() == null ? 'Tidak terbaca' : @tgl.hari(a.tanggal())}"></td>
+                <td><span th:if="${a.kelompokKonflik()}">Nomor yang sama digunakan lebih dari satu naskah. </span><span th:text="${a.masalah()}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+
+    <section th:if="${kelompok == 'menunggu'}" aria-label="Nomor menunggu file">
+        <p th:if="${daftar.kosong()}">Semua nomor yang lewat batas hari sudah memiliki file atau dibatalkan.</p>
+        <th:block th:unless="${daftar.kosong()}">
+            <p class="keterangan">Nomor ini sudah lama dicadangkan tetapi belum memiliki file bertanda tangan. Lampirkan filenya, atau batalkan
+                nomor bila naskah tidak jadi ditandatangani.</p>
             <table>
-                <thead><tr><th>Nomor</th><th>Tanggal</th><th>Perihal</th><th>Catatan</th></tr></thead>
+                <thead><tr><th>Nomor</th><th>Perihal</th><th>Tanggal</th></tr></thead>
                 <tbody>
-                <tr th:each="a : ${arsip}">
-                    <td th:text="${a.teks() ?: 'tidak terbaca'}"></td>
-                    <td th:text="${@tgl.hari(a.tanggal())}"></td>
-                    <td th:text="${a.perihal()}"></td>
-                    <td>
-                        <span th:if="${a.kelompokKonflik()}">Nomor ganda: dipakai lebih dari satu naskah. </span>
-                        <span th:text="${a.masalah()}"></span>
-                    </td>
+                <tr th:each="b : ${daftar.isi()}">
+                    <td class="nomor"><a th:href="@{/register/nomor/{id}(id=${b.id()})}" th:text="${b.teks()}"></a></td>
+                    <td th:text="${b.terbaca()} ? ${b.perihal()} : 'Tertutup'"></td>
+                    <td class="tanggal" th:text="${@tgl.hari(b.tanggal())}"></td>
                 </tr>
                 </tbody>
             </table>
-        </section>
-    </th:block>
+        </th:block>
+    </section>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

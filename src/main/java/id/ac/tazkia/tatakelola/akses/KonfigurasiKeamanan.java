@@ -14,6 +14,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
@@ -50,6 +51,20 @@ class KonfigurasiKeamanan {
         "frame-ancestors 'none'",
         "base-uri 'none'",
         "object-src 'none'");
+
+    /** For a PDF only: shown inside the page of its record, which is the same application. */
+    private static final String KEBIJAKAN_PDF = KEBIJAKAN.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
+
+    /**
+     * Who may show a response inside a page of theirs: nobody, except this application its own PDF
+     * files (UI-42). Decided by the content type when the headers are written, so an error page at
+     * the address of a file keeps the strict policy.
+     */
+    private static void bingkai(HttpServletRequest req, HttpServletResponse res) {
+        boolean pdf = res.getContentType() != null && res.getContentType().startsWith(MediaType.APPLICATION_PDF_VALUE);
+        res.setHeader("Content-Security-Policy", pdf ? KEBIJAKAN_PDF : KEBIJAKAN);
+        res.setHeader("X-Frame-Options", pdf ? "SAMEORIGIN" : "DENY");
+    }
 
     /**
      * Tawqi's webhook (Module 4 design section 2): no session, no sign-in, no CSRF; the controller
@@ -90,7 +105,7 @@ class KonfigurasiKeamanan {
     SecurityFilterChain rantai(HttpSecurity http, LayananMasuk masuk, KueriAkses kueri, Jejak jejak, Clock jam)
             throws Exception {
         http.authorizeHttpRequests(a -> {
-            a.requestMatchers("/masuk", "/error", "/css/**", "/js/**", "/vendor/**", "/favicon.ico",
+            a.requestMatchers("/masuk", "/error", "/css/**", "/js/**", "/vendor/**", "/tema/**", "/favicon.ico",
                     "/actuator/health").permitAll()
                 // One's own access, whatever it is.
                 .requestMatchers(HttpMethod.GET, "/saya").authenticated();
@@ -115,7 +130,8 @@ class KonfigurasiKeamanan {
                 .logoutSuccessUrl("/masuk?keluar"))
             .addFilterBefore(new FilterPengguna(kueri, jejak, jam), AuthorizationFilter.class)
             .headers(h -> h
-                .contentSecurityPolicy(c -> c.policyDirectives(KEBIJAKAN))
+                .frameOptions(f -> f.disable())
+                .addHeaderWriter(KonfigurasiKeamanan::bingkai)
                 .referrerPolicy(r -> r.policy(ReferrerPolicy.SAME_ORIGIN)));
         return http.build();
     }

@@ -96,7 +96,7 @@ public class LayananPaket {
         jalankan(() -> {
             wajibPengelola();
             if (!db.sql("select exists (select 1 from bukti_butir where rujukan = ?)").param(rujukan).query(Boolean.class).single()) {
-                throw new PerubahanDitolak("zona_rujukan_tidak_ada", "Rujukan " + rujukan + " tidak dikutip butir mana pun.");
+                throw new PerubahanDitolak("zona_rujukan_tidak_ada", "Dokumen ini tidak dikutip butir mana pun.");
             }
             if ("publik".equals(zona) && !tanpaDataPribadi) {
                 throw new PerubahanDitolak("zona_publik_dinyatakan",
@@ -179,7 +179,7 @@ public class LayananPaket {
             }
         }
         if (!tanpaZona.isEmpty()) {
-            throw new PerubahanDitolak("zona_belum_ditetapkan", "Zona belum ditetapkan untuk: " + String.join("; ", tanpaZona) + ".");
+            throw new PerubahanDitolak("zona_belum_ditetapkan", "belum memiliki zona " + String.join("; ", tanpaZona) + ".");
         }
         return hasil;
     }
@@ -269,7 +269,7 @@ public class LayananPaket {
 
     private void wajibPengelola() {
         if (!kueri.pengelola(Pelaku.wajib())) {
-            throw new PerubahanDitolak("bukan_pengelola_mutu", "Hanya pembawa fungsi penjaminan mutu atau administrator yang melakukan ini.");
+            throw new PerubahanDitolak("bukan_pengelola_mutu", "Tindakan ini hanya untuk penjaminan mutu dan administrator.");
         }
     }
 

@@ -2,50 +2,37 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Dokumen Terkendali</title>
+    <title>Dokumen terkendali</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Dokumen Terkendali</h1>
-    <p class="keterangan">SOP, formulir, standar, pedoman, kebijakan, manual, dan instruksi kerja memiliki kode tetap.
-        Setiap revisi diberlakukan dengan keputusan bernomor.</p>
-    <p th:if="${daftar.isEmpty()}">Belum ada dokumen terkendali.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar dokumen terkendali">
-        <thead><tr><th>Kode</th><th>Judul</th><th>Revisi</th><th>Diberlakukan dengan</th><th></th></tr></thead>
+    <header class="judul">
+        <div><h1>Dokumen terkendali</h1>
+            <p>SOP, formulir, standar, pedoman, kebijakan, manual, dan instruksi kerja memiliki kode tetap. Setiap revisi diberlakukan dengan keputusan.</p></div>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/register/dokumen(aksi='tambah')}">Catat dokumen baru</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/register/dokumen}">
+        <div class="isian lebar"><label for="teks">Kode, judul, atau nomor keputusan</label>
+            <input id="teks" type="search" name="teks" th:value="${teks}"></div>
+        <div class="isian"><label for="jenis">Jenis</label>
+            <select id="jenis" name="jenis"><option value="">Semua</option>
+                <option th:each="k : ${daftarJenisDokumen}" th:value="${k.kode()}" th:text="${k.nama()}" th:selected="${k.kode() == jenis}"></option></select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}" th:text="${#strings.isEmpty(teks) and #strings.isEmpty(jenis) ? 'Belum ada dokumen terkendali.' : 'Tidak ada dokumen yang cocok.'}"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Daftar dokumen terkendali">
+        <thead><tr><th>Kode</th><th>Judul</th><th class="angka">Revisi</th><th>Diberlakukan dengan</th><th th:if="${pengelola}">Ubah</th></tr></thead>
         <tbody>
-        <tr th:each="d : ${daftar}">
-            <td th:text="${d.kode()}"></td>
+        <tr th:each="d : ${daftar.isi()}" th:id="${d.id()}">
+            <td class="nomor" th:text="${d.kode()}"></td>
             <td th:text="${d.judul()}"></td>
-            <td th:text="${'rev %02d'.formatted(d.rev())}"></td>
-            <td th:text="${d.nomorTerakhir()}"></td>
-            <td>
-                <form method="post" th:action="@{/register/dokumen/{id}/revisi(id=${d.id()})}" class="sebaris">
-                    <label th:for="|k-${d.id()}|">Keputusan revisi</label>
-                    <input th:id="|k-${d.id()}|" type="text" name="keputusan">
-                    <button type="submit" class="tombol sekunder">Revisi</button>
-                </form>
-            </td>
+            <td class="angka" th:text="${'%02d'.formatted(d.rev())}"></td>
+            <td class="nomor" th:text="${d.nomorTerakhir()}"></td>
+            <td th:if="${pengelola}"><a th:href="@{/register/dokumen(aksi='revisi',dokumen=${d.id()})}">Catat revisi</a></td>
         </tr>
         </tbody>
     </table>
-    <section aria-label="Dokumen baru">
-        <h2>Dokumen baru</h2>
-        <form method="post" th:action="@{/register/dokumen}">
-            <label for="jenis">Jenis dokumen</label>
-            <select id="jenis" name="jenis">
-                <option th:each="k : ${daftarJenisDokumen}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
-            </select>
-            <label for="klas">Klasifikasi</label>
-            <select id="klas" name="klas">
-                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option>
-            </select>
-            <label for="judul">Judul</label>
-            <input id="judul" type="text" name="judul">
-            <label for="keputusan">Nomor keputusan yang memberlakukan</label>
-            <input id="keputusan" type="text" name="keputusan">
-            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-        </form>
-    </section>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

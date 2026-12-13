@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.surat;
 
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.naskah.LayananPengajuan;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
@@ -109,22 +110,38 @@ class SuratController {
         this.jam = jam;
     }
 
+    private static final List<String> KELOMPOK = List.of(KueriSurat.TERBIT, KueriSurat.PROSES, KueriSurat.DRAF, KueriSurat.DICABUT);
+
     @GetMapping
-    String daftar(@RequestParam(required = false) String status, @RequestParam(required = false) String jenis,
-                  @RequestParam(required = false) String cari, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("status", kosong(status));
-        model.addAttribute("jenis", kosong(jenis));
-        model.addAttribute("cari", kosong(cari));
-        model.addAttribute("daftarJenis", JenisSurat.values());
-        model.addAttribute("daftar", kueri.daftar(pengguna, kosong(status), kosong(jenis), kosong(cari)));
+    String daftar(@RequestParam(defaultValue = KueriSurat.TERBIT) String kelompok, @RequestParam(required = false) String jenis,
+                  @RequestParam(required = false) String cari, @RequestParam(required = false) Integer tahun,
+                  @RequestParam(required = false) Integer hal, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        if (!KELOMPOK.contains(kelompok)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        model.addAttribute("kelompok", kelompok);
+        model.addAttribute("daftarKelompok", KELOMPOK);
+        model.addAttribute("jumlah", kueri.jumlah(pengguna));
+        saringan(jenis, cari, tahun, kueri.tahun(pengguna), model);
+        model.addAttribute("daftar", kueri.halaman(pengguna, kelompok, kosong(jenis), kosong(cari), tahun, hal));
         return "surat/daftar";
     }
 
     @GetMapping("/masuk")
-    String masuk(@RequestParam(required = false) String cari, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("cari", kosong(cari));
-        model.addAttribute("daftar", kueri.masuk(pengguna, kosong(cari)));
+    String masuk(@RequestParam(required = false) String cari, @RequestParam(required = false) String jenis,
+                 @RequestParam(required = false) Integer tahun, @RequestParam(required = false) Integer hal,
+                 @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        saringan(jenis, cari, tahun, kueri.tahunMasuk(pengguna), model);
+        model.addAttribute("daftar", kueri.masuk(pengguna, kosong(cari), kosong(jenis), tahun, hal));
         return "surat/masuk";
+    }
+
+    private static void saringan(String jenis, String cari, Integer tahun, List<Integer> pilihanTahun, Model model) {
+        model.addAttribute("jenis", kosong(jenis));
+        model.addAttribute("cari", kosong(cari));
+        model.addAttribute("tahun", tahun);
+        model.addAttribute("pilihanTahun", pilihanTahun);
+        model.addAttribute("daftarJenis", JenisSurat.values());
     }
 
     /** First the unit and the type, which decide the issuers and the fields; then the letter. */
@@ -167,9 +184,15 @@ class SuratController {
     }
 
     @GetMapping("/{id}")
+    @Tindakan(value = "ubah", bila = "bolehUbah")
+    @Tindakan(value = "lampiran", bila = "bolehUbah")
+    @Tindakan(value = "cabut", bila = "bolehCabut")
     String detail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         LayananSurat.Baris s = terbaca(id, pengguna);
-        halaman(s, s.status().equals("draf") ? Form.dari(layanan.draf(id)) : null, pengguna, model);
+        halaman(s, pengguna, model);
+        if (Boolean.TRUE.equals(model.getAttribute("bolehUbah"))) {
+            formulir(Form.dari(layanan.draf(id)), pengguna, model);
+        }
         return "surat/detail";
     }
 
@@ -184,8 +207,12 @@ class SuratController {
             return "redirect:/surat/" + id;
         } catch (PerubahanDitolak e) {
             model.addAttribute("galat", jelaskan(e));
-            halaman(s, s.status().equals("draf") ? form : null, pengguna, model);
-            return "surat/detail";
+            halaman(s, pengguna, model);
+            if (!Boolean.TRUE.equals(model.getAttribute("bolehUbah"))) {
+                return "surat/detail";
+            }
+            formulir(form, pengguna, model);
+            return "surat/detail-ubah";
         }
     }
 
@@ -240,7 +267,7 @@ class SuratController {
         return aksi(id, pengguna, redirect, () -> {
             LayananSurat.Hasil h = layanan.ajukan(id);
             if (h.menungguKarena() != null) {
-                return "Naskah diajukan, tetapi belum bernomor. Nomor diberikan dan naskah dikirim begitu penanda tangannya siap.";
+                return "Naskah diajukan, tetapi belum bernomor. Nomor diberikan dan naskah dikirim setelah penanda tangannya siap.";
             }
             return h.galat() != null ? "Naskah bernomor " + h.nomor() + ", tetapi belum diterima Tawqi. Pengiriman diulang otomatis."
                 : "Naskah bernomor " + h.nomor() + " dan dikirim ke penanda tangan.";
@@ -260,7 +287,7 @@ class SuratController {
                  RedirectAttributes redirect) {
         return aksi(id, pengguna, redirect, () -> {
             layanan.cabut(id, alasan);
-            return "Naskah dicabut; penerimanya diberi tahu.";
+            return "Naskah dicabut dan penerimanya diberi tahu.";
         });
     }
 
@@ -301,11 +328,15 @@ class SuratController {
         return s;
     }
 
-    private void halaman(LayananSurat.Baris s, Form form, Pengguna pengguna, Model model) {
+    private void halaman(LayananSurat.Baris s, Pengguna pengguna, Model model) {
         LocalDate t = s.tanggal() == null ? LocalDate.now(jam) : s.tanggal();
         boolean penulis = pengguna.boleh(Izin.TULIS_SURAT) && akses.menulis(pengguna.akunId(), s.unitId());
         model.addAttribute("s", s);
+        boolean draf = s.status().equals("draf");
         model.addAttribute("penulis", penulis);
+        model.addAttribute("bolehUbah", penulis && draf);
+        model.addAttribute("bolehCabut", penulis && s.status().equals("ditandatangani"));
+        model.addAttribute("bolehPratinjau", penulis && (draf || s.status().equals("diajukan")));
         model.addAttribute("unit", kueri.namaUnit(s.unitId()));
         List<KueriSurat.NamaTujuan> tujuan = kueri.tujuan(s.id(), t);
         for (String peran : List.of("kepada", "tembusan")) {
@@ -318,11 +349,8 @@ class SuratController {
             model.addAttribute("penerima", kueri.penerima(s.id()));
         }
         // Until Tawqi has it.
-        model.addAttribute("dapatDitarik", s.status().equals("diajukan")
-            || s.status().equals("menunggu_tanda_tangan") && pengajuan.gagalTerakhir(LayananSurat.PEMILIK, s.id()).isPresent());
-        if (form != null && penulis) {
-            formulir(form, pengguna, model);
-        }
+        model.addAttribute("dapatDitarik", penulis && (s.status().equals("diajukan")
+            || s.status().equals("menunggu_tanda_tangan") && pengajuan.gagalTerakhir(LayananSurat.PEMILIK, s.id()).isPresent()));
     }
 
     private void formulir(Form form, Pengguna pengguna, Model model) {

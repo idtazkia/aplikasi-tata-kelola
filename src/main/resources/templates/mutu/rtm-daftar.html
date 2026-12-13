@@ -6,34 +6,23 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Rapat tinjauan manajemen</h1>
-    <p th:if="${daftar.isEmpty()}">Tidak ada RTM yang dapat Anda baca.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Rapat tinjauan manajemen">
+    <header class="judul">
+        <h1>Rapat tinjauan manajemen</h1>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/mutu/rtm(aksi='daftar')}">Daftarkan RTM</a></div>
+    </header>
+    <p th:if="${daftar.kosong()}">Tidak ada RTM yang boleh dibaca.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Rapat tinjauan manajemen">
         <thead><tr><th>RTM</th><th>Tanggal</th><th>Periode yang ditinjau</th><th>Masukan</th></tr></thead>
         <tbody>
-        <tr th:each="r : ${daftar}">
+        <tr th:each="r : ${daftar.isi()}">
             <td><a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()})}" th:text="${r.judul()}"></a></td>
-            <td th:text="${@tgl.hari(r.mulai())}"></td>
+            <td class="tanggal" th:text="${@tgl.hari(r.mulai())}"></td>
             <td th:text="|${@tgl.hari(r.tinjauanMulai())} – ${@tgl.hari(r.tinjauanSampai())}|"></td>
-            <td th:text="${r.dibekukanPada() == null ? 'Terkini' : 'Dibekukan ' + @tgl.waktu(r.dibekukanPada())}"></td>
+            <td th:text="${r.dibekukanPada() == null ? 'Mengikuti data terkini' : 'Dibekukan ' + @tgl.waktu(r.dibekukanPada())}"></td>
         </tr>
         </tbody>
     </table>
-    <details th:if="${pengelola}">
-        <summary>Daftarkan RTM</summary>
-        <form method="post" th:action="@{/mutu/rtm}">
-            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
-            <label for="peserta">Peserta</label>
-            <select id="peserta" name="peserta" multiple>
-                <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
-            </select>
-            <label for="tinjauanMulai">Periode yang ditinjau, dari</label>
-            <input id="tinjauanMulai" type="date" name="tinjauanMulai">
-            <label for="tinjauanSampai">sampai</label>
-            <input id="tinjauanSampai" type="date" name="tinjauanSampai">
-            <div class="aksi"><button type="submit" class="tombol">Daftarkan</button></div>
-        </form>
-    </details>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

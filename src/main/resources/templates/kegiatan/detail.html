@@ -5,251 +5,179 @@
     <title th:text="${d.ringkas().judul()}">Kegiatan</title>
 </head>
 <body>
-<div layout:fragment="isi" th:with="k=${d.ringkas()}">
-    <h1 th:text="${k.judul()}"></h1>
-    <p>
-        <span class="status" th:classappend="${k.status()}" th:text="${@label.statusKegiatan(k.status())}"></span>
-        <span class="status" th:classappend="${k.kelengkapan()}" th:text="${@label.kelengkapan(k.kelengkapan())}"></span>
-        <span th:if="${d.rekonstruksi()}" class="keterangan">Direkonstruksi dari arsip</span>
-    </p>
-    <dl>
-        <dt>Jenis</dt><dd th:text="${k.jenisNama()}"></dd>
-        <dt>Unit</dt><dd th:text="${k.unit()}"></dd>
-        <dt>Tanggal</dt><dd><span th:text="${@tgl.hari(k.mulai())}"></span><span th:unless="${k.mulai() == k.selesai()}"
-                th:text="| s.d. ${@tgl.hari(k.selesai())}|"></span></dd>
-        <dt>Tempat</dt><dd th:text="|${d.tempat()} (${@label.moda(d.moda())})|"></dd>
-        <dt>Penanggung jawab</dt><dd th:text="${d.penanggungJawab()}"></dd>
-        <dt>Didaftarkan</dt><dd><span th:text="${@tgl.hari(d.didaftarkan())}"></span><span th:if="${d.alasanTerlambat()}"
-                th:text="| — terlambat: ${d.alasanTerlambat()}|"></span></dd>
-        <th:block th:if="${d.uraian()}"><dt>Uraian</dt><dd th:text="${d.uraian()}"></dd></th:block>
-        <th:block th:if="${d.alasanBatal()}"><dt>Alasan batal</dt><dd th:text="${d.alasanBatal()}"></dd></th:block>
-        <th:block th:unless="${d.peserta().isEmpty()}"><dt>Peserta</dt><dd th:text="${#strings.listJoin(d.peserta(), ', ')}"></dd></th:block>
-    </dl>
+<div layout:fragment="isi">
+    <p class="remah"><a th:href="@{/kegiatan}">Kegiatan</a></p>
+    <th:block th:with="k=${d.ringkas()}">
+    <header class="judul">
+        <div>
+            <h1 th:text="${k.judul()}"></h1>
+            <p><span class="status" th:classappend="${k.status()}" th:text="${@label.statusKegiatan(k.status())}"></span>
+                <span th:unless="${k.status() == 'batal'}" class="status" th:classappend="${k.kelengkapan()}"
+                      th:text="|Bukti ${#strings.toLowerCase(@label.kelengkapan(k.kelengkapan()))}|"></span>
+                <span th:if="${d.rekonstruksi()}" class="keterangan">Disusun ulang dari arsip</span></p>
+        </div>
+        <div class="tindakan" th:if="${mencatat}">
+            <a class="tombol" th:href="@{/kegiatan/{id}(id=${k.id()},aksi='lampirkan')}">Lampirkan file</a>
+            <a class="tombol sekunder" th:href="@{/kegiatan/{id}(id=${k.id()},aksi='rujukan')}">Hubungkan dokumen</a>
+            <a th:if="${k.status() == 'direncanakan'}" class="tombol sekunder" th:href="@{/kegiatan/{id}/ubah(id=${k.id()})}">Ubah kegiatan</a>
+            <a th:if="${mengoreksi}" class="tombol sekunder" th:href="@{/kegiatan/{id}(id=${k.id()},aksi='koreksi')}">Koreksi kegiatan</a>
+            <a class="tombol sekunder" th:href="@{/kegiatan/{id}(id=${k.id()},aksi='batal')}">Batalkan kegiatan</a>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Bagian kegiatan">
+        <a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:attr="aria-current=${bagian.name() == 'ringkasan'} ? 'page'">Ringkasan</a>
+        <a th:href="@{/kegiatan/{id}(id=${k.id()},bagian='bukti')}" th:attr="aria-current=${bagian.name() == 'bukti'} ? 'page'">Bukti<span
+                class="jumlah" th:text="${d.bukti().size()}"></span></a>
+        <a th:href="@{/kegiatan/{id}(id=${k.id()},bagian='naskah')}" th:attr="aria-current=${bagian.name() == 'naskah'} ? 'page'">Naskah<span
+                class="jumlah" th:text="${naskah.size()}"></span></a>
+        <a th:href="@{/kegiatan/{id}(id=${k.id()},bagian='tindak_lanjut')}" th:attr="aria-current=${bagian.name() == 'tindak_lanjut'} ? 'page'">Tindak lanjut<span
+                class="jumlah" th:text="${tindakLanjut.size()}"></span></a>
+        <a th:unless="${d.koreksi().isEmpty()}" th:href="@{/kegiatan/{id}(id=${k.id()},bagian='koreksi')}"
+           th:attr="aria-current=${bagian.name() == 'koreksi'} ? 'page'">Koreksi<span class="jumlah" th:text="${d.koreksi().size()}"></span></a>
+    </nav>
 
-    <section aria-labelledby="judul-dasar">
-        <h2 id="judul-dasar">Dasar</h2>
-        <p th:if="${d.dasar().isEmpty()}">Tidak ada dasar dari luar.</p>
-        <ul th:unless="${d.dasar().isEmpty()}">
-            <li th:each="x : ${d.dasar()}" th:if="${x.jenis() == 'renop'}">
-                Butir rencana operasional: <a th:href="@{/strategi/pernyataan/{id}(id=${x.pernyataanId()})}" th:text="${x.keterangan()}"></a>
-            </li>
-            <li th:each="x : ${d.dasar()}" th:unless="${x.jenis() == 'renop'}">
-                <span th:text="${@label.jenisLuar(x.jenisLuar())}"></span>: <span th:text="${x.keterangan()}"></span>
-                <span th:if="${x.naskahMasuk()}" th:text="|(agenda ${x.naskahMasuk()})|"></span>
-                <a th:if="${x.keputusanId()}" th:href="@{/keputusan/{id}(id=${x.keputusanId()})}" th:text="${x.keputusan()}"></a>
-            </li>
-        </ul>
-    </section>
-
-    <section aria-labelledby="judul-artefak">
-        <h2 id="judul-artefak">Artefak</h2>
-        <table>
-            <thead><tr><th>Artefak</th><th>Wajib</th><th>Terpenuhi</th></tr></thead>
-            <tbody>
-            <tr th:each="a : ${d.artefak()}">
-                <td th:text="${a.nama()}"></td>
-                <td th:text="${a.wajib()} ? 'Wajib' : 'Pilihan'"></td>
-                <td th:text="${a.terpenuhi()} ? 'Ya' : 'Belum'"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-bukti">
-        <h2 id="judul-bukti">Bukti</h2>
-        <p th:unless="${bacaBukti}" class="keterangan">Bukti kegiatan ini hanya dapat dibaca unitnya, peserta, penanggung jawab, dan administrator.</p>
-        <th:block th:if="${bacaBukti}">
-            <p th:if="${d.bukti().isEmpty()}">Belum ada bukti.</p>
-            <table th:unless="${d.bukti().isEmpty()}" aria-label="Bukti">
-                <thead><tr><th>Artefak</th><th>Bukti</th><th>Isi</th><th>Keadaan</th><th>Dicatat</th></tr></thead>
+    <th:block th:if="${bagian.name() == 'ringkasan'}">
+        <section aria-labelledby="judul-artefak" th:with="kurang=${d.artefak().?[wajib() and !terpenuhi()].size()},wajib=${d.artefak().?[wajib()].size()}">
+            <h2 id="judul-artefak">Kelengkapan bukti</h2>
+            <p th:if="${wajib > 0}" th:text="${kurang == 0} ? 'Semua bukti wajib sudah final.' : |${kurang} dari ${wajib} bukti wajib belum final.|"></p>
+            <p th:if="${d.artefak().isEmpty()}">Jenis kegiatan ini tidak meminta bukti.</p>
+            <table th:unless="${d.artefak().isEmpty()}" class="periksa" aria-label="Kelengkapan bukti">
+                <thead><tr><th>Jenis bukti</th><th>Kewajiban</th><th class="hasil">Keadaan</th><th th:if="${bacaBukti}">Bukti yang ada</th><th th:if="${mencatat}">Tindakan</th></tr></thead>
                 <tbody>
-                <tr th:each="b : ${d.bukti()}">
-                    <td th:text="${b.artefakNama()}"></td>
-                    <td>
-                        <a th:if="${b.berkasSha256()}" th:href="@{/kegiatan/bukti/{id}(id=${b.id()})}" th:text="${b.namaAsli()}"></a>
-                        <a th:if="${b.rujukan()}" th:href="@{${b.tautanRujukan()}}" th:text="${b.rujukanJudul()}"></a>
-                        <span th:if="${b.berkasSha256() == null and b.rujukan() == null}" th:text="${b.rujukanJudul()}"></span>
-                        <span th:if="${b.berkasSha256()}" class="kode" th:text="${#strings.substring(b.berkasSha256(), 0, 12)}"
-                              th:title="${b.berkasSha256()}"></span>
-                    </td>
-                    <td>
-                        <div th:if="${b.isiTanggal() != null or b.isiNomor() != null}">
-                            <span th:if="${b.isiTanggal()}" th:text="${@tgl.hari(b.isiTanggal())}"></span><span
-                                th:if="${b.isiNomor()}" th:text="${b.isiTanggal() == null ? '' : ', '} + ${b.isiNomor()}"></span></div>
-                        <div th:if="${b.isiPenandatangan()}" th:text="|Ditandatangani ${b.isiPenandatangan()}|"></div>
-                        <div th:if="${b.isiRingkasan()}" th:text="${b.isiRingkasan()}"></div>
-                    </td>
-                    <td><span class="status" th:classappend="${b.keadaan()}" th:text="${@label.keadaanBukti(b.keadaan())}"></span></td>
-                    <td th:text="|${b.dibuatOleh()}, ${@tgl.waktu(b.dibuatPada())}|"></td>
+                <tr th:each="a : ${d.artefak()}" th:with="ada=${d.bukti().?[jenisArtefak() == #root.a.jenisArtefak() and keadaan() != 'digantikan']}">
+                    <td th:text="${a.nama()}"></td>
+                    <td th:text="${a.wajib()} ? 'Wajib' : 'Pilihan'"></td>
+                    <td th:class="${a.terpenuhi()} ? 'terpenuhi' : (${a.wajib()} ? 'kurang' : 'bebas')"
+                        th:text="${a.terpenuhi()} ? 'Final' : (${ada.isEmpty()} ? 'Belum ada' : 'Belum final')"></td>
+                    <td th:if="${bacaBukti}"><div th:each="b : ${ada}" th:insert="~{kegiatan/detail :: dokumen(${b})}"></div></td>
+                    <td th:if="${mencatat}"><a th:unless="${a.terpenuhi()}" th:href="@{/kegiatan/{id}(id=${k.id()},aksi='lampirkan',jenis=${a.jenisArtefak()})}">Lampirkan file</a></td>
                 </tr>
                 </tbody>
             </table>
-            <th:block th:if="${perekam}" th:each="b : ${d.bukti()}">
-                <details th:if="${b.keadaan() == 'draf' and b.sumber() == 'berkas'}">
-                    <summary th:text="|Tandai final: ${b.namaAsli()}|"></summary>
-                    <form method="post" th:action="@{/kegiatan/bukti/{id}/final(id=${b.id()})}">
-                        <div th:replace="~{kegiatan/detail :: isi-dokumen}"></div>
-                        <div class="aksi"><button type="submit" class="tombol">Tandai final</button></div>
-                    </form>
-                </details>
-            </th:block>
-        </th:block>
-    </section>
+            <p th:if="${mencatat}"><a th:href="@{/kegiatan/{id}(id=${k.id()},aksi='artefak')}">Tambah jenis bukti</a></p>
+        </section>
+        <section aria-labelledby="judul-data">
+            <h2 id="judul-data">Data kegiatan</h2>
+            <dl>
+                <dt>Jenis</dt><dd th:text="${k.jenisNama()}"></dd>
+                <dt>Unit</dt><dd th:text="${k.unit()}"></dd>
+                <dt>Tanggal</dt><dd th:text="${k.mulai() == k.selesai()} ? ${@tgl.hari(k.mulai())} : |${@tgl.hari(k.mulai())} hingga ${@tgl.hari(k.selesai())}|"></dd>
+                <dt>Tempat</dt><dd th:text="|${d.tempat()} (${#strings.toLowerCase(@label.moda(d.moda()))})|"></dd>
+                <dt>Penanggung jawab</dt><dd th:text="${d.penanggungJawab()}"></dd>
+                <th:block th:unless="${d.peserta().isEmpty()}"><dt>Peserta</dt><dd th:text="${#strings.listJoin(d.peserta(), ', ')}"></dd></th:block>
+                <th:block th:if="${d.uraian()}"><dt>Uraian</dt><dd class="baris-teks" th:text="${d.uraian()}"></dd></th:block>
+                <dt>Didaftarkan</dt><dd th:text="${@tgl.hari(d.didaftarkan())}"></dd>
+                <th:block th:if="${d.alasanTerlambat()}"><dt>Alasan terlambat didaftarkan</dt><dd th:text="${d.alasanTerlambat()}"></dd></th:block>
+                <th:block th:if="${d.alasanBatal()}"><dt>Alasan batal</dt><dd th:text="${d.alasanBatal()}"></dd></th:block>
+                <dt>Dasar</dt>
+                <dd>
+                    <span th:if="${d.dasar().isEmpty()}">Tidak ada</span>
+                    <div th:each="x : ${d.dasar()}">
+                        <th:block th:if="${x.jenis() == 'renop'}">Butir rencana operasional:
+                            <a th:href="@{/strategi/pernyataan/{id}(id=${x.pernyataanId()})}" th:text="${x.keterangan()}"></a></th:block>
+                        <th:block th:unless="${x.jenis() == 'renop'}">
+                            <span th:text="|${@label.jenisLuar(x.jenisLuar())}: ${x.keterangan()}|"></span>
+                            <span th:if="${x.naskahMasuk()}" th:text="|(agenda ${x.naskahMasuk()})|"></span>
+                            <a th:if="${x.keputusanId()}" th:href="@{/keputusan/{id}(id=${x.keputusanId()})}" th:text="${x.keputusan()}"></a>
+                        </th:block>
+                    </div>
+                </dd>
+            </dl>
+        </section>
+    </th:block>
 
-    <section aria-labelledby="judul-naskah">
-        <h2 id="judul-naskah">Naskah internal</h2>
-        <p th:if="${naskah.isEmpty()}">Belum ada naskah yang disusun di aplikasi.</p>
-        <ul th:unless="${naskah.isEmpty()}">
-            <li th:each="n : ${naskah}">
-                <a th:href="@{/kegiatan/naskah/{id}(id=${n.id()})}" th:text="|${n.nama()} ${n.nomorTeks() ?: ''}|"></a>
-                <span class="status" th:classappend="${n.status()}" th:text="${@label.statusNaskah(n.status())}"></span>
-            </li>
-        </ul>
-        <form th:if="${perekam and k.status() != 'batal'}" method="get" th:action="@{/kegiatan/{id}/naskah/baru(id=${k.id()})}">
-            <label for="jenisNaskah">Susun naskah</label>
-            <select id="jenisNaskah" name="jenisArtefak">
-                <option th:each="j : ${daftarBernaskah}" th:value="${j.kode()}" th:text="${j.nama()}"></option>
-            </select>
-            <div class="aksi"><button type="submit" class="tombol sekunder">Susun</button></div>
-        </form>
-    </section>
+    <th:block th:if="${bagian.name() == 'bukti'}">
+        <p th:unless="${bacaBukti}">Bukti kegiatan ini hanya dapat dibaca unitnya, peserta, penanggung jawab, dan administrator.</p>
+        <p th:if="${bacaBukti and d.bukti().isEmpty()}">Belum ada bukti. Lampirkan file, atau hubungkan dokumen yang sudah tercatat di aplikasi.</p>
+        <table th:if="${bacaBukti and !d.bukti().isEmpty()}" aria-label="Bukti">
+            <thead><tr><th>Jenis bukti</th><th>Dokumen</th><th>Isi</th><th>Keadaan</th><th>Dilampirkan</th><th th:if="${perekam}">Tindakan</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${d.bukti()}">
+                <td th:text="${b.artefakNama()}"></td>
+                <td th:insert="~{kegiatan/detail :: dokumen(${b})}"></td>
+                <td>
+                    <div th:if="${b.isiTanggal() != null or b.isiNomor() != null}"><span th:if="${b.isiTanggal()}"
+                            th:text="${@tgl.hari(b.isiTanggal())}"></span><span th:if="${b.isiNomor()}"
+                            th:text="${b.isiTanggal() == null ? '' : ', '} + ${b.isiNomor()}"></span></div>
+                    <div th:if="${b.isiPenandatangan()}" th:text="|Ditandatangani ${b.isiPenandatangan()}|"></div>
+                    <div th:if="${b.isiRingkasan()}" th:text="${b.isiRingkasan()}"></div>
+                </td>
+                <td th:text="${@label.keadaanBukti(b.keadaan())}"></td>
+                <td th:text="|${@tgl.waktu(b.dibuatPada())} oleh ${b.dibuatOleh()}|"></td>
+                <td th:if="${perekam}"><a th:if="${b.keadaan() == 'draf' and b.sumber() == 'berkas'}"
+                        th:href="@{/kegiatan/{id}(id=${k.id()},aksi='final',bukti=${b.id()})}">Tandai final</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
 
-    <section aria-labelledby="judul-tl">
-        <h2 id="judul-tl">Tindak lanjut</h2>
+    <th:block th:if="${bagian.name() == 'naskah'}">
+        <p>Naskah di bagian ini disusun dari template, lalu ditandatangani melalui Tawqi. Naskah yang sudah ditandatangani otomatis menjadi bukti.</p>
+        <p th:if="${naskah.isEmpty()}">Belum ada naskah.</p>
+        <table th:unless="${naskah.isEmpty()}" aria-label="Naskah">
+            <thead><tr><th>Naskah</th><th>Nomor</th><th>Status</th></tr></thead>
+            <tbody>
+            <tr th:each="n : ${naskah}">
+                <td><a th:href="@{/kegiatan/naskah/{id}(id=${n.id()})}" th:text="${n.nama()}"></a></td>
+                <td class="nomor" th:text="${n.nomorTeks()}"></td>
+                <td th:text="${@label.statusNaskah(n.status())}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <section th:if="${mencatat}" aria-labelledby="judul-susun">
+            <h2 id="judul-susun">Susun naskah</h2>
+            <div class="tindakan"><a th:each="j : ${daftarBernaskah}" class="tombol sekunder"
+                    th:href="@{/kegiatan/{id}/naskah/baru(id=${k.id()},jenisArtefak=${j.kode()})}" th:text="|Susun ${#strings.toLowerCase(j.nama())}|"></a></div>
+        </section>
+    </th:block>
+
+    <th:block th:if="${bagian.name() == 'tindak_lanjut'}">
+        <p th:if="${mencatat}"><a class="tombol sekunder" th:href="@{/kegiatan/{id}(id=${k.id()},aksi='tindak-lanjut')}">Catat tindak lanjut</a></p>
         <p th:if="${tindakLanjut.isEmpty()}">Belum ada tindak lanjut.</p>
-        <table th:unless="${tindakLanjut.isEmpty()}">
-            <thead><tr><th>Uraian</th><th>Pemilik</th><th>Tenggat</th><th>Status</th></tr></thead>
+        <table th:unless="${tindakLanjut.isEmpty()}" aria-label="Tindak lanjut">
+            <thead><tr><th>Tenggat</th><th>Uraian</th><th>Pemilik</th><th>Status</th></tr></thead>
             <tbody>
             <tr th:each="t : ${tindakLanjut}">
+                <td class="tanggal" th:text="${@tgl.hari(t.tenggat())}"></td>
                 <td><a th:if="${t.uraian()}" th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a>
                     <span th:unless="${t.uraian()}">Tindak lanjut</span></td>
                 <td th:text="${t.jabatan()}"></td>
-                <td th:text="${@tgl.hari(t.tenggat())}"></td>
-                <td><span class="status" th:classappend="${t.status()}" th:text="${@label.statusTindakLanjut(t.status())}"></span></td>
+                <td th:text="${@label.statusTindakLanjut(t.status())}"></td>
             </tr>
             </tbody>
         </table>
-    </section>
+    </th:block>
 
-    <section th:unless="${d.koreksi().isEmpty()}" aria-labelledby="judul-koreksi">
-        <h2 id="judul-koreksi">Riwayat koreksi</h2>
-        <table>
-            <thead><tr><th>Waktu</th><th>Kolom</th><th>Dari</th><th>Menjadi</th><th>Alasan</th><th>Oleh</th></tr></thead>
-            <tbody>
-            <tr th:each="x : ${d.koreksi()}">
-                <td th:text="${@tgl.waktu(x.pada())}"></td><td th:text="${x.kolom()}"></td><td th:text="${x.lama()}"></td>
-                <td th:text="${x.baru()}"></td><td th:text="${x.alasan()}"></td><td th:text="${x.oleh()}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section th:if="${perekam and k.status() != 'batal'}" aria-labelledby="judul-catat">
-        <h2 id="judul-catat">Catat</h2>
-        <p th:if="${k.status() == 'direncanakan'}"><a class="tombol sekunder" th:href="@{/kegiatan/{id}/ubah(id=${k.id()})}">Ubah kegiatan</a></p>
-
-        <details>
-            <summary>Lampirkan berkas</summary>
-            <form method="post" enctype="multipart/form-data" th:action="@{/kegiatan/{id}/bukti(id=${k.id()})}">
-                <label for="artefakBerkas">Artefak</label>
-                <select id="artefakBerkas" name="jenisArtefak">
-                    <option th:each="a : ${d.artefak()}" th:value="${a.jenisArtefak()}" th:text="${a.nama()}"></option>
-                </select>
-                <label for="berkas">Berkas</label>
-                <input id="berkas" type="file" name="berkas">
-                <label for="menggantikanBerkas">Menggantikan bukti</label>
-                <select id="menggantikanBerkas" name="menggantikan">
-                    <option value="">Tidak menggantikan</option>
-                    <option th:each="b : ${d.bukti()}" th:if="${b.keadaan() != 'digantikan'}" th:value="${b.id()}"
-                            th:text="|${b.artefakNama()} ${b.namaAsli() ?: b.rujukanJudul()}|"></option>
-                </select>
-                <label class="centang"><input type="checkbox" name="akhir" value="true"> Dokumen ini sudah saya baca dan final</label>
-                <div th:replace="~{kegiatan/detail :: isi-dokumen}"></div>
-                <div class="aksi"><button type="submit" class="tombol">Lampirkan</button></div>
-            </form>
-        </details>
-
-        <details>
-            <summary>Lampirkan dengan rujukan</summary>
-            <form method="post" th:action="@{/kegiatan/{id}/rujukan(id=${k.id()})}">
-                <label for="artefakRujukan">Artefak</label>
-                <select id="artefakRujukan" name="jenisArtefak">
-                    <option th:each="a : ${d.artefak()}" th:value="${a.jenisArtefak()}" th:text="${a.nama()}"></option>
-                </select>
-                <label for="sumber">Sumber</label>
-                <select id="sumber" name="sumber">
-                    <option value="nomor">Nomor register</option>
-                    <option value="keputusan">Keputusan</option>
-                    <option value="agenda">Naskah masuk (agenda)</option>
-                </select>
-                <label for="rujukanId">Id rujukan (dari halaman sumbernya)</label>
-                <input id="rujukanId" type="text" name="rujukan">
-                <div class="aksi"><button type="submit" class="tombol">Lampirkan</button></div>
-            </form>
-        </details>
-
-        <details>
-            <summary>Tambah artefak pilihan</summary>
-            <form method="post" th:action="@{/kegiatan/{id}/artefak(id=${k.id()})}">
-                <label for="artefakTambah">Artefak</label>
-                <select id="artefakTambah" name="jenisArtefak">
-                    <option th:each="a : ${daftarJenisArtefak}" th:value="${a.kode()}" th:text="${a.nama()}"></option>
-                </select>
-                <div class="aksi"><button type="submit" class="tombol sekunder">Tambah</button></div>
-            </form>
-        </details>
-
-        <details>
-            <summary>Catat tindak lanjut</summary>
-            <form method="post" th:action="@{/kegiatan/{id}/tindak-lanjut(id=${k.id()})}">
-                <label for="uraianTl">Uraian</label>
-                <input id="uraianTl" type="text" name="uraian">
-                <label for="jabatanTl">Jabatan pemilik</label>
-                <select id="jabatanTl" name="jabatan">
-                    <option value="">—</option>
-                    <option th:each="j : ${daftarJabatan}" th:value="${j.id()}" th:text="${j.nama()}"></option>
-                </select>
-                <label for="tenggat">Tenggat</label>
-                <input id="tenggat" type="date" name="tenggat">
-                <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-            </form>
-        </details>
-
-        <details th:if="${k.status() != 'direncanakan'}">
-            <summary>Koreksi</summary>
-            <form method="post" th:action="@{/kegiatan/{id}/koreksi(id=${k.id()})}">
-                <label for="kolom">Yang dikoreksi</label>
-                <select id="kolom" name="kolom">
-                    <option value="mulai">Tanggal mulai</option>
-                    <option value="selesai">Tanggal selesai</option>
-                    <option value="jenis">Jenis (kode)</option>
-                    <option value="unit_id">Unit (id)</option>
-                </select>
-                <label for="baru">Nilai baru (tanggal YYYY-MM-DD, kode jenis, atau id unit)</label>
-                <input id="baru" type="text" name="baru">
-                <label for="alasanKoreksi">Alasan</label>
-                <input id="alasanKoreksi" type="text" name="alasan">
-                <div class="aksi"><button type="submit" class="tombol">Koreksi</button></div>
-            </form>
-        </details>
-
-        <details>
-            <summary>Batalkan kegiatan</summary>
-            <form method="post" th:action="@{/kegiatan/{id}/batal(id=${k.id()})}">
-                <label for="alasanBatal">Alasan</label>
-                <input id="alasanBatal" type="text" name="alasan">
-                <div class="aksi"><button type="submit" class="tombol bahaya">Batalkan</button></div>
-            </form>
-        </details>
-    </section>
+    <table th:if="${bagian.name() == 'koreksi'}" aria-label="Koreksi">
+        <thead><tr><th>Waktu</th><th>Data</th><th>Sebelum</th><th>Sesudah</th><th>Alasan</th><th>Oleh</th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${koreksi}">
+            <td class="tanggal" th:text="${@tgl.waktu(x.pada())}"></td><td th:text="${@label.kolomKegiatan(x.kolom())}"></td><td th:text="${x.lama()}"></td>
+            <td th:text="${x.baru()}"></td><td th:text="${x.alasan()}"></td><td th:text="${x.oleh()}"></td>
+        </tr>
+        </tbody>
+    </table>
+    </th:block>
 </div>
 
+<th:block th:fragment="dokumen (b)">
+    <a th:if="${b.berkasSha256()}" th:href="@{/kegiatan/bukti/{id}(id=${b.id()})}" th:text="${b.namaAsli()}"></a>
+    <a th:if="${b.rujukan()}" th:href="@{${b.tautanRujukan()}}" th:text="${b.rujukanJudul()}"></a>
+    <span th:if="${b.berkasSha256() == null and b.rujukan() == null}" th:text="${b.rujukanJudul()}"></span>
+</th:block>
+
 <!-- What a document says (ACT-82), required to mark it final. -->
-<th:block th:fragment="isi-dokumen">
-    <label>Tanggal pada dokumen <input type="date" name="isiTanggal"></label>
-    <label>Nomor pada dokumen <input type="text" name="isiNomor"></label>
-    <label>Penanda tangan seperti tertulis <input type="text" name="isiPenandatangan"></label>
-    <label>Ringkasan isi <textarea name="isiRingkasan" rows="3"></textarea></label>
+<th:block th:fragment="isi-dokumen (wajib)">
+    <div class="berdampingan">
+        <div><label for="isiTanggal">Tanggal pada dokumen</label><input id="isiTanggal" type="date" name="isiTanggal" th:required="${wajib}"></div>
+        <div><label for="isiNomor">Nomor pada dokumen</label><input id="isiNomor" type="text" name="isiNomor">
+            <span class="petunjuk">Kosongkan jika dokumen tidak bernomor.</span></div>
+    </div>
+    <label for="isiPenandatangan">Penanda tangan</label>
+    <input id="isiPenandatangan" type="text" name="isiPenandatangan">
+    <span class="petunjuk">Tulis seperti pada dokumen.</span>
+    <label for="isiRingkasan">Ringkasan isi</label>
+    <textarea id="isiRingkasan" name="isiRingkasan" rows="3" th:required="${wajib}"></textarea>
 </th:block>
 </body>
 </html>

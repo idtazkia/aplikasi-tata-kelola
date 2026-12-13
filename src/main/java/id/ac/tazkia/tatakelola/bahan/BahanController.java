@@ -1,7 +1,9 @@
 package id.ac.tazkia.tatakelola.bahan;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.mutu.KueriMutu;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
@@ -57,18 +59,21 @@ class BahanController {
     }
 
     @GetMapping("/bahan")
-    String daftar(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("daftar", kueri.terbuka(pengguna.akunId()).stream()
-            .map(b -> new Baris(b, kueri.terbit(b.id()).orElseThrow())).toList());
+    String daftar(@RequestParam(required = false) Integer hal, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        model.addAttribute("daftar", Halaman.dari(kueri.terbuka(pengguna.akunId()).stream()
+            .map(b -> new Baris(b, kueri.terbit(b.id()).orElseThrow())).toList(), hal));
         return "bahan/bahan-daftar";
     }
 
     record Baris(KueriBahan.Bahan bahan, KueriBahan.Versi versi) {
     }
 
+    enum TampilanBahan { isi, perubahan }
+
     /** As its group reads it; quality assurance also sees what has changed since. */
     @GetMapping("/bahan/{id}")
-    String baca(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    @Tindakan(value = "tarik", bila = "menarik")
+    String baca(@PathVariable UUID id, @RequestParam(required = false) TampilanBahan tampilan, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriBahan.Bahan b = ada(() -> kueri.bahan(id));
         if (!akses.boleh(pengguna.akunId(), id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -82,14 +87,22 @@ class BahanController {
         model.addAttribute("v", v);
         model.addAttribute("bagian", kueri.isi(v.id()).bagian());
         model.addAttribute("pengelola", pengelola);
+        model.addAttribute("menarik", pengelola && !b.ditarik());
         model.addAttribute("adaDraf", kueri.draf(id).isPresent());
         model.addAttribute("perubahan", pengelola && !b.ditarik() ? kueri.perubahan(v.id()) : List.of());
+        model.addAttribute("tampilan", pengelola && tampilan != null ? tampilan : TampilanBahan.isi);
         model.addAttribute("keperluan", Rujukan.halaman(b.keperluan()));
         return "bahan/bahan-baca";
     }
 
+    enum TampilanSusunan { susunan, pratinjau }
+
     @GetMapping("/bahan/{id}/ubah")
-    String ubah(@PathVariable UUID id, @RequestParam(required = false) UUID bagian, Model model) {
+    @Tindakan(value = "keterangan", bila = "menyusun")
+    @Tindakan(value = "bagian", bila = "menyusun")
+    @Tindakan(value = "isi", bila = "berbagian")
+    String ubah(@PathVariable UUID id, @RequestParam(required = false) UUID bagian,
+                @RequestParam(required = false) TampilanSusunan tampilan, Model model) {
         KueriBahan.Bahan b = ada(() -> kueri.bahan(id));
         KueriBahan.Versi v = kueri.draf(id).orElse(null);
         if (v == null || b.ditarik()) {
@@ -98,7 +111,11 @@ class BahanController {
         LocalDate t = LocalDate.now(jam);
         model.addAttribute("b", b);
         model.addAttribute("v", v);
-        model.addAttribute("bagianDraf", kueri.susunan(v.id()));
+        List<KueriBahan.Susunan> bagianDraf = kueri.susunan(v.id());
+        model.addAttribute("bagianDraf", bagianDraf);
+        model.addAttribute("menyusun", true);
+        model.addAttribute("berbagian", !bagianDraf.isEmpty());
+        model.addAttribute("tampilan", tampilan == null ? TampilanSusunan.susunan : tampilan);
         model.addAttribute("bagianTerpilih", bagian);
         model.addAttribute("halamanKeperluan", "/bahan/keperluan/" + b.keperluan().replace(':', '/'));
         model.addAttribute("daftarLembar", lembar.terbit(null).stream().filter(l -> l.status().equals("terbit")).toList());
@@ -139,7 +156,7 @@ class BahanController {
     String kepala(@PathVariable UUID id, @RequestParam(required = false) String judul, @RequestParam(required = false) String kegiatan,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate mulai,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate selesai, RedirectAttributes redirect) {
-        return aksi("/bahan/" + id + "/ubah", redirect, "Keterangan bahan disimpan.",
+        return aksi("/bahan/" + id + "/ubah", redirect, "Keterangan diubah.",
             () -> layanan.ubahKepala(id, new LayananBahan.Kepala(judul, kegiatan, mulai, selesai)));
     }
 
@@ -157,7 +174,7 @@ class BahanController {
     String tambahButir(@PathVariable UUID id, @RequestParam UUID bagian, @RequestParam String jenis, @RequestParam(required = false) String rujukan,
                        @RequestParam(required = false) UUID unitId, @RequestParam(required = false) String periode,
                        @RequestParam(required = false) String teks, RedirectAttributes redirect) {
-        return aksi("/bahan/" + id + "/ubah?bagian=" + bagian, redirect, "Isi ditambahkan.",
+        return aksi("/bahan/" + id + "/ubah", redirect, "Isi ditambahkan.",
             () -> layanan.tambahButir(id, bagian, jenis, rujukan, unitId, periode, teks));
     }
 
@@ -173,7 +190,7 @@ class BahanController {
 
     @PostMapping("/bahan/{id}/pengganti")
     String pengganti(@PathVariable UUID id, RedirectAttributes redirect) {
-        return aksi("/bahan/" + id + "/ubah", redirect, "Draf pengganti dibuat dari versi yang terbit.", () -> layanan.mulaiPengganti(id));
+        return aksi("/bahan/" + id + "/ubah", redirect, "Pengganti disusun dari versi yang terbit.", () -> layanan.mulaiPengganti(id));
     }
 
     @PostMapping("/bahan/{id}/tarik")

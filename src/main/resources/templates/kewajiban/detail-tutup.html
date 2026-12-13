@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tutup kewajiban</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kewajiban/v/{kode}(kode=${kode})}" th:text="${k.judul()}"></a></p>
+        <h1>Tutup kewajiban</h1>
+        <p>Jatuh tempo baru tidak dibuat lagi sejak tanggal itu. Jatuh tempo sesudahnya yang kegiatannya belum memiliki bukti ikut ditutup.</p>
+        <form method="post" th:action="@{/kewajiban/v/{kode}/tutup(kode=${kode})}">
+            <label for="tanggal">Tidak berlaku sejak</label>
+            <input id="tanggal" type="date" name="tanggal" required>
+            <label for="alasan">Alasan</label>
+            <textarea id="alasan" name="alasan" rows="2" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Tutup kewajiban', @{/kewajiban/v/{kode}(kode=${kode})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

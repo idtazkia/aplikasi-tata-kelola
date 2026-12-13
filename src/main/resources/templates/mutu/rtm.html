@@ -6,188 +6,209 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${r.judul()}"></h1>
-    <p><a th:href="@{/kegiatan/{id}(id=${r.kegiatanId()})}">Lihat kegiatan RTM</a></p>
-    <p th:text="|Periode yang ditinjau ${@tgl.hari(r.tinjauanMulai())} – ${@tgl.hari(r.tinjauanSampai())}.|"></p>
-    <p th:if="${m.dibekukanPada() == null}" class="keterangan">Masukan dihitung dari catatan terkini dan dibekukan ketika rapat dimulai.</p>
-    <p th:unless="${m.dibekukanPada() == null}" th:text="|Masukan dibekukan ${@tgl.waktu(m.dibekukanPada())}.|"></p>
-    <form th:if="${pengelola and m.dibekukanPada() == null}" method="post" th:action="@{/mutu/rtm/{id}/bekukan(id=${r.kegiatanId()})}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Bekukan masukan sekarang</button></div>
-    </form>
-
-    <section aria-labelledby="judul-sebelumnya">
-        <h2 id="judul-sebelumnya">Putusan RTM sebelumnya</h2>
-        <p th:if="${m.putusanSebelumnya().isEmpty()}">Tidak ada.</p>
-        <table th:unless="${m.putusanSebelumnya().isEmpty()}" aria-label="Putusan RTM sebelumnya">
-            <thead><tr><th>Putusan</th><th>Pemilik</th><th>Tenggat</th><th>Status</th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${m.putusanSebelumnya()}">
-                <td th:text="${p.uraian()}"></td><td th:text="${p.jabatan()}"></td>
-                <td th:text="${p.tenggat() == null ? '' : @tgl.hari(p.tenggat())}"></td>
-                <td th:text="${@label.statusTindakLanjut(p.status())}"></td>
-            </tr>
-            </tbody>
-        </table>
+    <p class="remah"><a th:href="@{/mutu/rtm}">Rapat tinjauan manajemen</a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="${r.judul()}"></h1>
+            <p th:text="${r.dibekukanPada() == null ? 'Masukan mengikuti data terkini dan dibekukan pada hari rapat' : 'Masukan dibekukan ' + @tgl.waktu(r.dibekukanPada())}"></p>
+        </div>
+        <div class="tindakan" th:if="${pengelola}">
+            <a class="tombol" th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},aksi='putusan')}">Catat putusan</a>
+            <a th:if="${memutusTemuan}" class="tombol sekunder" th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},aksi='temuan')}">Putuskan temuan</a>
+            <form th:if="${r.dibekukanPada() == null}" method="post" th:action="@{/mutu/rtm/{id}/bekukan(id=${r.kegiatanId()})}"
+                  x-data="konfirmasi" data-pesan="Bekukan masukan sekarang? Koreksi data sesudah ini tidak mengubah masukan RTM." x-on:submit="tanya">
+                <button type="submit" class="tombol sekunder">Bekukan masukan</button>
+            </form>
+        </div>
+    </header>
+    <section class="giliran" th:if="${pengelola and belumDiputus > 0}" aria-labelledby="judul-giliran">
+        <h2 id="judul-giliran">Perlu dikerjakan</h2>
+        <ul><li><a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},aksi='temuan')}" th:text="|Putuskan ${belumDiputus} temuan yang belum selesai|"></a></li></ul>
     </section>
-
-    <section aria-labelledby="judul-temuan">
-        <h2 id="judul-temuan">Temuan audit</h2>
-        <p th:if="${m.temuan().isEmpty()}">Tidak ada.</p>
-        <table th:unless="${m.temuan().isEmpty()}" aria-label="Temuan audit untuk RTM">
-            <thead><tr><th>Kode</th><th>Unit</th><th>Kategori</th><th>RTL</th><th>Tenggat</th><th>Status</th></tr></thead>
+    <dl>
+        <dt>Tanggal rapat</dt><dd th:text="${@tgl.hari(r.mulai())}"></dd>
+        <dt>Periode yang ditinjau</dt><dd th:text="|${@tgl.hari(r.tinjauanMulai())} – ${@tgl.hari(r.tinjauanSampai())}|"></dd>
+        <dt>Kegiatan</dt><dd><a th:href="@{/kegiatan/{id}(id=${r.kegiatanId()})}">Peserta, bukti, dan notulen</a></dd>
+    </dl>
+    <nav class="tab" aria-label="Bagian RTM">
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()})}" th:attr="aria-current=${bagian == 'putusan' ? 'page' : null}">Putusan<span class="jumlah" th:text="${jumlah.get('putusan')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='sebelumnya')}" th:attr="aria-current=${bagian == 'sebelumnya' ? 'page' : null}">Putusan lalu<span class="jumlah" th:text="${jumlah.get('sebelumnya')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='temuan')}" th:attr="aria-current=${bagian == 'temuan' ? 'page' : null}">Temuan<span class="jumlah" th:text="${jumlah.get('temuan')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='monev')}" th:attr="aria-current=${bagian == 'monev' ? 'page' : null}">Monev<span class="jumlah" th:text="${jumlah.get('monev')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='capaian')}" th:attr="aria-current=${bagian == 'capaian' ? 'page' : null}">Capaian<span class="jumlah" th:text="${jumlah.get('capaian')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='survei')}" th:attr="aria-current=${bagian == 'survei' ? 'page' : null}">Survei<span class="jumlah" th:text="${jumlah.get('survei')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='kewajiban')}" th:attr="aria-current=${bagian == 'kewajiban' ? 'page' : null}">Kewajiban<span class="jumlah" th:text="${jumlah.get('kewajiban')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='lewat')}" th:attr="aria-current=${bagian == 'lewat' ? 'page' : null}">Lewat tenggat<span class="jumlah" th:text="${jumlah.get('lewat')}"></span></a>
+        <a th:href="@{/mutu/rtm/{id}(id=${r.kegiatanId()},bagian='perubahan')}" th:attr="aria-current=${bagian == 'perubahan' ? 'page' : null}">Perubahan<span class="jumlah" th:text="${jumlah.get('perubahan')}"></span></a>
+    </nav>
+    <section th:if="${bagian == 'putusan'}" aria-label="Putusan">
+        <p th:if="${jumlah.get('putusan') == 0}">Belum ada putusan.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Putusan RTM">
+            <thead><tr><th>Putusan</th><th>Menjawab</th><th>Penanggung jawab</th><th>Tenggat</th><th>Status</th></tr></thead>
             <tbody>
-            <tr th:each="t : ${m.temuan()}">
-                <td><a th:href="@{/mutu/temuan/{id}(id=${t.id()})}" th:text="${t.kode()}"></a></td>
-                <td th:text="${t.unit()}"></td><td th:text="${@label.mutu(t.kategori())}"></td>
-                <td th:text="${t.tindakLanjut() ?: ''}"></td>
-                <td th:text="${t.tenggat() == null ? '' : @tgl.hari(t.tenggat())}"></td>
-                <td th:text="${t.statusTindakLanjut() == null ? '' : @label.statusTindakLanjut(t.statusTindakLanjut())}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-monev">
-        <h2 id="judul-monev">Monev standar</h2>
-        <p th:if="${m.monev().isEmpty()}">Tidak ada periode indikator standar yang berakhir dalam periode tinjauan.</p>
-        <table th:unless="${m.monev().isEmpty()}" aria-label="Monev untuk RTM">
-            <thead><tr><th>Indikator</th><th>Unit</th><th>Periode</th><th>Target</th><th>Capaian</th><th>Hasil</th></tr></thead>
-            <tbody>
-            <tr th:each="b : ${m.monev()}">
-                <td th:text="${b.indikatorKode()}"></td><td th:text="${b.unit()}"></td><td th:text="${b.periode()}"></td>
-                <td th:text="${b.target() ?: b.targetPeringkat()}"></td><td th:text="${b.nilai() ?: (b.peringkat() ?: 'Belum ada')}"></td>
-                <td th:text="${(b.hasil() == null ? '' : @label.mutu(b.hasil())) + (b.menyimpang() ? ', menyimpang' : '')}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-capaian">
-        <h2 id="judul-capaian">Laporan capaian</h2>
-        <p th:if="${m.capaian().isEmpty()}">Tidak ada.</p>
-        <table th:unless="${m.capaian().isEmpty()}" aria-label="Capaian untuk RTM">
-            <thead><tr><th>Indikator</th><th>Rencana</th><th>Unit</th><th>Periode</th><th>Target</th><th>Tercapai</th></tr></thead>
-            <tbody>
-            <tr th:each="c : ${m.capaian()}">
-                <td th:text="${c.indikatorKode()}"></td><td th:text="${c.rencanaKode()}"></td><td th:text="${c.unit()}"></td>
-                <td th:text="${c.periode()}"></td><td th:text="${c.target() ?: c.targetPeringkat()}"></td>
-                <td th:text="${c.tercapai() == null ? 'Belum ada' : (c.tercapai() ? 'Ya' : 'Tidak')}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-survei">
-        <h2 id="judul-survei">Survei kepuasan</h2>
-        <p th:if="${m.survei().isEmpty()}">Tidak ada.</p>
-        <table th:unless="${m.survei().isEmpty()}" aria-label="Survei untuk RTM">
-            <thead><tr><th>Survei</th><th>Kelompok</th><th>Tingkat respons</th></tr></thead>
-            <tbody>
-            <tr th:each="s : ${m.survei()}">
-                <td th:text="${s.judul()}"></td><td th:text="${@label.mutu(s.kelompok())}"></td>
-                <td th:text="|${s.tingkat()}%${s.kurang() ? ' (di bawah minimum ' + s.minimum() + '%)' : ''}|"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-kewajiban">
-        <h2 id="judul-kewajiban">Laporan kewajiban</h2>
-        <p th:if="${m.kewajiban().isEmpty()}">Tidak ada.</p>
-        <table th:unless="${m.kewajiban().isEmpty()}" aria-label="Kewajiban untuk RTM">
-            <thead><tr><th>Kewajiban</th><th>Unit</th><th>Tepat waktu</th><th>Terlambat</th><th>Terlewat</th></tr></thead>
-            <tbody>
-            <tr th:each="k : ${m.kewajiban()}">
-                <td th:text="${k.judul()}"></td><td th:text="${k.unit()}"></td><td th:text="${k.terpenuhi()}"></td>
-                <td th:text="${k.terlambat()}"></td><td th:text="${k.terlewat()}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-lewat">
-        <h2 id="judul-lewat">Tindak lanjut lewat tenggat</h2>
-        <p th:if="${m.lewatTenggat().isEmpty()}">Tidak ada.</p>
-        <table th:unless="${m.lewatTenggat().isEmpty()}" aria-label="Tindak lanjut lewat tenggat">
-            <thead><tr><th>Tindak lanjut</th><th>Kegiatan</th><th>Pemilik</th><th>Tenggat</th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${m.lewatTenggat()}">
-                <td th:text="${p.uraian()}"></td><td th:text="${p.kegiatan()}"></td><td th:text="${p.jabatan()}"></td>
-                <td th:text="${@tgl.hari(p.tenggat())}"></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section aria-labelledby="judul-perubahan">
-        <h2 id="judul-perubahan">Perubahan sejak RTM sebelumnya</h2>
-        <p th:if="${m.perubahan().isEmpty()}">Tidak ada.</p>
-        <ul th:unless="${m.perubahan().isEmpty()}">
-            <li th:each="p : ${m.perubahan()}" th:text="|${@tgl.hari(p.tanggal())}: ${p.uraian()}|"></li>
-        </ul>
-    </section>
-
-    <section aria-labelledby="judul-putusan">
-        <h2 id="judul-putusan">Putusan</h2>
-        <p th:if="${putusan.isEmpty()}">Belum ada putusan.</p>
-        <table th:unless="${putusan.isEmpty()}" aria-label="Putusan RTM">
-            <thead><tr><th>Putusan</th><th>Menjawab</th><th>Pemilik</th><th>Tenggat</th><th>Status</th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${putusan}">
+            <tr th:each="p : ${daftar.isi()}">
                 <td><a th:href="@{/tindak-lanjut/{id}(id=${p.id()})}" th:text="${p.uraian()}"></a></td>
-                <td th:text="${p.menjawab() ?: ''}"></td><td th:text="${p.jabatan()}"></td>
-                <td th:text="${p.tenggat() == null ? '' : @tgl.hari(p.tenggat())}"></td>
+                <td><th:block th:if="${p.menjawab()}" th:with="alamat=${@rujukan.tautan(p.menjawab())}"><a th:if="${@rujukan.terbaca(p.menjawab())}"
+                        th:href="${alamat}" th:text="${@rujukan.judul(p.menjawab())}"></a><span th:unless="${@rujukan.terbaca(p.menjawab())}"
+                        th:text="${@rujukan.judul(p.menjawab())}"></span></th:block></td>
+                <td th:text="${p.jabatan()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(p.tenggat())}"></td>
                 <td th:text="${@label.statusTindakLanjut(p.status())}"></td>
             </tr>
             </tbody>
         </table>
-        <table th:unless="${putusanTemuan.isEmpty()}" aria-label="Putusan atas temuan">
-            <thead><tr><th>Temuan</th><th>Putusan</th><th>Tenggat baru</th><th>Catatan</th></tr></thead>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+        <th:block th:unless="${putusanTemuan.isEmpty()}">
+            <h2>Putusan atas temuan</h2>
+            <table aria-label="Putusan atas temuan">
+                <thead><tr><th>Temuan</th><th>Putusan</th><th>Tenggat baru</th><th>Catatan</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${putusanTemuan}">
+                    <td class="nomor"><a th:href="@{/mutu/temuan/{id}(id=${p.temuanId()})}" th:text="${p.temuanKode()}"></a></td>
+                    <td th:text="${@label.mutu(p.putusan())}"></td>
+                    <td class="tanggal" th:text="${@tgl.hari(p.tenggatBaru())}"></td>
+                    <td th:text="${p.catatan()}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+    </section>
+
+    <section th:if="${bagian == 'sebelumnya'}" aria-label="Putusan RTM sebelumnya">
+        <p th:if="${daftar.kosong()}">Tidak ada putusan dari RTM sebelumnya.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Putusan RTM sebelumnya">
+            <thead><tr><th>Putusan</th><th>Penanggung jawab</th><th>Tenggat</th><th>Status</th></tr></thead>
             <tbody>
-            <tr th:each="p : ${putusanTemuan}">
-                <td><a th:href="@{/mutu/temuan/{id}(id=${p.temuanId()})}" th:text="${p.temuanKode()}"></a></td>
-                <td th:text="${@label.mutu(p.putusan())}"></td>
-                <td th:text="${p.tenggatBaru() == null ? '' : @tgl.hari(p.tenggatBaru())}"></td>
-                <td th:text="${p.catatan()}"></td>
+            <tr th:each="p : ${daftar.isi()}">
+                <td><a th:href="@{/tindak-lanjut/{id}(id=${p.id()})}" th:text="${p.uraian()}"></a></td>
+                <td th:text="${p.jabatan()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(p.tenggat())}"></td>
+                <td th:text="${@label.statusTindakLanjut(p.status())}"></td>
             </tr>
             </tbody>
         </table>
-        <th:block th:if="${pengelola}">
-            <details>
-                <summary>Catat putusan</summary>
-                <form method="post" th:action="@{/mutu/rtm/{id}/putusan(id=${r.kegiatanId()})}">
-                    <label for="uraian">Putusan</label>
-                    <textarea id="uraian" name="uraian" rows="2"></textarea>
-                    <label for="jabatanId">Pemilik</label>
-                    <select id="jabatanId" name="jabatanId">
-                        <option th:each="j : ${daftarJabatan}" th:value="${j.jabatanId()}" th:text="${j.nama()}"></option>
-                    </select>
-                    <label for="tenggat">Tenggat</label>
-                    <input id="tenggat" type="date" name="tenggat">
-                    <label for="menjawab">Menjawab (rujukan, mis. temuan:..., tindak_lanjut:...)</label>
-                    <input id="menjawab" type="text" name="menjawab">
-                    <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-                </form>
-            </details>
-            <details th:unless="${m.temuan().isEmpty()}">
-                <summary>Putusan atas temuan</summary>
-                <form method="post" th:action="@{/mutu/rtm/{id}/temuan(id=${r.kegiatanId()})}">
-                    <label for="temuan">Temuan</label>
-                    <select id="temuan" name="temuan">
-                        <option th:each="t : ${m.temuan()}" th:value="${t.id()}" th:text="${t.kode()}"></option>
-                    </select>
-                    <label for="putusanTemuan">Putusan</label>
-                    <select id="putusanTemuan" name="putusan">
-                        <option th:each="k : ${ {'terima_rtl','perpanjang','eskalasi'} }" th:value="${k}" th:text="${@label.mutu(k)}"></option>
-                    </select>
-                    <label for="tenggatBaru">Tenggat baru (perpanjangan)</label>
-                    <input id="tenggatBaru" type="date" name="tenggatBaru">
-                    <label for="catatan">Catatan</label>
-                    <input id="catatan" type="text" name="catatan">
-                    <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-                </form>
-            </details>
-        </th:block>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'temuan'}" aria-label="Temuan audit untuk RTM">
+        <p th:if="${daftar.kosong()}">Tidak ada temuan dalam periode yang ditinjau.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Temuan audit untuk RTM">
+            <thead><tr><th>Kode</th><th>Unit</th><th>Kategori</th><th>Kondisi</th><th>Rencana tindak lanjut</th><th>Tenggat</th><th>Status RTL</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td class="nomor"><a th:href="@{/mutu/temuan/{id}(id=${p.id()})}" th:text="${p.kode()}"></a></td>
+                <td th:text="${p.unit()}"></td>
+                <td th:text="${@label.mutu(p.kategori())}"></td>
+                <td th:text="${p.kondisi()}"></td>
+                <td th:text="${p.tindakLanjut()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(p.tenggat())}"></td>
+                <td th:text="${p.statusTindakLanjut() != null ? @label.statusTindakLanjut(p.statusTindakLanjut()) : (p.kategori() == 'praktik_baik' ? 'Tanpa RTL' : 'Belum ada')}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'monev'}" aria-label="Monev untuk RTM">
+        <p th:if="${daftar.kosong()}">Tidak ada indikator standar dalam periode yang ditinjau.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Monev untuk RTM">
+            <thead><tr><th>Indikator</th><th>Nama</th><th>Unit</th><th>Periode</th><th class="angka">Target</th><th class="angka">Capaian</th><th>Hasil</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td class="nomor"><a th:href="@{/strategi/indikator/{kode}(kode=${p.indikatorKode()})}" th:text="${p.indikatorKode()}"></a></td>
+                <td th:text="${p.indikatorNama()}"></td>
+                <td th:text="${p.unit()}"></td>
+                <td class="nomor" th:text="${p.periode()}"></td>
+                <td class="angka" th:text="${p.target() != null ? p.target().stripTrailingZeros().toPlainString() : (p.targetPeringkat() == null ? '' : @kueriStrategi.namaPeringkatIndikator(p.indikatorKode(), p.targetPeringkat()))}"></td>
+                <td class="angka" th:text="${p.nilai() != null ? p.nilai().stripTrailingZeros().toPlainString() : (p.peringkat() == null ? 'Belum ada' : @kueriStrategi.namaPeringkatIndikator(p.indikatorKode(), p.peringkat()))}"></td>
+                <td><span th:if="${p.hasil()}" th:text="${@label.mutu(p.hasil())}"></span>
+                    <span th:if="${p.menyimpang()}" class="keterangan" th:text="|Menyimpang: ${p.alasanMenyimpang()}|"></span></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'capaian'}" aria-label="Capaian untuk RTM">
+        <p th:if="${daftar.kosong()}">Tidak ada capaian rencana dalam periode yang ditinjau.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Capaian untuk RTM">
+            <thead><tr><th>Indikator</th><th>Nama</th><th>Rencana</th><th>Unit</th><th>Periode</th><th class="angka">Target</th><th>Tercapai</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td class="nomor"><a th:href="@{/strategi/indikator/{kode}(kode=${p.indikatorKode()})}" th:text="${p.indikatorKode()}"></a></td>
+                <td th:text="${p.indikatorNama()}"></td>
+                <td th:text="${p.rencanaKode()}"></td>
+                <td th:text="${p.unit()}"></td>
+                <td class="nomor" th:text="${p.periode()}"></td>
+                <td class="angka" th:text="${p.target() != null ? p.target().stripTrailingZeros().toPlainString() : (p.targetPeringkat() == null ? '' : @kueriStrategi.namaPeringkatIndikator(p.indikatorKode(), p.targetPeringkat()))}"></td>
+                <td th:text="${p.tercapai() == null ? 'Belum ada capaian' : (p.tercapai() ? 'Ya' : 'Tidak')}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'survei'}" aria-label="Survei untuk RTM">
+        <p th:if="${daftar.kosong()}">Tidak ada survei dalam periode yang ditinjau.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Survei untuk RTM">
+            <thead><tr><th>Survei</th><th>Kelompok</th><th class="angka">Tingkat respons</th><th class="angka">Minimum</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td><a th:href="@{/kegiatan/{id}(id=${p.kegiatanId()})}" th:text="${p.judul()}"></a></td>
+                <td th:text="${@label.mutu(p.kelompok())}"></td>
+                <td class="angka"><span th:text="|${#numbers.formatDecimal(p.tingkat(), 1, 'POINT', 2, 'COMMA')}%|"></span> <strong th:if="${p.kurang()}">kurang</strong></td>
+                <td class="angka" th:text="${p.minimum() == null ? '' : p.minimum().stripTrailingZeros().toPlainString() + '%'}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'kewajiban'}" aria-label="Kewajiban untuk RTM">
+        <p th:if="${daftar.kosong()}">Tidak ada kewajiban yang jatuh tempo dalam periode yang ditinjau.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Kewajiban untuk RTM">
+            <thead><tr><th>Kewajiban</th><th>Unit</th><th class="angka">Tepat waktu</th><th class="angka">Terlambat</th><th class="angka">Terlewat</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td th:text="${p.judul()}"></td>
+                <td th:text="${p.unit()}"></td>
+                <td class="angka" th:text="${p.terpenuhi()}"></td>
+                <td class="angka" th:text="${p.terlambat()}"></td>
+                <td class="angka" th:text="${p.terlewat()}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'lewat'}" aria-label="Tindak lanjut lewat tenggat">
+        <p th:if="${daftar.kosong()}">Tidak ada tindak lanjut yang lewat tenggat.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Tindak lanjut lewat tenggat">
+            <thead><tr><th>Tindak lanjut</th><th>Kegiatan</th><th>Penanggung jawab</th><th>Tenggat</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td><a th:href="@{/tindak-lanjut/{id}(id=${p.id()})}" th:text="${p.uraian()}"></a></td>
+                <td th:text="${p.kegiatan()}"></td>
+                <td th:text="${p.jabatan()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(p.tenggat())}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </section>
+
+    <section th:if="${bagian == 'perubahan'}" aria-label="Perubahan dalam periode yang ditinjau">
+        <p th:if="${daftar.kosong()}">Tidak ada perubahan standar, unit, atau jabatan dalam periode yang ditinjau.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Perubahan dalam periode yang ditinjau">
+            <thead><tr><th>Tanggal</th><th>Perubahan</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td class="tanggal" th:text="${@tgl.hari(p.tanggal())}"></td>
+                <td th:text="${p.uraian()}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
     </section>
 </div>
 </body>

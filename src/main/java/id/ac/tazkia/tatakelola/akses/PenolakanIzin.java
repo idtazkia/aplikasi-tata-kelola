@@ -44,7 +44,7 @@ class PenolakanIzin implements AccessDeniedHandler {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             res.setContentType("application/json;charset=UTF-8");
             res.getWriter().write("{\"aturan\":\"izin_kurang\",\"pesan\":\"%s\"}".formatted(nama.isEmpty()
-                ? "Alamat ini tidak tersedia." : "Peran Anda tidak memiliki izin: " + nama + "."));
+                ? "Alamat ini tidak tersedia." : "Izin yang diperlukan: " + nama + "."));
             return;
         }
         if (!nama.isEmpty()) {

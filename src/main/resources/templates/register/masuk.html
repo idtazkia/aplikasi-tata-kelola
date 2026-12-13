@@ -2,43 +2,37 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Naskah Masuk</title>
+    <title>Naskah masuk</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Naskah Masuk ${tahun}|">Naskah Masuk</h1>
-    <p class="keterangan">Naskah dari pihak luar tetap memakai nomor penerbitnya. Nomor agenda hanya dipakai di aplikasi ini.</p>
-    <section aria-label="Catat naskah masuk">
-        <h2>Catat naskah masuk</h2>
-        <form method="post" th:action="@{/register/masuk}">
-            <label for="pengirim">Pengirim</label>
-            <input id="pengirim" type="text" name="pengirim">
-            <label for="nomorAsli">Nomor naskah dari pengirim</label>
-            <input id="nomorAsli" type="text" name="nomorAsli">
-            <label for="tanggalNaskah">Tanggal naskah</label>
-            <input id="tanggalNaskah" type="date" name="tanggalNaskah">
-            <label for="diterima">Tanggal diterima</label>
-            <input id="diterima" type="date" name="diterima" th:value="${hariIni}">
-            <label for="perihal">Perihal</label>
-            <input id="perihal" type="text" name="perihal">
-            <label for="rujukanDokumen">Rujukan dokumen</label>
-            <input id="rujukanDokumen" type="text" name="rujukanDokumen">
-            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-        </form>
-    </section>
-    <p th:if="${daftar.isEmpty()}">Belum ada naskah masuk tahun ini.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar naskah masuk">
-        <thead><tr><th>Agenda</th><th>Diterima</th><th>Pengirim</th><th>Nomor asli</th><th>Perihal</th></tr></thead>
+    <header class="judul">
+        <div><h1>Naskah masuk</h1>
+            <p>Naskah dari pihak luar tetap menggunakan nomor penerbitnya. Nomor agenda hanya digunakan di aplikasi ini.</p></div>
+        <div class="tindakan"><a class="tombol" th:href="@{/register/masuk(aksi='catat')}">Catat naskah masuk</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/register/masuk}">
+        <div class="isian lebar"><label for="teks">Pengirim, nomor, atau perihal</label>
+            <input id="teks" type="search" name="teks" th:value="${teks}"></div>
+        <div class="isian"><label for="tahun">Tahun diterima</label>
+            <select id="tahun" name="tahun"><option value="">Semua</option>
+                <option th:each="t : ${pilihanTahun}" th:value="${t}" th:text="${t}" th:selected="${t == tahun}"></option></select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}" th:text="${pilihanTahun.isEmpty() ? 'Belum ada naskah masuk yang dicatat.' : 'Tidak ada naskah masuk yang cocok.'}"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Daftar naskah masuk">
+        <thead><tr><th>Agenda</th><th>Perihal</th><th>Pengirim</th><th>Nomor naskah</th><th>Diterima</th></tr></thead>
         <tbody>
-        <tr th:each="m : ${daftar}">
-            <td th:text="${m.agenda()}"></td>
-            <td th:text="${@tgl.hari(m.diterima())}"></td>
-            <td th:text="${m.pengirim()}"></td>
-            <td th:text="${m.nomorAsli()}"></td>
+        <tr th:each="m : ${daftar.isi()}" th:id="${m.id()}">
+            <td class="nomor tanggal" th:text="${m.agenda()}"></td>
             <td th:text="${m.perihal()}"></td>
+            <td th:text="${m.pengirim()}"></td>
+            <td class="nomor" th:text="${m.nomorAsli()}"></td>
+            <td class="tanggal" th:text="${@tgl.hari(m.diterima())}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

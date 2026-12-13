@@ -1,9 +1,11 @@
 package id.ac.tazkia.tatakelola.mutu;
 
 import id.ac.tazkia.tatakelola.bersama.Jejak;
+import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
+import id.ac.tazkia.tatakelola.bersama.TanggalBerpresisi;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
@@ -71,11 +73,12 @@ public class LayananAudit {
     private final PenyimpananBerkas penyimpanan;
     private final ObjectMapper json;
     private final PengaturanMutu pengaturan;
+    private final Label label;
     private final Map<String, PencariBukti> pencari;
 
     LayananAudit(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, KueriMutu kueri, KueriKegiatan kueriKegiatan,
                  LayananKegiatan kegiatan, Pemberitahuan pemberitahuan, PenyimpananBerkas penyimpanan, ObjectMapper json,
-                 PengaturanMutu pengaturan, List<PencariBukti> pencari) {
+                 PengaturanMutu pengaturan, List<PencariBukti> pencari, Label label) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -87,11 +90,16 @@ public class LayananAudit {
         this.penyimpanan = penyimpanan;
         this.json = json;
         this.pengaturan = pengaturan;
+        this.label = label;
         this.pencari = pencari.stream().collect(Collectors.toMap(PencariBukti::kode, Function.identity()));
     }
 
     private LocalDate hariIni() {
         return LocalDate.now(jam);
+    }
+
+    private static String hari(LocalDate d) {
+        return TanggalBerpresisi.format(d, "hari");
     }
 
     // --- The plan and its team (QC-20 to QC-22, B3)
@@ -105,7 +113,7 @@ public class LayananAudit {
             wajib(i.rencanaStandarKode(), "audit_standar_wajib", "Buku standar yang diaudit wajib diisi.");
             wajib(i.arsip(), "audit_arsip_wajib", "Nyatakan apakah audit dicatat dari arsip.");
             if (i.tinjauanMulai() == null || i.tinjauanSampai() == null || i.tinjauanSampai().isBefore(i.tinjauanMulai())) {
-                throw new PerubahanDitolak("audit_tinjauan_wajib", "Periode yang diaudit wajib diisi, berurutan.");
+                throw new PerubahanDitolak("audit_tinjauan_wajib", "Isi awal dan akhir periode yang diaudit. Tanggal akhir tidak boleh mendahului tanggal awal.");
             }
             UUID rencana = db.sql("select id from rencana where kode = ? and jenis = 'standar'").param(i.rencanaStandarKode().strip())
                 .query(UUID.class).optional()
@@ -209,8 +217,8 @@ public class LayananAudit {
             LocalDate t = hariIni();
             for (KueriMutu.Auditi x : kueri.daftarAuditi(audit)) {
                 if (ChronoUnit.DAYS.between(t, x.mulai()) < pengaturan.hariPemberitahuan()) {
-                    throw new PerubahanDitolak("audit_pemberitahuan_kurang", "Audit " + x.unit() + " pada " + x.mulai()
-                        + " kurang dari " + pengaturan.hariPemberitahuan() + " hari sesudah persetujuan.");
+                    throw new PerubahanDitolak("audit_pemberitahuan_kurang", "Audit " + x.unit() + " pada " + hari(x.mulai())
+                        + " terlalu dekat. Jarak minimal dari persetujuan " + pengaturan.hariPemberitahuan() + " hari.");
                 }
             }
             db.sql("update audit_mutu set " + Pelaku.UBAH + ", status = 'disetujui', disetujui_oleh = ?, disetujui_pada = ? where id = ?")
@@ -218,8 +226,8 @@ public class LayananAudit {
             daftarkanKegiatan(a, "dicatat");
             for (KueriMutu.Auditi x : kueri.daftarAuditi(audit)) {
                 for (UUID o : kueri.pelaksanaKepala(x.unitId(), t)) {
-                    pemberitahuan.kirimRujukan(o, "Unit %s diaudit (%s) pada %s sampai %s. Isi evaluasi diri sebelum kunjungan."
-                        .formatted(x.unit(), a.kode(), x.mulai(), x.selesai()), "audit:" + audit);
+                    pemberitahuan.kirimRujukan(o, "Unit %s diaudit (%s) %s. Isi evaluasi diri sebelum kunjungan."
+                        .formatted(x.unit(), a.kode(), x.mulai().equals(x.selesai()) ? hari(x.mulai()) : hari(x.mulai()) + " – " + hari(x.selesai())), "audit:" + audit);
                 }
             }
             jejak.catat("setujui_audit", "ketua", "audit_mutu", audit, "Menyetujui rencana audit " + a.kode());
@@ -283,7 +291,7 @@ public class LayananAudit {
             }
             if (tim.size() < 2) {
                 throw new PerubahanDitolak("auditi_auditor_tunggal",
-                    "Unit " + x.unit() + " diaudit satu orang; setiap unit diaudit ketua dan sekurang-kurangnya satu anggota (SOP AMI).");
+                    "Tim audit " + x.unit() + " baru satu orang. Tim terdiri atas ketua dan minimal satu anggota (SOP AMI).");
             }
             for (KueriMutu.Auditor o : tim) {
                 periksaIndependen(x, o.orangId());
@@ -296,7 +304,7 @@ public class LayananAudit {
             String konflik = db.sql("select konflik_auditor(?, ?, ?)").params(orang, x.unitId(), d).query(String.class).optional().orElse(null);
             if (konflik != null) {
                 throw new PerubahanDitolak("auditor_tidak_independen", kueri.namaOrang(orang) + " tidak dapat mengaudit " + x.unit()
-                    + ": " + konflik + " pada " + d + ".");
+                    + ": " + konflik + " pada " + hari(d) + ".");
             }
         }
     }
@@ -310,7 +318,7 @@ public class LayananAudit {
             wajib(i.kode(), "butir_periksa_kode_wajib", "Kode butir wajib diisi.");
             wajib(i.pernyataanKode(), "butir_periksa_pernyataan_wajib", "Pernyataan standar butir wajib diisi.");
             wajib(i.pertanyaan(), "butir_periksa_pertanyaan_wajib", "Pertanyaan butir wajib diisi.");
-            wajib(i.jenisBukti(), "butir_periksa_jenis_wajib", "Jenis bukti (aplikasi atau unggah) wajib dipilih.");
+            wajib(i.jenisBukti(), "butir_periksa_jenis_wajib", "Jenis bukti wajib dipilih.");
             if (!kueri.adaPernyataanStandar(a.rencanaStandarId(), i.pernyataanKode().strip())) {
                 throw new PerubahanDitolak("butir_periksa_pernyataan_tidak_ada",
                     "Pernyataan " + i.pernyataanKode() + " tidak ada pada buku standar " + a.rencanaStandarKode() + ".");
@@ -360,16 +368,16 @@ public class LayananAudit {
             if (b.jenisBukti().equals("aplikasi")) {
                 if (berkas != null) {
                     throw new PerubahanDitolak("jawaban_berkas_ditolak",
-                        "Butir " + b.kode() + " dijawab dengan catatan aplikasi ini, bukan berkas unggahan.");
+                        "Bukti butir " + b.kode() + " dipilih dari catatan aplikasi, tidak diunggah.");
                 }
                 List<String> boleh = cocok(auditi, butir);
                 for (String r : rujukan) {
                     if (!boleh.contains(r)) {
-                        throw new PerubahanDitolak("jawaban_bukti_tidak_cocok", "Bukti " + r + " tidak termasuk catatan yang memenuhi butir " + b.kode() + ".");
+                        throw new PerubahanDitolak("jawaban_bukti_tidak_cocok", "Bukti " + r + " tidak termasuk hasil pencarian butir " + b.kode() + ".");
                     }
                 }
             } else if (!rujukan.isEmpty()) {
-                throw new PerubahanDitolak("jawaban_rujukan_ditolak", "Butir " + b.kode() + " dijawab dengan berkas dari luar aplikasi.");
+                throw new PerubahanDitolak("jawaban_rujukan_ditolak", "Bukti butir " + b.kode() + " berupa file PDF yang diunggah.");
             }
             db.sql("""
                     insert into jawaban_periksa (id, butir_id, auditi_id, terpenuhi, catatan, bukti, berkas_sha256, berkas_nama,
@@ -401,7 +409,7 @@ public class LayananAudit {
         jalankan(() -> {
             wajibAuditor(wajibAuditiTerbuka(auditi), false);
             if (hasil == null || !HASIL.contains(hasil)) {
-                throw new PerubahanDitolak("jawaban_hasil_sah", "Hasil butir: melampaui, mencapai, belum_mencapai, atau menyimpang.");
+                throw new PerubahanDitolak("jawaban_hasil_sah", "Hasil butir tidak dikenal: " + hasil + ".");
             }
             baris(auditi, butir);
             db.sql("update jawaban_periksa set " + Pelaku.UBAH + ", hasil = ?, dinilai_oleh = ?, dinilai_pada = ? where butir_id = ? and auditi_id = ?")
@@ -430,7 +438,7 @@ public class LayananAudit {
             KueriMutu.Audit a = kueri.audit(x.auditId());
             wajib(i.kategori(), "temuan_kategori_wajib", "Kategori temuan wajib dipilih.");
             if (!KATEGORI.contains(i.kategori())) {
-                throw new PerubahanDitolak("temuan_kategori_sah", "Kategori temuan tidak dikenal: " + i.kategori());
+                throw new PerubahanDitolak("temuan_kategori_sah", "Kategori temuan tidak dikenal: " + i.kategori() + ".");
             }
             wajib(i.pernyataanKode(), "temuan_pernyataan_wajib", "Pernyataan standar (kriteria) temuan wajib diisi.");
             wajib(i.kondisi(), "temuan_kondisi_isi", "Kondisi temuan wajib diisi.");
@@ -536,7 +544,7 @@ public class LayananAudit {
             .param(x.id()).query(String.class).list();
         if (!belum.isEmpty()) {
             throw new PerubahanDitolak("laporan_temuan_belum_dikonfirmasi",
-                "Temuan " + String.join(", ", belum) + " belum diterima auditi atau diputuskan.");
+                "Temuan " + String.join(", ", belum) + " belum diterima unit atau belum diputuskan.");
         }
         db.sql("update auditi set " + Pelaku.UBAH + ", laporan_final_pada = ? where id = ?").params(tanggal, x.id()).update();
         jejak.catat("finalkan_laporan_audit", "auditor", "auditi", x.id(), "Laporan audit " + x.unit() + " final");
@@ -587,8 +595,8 @@ public class LayananAudit {
     private void periksaBatas(KueriMutu.Temuan t, KueriMutu.Auditi x, LocalDate tenggat) {
         LocalDate batas = x.laporanFinalPada().plusDays(batasHari(t, x));
         if (tenggat.isAfter(batas)) {
-            throw new PerubahanDitolak("rtl_melewati_batas", "Tenggat RTL " + t.kode() + " paling lambat " + batas + " ("
-                + batasHari(t, x) + " hari untuk " + t.kategori() + "); perpanjangan diputuskan RTM.");
+            throw new PerubahanDitolak("rtl_melewati_batas", "Tenggat RTL " + t.kode() + " paling lambat " + hari(batas) + ", "
+                + batasHari(t, x) + " hari untuk " + label.mutu(t.kategori()) + ". Perpanjangan diputuskan di RTM.");
         }
     }
 
@@ -607,7 +615,7 @@ public class LayananAudit {
             .or(() -> db.sql("select batas_hari from kebijakan_temuan where kategori = ? and berlaku @> ?::date")
                 .params(t.kategori(), x.laporanFinalPada()).query(Integer.class).optional())
             .orElseThrow(() -> new PerubahanDitolak("kebijakan_temuan_tidak_ada",
-                "Tidak ada batas hari untuk " + t.kategori() + " pada " + x.laporanFinalPada() + "."));
+                "Batas hari untuk " + label.mutu(t.kategori()) + " pada " + hari(x.laporanFinalPada()) + " belum ditetapkan."));
     }
 
     /** The auditee moves an RTL's due date within the category's maximum; beyond it only the RTM decides (QC-51). */
@@ -636,21 +644,33 @@ public class LayananAudit {
         jalankan(() -> {
             KueriMutu.Temuan t = kueri.temuan(temuan);
             if (!t.kategori().startsWith("kts_") || t.tindakLanjutId() == null) {
-                throw new PerubahanDitolak("temuan_tanpa_verifikasi", "Hanya penutupan ketidaksesuaian yang diverifikasi.");
+                throw new PerubahanDitolak("temuan_tanpa_verifikasi", "Hanya penutupan KTS yang diverifikasi.");
             }
             UUID saya = orang();
             UUID ketua = kueri.tim(t.auditiId()).stream().filter(KueriMutu.Auditor::ketua).map(KueriMutu.Auditor::orangId).findFirst()
                 .orElseThrow();
-            boolean ketuaAktif = db.sql("select exists (select 1 from jabatan_berwenang(?, ?))").params(ketua, hariIni())
-                .query(Boolean.class).single();
-            boolean boleh = saya.equals(ketua) || (!ketuaAktif && kueri.pembawaMutuOrang(saya, hariIni()));
-            if (!boleh) {
+            if (!verifikator(saya, ketua)) {
                 throw new PerubahanDitolak("bukan_verifikator",
-                    "Penutupan " + t.kode() + " diverifikasi ketua auditornya" + (ketuaAktif ? "." : " atau pembawa fungsi penjaminan mutu."));
+                    "Penutupan " + t.kode() + " diverifikasi " + (ketuaAktif(ketua) ? "ketua auditor." : "penjaminan mutu."));
             }
             kegiatan.putuskanVerifikasi(t.tindakLanjutId(), diterima, catatan, saya.equals(ketua) ? "auditor" : "penjaminan_mutu");
             return null;
         });
+    }
+
+    private boolean verifikator(UUID orang, UUID ketua) {
+        return orang != null && (orang.equals(ketua) || (!ketuaAktif(ketua) && kueri.pembawaMutuOrang(orang, hariIni())));
+    }
+
+    private boolean ketuaAktif(UUID ketua) {
+        return db.sql("select exists (select 1 from jabatan_berwenang(?, ?))").params(ketua, hariIni()).query(Boolean.class).single();
+    }
+
+    /** Whether the person may decide on the closing of this finding now ({@link #verifikasi}). */
+    public boolean bolehVerifikasi(KueriMutu.Temuan t, UUID orang) {
+        return t.kategori().startsWith("kts_") && "menunggu_verifikasi".equals(t.statusTindakLanjut())
+            && kueri.tim(t.auditiId()).stream().filter(KueriMutu.Auditor::ketua).findFirst().map(o -> verifikator(orang, o.orangId()))
+                .orElse(false);
     }
 
     // --- Policy (QC-31)
@@ -706,7 +726,7 @@ public class LayananAudit {
             throw new PerubahanDitolak("audit_belum_diajukan", "Rencana audit " + a.kode() + " tidak sedang diajukan.");
         }
         if (!kueri.pelaksanaKetua(hariIni()).contains(orang())) {
-            throw new PerubahanDitolak("bukan_ketua", "Rencana audit disetujui yang menjalankan jabatan Ketua.");
+            throw new PerubahanDitolak("bukan_ketua", "Persetujuan rencana audit hanya untuk Ketua.");
         }
         return a;
     }
@@ -729,7 +749,7 @@ public class LayananAudit {
         UUID saya = orang();
         boolean ada = kueri.tim(x.id()).stream().anyMatch(o -> o.orangId().equals(saya) && (!ketua || o.ketua()));
         if (!ada) {
-            throw new PerubahanDitolak("bukan_auditor", (ketua ? "Ketua auditor " : "Auditor ") + x.unit() + " yang melakukan ini.");
+            throw new PerubahanDitolak("bukan_auditor", "Tindakan ini hanya untuk " + (ketua ? "ketua auditor " : "tim auditor ") + x.unit() + ".");
         }
     }
 
@@ -747,7 +767,7 @@ public class LayananAudit {
 
     private void wajibPengelola() {
         if (!kueri.pengelola(Pelaku.wajib())) {
-            throw new PerubahanDitolak("bukan_pengelola_mutu", "Hanya pembawa fungsi penjaminan mutu atau administrator yang melakukan ini.");
+            throw new PerubahanDitolak("bukan_pengelola_mutu", "Tindakan ini hanya untuk penjaminan mutu dan administrator.");
         }
     }
 
@@ -771,9 +791,9 @@ public class LayananAudit {
 
     private String simpanPdf(Berkas b) {
         if (b.isi() == null || b.isi().length < 5 || !new String(b.isi(), 0, 5, java.nio.charset.StandardCharsets.US_ASCII).equals("%PDF-")) {
-            throw new PerubahanDitolak("jawaban_berkas_pdf", "Bukti unggahan berupa berkas PDF.");
+            throw new PerubahanDitolak("jawaban_berkas_pdf", "File bukti harus berupa PDF.");
         }
-        wajib(b.nama(), "jawaban_berkas_pdf", "Nama berkas wajib diisi.");
+        wajib(b.nama(), "jawaban_berkas_pdf", "Nama file wajib diisi.");
         return penyimpanan.simpan(b.isi());
     }
 

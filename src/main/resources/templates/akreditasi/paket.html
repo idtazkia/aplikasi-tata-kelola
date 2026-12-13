@@ -1,36 +1,43 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
-<head><title>Paket akreditasi</title></head>
+<head>
+    <title>Paket akreditasi</title>
+</head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Paket ${k.nomor()}: ${p.unit()}|"></h1>
-    <p><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="|Akreditasi ${p.unit()}, ${p.gelombang()}|"></a></p>
-    <p th:text="|Dibuat ${@tgl.waktu(k.dibuatPada())} oleh ${k.oleh()}; ${indeks.berkas().size()} berkas.|"></p>
-    <p th:if="${pengelola}"><a class="tombol" th:href="@{/akreditasi/paket/{id}/berkas(id=${k.id()})}">Unduh paket</a></p>
+    <p class="remah"><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()},bagian='paket')}" th:text="|Akreditasi ${p.unit()}|"></a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|Paket ${k.nomor()}|"></h1>
+            <p th:text="|Dibuat ${@tgl.waktu(k.dibuatPada())} oleh ${k.oleh()}, ${indeks.berkas().size()} file|"></p>
+        </div>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/akreditasi/paket/{id}/berkas(id=${k.id()})}">Unduh paket</a></div>
+    </header>
     <section th:if="${selisih}" aria-labelledby="selisih">
         <h2 id="selisih">Perubahan dari paket sebelumnya</h2>
-        <p th:if="${selisih.ditambah().isEmpty() and selisih.dihapus().isEmpty() and selisih.berubah().isEmpty()}">Tidak ada perubahan berkas.</p>
+        <p th:if="${selisih.ditambah().isEmpty() and selisih.dihapus().isEmpty() and selisih.berubah().isEmpty()}">Tidak ada perubahan file.</p>
         <ul>
             <li th:each="x : ${selisih.ditambah()}" th:text="|Ditambah: ${x}|"></li>
             <li th:each="x : ${selisih.dihapus()}" th:text="|Dihapus: ${x}|"></li>
             <li th:each="x : ${selisih.berubah()}" th:text="|Berubah: ${x}|"></li>
         </ul>
     </section>
-    <h2>Isi</h2>
-    <th:block th:each="kr : ${indeks.kriteria()}">
-        <h3 th:text="|${kr.kode()} ${kr.nama()}|"></h3>
-        <table th:aria-label="|Isi ${kr.kode()}|">
-            <thead><tr><th>No</th><th>Bukti yang diminta</th><th>Keadaan saat dibuat</th><th>Dokumen</th></tr></thead>
-            <tbody>
-            <tr th:each="b : ${kr.butir()}">
-                <td th:text="${b.nomor()}"></td><td th:text="${b.buktiDiminta()}"></td><td th:text="${@label.akreditasi(b.status())}"></td>
-                <td><ul th:unless="${b.bukti().isEmpty()}"><li th:each="x : ${b.bukti()}"><span th:text="${x.judul()}"></span>
-                    <ul><li th:each="f : ${x.berkas()}" th:text="${f}"></li></ul></li></ul></td>
-            </tr>
-            </tbody>
-        </table>
-    </th:block>
+    <nav class="tab" aria-label="Kriteria">
+        <a th:each="x : ${indeks.kriteria()}" th:href="@{/akreditasi/paket/{id}(id=${k.id()},kriteria=${x.kode()})}"
+           th:attr="aria-current=${x.kode() == kr.kode() ? 'page' : null}"><th:block th:text="${x.kode()}"></th:block><span class="jumlah" th:text="${#lists.size(x.butir())}"></span></a>
+    </nav>
+    <h2 th:text="|${kr.kode()} ${kr.nama()}|"></h2>
+    <table th:aria-label="|Isi ${kr.kode()}|">
+        <thead><tr><th>No.</th><th>Bukti yang diminta</th><th>Keadaan saat dibuat</th><th>Dokumen</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${kr.butir()}">
+            <td class="nomor" th:text="${b.nomor()}"></td><td th:text="${b.buktiDiminta()}"></td><td th:text="${@label.akreditasi(b.status())}"></td>
+            <td><ul th:unless="${b.bukti().isEmpty()}"><li th:each="x : ${b.bukti()}"><span th:text="${x.judul()}"></span>
+                <span class="rujukan" th:each="f : ${x.berkas()}" th:text="${f}"></span></li></ul></td>
+        </tr>
+        </tbody>
+    </table>
 </div>
 </body>
 </html>

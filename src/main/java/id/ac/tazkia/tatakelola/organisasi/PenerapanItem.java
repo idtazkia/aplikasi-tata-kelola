@@ -102,7 +102,7 @@ class PenerapanItem {
                 db.sql("select kode_tawqi from jabatan where id = ? for update").param(i.jabatan())
                     .query((rs, n) -> java.util.Optional.ofNullable(rs.getString(1))).single().ifPresent(lama -> {
                         if (!lama.equals(i.kode()) && penjagaKode.terpakai(i.jabatan(), lama)) {
-                            throw new PerubahanDitolak("kode_tawqi_terpakai", "kode Tawqi " + lama + " sudah dipakai di Tawqi");
+                            throw new PerubahanDitolak("kode_tawqi_terpakai", "kode Tawqi " + lama + " sudah digunakan di Tawqi");
                         }
                     });
                 db.sql("update jabatan set " + Pelaku.UBAH + ", kode_tawqi = ? where id = ?").params(i.kode(), i.jabatan()).update();

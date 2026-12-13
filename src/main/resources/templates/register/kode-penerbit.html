@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah penerbit</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/register/kode(daftar=${daftar})}">Kode register</a></p>
+        <h1>Tambah penerbit</h1>
+        <form method="post" th:action="@{/register/penerbit}">
+            <label for="pJabatan">Jabatan</label>
+            <select id="pJabatan" name="jabatan" required><option value="">Pilih jabatan</option>
+                <option th:each="k : ${daftarJabatan}" th:value="${k.kode()}" th:text="${k.nama()}"></option></select>
+            <div class="berdampingan">
+                <div><label for="pKode">Kode penerbit</label><input id="pKode" type="text" name="kode" required></div>
+                <div><label for="pMulai">Berlaku mulai</label><input id="pMulai" type="date" name="mulai" required></div>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Tambah penerbit', @{/register/kode(daftar=${daftar})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

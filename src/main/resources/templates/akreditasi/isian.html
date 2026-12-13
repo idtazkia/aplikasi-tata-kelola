@@ -1,79 +1,77 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
-<head><title>Butir akreditasi</title></head>
+<head>
+    <title>Butir akreditasi</title>
+</head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Butir ${i.butir().nomor()}|"></h1>
-    <p><a th:if="${p}" th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="|Akreditasi ${p.unit()}|"></a>
-        <a th:unless="${p}" th:href="@{/akreditasi/gelombang/{id}(id=${g.id()})}" th:text="|Gelombang ${g.kode()}|"></a></p>
+    <p class="remah"><a th:if="${p}" th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="|Akreditasi ${p.unit()}|"></a><a
+            th:unless="${p}" th:href="@{/akreditasi/gelombang/{id}(id=${g.id()},bagian='butir')}" th:text="|Gelombang ${g.kode()}|"></a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|Butir ${i.butir().nomor()}|"></h1>
+            <p><span class="status" th:classappend="${i.status()}" th:text="${@label.akreditasi(i.status())}"></span></p>
+        </div>
+        <div class="tindakan">
+            <a th:if="${kutip}" class="tombol" th:href="@{/akreditasi/isian/{id}(id=${i.id()},aksi='kutip')}">Kutip bukti</a>
+            <a th:if="${mencatatAbsen}" class="tombol sekunder" th:href="@{/akreditasi/isian/{id}(id=${i.id()},aksi='absen')}">Catat absen struktural</a>
+            <form th:if="${mencabutAbsen}" method="post" th:action="@{/akreditasi/isian/{id}/absen(id=${i.id()})}">
+                <button type="submit" name="cabut" value="true" class="tombol sekunder">Cabut catatan absen</button>
+            </form>
+        </div>
+    </header>
     <dl>
         <dt>Bukti yang diminta</dt><dd th:text="${i.butir().buktiDiminta()}"></dd>
-        <dt>Indikator</dt><dd th:text="${i.butir().indikatorKode()}"></dd>
+        <dt>Indikator</dt><dd class="nomor" th:text="${i.butir().indikatorKode()}"></dd>
         <dt>Lingkup</dt><dd th:text="${@label.akreditasi(i.butir().lingkup())}"></dd>
-        <dt>Keadaan</dt><dd><span class="status" th:classappend="${i.status()}" th:text="${@label.akreditasi(i.status())}"></span></dd>
-        <dt th:if="${i.absenAlasan()}">Alasan absen</dt><dd th:if="${i.absenAlasan()}" th:text="${i.absenAlasan()}"></dd>
-        <dt th:if="${i.putusanOleh()}">Dinilai</dt><dd th:if="${i.putusanOleh()}" th:text="|${i.putusanOleh()}, ${@tgl.waktu(i.putusanPada())}|"></dd>
-        <dt th:if="${i.catatanKembali()}">Catatan pengembalian</dt><dd th:if="${i.catatanKembali()}" th:text="${i.catatanKembali()}"></dd>
+        <dt>Periode yang ditinjau</dt><dd th:text="|${@tgl.hari(g.tinjauanMulai())} – ${@tgl.hari(g.tinjauanSampai())}|"></dd>
+        <th:block th:if="${i.absenAlasan()}"><dt>Alasan absen</dt><dd th:text="${i.absenAlasan()}"></dd></th:block>
+        <th:block th:if="${i.putusanOleh()}"><dt>Dinilai</dt><dd th:text="|${i.putusanOleh()}, ${@tgl.waktu(i.putusanPada())}|"></dd></th:block>
+        <th:block th:if="${i.catatanKembali()}"><dt>Catatan pengembalian</dt><dd th:text="${i.catatanKembali()}"></dd></th:block>
     </dl>
-
     <h2>Bukti</h2>
     <p th:if="${i.bukti().isEmpty()}">Belum ada bukti.</p>
     <table th:unless="${i.bukti().isEmpty()}" aria-label="Bukti butir">
-        <thead><tr><th>Catatan</th><th>Final</th><th>Berkas</th><th th:if="${kutip}">Aksi</th></tr></thead>
+        <thead><tr><th>Catatan</th><th>Final</th><th>File</th><th th:if="${melepas}"></th></tr></thead>
         <tbody>
         <tr th:each="b : ${i.bukti()}">
             <td><a th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a><span th:unless="${b.tautan()}" th:text="${b.judul()}"></span></td>
-            <td th:text="${b.akhir()} ? 'Ya' : 'Belum'"></td>
+            <td th:text="${b.akhir() ? 'Ya' : 'Belum'}"></td>
             <td><ul th:unless="${b.berkas().isEmpty()}">
-                <li th:each="f, n : ${b.berkas()}"><a th:if="${bacaBerkas}" th:href="@{/akreditasi/isian/{id}/berkas/{a}(id=${i.id()},a=${f.alamat()})}" th:text="|Berkas ${n.count}|"></a>
-                    <span th:unless="${bacaBerkas}" th:text="|Berkas ${n.count}|"></span></li></ul></td>
-            <td th:if="${kutip}"><form method="post" th:action="@{/akreditasi/isian/{id}/lepas(id=${i.id()})}">
+                <li th:each="f, n : ${b.berkas()}"><a th:if="${bacaBerkas}" th:href="@{/akreditasi/isian/{id}/berkas/{a}(id=${i.id()},a=${f.alamat()})}" th:text="|File ${n.count}|"></a><span
+                        th:unless="${bacaBerkas}" th:text="|File ${n.count}|"></span></li></ul></td>
+            <td th:if="${melepas}"><form method="post" th:action="@{/akreditasi/isian/{id}/lepas(id=${i.id()})}">
                 <input type="hidden" name="rujukan" th:value="${b.rujukan()}">
-                <button type="submit" class="tombol sekunder">Lepas</button></form></td>
+                <button type="submit" class="tautan" th:attr="aria-label=|Hapus kutipan ${b.judul()}|">Hapus</button></form></td>
         </tr>
         </tbody>
     </table>
-
-    <section th:if="${kutip and i.absenAlasan() == null}" aria-labelledby="kutip">
-        <h2 id="kutip">Kutip bukti</h2>
-        <th:block th:unless="${saran.isEmpty()}">
-            <p>Catatan yang cocok dengan pencarian butir ini:</p>
-            <form th:each="b : ${saran}" method="post" th:action="@{/akreditasi/isian/{id}/kutip(id=${i.id()})}">
-                <input type="hidden" name="rujukan" th:value="${b.rujukan()}">
-                <a th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a><span th:unless="${b.tautan()}" th:text="${b.judul()}"></span>
-                <button type="submit" class="tombol sekunder">Kutip</button>
-            </form>
-        </th:block>
-        <form method="post" th:action="@{/akreditasi/isian/{id}/kutip(id=${i.id()})}">
-            <label for="rujukan">Alamat halaman catatan, atau rujukannya</label>
-            <input id="rujukan" type="text" name="rujukan">
-            <p class="keterangan">Salin alamat halaman keputusan, kegiatan, atau catatan lain dari peramban. Dokumen dari luar aplikasi
-                diunggah dahulu sebagai bukti sebuah kegiatan. Angka indikator ditulis indikator:KODE:PERIODE.</p>
-            <div class="aksi"><button type="submit" class="tombol">Kutip</button></div>
-        </form>
+    <section th:if="${!saran.isEmpty()}" aria-labelledby="judul-saran">
+        <h2 id="judul-saran">Catatan yang cocok</h2>
+        <p>Ditemukan menurut jenis bukti yang diminta butir ini, dan belum dikutip.</p>
+        <table aria-label="Catatan yang cocok">
+            <thead><tr><th>Catatan</th><th>Final</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${saran}">
+                <td><a th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a><span th:unless="${b.tautan()}" th:text="${b.judul()}"></span></td>
+                <td th:text="${b.akhir() ? 'Ya' : 'Belum'}"></td>
+                <td><form method="post" th:action="@{/akreditasi/isian/{id}/kutip(id=${i.id()})}">
+                    <input type="hidden" name="rujukan" th:value="${b.rujukan()}">
+                    <button type="submit" class="tombol sekunder" th:attr="aria-label=|Kutip ${b.judul()}|">Kutip</button></form></td>
+            </tr>
+            </tbody>
+        </table>
     </section>
-
-    <section th:if="${menilai}" aria-labelledby="penilaian">
-        <h2 id="penilaian">Penilaian</h2>
-        <th:block th:unless="${i.bukti().isEmpty()}">
-            <form method="post" th:action="@{/akreditasi/isian/{id}/terima(id=${i.id()})}">
-                <div class="aksi"><button type="submit" class="tombol">Terima bukti</button></div>
+    <section class="keputusan" th:if="${menerima or mengembalikan}" aria-labelledby="judul-penilaian">
+        <h2 id="judul-penilaian">Penilaian penjaminan mutu</h2>
+        <p th:if="${i.status() == 'belum_final'}">Bukti dapat diterima setelah semua catatan yang dikutip final.</p>
+        <div class="tindakan">
+            <form th:if="${menerima}" method="post" th:action="@{/akreditasi/isian/{id}/terima(id=${i.id()})}">
+                <button type="submit" class="tombol">Terima bukti</button>
             </form>
-            <form method="post" th:action="@{/akreditasi/isian/{id}/kembalikan(id=${i.id()})}">
-                <label for="catatan">Catatan pengembalian</label>
-                <input id="catatan" type="text" name="catatan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Kembalikan</button></div>
-            </form>
-        </th:block>
-        <form th:if="${i.bukti().isEmpty()}" method="post" th:action="@{/akreditasi/isian/{id}/absen(id=${i.id()})}">
-            <th:block th:if="${i.absenAlasan() == null}">
-                <label for="alasanAbsen">Alasan absen struktural</label>
-                <input id="alasanAbsen" type="text" name="alasan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Catat absen struktural</button></div>
-            </th:block>
-            <button th:unless="${i.absenAlasan() == null}" type="submit" name="cabut" value="true" class="tombol sekunder">Cabut catatan absen</button>
-        </form>
+            <a th:if="${mengembalikan}" class="tombol sekunder" th:href="@{/akreditasi/isian/{id}(id=${i.id()},aksi='kembalikan')}">Kembalikan bukti</a>
+        </div>
     </section>
 </div>
 </body>

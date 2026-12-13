@@ -6,22 +6,28 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Pemberitahuan</h1>
-    <p th:if="${daftar.isEmpty()}">Belum ada pemberitahuan.</p>
-    <th:block th:unless="${daftar.isEmpty()}">
-        <form method="post" th:action="@{/pemberitahuan/dibaca}">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tandai semua sudah dibaca</button></div>
-        </form>
-        <ul class="pemberitahuan" aria-label="Pemberitahuan">
-            <li th:each="n : ${daftar}" th:classappend="${n.dibacaPada() == null} ? 'baru'">
-                <span class="waktu" th:text="${@tgl.waktu(n.waktu())}"></span>
-                <a th:if="${n.perubahanId()}" th:href="@{/perubahan/{id}(id=${n.perubahanId()})}" th:text="${n.teks()}"></a>
-                <a th:if="${n.perubahanId() == null and n.rujukan() != null}" th:href="@{${n.tautan()}}"
-                   th:text="${n.teks()}"></a>
-                <span th:if="${n.perubahanId() == null and n.rujukan() == null}" th:text="${n.teks()}"></span>
-            </li>
-        </ul>
-    </th:block>
+    <header class="judul">
+        <h1>Pemberitahuan</h1>
+        <div class="tindakan" th:if="${belumDibaca > 0}">
+            <form method="post" th:action="@{/pemberitahuan/dibaca}"><button type="submit" class="tombol sekunder">Tandai semua sudah dibaca</button></form>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Pemberitahuan menurut status">
+        <a th:href="@{/pemberitahuan}" th:attr="aria-current=${baru ? null : 'page'}">Semua</a>
+        <a th:href="@{/pemberitahuan(status='baru')}" th:attr="aria-current=${baru ? 'page' : null}">Belum dibaca<span
+                class="jumlah" th:text="${belumDibaca}"></span></a>
+    </nav>
+    <p th:if="${daftar.kosong()}" th:text="${baru ? 'Semua pemberitahuan sudah dibaca.' : 'Belum ada pemberitahuan.'}"></p>
+    <ul th:unless="${daftar.kosong()}" class="pemberitahuan" aria-label="Daftar pemberitahuan">
+        <li th:each="n : ${daftar.isi()}" th:classappend="${n.dibacaPada() == null} ? 'baru'">
+            <span class="waktu" th:text="${@tgl.waktu(n.waktu())}"></span>
+            <a th:if="${n.perubahanId()}" th:href="@{/perubahan/{id}(id=${n.perubahanId()})}" th:text="${n.teks()}"></a>
+            <a th:if="${n.perubahanId() == null and n.rujukan() != null}" th:href="@{${n.tautan()}}"
+               th:text="${n.teks()}"></a>
+            <span th:if="${n.perubahanId() == null and n.rujukan() == null}" th:text="${n.teks()}"></span>
+        </li>
+    </ul>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Koreksi data</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/organisasi/orang/{id}(id=${orang.id()})}" th:text="${orang.nama()}"></a></p>
+        <h1>Koreksi data</h1>
+        <p>Koreksi berlaku untuk data yang salah sejak awal. Perubahan gelar dicatat melalui perubahan organisasi.</p>
+        <form method="post" th:action="@{/organisasi/orang/{id}/koreksi(id=${orang.id()})}">
+            <label for="kolom">Data</label>
+            <select id="kolom" name="kolom" required>
+                <option value="nama">Nama</option>
+                <option value="nip">NIP</option>
+                <option value="nidn">NIDN</option>
+                <option value="email">Email</option>
+                <option value="ponsel">Ponsel</option>
+            </select>
+            <label for="nilai">Nilai yang benar</label>
+            <input id="nilai" name="nilai" type="text" required>
+            <label for="alasan">Alasan</label>
+            <input id="alasan" name="alasan" type="text" required>
+            <div th:replace="~{layout/bagian :: kirim('Koreksi data', @{/organisasi/orang/{id}(id=${orang.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

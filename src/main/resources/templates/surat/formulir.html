@@ -3,36 +3,27 @@
 <body>
 <!-- The fields of a letter, shared by the new and the draft page (Module 15 L2). -->
 <th:block th:fragment="kolom">
-    <dl class="data">
-        <dt>Unit penyusun</dt><dd th:text="${namaUnit}"></dd>
-        <dt>Jenis</dt><dd th:text="${form.jenis().nama()}"></dd>
-    </dl>
-    <th:block th:if="${form.jenis().name() == 'S'}">
-        <label for="subjenis">Subjenis surat</label>
-        <select id="subjenis" name="subjenis">
-            <option value="">— pilih —</option>
-            <option th:each="k : ${daftarSubjenis}" th:value="${k.kode()}" th:text="${k.nama()}" th:selected="${k.kode() == form.subjenis()}"></option>
-        </select>
-    </th:block>
-    <label for="penerbit">Penanda tangan</label>
-    <select id="penerbit" name="penerbit">
-        <option value="">— pilih —</option>
-        <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="${p.nama()}" th:selected="${p.kode() == form.penerbit()}"></option>
-    </select>
-    <label for="klas">Klasifikasi</label>
-    <select id="klas" name="klas">
-        <option value="">— pilih —</option>
-        <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|" th:selected="${k.kode() == form.klas()}"></option>
-    </select>
+    <p th:text="|Unit penyusun: ${namaUnit}|"></p>
     <label for="perihal">Perihal</label>
     <input id="perihal" type="text" name="perihal" th:value="${form.perihal()}">
-    <label for="tempat">Tempat penerbitan</label>
-    <input id="tempat" type="text" name="tempat" th:value="${form.tempat()}">
+    <div class="berdampingan">
+        <div th:if="${form.jenis().name() == 'S'}"><label for="subjenis">Subjenis surat</label>
+            <select id="subjenis" name="subjenis"><option value="">Pilih subjenis</option>
+                <option th:each="k : ${daftarSubjenis}" th:value="${k.kode()}" th:text="${k.nama()}" th:selected="${k.kode() == form.subjenis()}"></option></select></div>
+        <div><label for="klas">Klasifikasi</label>
+            <select id="klas" name="klas"><option value="">Pilih klasifikasi</option>
+                <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|" th:selected="${k.kode() == form.klas()}"></option></select></div>
+        <div><label for="penerbit">Penanda tangan</label>
+            <select id="penerbit" name="penerbit"><option value="">Pilih penanda tangan</option>
+                <option th:each="p : ${daftarPenerbit}" th:value="${p.kode()}" th:text="${p.nama()}" th:selected="${p.kode() == form.penerbit()}"></option></select></div>
+        <div><label for="tempat">Tempat penerbitan</label>
+            <input id="tempat" type="text" name="tempat" th:value="${form.tempat()}"></div>
+    </div>
 
     <th:block th:if="${form.jenis().name() == 'S'}">
         <label for="alamatLuar">Kepada pihak luar</label>
         <textarea id="alamatLuar" name="alamatLuar" rows="4" aria-describedby="petunjuk-alamat" th:text="${form.alamatLuar()}"></textarea>
-        <p id="petunjuk-alamat" class="keterangan">Nama atau jabatan, lembaga, dan alamat, dicetak seperti yang ditulis di bawah “Kepada Yth.”. Surat keterangan tidak memakai tujuan.</p>
+        <span id="petunjuk-alamat" class="petunjuk">Nama atau jabatan, lembaga, dan alamat. Dicetak apa adanya di bawah “Kepada Yth.”. Kosongkan untuk surat keterangan.</span>
     </th:block>
     <div th:replace="~{surat/formulir :: penerima('kepada', 'Kepada pegawai', ${form.kepada()})}"></div>
     <div th:replace="~{surat/formulir :: penerima('tembusan', 'Tembusan pegawai', ${form.tembusan()})}"></div>
@@ -41,7 +32,7 @@
         <textarea id="tembusanLuar" name="tembusanLuar" rows="2" th:text="${form.tembusanLuar()}"></textarea>
     </th:block>
     <label class="centang"><input type="checkbox" name="tertutup" value="true" th:checked="${form.tertutup()}">
-        Tertutup: perihal hanya terbaca penanda tangan dan penerima</label>
+        Tertutup: perihal hanya dapat dibaca penanda tangan dan penerima</label>
 
     <fieldset class="isi-surat" x-data="blok" th:data-awal="${blokAwal}">
         <legend>Isi</legend>
@@ -60,9 +51,9 @@
                             <option value="huruf">a, b, c</option>
                             <option value="tanpa">Tanpa nomor</option>
                         </select>
-                        <button type="button" class="tautan" x-on:click="naik">naik</button>
-                        <button type="button" class="tautan" x-on:click="turun">turun</button>
-                        <button type="button" class="tautan" x-on:click="buang">hapus</button>
+                        <button type="button" class="tautan" x-on:click="naik">Naik</button>
+                        <button type="button" class="tautan" x-on:click="turun">Turun</button>
+                        <button type="button" class="tautan hapus" x-on:click="buang">Hapus</button>
                     </div>
                     <textarea name="blokTeks" rows="5" x-model="item.teks" aria-label="Teks bagian"></textarea>
                     <p class="keterangan" x-text="petunjuk"></p>
@@ -82,17 +73,17 @@
             <li>
                 <span x-text="item.label"></span>
                 <input type="hidden" x-bind:name="nama" x-bind:value="item.id">
-                <button type="button" class="tautan" x-on:click="naik">naik</button>
-                <button type="button" class="tautan" x-on:click="turun">turun</button>
-                <button type="button" class="tautan" x-on:click="buang">buang</button>
+                <button type="button" class="tautan" x-on:click="naik">Naik</button>
+                <button type="button" class="tautan" x-on:click="turun">Turun</button>
+                <button type="button" class="tautan hapus" x-on:click="buang">Hapus</button>
             </li>
         </template>
     </ol>
     <div class="sebaris">
         <select x-model="pilihan" th:attr="aria-label=|Pilih ${judul}|">
-            <option value="">— pilih —</option>
+            <option value="">Pilih tujuan</option>
             <option value="semua_pegawai">Seluruh pegawai</option>
-            <optgroup label="Jabatan (siapa pun yang menjalankannya)">
+            <optgroup label="Jabatan (siapa pun yang sedang menjalankannya)">
                 <option th:each="j : ${daftarJabatan}" th:value="|jabatan:${j.jabatanId()}|" th:text="${j.nama()}"></option>
             </optgroup>
             <optgroup label="Unit (pejabat dan perekam unit beserta sub-unitnya)">
@@ -102,7 +93,7 @@
                 <option th:each="o : ${daftarOrang}" th:value="|orang:${o.id()}|" th:text="${o.nama()}"></option>
             </optgroup>
         </select>
-        <button type="button" class="tombol" x-on:click="tambah">Tambahkan</button>
+        <button type="button" class="tombol sekunder" x-on:click="tambah">Tambahkan</button>
     </div>
 </fieldset>
 </body>

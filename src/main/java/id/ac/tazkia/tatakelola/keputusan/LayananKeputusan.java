@@ -196,7 +196,7 @@ public class LayananKeputusan implements PemilikPengajuan {
         }
         if (d.tanggalBerlaku() != null && d.sejakDitetapkan()) {
             throw new PerubahanDitolak("tanggal_berlaku_ganda",
-                "Keputusan yang berlaku sejak tanggal ditetapkan tidak memakai tanggal mulai berlaku.");
+                "Keputusan yang berlaku sejak tanggal ditetapkan tidak menggunakan tanggal mulai berlaku.");
         }
         if (d.tanggalBerlaku() != null && d.berlakuSampai() != null && d.berlakuSampai().isBefore(d.tanggalBerlaku())) {
             throw new PerubahanDitolak("keputusan_masa_berlaku", "Tanggal berakhir lebih awal dari tanggal mulai berlaku.");
@@ -538,7 +538,7 @@ public class LayananKeputusan implements PemilikPengajuan {
             k.id(), false);
         if (h.pdf().length > ukuranMaks.toBytes()) {
             throw new PerubahanDitolak("naskah_terlalu_besar", ("Naskah beserta lampirannya berukuran %.1f MB; Tawqi menerima "
-                + "paling besar %d MB. Perkecil berkas lampirannya.").formatted(h.pdf().length / 1048576.0, ukuranMaks.toMegabytes()));
+                + "maksimal %d MB. Perkecil file lampirannya.").formatted(h.pdf().length / 1048576.0, ukuranMaks.toMegabytes()));
         }
         return h;
     }
@@ -904,7 +904,7 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     private static void wajibPdf(String nama, byte[] isi) {
         if (isi == null || isi.length < TANDA_PDF.length || !Arrays.equals(Arrays.copyOf(isi, TANDA_PDF.length), TANDA_PDF)) {
-            throw new PerubahanDitolak("berkas_bukan_pdf", "Berkas " + nama + " bukan PDF.");
+            throw new PerubahanDitolak("berkas_bukan_pdf", "File " + nama + " bukan PDF.");
         }
     }
 

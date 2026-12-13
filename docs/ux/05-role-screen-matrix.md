@@ -49,7 +49,7 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 
 | Id | Screen | E | N | C | H | K | Q | P | A | O | S |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| REG-1 | Cari nomor | **R** |  |  |  |  |  |  |  | **R** |  |
+| REG-1 | Nomor naskah | **R** |  |  |  |  |  |  |  | **R** |  |
 | REG-2 | Nomor (rincian) | r |  |  |  |  |  |  |  | **W** |  |
 | REG-3 | Dokumen terkendali | **R** |  |  |  |  |  |  |  | **W** |  |
 | REG-4 | Alokasikan nomor | – |  |  |  |  |  |  |  | **W** |  |
@@ -61,7 +61,7 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 
 | Id | Screen | E | N | C | H | K | Q | P | A | O | S |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| DEC-1 | Daftar keputusan | **r** |  | **r** |  |  |  |  |  | **R** |  |
+| DEC-1 | Keputusan | **r** |  | **r** |  |  |  |  |  | **R** |  |
 | DEC-2 | Keputusan (rincian) | **r** | **w** | **w** |  |  |  |  |  | **W** |  |
 | DEC-3 | Susun keputusan | – |  | **w** |  |  |  |  |  | **W** |  |
 | DEC-4 | Draf keputusan | – |  | **w** |  |  |  |  |  | **W** |  |
@@ -74,7 +74,7 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 
 | Id | Screen | E | N | C | H | K | Q | P | A | O | S |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| ACT-1 | Daftar kegiatan | **R** |  | **R** | **R** |  |  |  |  | **R** |  |
+| ACT-1 | Kegiatan | **R** |  | **R** | **R** |  |  |  |  | **R** |  |
 | ACT-2 | Kegiatan (rincian) | **r** | **w** | **w** | **w** |  | **r** |  |  | **W** |  |
 | ACT-3 | Daftarkan kegiatan | – |  | **w** | **w** |  |  |  |  | **W** |  |
 | ACT-4 | Ubah kegiatan | – | **w** | **w** | **w** |  |  |  |  | **W** |  |
@@ -108,7 +108,7 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 | STR-7 | Indikator | R |  |  | **R** | **R** | **R** | **W** |  | W |  |
 | STR-8 | Indikator (rincian) | R | **w** |  | **w** |  |  | **W** |  | W |  |
 | STR-9 | Laporan capaian | R |  |  | **R** | **R** | **R** | **R** |  |  |  |
-| STR-10 | Temuan rantai rencana | R |  |  | w |  | **w** | **w** |  | w |  |
+| STR-10 | Temuan rencana | R |  |  | w |  | **w** | **w** |  | w |  |
 
 ### Quality cycle
 
@@ -145,7 +145,7 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | OBL-1 | Kewajiban saya | r | **R** |  | **R** |  |  |  |  |  |  |
 | OBL-2 | Jatuh tempo | R |  |  | **R** |  | **R** |  |  |  |  |
-| OBL-3 | Daftar kewajiban | R |  |  |  |  | **R** |  |  | **R** |  |
+| OBL-3 | Kewajiban | R |  |  |  |  | **R** |  |  | **R** |  |
 | OBL-4 | Kewajiban (rincian) | R |  |  |  |  | **W** |  |  | **W** |  |
 | OBL-5 | Tambah kewajiban | – |  |  |  |  | **W** |  |  | **W** |  |
 | OBL-6 | Jatuh tempo (rincian) | R | **w** | **w** | **w** |  | **W** |  |  | W |  |
@@ -215,7 +215,7 @@ One needed entry is missing today: a recorder who may draft decrees (DEC-3) reac
 Three cells changed with D1:
 
 - **Ketua**: *Susun keputusan* and *Daftarkan kegiatan* leave the menu. The Ketua holds the recorder role through the position, so the recorder's menu entries are not added for K. The right stays, through the buttons on the lists.
-- **Employee**: *Daftar kegiatan* enters the menu and opens on the activities the person took part in; lecturers need that evidence for their workload reports.
+- **Employee**: *Kegiatan* enters the menu and opens on the activities the person took part in; lecturers need that evidence for their workload reports.
 - **Planning**: the quality entries (QUA-1, QUA-3, QUA-6, QUA-8) are not given to P, which is what the matrix already says. Someone who also heads a unit still sees them, from H, because that unit is audited.
 
 ## 6. Input for the next step

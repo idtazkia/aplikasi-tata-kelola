@@ -6,28 +6,35 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Surat masuk</h1>
-    <p class="keterangan">Surat dan memo dari dalam institusi yang ditujukan atau ditembuskan kepada Anda.</p>
-    <form method="get" th:action="@{/surat/masuk}" role="search">
-        <label for="cari">Cari perihal atau nomor</label>
-        <input id="cari" type="search" name="cari" th:value="${cari}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Cari</button></div>
+    <header class="judul">
+        <div><h1>Surat masuk</h1><p>Surat dan memo dari dalam institusi yang ditujukan atau ditembuskan ke akun ini.</p></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/surat/masuk}">
+        <div class="isian lebar"><label for="cari">Perihal atau nomor</label>
+            <input id="cari" type="search" name="cari" th:value="${cari}"></div>
+        <div class="isian"><label for="jenis">Jenis</label>
+            <select id="jenis" name="jenis"><option value="">Semua</option>
+                <option th:each="j : ${daftarJenis}" th:value="${j.name()}" th:text="${j.nama()}" th:selected="${j.name() == jenis}"></option></select></div>
+        <div class="isian"><label for="tahun">Tahun</label>
+            <select id="tahun" name="tahun"><option value="">Semua</option>
+                <option th:each="t : ${pilihanTahun}" th:value="${t}" th:text="${t}" th:selected="${t == tahun}"></option></select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p th:if="${daftar.isEmpty()}" th:text="${cari == null} ? 'Belum ada surat untuk Anda.' : 'Tidak ada surat yang cocok.'"></p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar surat masuk">
-        <thead><tr><th>Tanggal</th><th>Perihal</th><th>Dari</th><th>Jenis</th><th>Nomor</th></tr></thead>
+    <p th:if="${daftar.kosong()}" th:text="${pilihanTahun.isEmpty() ? 'Belum ada surat masuk.' : 'Tidak ada surat yang cocok.'}"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Daftar surat masuk">
+        <thead><tr><th>Perihal</th><th>Dari</th><th>Nomor</th><th>Jenis</th><th>Tanggal</th></tr></thead>
         <tbody>
-        <tr th:each="x : ${daftar}">
-            <td th:text="${@tgl.hari(x.tanggal())}"></td>
+        <tr th:each="x : ${daftar.isi()}">
             <td><a th:href="@{/surat/{id}(id=${x.id()})}" th:text="${x.perihal()}"></a>
                 <span th:if="${x.dicabut()}" class="status dicabut">Dicabut</span></td>
             <td th:text="${x.dari()}"></td>
+            <td class="nomor" th:text="${x.nomor()}"></td>
             <td th:text="${x.jenis().nama()}"></td>
-            <td th:text="${x.nomor()}"></td>
+            <td class="tanggal" th:text="${@tgl.hari(x.tanggal())}"></td>
         </tr>
         </tbody>
     </table>
-    <p th:if="${daftar.size() == 200}" class="keterangan">Hanya 200 surat terbaru yang ditampilkan. Persempit pencariannya.</p>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

@@ -2,98 +2,88 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title th:text="|${s.jenis().nama()} ${s.nomorTeks() ?: '(draf)'}|">Surat</title>
+    <title>Surat</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${s.perihal()}"></h1>
-    <p><span th:text="|${s.jenis().nama()} ${s.nomorTeks() ?: ''}|"></span>
-        <span class="status" th:classappend="${s.status()}" th:text="${@label.statusSurat(s.status())}"></span>
-        <span th:if="${s.tertutup()}" class="status">Tertutup</span></p>
+    <p class="remah"><a th:if="${penulis}" th:href="@{/surat}">Surat dan memo</a><a th:unless="${penulis}" th:href="@{/surat/masuk}">Surat masuk</a></p>
+    <header class="judul">
+        <div><h1 th:text="${s.perihal()}"></h1>
+            <p><span th:text="|${s.jenis().nama()} ${s.nomorTeks() ?: ''}|"></span>
+                <span class="status" th:classappend="${s.status()}" th:text="${@label.statusSurat(s.status())}"></span>
+                <span th:if="${s.tertutup()}" class="status">Tertutup</span></p></div>
+        <div class="tindakan">
+            <form th:if="${bolehUbah}" method="post" th:action="@{/surat/{id}/ajukan(id=${s.id()})}" x-data="konfirmasi"
+                  data-pesan="Ajukan naskah ini? Nomor diberikan saat pengajuan, lalu naskah dikirim ke penanda tangan." x-on:submit="tanya">
+                <button type="submit" class="tombol">Ajukan untuk ditandatangani</button></form>
+            <a th:if="${bolehUbah}" class="tombol sekunder" th:href="@{/surat/{id}(id=${s.id()},aksi='ubah')}">Ubah draf</a>
+            <a th:if="${bolehUbah}" class="tombol sekunder" th:href="@{/surat/{id}(id=${s.id()},aksi='lampiran')}">Tambah lampiran</a>
+            <form th:if="${bolehUbah}" method="post" th:action="@{/surat/{id}/hapus(id=${s.id()})}" x-data="konfirmasi"
+                  data-pesan="Hapus draf ini?" x-on:submit="tanya">
+                <button type="submit" class="tombol bahaya">Hapus draf</button></form>
+            <form th:if="${dapatDitarik}" method="post" th:action="@{/surat/{id}/tarik(id=${s.id()})}" x-data="konfirmasi"
+                  data-pesan="Tarik naskah ini? Nomor yang sudah diberikan menjadi batal." x-on:submit="tanya">
+                <button type="submit" class="tombol sekunder">Tarik menjadi draf</button></form>
+            <a th:if="${penulis and !bolehUbah}" class="tombol sekunder" th:href="@{/surat/baru(dari=${s.id()})}">Susun ulang sebagai naskah baru</a>
+            <a th:if="${bolehCabut}" class="tombol bahaya" th:href="@{/surat/{id}(id=${s.id()},aksi='cabut')}">Cabut naskah</a>
+        </div>
+    </header>
     <p th:if="${s.alasanKembali()}" class="peringatan" th:text="|Dikembalikan: ${s.alasanKembali()}|"></p>
     <p th:if="${s.alasanCabut()}" class="peringatan" th:text="|Dicabut: ${s.alasanCabut()}|"></p>
     <p th:if="${penulis and s.tertundaKarena() != null}" class="peringatan"
-       th:text="|Belum dikirim ke penanda tangan: ${s.tertundaKarena()} Dicoba lagi otomatis.|"></p>
+       th:text="|Belum dikirim ke penanda tangan: ${s.tertundaKarena()} Pengiriman dicoba lagi otomatis.|"></p>
 
-    <p th:if="${s.nomorTeks()}" class="aksi"><a class="tombol" th:href="@{/surat/{id}/berkas(id=${s.id()})}">Buka naskah (PDF)</a></p>
-    <dl class="data">
-        <th:block th:if="${form == null}"><dt>Unit penyusun</dt><dd th:text="${unit}"></dd></th:block>
-        <th:block th:if="${s.penandatanganNama()}"><dt>Penanda tangan</dt>
-            <dd th:text="|${s.penandatanganNama()}, ${s.penandatanganSebutan()}|"></dd></th:block>
-        <th:block th:if="${s.tanggal()}"><dt>Tanggal</dt><dd th:text="${@tgl.hari(s.tanggal())}"></dd></th:block>
-        <th:block th:if="${s.ditandatanganiPada()}"><dt>Ditandatangani</dt><dd th:text="${@tgl.waktu(s.ditandatanganiPada())}"></dd></th:block>
-        <th:block th:if="${form == null and s.alamatLuar() != null}"><dt>Kepada pihak luar</dt><dd class="baris-teks" th:text="${s.alamatLuar()}"></dd></th:block>
-        <th:block th:if="${form == null and !kepada.isEmpty()}"><dt>Kepada</dt><dd th:text="${#strings.listJoin(kepada, ', ')}"></dd></th:block>
-        <th:block th:if="${form == null and !tembusan.isEmpty()}"><dt>Tembusan</dt><dd th:text="${#strings.listJoin(tembusan, ', ')}"></dd></th:block>
-        <th:block th:if="${form == null and s.tembusanLuar() != null}"><dt>Tembusan pihak luar</dt><dd class="baris-teks" th:text="${s.tembusanLuar()}"></dd></th:block>
-    </dl>
+    <div th:classappend="${bolehPratinjau or s.nomorTeks() != null ? 'berdokumen' : ''}">
+        <div>
+            <dl class="data">
+                <dt>Unit penyusun</dt><dd th:text="${unit}"></dd>
+                <th:block th:if="${s.penandatanganNama()}"><dt>Penanda tangan</dt>
+                    <dd th:text="|${s.penandatanganNama()}, ${s.penandatanganSebutan()}|"></dd></th:block>
+                <th:block th:if="${s.tanggal()}"><dt>Tanggal</dt><dd th:text="${@tgl.hari(s.tanggal())}"></dd></th:block>
+                <th:block th:if="${s.ditandatanganiPada()}"><dt>Ditandatangani</dt><dd th:text="${@tgl.waktu(s.ditandatanganiPada())}"></dd></th:block>
+                <th:block th:if="${s.alamatLuar()}"><dt>Kepada pihak luar</dt><dd class="baris-teks" th:text="${s.alamatLuar()}"></dd></th:block>
+                <th:block th:unless="${kepada.isEmpty()}"><dt>Kepada</dt><dd th:text="${#strings.listJoin(kepada, ', ')}"></dd></th:block>
+                <th:block th:unless="${tembusan.isEmpty()}"><dt>Tembusan</dt><dd th:text="${#strings.listJoin(tembusan, ', ')}"></dd></th:block>
+                <th:block th:if="${s.tembusanLuar()}"><dt>Tembusan pihak luar</dt><dd class="baris-teks" th:text="${s.tembusanLuar()}"></dd></th:block>
+                <th:block th:if="${s.nomorTeks()}"><dt>File</dt><dd><a th:href="@{/surat/{id}/berkas(id=${s.id()})}">Buka PDF</a></dd></th:block>
+                <th:block th:if="${bolehPratinjau}"><dt>File</dt><dd><a th:href="@{/surat/{id}/pratinjau(id=${s.id()})}">Pratinjau PDF</a></dd></th:block>
+            </dl>
 
-    <th:block th:if="${form}">
-        <form id="formulir" method="post" th:action="@{/surat/{id}(id=${s.id()})}">
-            <th:block th:replace="~{surat/formulir :: kolom}"></th:block>
-            <div class="aksi"><button type="submit" class="tombol sekunder">Simpan draf</button></div>
-        </form>
-    </th:block>
+            <section th:unless="${lampiran.isEmpty()}" aria-labelledby="judul-lampiran">
+                <h2 id="judul-lampiran">Lampiran</h2>
+                <ol class="butir">
+                    <li th:each="l : ${lampiran}"><a th:href="@{/surat/{id}/lampiran/{l}(id=${s.id()},l=${l.id()})}" th:text="${l.judul()}"></a>
+                        <form th:if="${bolehUbah}" method="post" th:action="@{/surat/{id}/lampiran/{l}/hapus(id=${s.id()},l=${l.id()})}"
+                              x-data="konfirmasi" data-pesan="Hapus lampiran ini?" x-on:submit="tanya">
+                            <button type="submit" class="tautan hapus" th:attr="aria-label=|Hapus lampiran ${l.judul()}|">Hapus</button></form></li>
+                </ol>
+            </section>
 
-    <section th:if="${penulis or !lampiran.isEmpty()}" aria-labelledby="judul-lampiran">
-        <h2 id="judul-lampiran">Lampiran</h2>
-        <p th:if="${lampiran.isEmpty()}">Tidak ada lampiran.</p>
-        <ol class="butir">
-            <li th:each="l : ${lampiran}"><a th:href="@{/surat/{id}/lampiran/{l}(id=${s.id()},l=${l.id()})}" th:text="${l.judul()}"></a>
-                <form th:if="${form}" method="post" th:action="@{/surat/{id}/lampiran/{l}/hapus(id=${s.id()},l=${l.id()})}">
-                    <button type="submit" class="tautan" th:attr="aria-label=|Hapus lampiran ${l.judul()}|">hapus</button></form></li>
-        </ol>
-        <form th:if="${form}" method="post" enctype="multipart/form-data" th:action="@{/surat/{id}/lampiran(id=${s.id()})}">
-            <label for="judulLampiran">Judul lampiran</label>
-            <input id="judulLampiran" type="text" name="judul" required>
-            <label for="berkasLampiran">Berkas PDF</label>
-            <input id="berkasLampiran" type="file" name="berkas" accept="application/pdf" required>
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah lampiran</button></div>
-        </form>
-    </section>
+            <section th:if="${penulis and calon != null}" aria-labelledby="judul-calon">
+                <h2 id="judul-calon">Penerima hari ini</h2>
+                <p th:if="${calon.isEmpty()}">Tidak ada penerima di dalam institusi.</p>
+                <table th:unless="${calon.isEmpty()}" aria-label="Penerima hari ini">
+                    <thead><tr><th>Tujuan</th><th>Penerima</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${calon}"><td th:text="${p.tujuan()}"></td>
+                        <td th:text="${p.nama() ?: 'Tidak ada yang menerima'}" th:classappend="${p.nama() == null} ? 'galat'"></td></tr>
+                    </tbody>
+                </table>
+                <p class="keterangan">Daftar ini dihitung ulang saat naskah ditandatangani. Tujuan berupa unit hanya sampai ke pejabat dan perekam
+                    unit itu; pegawai lain ditambahkan sebagai orang.</p>
+            </section>
 
-    <section th:if="${penulis and calon != null}" aria-labelledby="judul-calon">
-        <h2 id="judul-calon">Penerima hari ini</h2>
-        <p class="keterangan">Dihitung ulang saat naskah ditandatangani. Pegawai unit yang tidak memegang jabatan dan bukan perekam tidak terjangkau
-            lewat unitnya; tambahkan orangnya.</p>
-        <p th:if="${calon.isEmpty()}">Tidak ada penerima di dalam institusi.</p>
-        <table th:unless="${calon.isEmpty()}" aria-label="Penerima hari ini">
-            <thead><tr><th>Tujuan</th><th>Penerima</th></tr></thead>
-            <tbody>
-            <tr th:each="p : ${calon}"><td th:text="${p.tujuan()}"></td>
-                <td th:text="${p.nama() ?: 'Tidak ada yang menerima'}" th:classappend="${p.nama() == null} ? 'galat'"></td></tr>
-            </tbody>
-        </table>
-    </section>
-
-    <section th:if="${penulis and penerima != null and s.berkasSha256() != null}" aria-labelledby="judul-penerima">
-        <h2 id="judul-penerima">Penerima</h2>
-        <p th:if="${penerima.isEmpty()}">Tidak ada penerima di dalam institusi.</p>
-        <ul><li th:each="p : ${penerima}" th:text="${p}"></li></ul>
-    </section>
-
-    <section th:if="${penulis}" aria-label="Langkah berikutnya">
-        <h2>Langkah berikutnya</h2>
-        <p th:if="${s.status() == 'draf' or s.status() == 'diajukan'}"><a class="tombol sekunder" th:href="@{/surat/{id}/pratinjau(id=${s.id()})}">Pratinjau PDF</a></p>
-        <th:block th:if="${s.status() == 'draf'}">
-            <form method="post" th:action="@{/surat/{id}/ajukan(id=${s.id()})}">
-                <p class="keterangan">Yang diajukan adalah draf yang tersimpan. Nomor diberikan saat pengajuan, lalu naskah dikirim ke Tawqi.</p>
-                <div class="aksi"><button type="submit" class="tombol">Ajukan untuk ditandatangani</button></div>
-            </form>
-            <form method="post" th:action="@{/surat/{id}/hapus(id=${s.id()})}" x-data="konfirmasi" data-pesan="Hapus draf ini?" x-on:submit="tanya">
-                <div class="aksi"><button type="submit" class="tombol bahaya">Hapus draf</button></div>
-            </form>
-        </th:block>
-        <form th:if="${dapatDitarik}" method="post" th:action="@{/surat/{id}/tarik(id=${s.id()})}">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tarik menjadi draf</button></div>
-        </form>
-        <form th:if="${s.status() == 'ditandatangani'}" method="post" th:action="@{/surat/{id}/cabut(id=${s.id()})}">
-            <label for="alasanCabut">Alasan pencabutan</label>
-            <input id="alasanCabut" type="text" name="alasan">
-            <div class="aksi"><button type="submit" class="tombol bahaya">Cabut naskah</button></div>
-        </form>
-        <p><a th:href="@{/surat/baru(dari=${s.id()})}">Susun naskah baru dari naskah ini</a></p>
-    </section>
+            <section th:if="${penulis and penerima != null and s.berkasSha256() != null}" aria-labelledby="judul-penerima">
+                <h2 id="judul-penerima">Penerima</h2>
+                <p th:if="${penerima.isEmpty()}">Tidak ada penerima di dalam institusi.</p>
+                <ul th:unless="${penerima.isEmpty()}"><li th:each="p : ${penerima}" th:text="${p}"></li></ul>
+            </section>
+        </div>
+        <div class="dokumen" th:if="${s.nomorTeks()}">
+            <iframe title="PDF naskah" th:src="@{/surat/{id}/berkas(id=${s.id()})} + '#navpanes=0&amp;view=FitH'"></iframe></div>
+        <div class="dokumen" th:if="${s.nomorTeks() == null and bolehPratinjau}">
+            <iframe title="Pratinjau PDF" th:src="@{/surat/{id}/pratinjau(id=${s.id()})} + '#navpanes=0&amp;view=FitH'"></iframe></div>
+    </div>
 </div>
 </body>
 </html>

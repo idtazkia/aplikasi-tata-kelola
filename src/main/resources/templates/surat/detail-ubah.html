@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah draf</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/surat/{id}(id=${s.id()})}" th:text="${s.perihal()}"></a></p>
+        <h1>Ubah draf</h1>
+        <form id="formulir" method="post" th:action="@{/surat/{id}(id=${s.id()})}">
+            <th:block th:replace="~{surat/formulir :: kolom}"></th:block>
+            <div th:replace="~{layout/bagian :: kirim('Simpan draf', @{/surat/{id}(id=${s.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

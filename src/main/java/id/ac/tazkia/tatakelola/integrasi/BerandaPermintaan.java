@@ -33,7 +33,7 @@ class BerandaPermintaan implements SumberTugas {
         int gagal = kueri.peristiwaGagal().size();
         if (gagal > 0) {
             hasil.add(new Tugas(SumberTugas.Jenis.naskah, gagal + " pemberitahuan gagal dikirim ke aplikasi lain", "Hubungi penanggung jawab aplikasinya", null,
-                "/permintaan"));
+                "/permintaan?kelompok=gagal"));
         }
         return hasil;
     }

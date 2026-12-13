@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jenis kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <p class="remah"><a th:href="@{/kegiatan/jenis}">Jenis kegiatan</a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="${j.nama()}"></h1>
+            <p class="nomor" th:text="${j.kode()}"></p>
+        </div>
+        <div class="tindakan">
+            <a class="tombol" th:href="@{/kegiatan/jenis/{kode}(kode=${j.kode()},aksi='susunan')}">Ubah susunan bukti</a>
+            <a th:if="${menutup}" class="tombol sekunder" th:href="@{/kegiatan/jenis/{kode}(kode=${j.kode()},aksi='tutup')}">Tutup jenis kegiatan</a>
+        </div>
+    </header>
+    <dl>
+        <dt>Batas melengkapi bukti</dt><dd th:text="|${j.hariLengkap()} hari sesudah kegiatan selesai|"></dd>
+        <dt>Tindak lanjut</dt><dd th:text="${j.butuhTindakLanjut()} ? 'Wajib' : 'Tidak wajib'"></dd>
+        <dt>Berlaku</dt><dd th:text="|Sejak ${@tgl.hari(j.mulai())}${j.sampai() == null ? '' : ' hingga ' + @tgl.hari(j.sampai().minusDays(1))}|"></dd>
+    </dl>
+    <section aria-labelledby="judul-susunan">
+        <h2 id="judul-susunan">Bukti yang diminta</h2>
+        <p th:if="${susunan.isEmpty()}">Belum ada bukti yang diminta. Kegiatan jenis ini langsung dianggap lengkap.</p>
+        <table th:unless="${susunan.isEmpty()}" aria-label="Bukti yang diminta">
+            <thead><tr><th>Jenis bukti</th><th>Kewajiban</th><th>Berlaku sejak</th><th>Hingga</th><th>Tindakan</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${susunan}">
+                <td th:text="${s.nama()}"></td><td th:text="${s.wajib()} ? 'Wajib' : 'Pilihan'"></td>
+                <td class="tanggal" th:text="${@tgl.hari(s.mulai())}"></td>
+                <td class="tanggal" th:text="${s.sampai() == null ? '' : @tgl.hari(s.sampai().minusDays(1))}"></td>
+                <td><a th:href="@{/kegiatan/jenis/{kode}(kode=${j.kode()},aksi='susunan',artefak=${s.jenisArtefak()})}">Ubah</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>

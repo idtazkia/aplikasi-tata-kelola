@@ -13,18 +13,18 @@
             <li>
                 <span x-text="item.label"></span>
                 <input type="hidden" x-bind:name="nama" x-bind:value="item.id">
-                <button type="button" class="tautan" x-on:click="naik" aria-label="naik">naik</button>
-                <button type="button" class="tautan" x-on:click="turun" aria-label="turun">turun</button>
-                <button type="button" class="tautan" x-on:click="buang" aria-label="buang">buang</button>
+                <button type="button" class="tautan" x-on:click="naik">Naik</button>
+                <button type="button" class="tautan" x-on:click="turun">Turun</button>
+                <button type="button" class="tautan hapus" x-on:click="buang" >Buang</button>
             </li>
         </template>
     </ol>
     <div class="sebaris">
         <select x-model="pilihan" th:attr="aria-label=|Pilih ${m.label()}|">
-            <option value="">— pilih —</option>
+            <option value="">Pilih</option>
             <option th:each="o : ${opsi}" th:value="${o.id()}" th:text="${o.label()}"></option>
         </select>
-        <button type="button" class="tombol" x-on:click="tambah">Tambahkan ke urutan</button>
+        <button type="button" class="tombol sekunder" x-on:click="tambah">Tambahkan ke urutan</button>
     </div>
 </fieldset>
 </body>

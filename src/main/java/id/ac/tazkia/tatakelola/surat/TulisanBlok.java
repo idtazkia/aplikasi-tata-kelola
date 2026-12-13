@@ -21,7 +21,7 @@ public record TulisanBlok(String tipe, String penomoran, String teks) {
     /** The blocks to print; a line that cannot be read is refused by the place it has on the page. */
     static List<Blok> baca(List<TulisanBlok> tulisan) {
         if (tulisan.isEmpty()) {
-            throw new PerubahanDitolak("isi_surat_kosong", "Tambahkan sedikitnya satu bagian isi.");
+            throw new PerubahanDitolak("isi_surat_kosong", "Tambahkan minimal satu bagian isi.");
         }
         List<Blok> hasil = new ArrayList<>();
         for (int i = 0; i < tulisan.size(); i++) {
@@ -65,7 +65,7 @@ public record TulisanBlok(String tipe, String penomoran, String teks) {
         List<List<String>> sel = baris.stream().map(b -> Arrays.stream(b.split(pemisah, -1)).map(String::strip).toList()).toList();
         List<String> kepala = sel.getFirst();
         if (kepala.size() < 2 || kepala.contains("")) {
-            throw salah(di + ": baris pertama tabel berisi judul kolom, sedikitnya dua, dipisahkan tab atau tanda |.");
+            throw salah(di + ": baris pertama tabel berisi judul kolom, minimal dua, dipisahkan tab atau tanda |.");
         }
         if (sel.size() == 1) {
             throw salah(di + ": tabel belum berisi baris di bawah judul kolomnya.");

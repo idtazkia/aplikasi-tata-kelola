@@ -6,14 +6,20 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Tambah kewajiban</h1>
-    <p class="keterangan">Hanya tugas yang berulang. Sasaran yang diukur (persentase, jumlah) dicatat pada modul indikator.</p>
-    <form method="post" th:action="@{/kewajiban/baru}">
-        <th:block th:replace="~{kewajiban/form :: medan(null)}"></th:block>
-        <label for="mulai">Berlaku sejak</label>
-        <input id="mulai" type="date" name="mulai">
-        <div class="aksi"><button type="submit" class="tombol">Tambah kewajiban</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kewajiban}">Kewajiban</a></p>
+        <h1>Tambah kewajiban</h1>
+        <p>Catat hanya tugas yang berulang. Target yang diukur dengan angka dicatat sebagai indikator.</p>
+        <form method="post" th:action="@{/kewajiban/baru}">
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" name="kode" required>
+            <span class="petunjuk">Huruf kecil, angka, dan garis bawah. Kode tidak dapat diubah.</span>
+            <th:block th:replace="~{kewajiban/form :: isian(null)}"></th:block>
+            <label for="mulai">Berlaku sejak</label>
+            <input id="mulai" type="date" name="mulai" required>
+            <div th:replace="~{layout/bagian :: kirim('Tambah kewajiban', @{/kewajiban})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Lampirkan file</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar" th:with="k=${d.ringkas()}">
+        <p class="remah"><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a></p>
+        <h1>Lampirkan file</h1>
+        <p>Lampirkan hasil pindai, foto, atau rekaman. Dokumen dihitung lengkap sesudah dibaca dan ditandai final. Foto dan rekaman langsung final.</p>
+        <form method="post" enctype="multipart/form-data" th:action="@{/kegiatan/{id}/bukti(id=${k.id()})}">
+            <label for="jenisArtefak">Jenis bukti</label>
+            <select id="jenisArtefak" name="jenisArtefak" required>
+                <option value="">Pilih jenis bukti</option>
+                <option th:each="a : ${d.artefak()}" th:value="${a.jenisArtefak()}" th:text="${a.nama() + (a.wajib() ? '' : ' (pilihan)')}"
+                        th:selected="${a.jenisArtefak() == jenis}"></option>
+            </select>
+            <label for="berkas">File</label>
+            <input id="berkas" type="file" name="berkas" required>
+            <th:block th:with="lama=${d.bukti().?[keadaan() != 'digantikan']}">
+                <th:block th:unless="${lama.isEmpty()}">
+                    <label for="menggantikan">Menggantikan bukti</label>
+                    <select id="menggantikan" name="menggantikan">
+                        <option value="">Tidak menggantikan</option>
+                        <option th:each="b : ${lama}" th:value="${b.id()}" th:text="|${b.artefakNama()}: ${b.namaAsli() ?: b.rujukanJudul()}|"></option>
+                    </select>
+                </th:block>
+            </th:block>
+            <label class="centang"><input type="checkbox" name="akhir" value="true"> Dokumen ini sudah saya baca dan sudah final</label>
+            <div data-bila="akhir=true" hidden>
+                <div th:replace="~{kegiatan/detail :: isi-dokumen(true)}"></div>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Lampirkan file', @{/kegiatan/{id}(id=${k.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

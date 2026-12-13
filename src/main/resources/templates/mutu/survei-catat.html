@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat survei</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/survei}">Survei kepuasan</a></p>
+        <h1>Catat survei</h1>
+        <p>Catat rekapitulasinya saja. Jawaban dan identitas responden tidak disimpan di aplikasi ini.</p>
+        <form method="post" th:action="@{/mutu/survei}">
+            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
+            <fieldset>
+                <legend>Responden</legend>
+                <div class="berdampingan">
+                    <div><label for="kelompok">Kelompok</label>
+                        <select id="kelompok" name="kelompok" required>
+                            <option value="">Pilih kelompok</option>
+                            <option th:each="k : ${ {'mahasiswa','dosen','tendik','alumni','pengguna','mitra'} }" th:value="${k}" th:text="${@label.mutu(k)}"></option>
+                        </select></div>
+                    <div><label for="periode">Periode</label>
+                        <input id="periode" type="text" name="periode" required>
+                        <span class="petunjuk">Misalnya 2026/2027.</span></div>
+                    <div><label for="populasi">Populasi</label>
+                        <input id="populasi" type="number" name="populasi" min="1" required></div>
+                    <div><label for="responden">Responden</label>
+                        <input id="responden" type="number" name="responden" min="0" required></div>
+                </div>
+            </fieldset>
+            <div th:replace="~{layout/bagian :: kirim('Catat', @{/mutu/survei})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

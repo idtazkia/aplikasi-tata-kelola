@@ -1,6 +1,6 @@
 # ADR-0006: Front-end interactivity and styling
 
-Status: Accepted, 10 Dec 2026 (decided while building the Module 1 pages)
+Status: Accepted, 10 Dec 2026 (decided while building the Module 1 pages). The styling part is superseded by [ADR-0008](0008-theme-of-the-installation.md)
 
 ## Context
 

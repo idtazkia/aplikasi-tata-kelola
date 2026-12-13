@@ -1,15 +1,15 @@
 # Program Studi
 
-Modul ini mencatat setiap program studi dari usulan sampai penutupan: dosir usulan, pengajuan ke kementerian beserta permintaan revisinya, izin, akreditasi, dan penutupan. Semua pegawai membaca daftar dan catatan program studi; pencatatannya oleh administrator data organisasi.
+Modul ini mencatat setiap program studi dari usulan hingga penutupan: dokumen usulan, pengajuan ke kementerian beserta permintaan revisinya, izin, akreditasi, dan penutupan. Semua pegawai membaca daftar dan catatan program studi; pencatatannya oleh administrator data organisasi.
 
 ## Daftar program studi
 
-Menu **Program studi** menampilkan program studi pada tanggal yang dipilih: jenjang dan gelar, tahap, koordinator, akreditasi yang berlaku, dan tanggal berakhirnya.
+Menu **Program studi** menampilkan program studi pada tanggal yang dipilih: jenjang dan gelar, tahap, koordinator, dan akreditasi beserta masa berlakunya. Daftar dapat disaring menurut nama, jenjang, dan tahap. Tab **Lembaga akreditasi** berisi lembaga yang dapat dipilih saat mencatat akreditasi; administrator menambahkannya dengan **Tambah lembaga**.
 
 | Tahap | Arti |
 |---|---|
 | Usulan | Usulan dicatat, belum diajukan |
-| Diajukan | Sudah diajukan lewat portal kementerian, belum ada hasil |
+| Diajukan | Sudah diajukan lewat portal kementerian, hasilnya belum ada |
 | Ditolak | Kementerian menolak; dapat diajukan lagi |
 | Beroperasi | Izin berlaku; program studi menjadi unit dalam struktur organisasi |
 | Penutupan | Keputusan penutupan berlaku; tidak menerima mahasiswa baru, mahasiswa yang ada diselesaikan atau dialihkan |
@@ -19,30 +19,39 @@ Menu **Program studi** menampilkan program studi pada tanggal yang dipilih: jenj
 
 ## Catatan program studi
 
-Halaman program studi menampilkan **Riwayat tahap**: setiap tahap dengan tanggal mulainya dan dokumen dasarnya (pengajuan, surat penolakan, atau keputusan). Riwayat ini tidak dapat diubah; tahap hanya bertambah. Di bawahnya tercantum nama dan gelar dari waktu ke waktu, pengajuan dan permintaan revisi, riwayat akreditasi, dan penutupan.
+Bagian atas halaman menampilkan tahap, koordinator, kode PDDikti, dan akreditasi yang berlaku. Bagi administrator, **Perlu dikerjakan** menampilkan langkah berikutnya menurut tahap program studi. Rinciannya dibagi dalam tab:
+
+| Tab | Isi |
+|---|---|
+| Riwayat | Setiap tahap dengan tanggal mulai dan dokumen dasarnya; nama dan gelar dari waktu ke waktu |
+| Pengajuan | Pengajuan ke kementerian, permintaan revisi, dan jawabannya |
+| Akreditasi | Keputusan akreditasi dan lembaga yang mengakreditasi |
+| Penutupan | Rencana pengalihan dan jumlah mahasiswa tersisa |
+
+Tab hanya tampil bila catatannya ada. Riwayat tahap tidak dapat diubah; tahap hanya bertambah.
 
 ![Catatan program studi](screenshots/prodi/detail.png)
 
 ## Mencatat usulan
 
-Menu **Catat usulan** mencatat jenjang, nama menurut nomenklatur Permendikbudristek 16/2024, gelar, rumpun ilmu, rencana unit induk (misalnya fakultas yang akan dibentuk), penanggung jawab, tim penyusun, dan tanggal usulan dimulai. Usulan mendapat **kegiatan dosir** (bab [Kegiatan dan Bukti](08-kegiatan.md)) dengan daftar dokumen sesuai formulir portal; dokumen usulan dilampirkan di sana. Dosir dibaca tim penyusun, administrator, pembawa fungsi penjaminan mutu, dan pejabat unit induk. Dokumen pribadi dosen (KTP, ijazah) tidak diunggah ke aplikasi ini.
+**Catat usulan** pada daftar program studi mencatat jenjang, nama menurut nomenklatur Permendikbudristek 16/2024, gelar, rumpun ilmu, rencana unit induk (misalnya fakultas yang akan dibentuk), penanggung jawab, tim penyusun, dan tanggal usulan dimulai. Setiap usulan mendapat satu **kegiatan usulan** (bab [Kegiatan dan Bukti](08-kegiatan.md)) dengan daftar dokumen sesuai formulir portal; dokumen usulan dilampirkan di sana. Dokumennya dibaca tim penyusun, administrator, pembawa fungsi penjaminan mutu, dan pejabat unit induk. Dokumen pribadi dosen (KTP, ijazah) tidak diunggah ke aplikasi ini.
 
 ![Catat usulan program studi](screenshots/prodi/baru.png)
 
 ## Pengajuan, revisi, dan hasil
 
-Pada halaman program studi, bagian **Catat**:
+Urutan pencatatan pada halaman program studi:
 
-1. **Keputusan mengajukan**: tanggal dan dasar keputusannya (SK atau notulen, misalnya pertimbangan Senat).
-2. **Pengajuan**: portal (SIAGA), id di portal, dan tanggal pengajuan. Tahap menjadi **Diajukan**.
-3. **Permintaan revisi**: tanggal diterima, isi permintaan, dan tenggat; lalu jawabannya. Dokumen perbaikan dilampirkan di kegiatan dosir sebagai bukti yang menggantikan versi sebelumnya.
-4. **Hasil**: penolakan dicatat dengan suratnya dari agenda naskah masuk; izin dicatat dengan keputusan izin dan unit program studi.
+1. **Catat keputusan mengajukan**: tanggal dan dasar keputusannya (SK atau notulen, misalnya pertimbangan Senat).
+2. **Catat pengajuan ke kementerian**: portal (SIAGA), nomor pengajuan di portal, dan tanggalnya. Tahap menjadi **Diajukan**.
+3. **Catat permintaan revisi** di tab Pengajuan: tanggal diterima, isi permintaan, dan tenggat. Jawabannya dicatat dengan **Catat jawaban**. Dokumen perbaikan dilampirkan di kegiatan usulan sebagai bukti yang menggantikan versi sebelumnya.
+4. Catat hasilnya: **usulan ditolak** dengan suratnya dari agenda surat masuk, atau **izin terbit** dengan keputusan izin dan unit program studi.
 
-Unit program studi didirikan lebih dahulu lewat perubahan struktur (bab [Perubahan Struktur](04-perubahan.md)), mulai tanggal berlaku izin, dengan keputusan izin sebagai dasar. Aplikasi menolak unit yang bukan program studi atau yang didirikan pada tanggal lain.
+Unit program studi didirikan terlebih dahulu lewat perubahan struktur (bab [Perubahan Struktur](04-perubahan.md)), mulai tanggal berlaku izin, dengan keputusan izin sebagai dasar. Aplikasi menolak unit yang bukan program studi atau yang didirikan pada tanggal lain.
 
 ## Akreditasi
 
-Keputusan akreditasi dicatat berurutan: lembaga, nomor, peringkat sebagaimana tertulis, masa berlaku, keputusannya (dicatat sebagai keputusan pihak luar), dan keputusan yang digantikannya. Keputusan yang menggantikan membuat keputusan lama tidak berlaku lagi sejak tanggal mulainya, walaupun masa berlaku keputusan lama belum habis.
+**Catat akreditasi** di tab Akreditasi mencatat lembaga, keputusannya, nomor, peringkat sesuai tulisan pada keputusan, masa berlaku, dan keputusan yang digantikan. Keputusan lembaga akreditasi dicatat terlebih dahulu sebagai keputusan pihak luar (bab [Keputusan](07-keputusan.md)). Keputusan yang menggantikan membuat keputusan lama tidak berlaku lagi sejak tanggal mulainya, walaupun masa berlaku keputusan lama belum habis.
 
 Akreditasi institusi dicatat di menu **Akreditasi institusi** dengan cara yang sama.
 
@@ -52,11 +61,11 @@ Pemeriksaan harian mengingatkan koordinator program studi (atau Ketua untuk akre
 
 ## Penutupan
 
-Penutupan dicatat dengan keputusan penutupan, tanggal berhenti menerima mahasiswa, rencana pengalihan mahasiswa, dan perkiraan selesai. Jumlah mahasiswa yang tersisa dicatat dari waktu ke waktu. Unit program studi baru dapat dibubarkan lewat perubahan struktur setelah jumlahnya nol; sesudah itu tahap dicatat **Ditutup**. Catatan, dosir, dan riwayat akreditasinya tetap tersimpan.
+**Catat penutupan** pada tab Riwayat mencatat keputusan penutupan, tanggal berhenti menerima mahasiswa, rencana pengalihan mahasiswa, dan perkiraan selesai. Sesudah itu jumlah mahasiswa tersisa dicatat dari waktu ke waktu di tab Penutupan. Unit program studi baru dapat dibubarkan lewat perubahan struktur setelah jumlahnya nol. Setelah unit dibubarkan, pilih **Nyatakan ditutup**. Catatan, dokumen usulan, dan riwayat akreditasinya tetap tersimpan.
 
 ## Laporan program studi
 
-Menu **Laporan program studi** menampilkan, untuk rentang tanggal: akreditasi yang berakhir (program studi dan institusi), permintaan revisi yang belum dijawab, usulan yang belum diputuskan, dan program studi dalam penutupan.
+Menu **Laporan program studi** menampilkan, untuk rentang tanggal: akreditasi yang berakhir (program studi dan institusi), permintaan revisi yang belum dijawab, usulan yang belum diajukan, dan program studi dalam penutupan.
 
 ![Laporan program studi](screenshots/prodi/laporan.png)
 

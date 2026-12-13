@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat tindak lanjut</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar" th:with="k=${d.ringkas()}">
+        <p class="remah"><a th:href="@{/kegiatan/{id}(id=${k.id()})}" th:text="${k.judul()}"></a></p>
+        <h1>Catat tindak lanjut</h1>
+        <p>Tindak lanjut tampil di beranda pejabat pemiliknya hingga diselesaikan.</p>
+        <form method="post" th:action="@{/kegiatan/{id}/tindak-lanjut(id=${k.id()})}">
+            <label for="uraian">Uraian</label>
+            <textarea id="uraian" name="uraian" rows="3" required></textarea>
+            <label for="jabatan">Jabatan pemilik</label>
+            <select id="jabatan" name="jabatan" required>
+                <option value="">Pilih jabatan</option>
+                <option th:each="j : ${daftarJabatan}" th:value="${j.id()}" th:text="${j.nama()}"></option>
+            </select>
+            <label for="tenggat">Tenggat</label>
+            <input id="tenggat" type="date" name="tenggat" required>
+            <div th:replace="~{layout/bagian :: kirim('Catat tindak lanjut', @{/kegiatan/{id}(id=${k.id()},bagian='tindak_lanjut')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

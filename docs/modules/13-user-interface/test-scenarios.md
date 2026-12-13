@@ -38,7 +38,7 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-40 | UI-16 | Search a name, a decree's subject, a number, an activity | Found, by kind, linking to the record |
 | TU-41 | UI-16 | Search words of a decree one may not read, a closed letter, another unit's draft | Nothing found |
 | TU-42 | UI-16 | Search characters that mean something in SQL (`%`, `_`, `'`) | Taken literally |
-| TU-43 | UI-14 | An employee without a unit to record for opens *Daftar kegiatan*; a recorder does | Own activities with a switch; all activities |
+| TU-43 | UI-14 | An employee without a unit to record for opens *Kegiatan*; a recorder does | Own activities with a switch; all activities |
 | TU-44 | UI-15 | The four decision pages at 360 pixels | Complete, without horizontal scrolling; a decision can be given |
 
 ## Step 3: summary and closing
@@ -54,3 +54,15 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-56 | UI-35, UI-36 | Package titles; readiness, score, assessors' findings | As the requirement lists |
 | TU-60 | UI-20 | *Ringkasan kinerja* of a year, as an employee | The figures equal those of the reports they come from |
 | TU-61 | UI-21 | The page's text | No finding's text, no name, no survey result below the respondent limit |
+
+## Step 4: structure of pages and theme
+
+| ID | Requirement | Scenario | Expected |
+|---|---|---|---|
+| TU-70 | UI-41 | A list of 60 rows, filtered to 30, second page | Rows 26 to 30 of 30; the filter kept; page 0 answers 404 |
+| TU-71 | UI-42 | A procedure's page opened by a person who may carry it out, one who may not, and with an unknown name | The form; 403; 404. The second sees no link to it |
+| TU-72 | UI-43 | A form with a value the application refuses | The form again, with the reason and everything typed |
+| TU-73 | UI-42 | A choice that needs other fields | Those fields appear; hidden ones are not sent |
+| TU-74 | UI-45 | The sign-in page with the example theme | Its colour wins over the application's; the address of `tema.css` carries a hash and may be kept for a year |
+| TU-75 | UI-45 | The names of `07-redesign.md` and the stylesheet | Every name exists; everything is in the layer `dasar`; no template styles itself |
+| TU-76 | UI-45 | Start with a theme directory without `tema.css` | The application does not start; the message names the directory |

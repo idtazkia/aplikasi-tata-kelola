@@ -1,27 +1,42 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
-<head><title>Buka gelombang akreditasi</title></head>
+<head>
+    <title>Buka gelombang</title>
+</head>
 <body>
 <div layout:fragment="isi">
-    <h1>Buka gelombang akreditasi</h1>
-    <p th:text="|${i.nama()} versi ${i.versi()}|"></p>
-    <form method="post" th:action="@{/akreditasi/gelombang}">
-        <input type="hidden" name="instrumen" th:value="${i.id()}">
-        <label for="kode">Kode gelombang</label>
-        <input id="kode" type="text" name="kode">
-        <label for="mulai">Tinjauan mulai</label>
-        <input id="mulai" type="date" name="mulai">
-        <label for="sampai">Tinjauan sampai</label>
-        <input id="sampai" type="date" name="sampai">
-        <th:block th:each="x : ${berpita}">
-            <input type="hidden" name="indikator" th:value="${x.kode()}">
-            <label th:for="|periode-${x.kode()}|" th:text="|Periode angka ${x.kode()} (${x.indikatorKode()})|"></label>
-            <input th:id="|periode-${x.kode()}|" type="text" name="periode">
-        </th:block>
-        <p class="keterangan">Periode ditulis menurut jenis periode indikatornya: 2027, 2026/2027, atau 20261.</p>
-        <div class="aksi"><button type="submit" class="tombol">Buka gelombang</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi/gelombang/baru}">Pilih instrumen</a></p>
+        <h1>Buka gelombang</h1>
+        <p th:text="|${i.nama()} versi ${i.versi()}|"></p>
+        <form method="post" th:action="@{/akreditasi/gelombang}">
+            <input type="hidden" name="instrumen" th:value="${i.id()}">
+            <label for="kode">Kode gelombang</label>
+            <input id="kode" type="text" name="kode" required>
+            <span class="petunjuk">Misalnya LAM-2027-1.</span>
+            <fieldset>
+                <legend>Periode yang ditinjau</legend>
+                <div class="berdampingan">
+                    <div><label for="mulai">Dari</label>
+                        <input id="mulai" type="date" name="mulai" required></div>
+                    <div><label for="sampai">Hingga</label>
+                        <input id="sampai" type="date" name="sampai" required></div>
+                </div>
+            </fieldset>
+            <fieldset th:unless="${berpita.isEmpty()}">
+                <legend>Periode angka indikator</legend>
+                <p class="petunjuk">Skor indikator ini dihitung dari angka pada periode yang diisi: tahun (2027), tahun akademik (2026/2027), atau semester (20261), sesuai jenis periode indikatornya.</p>
+                <th:block th:each="x : ${berpita}">
+                    <input type="hidden" name="indikator" th:value="${x.kode()}">
+                    <label th:for="|periode-${x.kode()}|" th:text="|${x.kode()} ${x.teks()}|"></label>
+                    <input th:id="|periode-${x.kode()}|" type="text" name="periode" required>
+                    <span class="petunjuk" th:text="|Angka dari ${x.indikatorKode()}.|"></span>
+                </th:block>
+            </fieldset>
+            <div th:replace="~{layout/bagian :: kirim('Buka gelombang', @{/akreditasi(bagian='gelombang')})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

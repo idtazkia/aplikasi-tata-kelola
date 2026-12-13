@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat penutupan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()})}" th:text="${d.ringkas().nama()}"></a></p>
+        <h1>Catat penutupan</h1>
+        <p>Program studi masuk ke tahap penutupan mulai tanggal berlaku keputusannya dan tidak dapat dikembalikan ke tahap beroperasi.</p>
+        <form method="post" th:action="@{/prodi/{id}/penutupan(id=${d.ringkas().id()})}" x-data="konfirmasi" data-pesan="Catat penutupan program studi ini? Tahapnya tidak dapat dikembalikan." x-on:submit="tanya">
+            <label for="keputusanId">Keputusan penutupan</label>
+            <select id="keputusanId" name="keputusanId" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="k : ${daftarKeputusan}" th:value="${k.id()}" th:text="|${k.nomor()} ${#strings.abbreviate(k.tentang(), 100)}|"></option>
+            </select>
+            <div class="berdampingan">
+                <div><label for="berhentiMenerima">Berhenti menerima mahasiswa</label>
+                    <input id="berhentiMenerima" type="date" name="berhentiMenerima" required></div>
+                <div><label for="perkiraanSelesai">Perkiraan selesai</label>
+                    <input id="perkiraanSelesai" type="date" name="perkiraanSelesai" required></div>
+            </div>
+            <label for="rencana">Rencana pengalihan mahasiswa</label>
+            <textarea id="rencana" name="rencana" rows="3" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Catat penutupan', @{/prodi/{id}(id=${d.ringkas().id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

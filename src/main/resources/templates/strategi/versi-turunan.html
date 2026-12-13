@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah turunan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Tambah turunan</h1>
+        <p><span class="nomor" th:text="${satu.kode()}"></span> <span th:text="${satu.teks()}"></span></p>
+
+        <form method="post" th:action="@{/strategi/pernyataan/{id}/turunan(id=${satu.id()})}">
+            <label for="atasRencana">Rencana di atasnya</label>
+            <select id="atasRencana" name="atasRencana">
+                <option th:each="r : ${daftarRencana}" th:value="${r.kode()}" th:text="|${r.kode()} ${r.judul()}|"></option>
+            </select>
+            <label for="atasKode">Kode pernyataan di atasnya</label>
+            <input id="atasKode" type="text" name="atasKode" required>
+            <label for="kontribusi">Kontribusi</label>
+            <textarea id="kontribusi" name="kontribusi" rows="2" required></textarea>
+            <span class="petunjuk">Jelaskan bagaimana pernyataan ini membantu mencapai pernyataan di atasnya.</span>
+            <div th:replace="~{layout/bagian :: kirim('Tautkan', @{/strategi/versi/{id}(id=${v.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

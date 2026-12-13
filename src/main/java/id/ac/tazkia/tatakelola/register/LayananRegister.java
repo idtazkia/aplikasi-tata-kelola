@@ -130,7 +130,7 @@ public class LayananRegister {
             periksaKode(r.jenis(), r.penerbit(), s.klas(), s.subjenis(), s.tanggal());
             wajibKlas(r, s.klas());
             if (setelah.sisipan() != null) {
-                throw new PerubahanDitolak("sisipan_setelah_sisipan", "Nomor sisipan diberikan sesudah nomor biasa, bukan sesudah " + setelah.teks() + ".");
+                throw new PerubahanDitolak("sisipan_setelah_sisipan", "Nomor sisipan diberikan setelah nomor biasa, bukan setelah " + setelah.teks() + ".");
             }
             Nomor berikut = db.sql("select id from nomor where register_id = ? and urut = ? and sisipan is null")
                 .params(r.id(), setelah.urut() + 1).query(UUID.class).optional().map(this::nomor)
@@ -161,7 +161,7 @@ public class LayananRegister {
     /** Stores the signed PDF and sets the number (REG-20). */
     public void lampirkan(UUID id, String nama, byte[] isi) {
         if (isi.length < TANDA_PDF.length || !Arrays.equals(Arrays.copyOf(isi, TANDA_PDF.length), TANDA_PDF)) {
-            throw new PerubahanDitolak("berkas_bukan_pdf", "Berkas " + nama + " bukan PDF.");
+            throw new PerubahanDitolak("berkas_bukan_pdf", "File " + nama + " bukan PDF.");
         }
         jalankan(() -> {
             Nomor n = wajibDicadangkan(id);
@@ -177,7 +177,7 @@ public class LayananRegister {
     public byte[] berkas(UUID id) {
         Nomor n = nomor(id);
         if (n.berkasSha256() == null) {
-            throw new PerubahanDitolak("nomor_tanpa_berkas", "Nomor " + n.teks() + " belum memiliki berkas.");
+            throw new PerubahanDitolak("nomor_tanpa_berkas", "Nomor " + n.teks() + " belum memiliki file.");
         }
         return berkas.baca(n.berkasSha256());
     }

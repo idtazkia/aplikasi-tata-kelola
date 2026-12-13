@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah naskah</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kegiatan/naskah/{id}(id=${n.id()})}" th:text="|${n.nama()} ${n.nomorTeks() ?: ''}|"></a></p>
+        <h1>Ubah naskah</h1>
+        <form method="post" th:action="@{/kegiatan/naskah/{id}(id=${n.id()})}">
+            <div th:replace="~{kegiatan/naskah-form :: kolom}"></div>
+            <div th:replace="~{layout/bagian :: kirim('Simpan perubahan', @{/kegiatan/naskah/{id}(id=${n.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

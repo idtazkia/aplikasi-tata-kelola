@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah lembaga akreditasi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()},bagian='akreditasi')}" th:text="${d.ringkas().nama()}"></a></p>
+        <h1>Ubah lembaga akreditasi</h1>
+        <p>Lembaga sebelumnya berhenti bertanggung jawab pada tanggal mulai lembaga yang baru.</p>
+        <form method="post" th:action="@{/prodi/{id}/penanggung(id=${d.ringkas().id()})}">
+            <label for="lembaga">Lembaga akreditasi</label>
+            <select id="lembaga" name="lembaga" required>
+                <option value="">Pilih lembaga</option>
+                <option th:each="l : ${daftarLembaga}" th:value="${l.kode()}" th:text="${l.nama()}"></option>
+            </select>
+            <label for="mulai">Berlaku mulai</label>
+            <input id="mulai" type="date" name="mulai" required>
+            <div th:replace="~{layout/bagian :: kirim('Simpan lembaga', @{/prodi/{id}(id=${d.ringkas().id()},bagian='akreditasi')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

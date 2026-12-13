@@ -6,12 +6,14 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Susun naskah</h1>
-    <p>Kegiatan: <a th:href="@{/kegiatan/{id}(id=${kegiatan.id()})}" th:text="${kegiatan.judul()}"></a></p>
-    <form method="post" th:action="@{/kegiatan/{id}/naskah/baru(id=${kegiatan.id()})}">
-        <div th:replace="~{kegiatan/naskah-form :: kolom}"></div>
-        <div class="aksi"><button type="submit" class="tombol">Simpan draf</button></div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kegiatan/{id}(id=${kegiatan.id()},bagian='naskah')}" th:text="${kegiatan.judul()}"></a></p>
+        <h1 th:text="|Susun ${#strings.toLowerCase(jenisNama)}|"></h1>
+        <form method="post" th:action="@{/kegiatan/{id}/naskah/baru(id=${kegiatan.id()})}">
+            <div th:replace="~{kegiatan/naskah-form :: kolom}"></div>
+            <div th:replace="~{layout/bagian :: kirim('Simpan draf', @{/kegiatan/{id}(id=${kegiatan.id()},bagian='naskah')})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

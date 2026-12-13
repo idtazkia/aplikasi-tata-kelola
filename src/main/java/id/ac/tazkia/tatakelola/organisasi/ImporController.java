@@ -37,7 +37,7 @@ class ImporController {
     String impor(@RequestParam MultipartFile berkas, RedirectAttributes redirect) throws IOException {
         try (InputStream in = berkas.getInputStream()) {
             ImporSejarah.Hasil hasil = impor.impor(in);
-            redirect.addFlashAttribute("pesan", hasil.perubahan().size() + " perubahan diimpor.");
+            redirect.addFlashAttribute("pesan", hasil.perubahan().size() + " perubahan organisasi diimpor.");
             return "redirect:/perubahan";
         } catch (ImporSejarah.ImporBerhenti e) {
             redirect.addFlashAttribute("galat", "Impor berhenti pada perubahan ke-%d, \"%s\". %s".formatted(
@@ -45,7 +45,7 @@ class ImporController {
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
         } catch (IllegalArgumentException | JacksonException e) {
-            redirect.addFlashAttribute("galat", "Berkas tidak sesuai format: " + e.getMessage());
+            redirect.addFlashAttribute("galat", "File tidak sesuai format: " + e.getMessage());
         }
         return "redirect:/impor";
     }

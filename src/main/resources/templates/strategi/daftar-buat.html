@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Buat rencana</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi}">Rencana</a></p>
+        <h1>Buat rencana</h1>
+        <p>Rencana dibuat sebagai draf. Isi pernyataan, indikator, dan targetnya di halaman draf.</p>
+        <form method="post" th:action="@{/strategi}">
+            <div class="berdampingan">
+                <div><label for="jenis">Jenis</label>
+                    <select id="jenis" name="jenis">
+                        <option th:each="j : ${daftarJenis}" th:value="${j}" th:text="${@label.strategi(j)}"></option>
+                    </select></div>
+                <div><label for="unitId">Unit</label>
+                    <select id="unitId" name="unitId">
+                        <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+                    </select></div>
+            </div>
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" name="kode" required>
+            <span class="petunjuk">Huruf besar, angka, dan tanda hubung, misalnya RENOP-TI-2027.</span>
+            <label for="judul">Judul</label>
+            <input id="judul" type="text" name="judul" required>
+            <div class="berdampingan" data-bila="jenis=rip renstra renop standar">
+                <div><label for="mulai">Tahun awal</label>
+                    <input id="mulai" type="number" name="mulai"></div>
+                <div><label for="sampai">Tahun akhir</label>
+                    <input id="sampai" type="number" name="sampai"></div>
+            </div>
+            <label><input type="checkbox" name="arsip" value="true"> Dicatat dari dokumen arsip</label>
+            <div th:replace="~{layout/bagian :: kirim('Buat draf', @{/strategi})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

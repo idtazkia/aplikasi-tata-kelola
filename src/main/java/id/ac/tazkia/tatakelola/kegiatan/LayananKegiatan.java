@@ -217,7 +217,7 @@ public class LayananKegiatan {
             if (!k.jenis().equals(d.jenis())) {
                 if (db.sql("select count(*) from bukti where kegiatan_id = ?").param(id).query(Integer.class).single() > 0) {
                     throw new PerubahanDitolak("kegiatan_jenis_berbukti",
-                        "Jenis kegiatan yang sudah memiliki bukti diubah lewat koreksi.");
+                        "Jenis kegiatan yang sudah memiliki bukti diubah melalui koreksi.");
                 }
                 db.sql("delete from artefak_kegiatan where kegiatan_id = ?").param(id).update();
                 salinArtefak(id, d.jenis(), d.mulai());
@@ -242,7 +242,7 @@ public class LayananKegiatan {
             wajib(alasan, "koreksi_alasan_wajib", "Alasan koreksi wajib diisi.");
             if (!k.dibatalkan() && k.mulai().isAfter(hariIni())) {
                 throw new PerubahanDitolak("kegiatan_belum_mulai",
-                    "Kegiatan yang belum dimulai diubah langsung, tanpa koreksi.");
+                    "Kegiatan belum dimulai. Gunakan Ubah kegiatan.");
             }
             String lama = switch (kolom) {
                 case "unit_id" -> {
@@ -309,10 +309,10 @@ public class LayananKegiatan {
      */
     public UUID lampirkanBerkas(UUID kegiatan, String jenisArtefak, Berkas b, boolean akhir, Isi isi, UUID menggantikan) {
         if (b == null || b.isi() == null || b.isi().length == 0) {
-            throw new PerubahanDitolak("berkas_kosong", "Pilih berkas yang dilampirkan.");
+            throw new PerubahanDitolak("berkas_kosong", "Pilih file yang dilampirkan.");
         }
         if (!pengaturan.mediaDiizinkan().contains(b.media())) {
-            throw new PerubahanDitolak("berkas_jenis_ditolak", "Jenis berkas %s tidak diterima. Yang diterima: %s."
+            throw new PerubahanDitolak("berkas_jenis_ditolak", "Jenis file %s tidak diterima. Jenis yang diterima: %s."
                 .formatted(b.media(), String.join(", ", pengaturan.mediaDiizinkan())));
         }
         String hash = penyimpanan.simpan(b.isi());
@@ -361,7 +361,7 @@ public class LayananKegiatan {
             artefak(jenisArtefak);
             // Evidence opens the file to whoever judges the activity, so only a reader of it may attach it (Module 15 L9).
             if (sumber.equals("nomor") && !kueri.bolehBaca(Pelaku.wajib(), Rujukan.dari(sumber, rujukan))) {
-                throw new PerubahanDitolak("bukti_tertutup", "Naskah bernomor ini hanya dibaca penerimanya; Anda tidak dapat melampirkannya.");
+                throw new PerubahanDitolak("bukti_tertutup", "Naskah ini hanya dapat dibaca penerimanya, sehingga tidak dapat dihubungkan.");
             }
             UUID id = Uuid7.baru();
             db.sql("insert into bukti (id, kegiatan_id, jenis_artefak, sumber, " + kolom + ", status, menggantikan_id, final_tanggal)"
@@ -377,7 +377,7 @@ public class LayananKegiatan {
     private static void wajibIsi(Isi isi) {
         if (isi.tanggal() == null || kosong(isi.ringkasan()) == null) {
             throw new PerubahanDitolak("bukti_isi_wajib",
-                "Tanggal dan ringkasan isi dokumen wajib diisi sebelum ditandai final.");
+                "Isi tanggal dan ringkasan dokumen sebelum menandainya final.");
         }
     }
 
@@ -389,7 +389,7 @@ public class LayananKegiatan {
             Baris k = baris((UUID) b.get("kegiatan_id"));
             wajibPerekam(k);
             if (!b.get("sumber").equals("berkas") || !b.get("status").equals("draf")) {
-                throw new PerubahanDitolak("bukti_bukan_draf", "Hanya berkas berstatus draf yang ditandai final.");
+                throw new PerubahanDitolak("bukti_bukan_draf", "Hanya file yang masih draf yang dapat ditandai final.");
             }
             wajibIsi(isi);
             syaratFinal.forEach(x -> x.periksa(k.id(), (String) b.get("jenis_artefak")));
@@ -430,14 +430,14 @@ public class LayananKegiatan {
         jalankan(() -> {
             KueriKegiatan.TindakLanjut t = kueri.tindakLanjut(id);
             String kap = wajibPemilik(t.jabatanId());
-            wajib(catatan, "tindak_lanjut_catatan_wajib", "Catatan penutupan wajib diisi.");
+            wajib(catatan, "tindak_lanjut_catatan_wajib", "Catatan penyelesaian wajib diisi.");
             if (rujukan == null || rujukan.isBlank()) {
                 throw new PerubahanDitolak("tindak_lanjut_rujukan_wajib",
-                    "Sebutkan kegiatan, keputusan, atau revisi dokumen yang menjalankan tindak lanjut ini.");
+                    "Pilih kegiatan, keputusan, atau dokumen yang melaksanakan tindak lanjut ini.");
             }
             KueriKegiatan.Status s = statusRujukan(rujukan.strip());
             if (!t.status().equals("terbuka")) {
-                throw new PerubahanDitolak("tindak_lanjut_sudah_selesai", "Tindak lanjut ini sudah ditutup atau menunggu verifikasi.");
+                throw new PerubahanDitolak("tindak_lanjut_sudah_selesai", "Tindak lanjut ini sudah selesai atau menunggu verifikasi.");
             }
             boolean diverifikasi = verifikasi.stream().anyMatch(v -> v.perlu(id));
             db.sql("update tindak_lanjut set " + Pelaku.UBAH + """
@@ -522,7 +522,7 @@ public class LayananKegiatan {
             String kap = wajibPemilik(t.jabatanId());
             wajib(alasan, "tindak_lanjut_alasan_buka", "Alasan membuka kembali wajib diisi.");
             if (!t.status().equals("selesai")) {
-                throw new PerubahanDitolak("tindak_lanjut_masih_terbuka", "Tindak lanjut ini masih terbuka.");
+                throw new PerubahanDitolak("tindak_lanjut_masih_terbuka", "Tindak lanjut ini belum selesai.");
             }
             db.sql("update tindak_lanjut set " + Pelaku.UBAH + """
                     , status = 'terbuka', ditutup_pada = null, catatan_tutup = null, ditutup_dengan = null
@@ -597,7 +597,7 @@ public class LayananKegiatan {
         }
         if (!k.mulai().isAfter(hariIni())) {
             throw new PerubahanDitolak("kegiatan_sudah_mulai",
-                "Kegiatan yang sudah dimulai hanya dikoreksi dengan alasan.");
+                "Kegiatan sudah dimulai. Gunakan Koreksi kegiatan dan isi alasannya.");
         }
     }
 
@@ -678,7 +678,7 @@ public class LayananKegiatan {
     /** The artefact kind's file kind (dokumen, foto, rekaman); an unknown kind is refused. */
     private String artefak(String jenis) {
         return db.sql("select berkas from jenis_artefak where kode = ?").param(jenis).query(String.class).optional()
-            .orElseThrow(() -> new PerubahanDitolak("jenis_artefak_tidak_ada", "Jenis artefak " + jenis + " tidak ada."));
+            .orElseThrow(() -> new PerubahanDitolak("jenis_artefak_tidak_ada", "Jenis bukti " + jenis + " tidak ada."));
     }
 
     /** Refuses a write by someone who may not record for the unit today (R2). */
@@ -690,14 +690,14 @@ public class LayananKegiatan {
     void wajibPerekam(Baris k) {
         if (!kueri.bolehCatatKegiatan(k.id(), Pelaku.wajib(), hariIni())) {
             throw new PerubahanDitolak("bukan_perekam_unit",
-                "Anda tidak berhak mencatat kegiatan unit " + namaUnit(k.unitId()) + ".");
+                "Tidak berhak mencatat kegiatan unit " + namaUnit(k.unitId()) + ".");
         }
     }
 
     void wajibPerekam(UUID unit) {
         if (!kueri.bolehCatat(unit, Pelaku.wajib(), hariIni())) {
             throw new PerubahanDitolak("bukan_perekam_unit",
-                "Anda tidak berhak mencatat kegiatan unit " + namaUnit(unit) + ".");
+                "Tidak berhak mencatat kegiatan unit " + namaUnit(unit) + ".");
         }
     }
 
@@ -724,7 +724,7 @@ public class LayananKegiatan {
             .params(jabatan, hariIni(), akun).query(Boolean.class).single();
         if (!pelaksana) {
             throw new PerubahanDitolak("bukan_pemilik_tindak_lanjut",
-                "Tindak lanjut ini ditutup oleh yang menjalankan jabatan pemiliknya atau administrator.");
+                "Tindak lanjut ini hanya dapat diselesaikan atau dibuka kembali oleh pejabat pemiliknya atau administrator.");
         }
         return "jabatan";
     }

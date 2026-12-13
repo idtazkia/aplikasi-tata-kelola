@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah dokumen terkendali</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/keputusan/{id}/ubah(id=${d.k().id()},bagian='hubungan')}" th:text="|Draf: ${d.k().tentang()}|"></a></p>
+        <h1>Tambah dokumen terkendali</h1>
+        <form method="post" th:action="@{/keputusan/{id}/dokumen(id=${d.k().id()})}">
+            <label for="dokumen">Dokumen</label>
+            <select id="dokumen" name="dokumen">
+                <option value="">Dokumen baru</option>
+                <option th:each="x : ${daftarDokumen}" th:value="${x.id()}" th:text="|Revisi ${x.kode()} ${x.judul()}|"></option>
+            </select>
+            <div data-bila="dokumen=">
+                <label for="judulDokumen">Judul</label>
+                <input id="judulDokumen" type="text" name="judul" required>
+                <div class="berdampingan">
+                    <div><label for="jenisDokumen">Jenis</label>
+                        <select id="jenisDokumen" name="jenis" required>
+                            <option value="">Pilih jenis</option>
+                            <option th:each="j : ${daftarJenisDokumen}" th:value="${j.kode()}" th:text="${j.nama()}"></option>
+                        </select></div>
+                    <div><label for="klasDokumen">Klasifikasi</label>
+                        <select id="klasDokumen" name="klas" required>
+                            <option value="">Pilih klasifikasi</option>
+                            <option th:each="x : ${daftarKlas}" th:value="${x.kode()}" th:text="|${x.kode()} — ${x.nama()}|"></option>
+                        </select></div>
+                </div>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Tambah dokumen terkendali', @{/keputusan/{id}/ubah(id=${d.k().id()},bagian='hubungan')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

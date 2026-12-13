@@ -40,38 +40,38 @@ Buku standar ditetapkan dengan SK Ketua setelah ada persetujuan yayasan. **Catat
 
 ## Audit mutu internal
 
-Menu **Audit mutu internal** menampilkan rencana audit per tahun akademik. Pengelola membuat draf dengan kode, tahun akademik, tujuan, buku standar, dan periode yang diaudit.
+Menu **Audit mutu internal** menampilkan rencana audit per tahun akademik. Pengelola memilih **Buat rencana audit** dan mengisi kode, tahun akademik, tujuan, buku standar, dan periode yang diaudit.
 
 ![Daftar audit](screenshots/mutu/audit-daftar.png)
 
 ### Menyusun rencana
 
-Di halaman audit, pengelola menambah unit yang diaudit (tanggal, kode standar dalam lingkup, tempat, moda), menetapkan auditor per unit, dan menyusun daftar periksa. Setiap unit memerlukan satu ketua auditor dan sekurang-kurangnya dua auditor. Aplikasi menolak auditor yang tidak independen pada tanggal audit: pemegang jabatan di unit yang diaudit atau di unit bawahannya, anggota badan di unit itu, dan setiap atasan jabatan-jabatan tersebut dalam garis lapor sampai ke puncak. Pesan penolakan menyebut nama dan alasannya.
+Halaman audit memiliki tab **Unit yang diaudit**, **Daftar periksa**, dan **Laporan konsolidasi**. Pengelola memilih **Tambah unit** (tanggal, standar dalam lingkup, tempat, dan cara pelaksanaan), lalu **Tetapkan auditor** untuk setiap unit. Pertanyaan audit ditambahkan di tab Daftar periksa dengan **Tambah butir periksa**. Setiap unit memerlukan satu ketua auditor dan minimal dua auditor. Aplikasi menolak auditor yang tidak independen pada tanggal audit: pemegang jabatan di unit yang diaudit atau di unit bawahannya, anggota badan di unit itu, dan setiap atasan jabatan-jabatan tersebut dalam garis lapor hingga ke puncak. Pesan penolakan menyebut nama dan alasannya.
 
 Butir periksa menyebut pernyataan standar yang diperiksa dan jenis buktinya:
 
 | Jenis bukti | Isian | Yang dijawab unit |
 |---|---|---|
-| Catatan aplikasi | Pencarian dan parameternya, misalnya `kegiatan_lengkap {"jenis": ["pkm"]}` | Memilih catatan yang cocok pada periode audit; aplikasi menolak catatan di luar hasil pencarian |
-| Berkas unggahan | Uraian bukti yang diminta | Mengunggah berkas PDF |
+| Catatan di aplikasi ini | Jenis catatan yang dicari, misalnya kegiatan lengkap berjenis PkM | Memilih catatan yang cocok pada periode audit; aplikasi menolak catatan di luar hasil pencarian |
+| File yang diunggah unit | Uraian bukti yang diminta | Mengunggah file PDF |
 
-Pencarian yang tersedia: kegiatan lengkap per jenis, keputusan yang berlaku tentang suatu hal, dokumen terkendali pada revisi terkini, dan tindak lanjut audit sebelumnya yang sudah selesai.
+Jenis catatan yang tersedia: kegiatan lengkap per jenis, keputusan yang berlaku tentang suatu hal, dokumen terkendali pada revisi terkini, dan tindak lanjut audit sebelumnya yang sudah selesai.
 
 ### Pengajuan dan persetujuan
 
-**Ajukan kepada Ketua** memeriksa kelengkapan tim dan independensi. Ketua membuka halaman audit, lalu memilih **Setujui** atau **Kembalikan** dengan catatan. Persetujuan ditolak bila jarak ke tanggal audit pertama kurang dari batas pemberitahuan (7 hari pada instalasi contoh). Setelah disetujui, aplikasi mendaftarkan satu kegiatan AMI untuk setiap unit dan memberi tahu kepala unitnya. SK tim audit ditautkan dengan **Tautkan keputusan**.
+**Ajukan ke Ketua** memeriksa kelengkapan tim dan independensi. Di bagian bawah halaman audit, Ketua memilih **Setujui** atau **Kembalikan** dengan catatan. Persetujuan ditolak bila jarak ke tanggal audit pertama kurang dari batas pemberitahuan (7 hari pada instalasi contoh). Setelah disetujui, aplikasi mendaftarkan satu kegiatan AMI untuk setiap unit dan memberi tahu kepala unitnya. SK tim audit dipilih dengan **Pilih SK tim audit**.
 
 ![Halaman audit](screenshots/mutu/audit.png)
 
 ### Evaluasi diri dan penilaian
 
-Kepala unit yang diaudit menjawab setiap butir di halaman unit: **Terpenuhi**, catatan, dan buktinya. Sebelum laporan final, jawaban hanya dibaca kepala unit, tim auditor unit itu, dan pembawa fungsi penjaminan mutu. Saat kunjungan, auditor menandai butir yang diliput, memberi hasil (**Melampaui**, **Mencapai**, **Belum mencapai**, **Menyimpang**), dan mencatat temuan.
+Di bagian atas halaman unit, **Perlu dikerjakan** menampilkan jumlah butir yang belum dijawab atau dinilai dan temuan yang menunggu putusan. Kepala unit yang diaudit menjawab setiap butir di tab **Daftar periksa**: terpenuhi atau tidak, catatan, dan buktinya. Sebelum laporan final, jawaban hanya dibaca kepala unit, tim auditor unit itu, dan pembawa fungsi penjaminan mutu. Saat kunjungan, auditor menandai butir yang diliput, memberi hasil (**Melampaui**, **Mencapai**, **Belum mencapai**, **Menyimpang**), dan mencatat temuan dengan **Catat temuan**.
 
 | Kategori temuan | Isian wajib | Tindak lanjut |
 |---|---|---|
-| KTS mayor | Kondisi, akar penyebab, akibat, rekomendasi | RTL paling lama 30 hari; penutupan diverifikasi |
-| KTS minor | Kondisi, akar penyebab, akibat, rekomendasi | RTL paling lama 90 hari; penutupan diverifikasi |
-| Observasi | Kondisi, rekomendasi | RTL paling lama 180 hari; selesai saat ditutup |
+| KTS mayor | Kondisi, akar penyebab, akibat, rekomendasi | RTL maksimal 30 hari; penutupan diverifikasi |
+| KTS minor | Kondisi, akar penyebab, akibat, rekomendasi | RTL maksimal 90 hari; penutupan diverifikasi |
+| Observasi | Kondisi, rekomendasi | RTL maksimal 180 hari; selesai saat ditutup |
 | Praktik baik | Kondisi | Tanpa RTL |
 
 Kode temuan dibentuk aplikasi: tahun, `AMI`, kode unit, dan nomor urut (`2027-AMI-TI-01`). Kepala unit memilih **Terima** atau **Sanggah** dengan alasan; sanggahan diputuskan pembawa fungsi penjaminan mutu. Ketua auditor memilih **Finalkan laporan** setelah setiap butir punya hasil dan tidak ada temuan yang masih diusulkan atau disanggah.
@@ -80,13 +80,13 @@ Kode temuan dibentuk aplikasi: tahun, `AMI`, kode unit, dan nomor urut (`2027-AM
 
 ## Temuan dan RTL
 
-Halaman temuan menampilkan kategori, kriteria, kondisi, status konfirmasi, batas tenggat, dan RTL-nya. Kepala unit mengisi **Tindakan** dan **Tenggat**, lalu **Catat RTL**. Batas tenggat dihitung dari tanggal laporan final menurut kategori; pembawa fungsi penjaminan mutu dapat menetapkan batas lain untuk standar tertentu. RTL tercatat sebagai tindak lanjut kegiatan AMI unit itu, sehingga tampil di laporan kegiatan dan tindak lanjut yang lewat tenggat.
+Halaman temuan menampilkan kategori, kriteria, kondisi, status konfirmasi, batas tenggat, dan RTL-nya. Kepala unit memilih **Susun RTL**, lalu mengisi tindakan dan tenggatnya. Batas tenggat dihitung dari tanggal laporan final menurut kategori; pembawa fungsi penjaminan mutu dapat menetapkan batas lain untuk standar tertentu. RTL tercatat sebagai tindak lanjut kegiatan AMI unit itu, sehingga tampil di laporan kegiatan dan tindak lanjut yang lewat tenggat.
 
-Penutupan KTS menunggu verifikasi: setelah kepala unit menutup tindak lanjut, statusnya **Menunggu verifikasi** sampai ketua auditor memilih **Terima penutupan** atau **Kembalikan** dengan catatan. Bila ketua auditor tidak lagi memegang jabatan, verifikasi dilakukan pembawa fungsi penjaminan mutu.
+Penutupan KTS menunggu verifikasi: setelah kepala unit menutup tindak lanjut, statusnya **Menunggu verifikasi** hingga ketua auditor memilih **Verifikasi penutupan**, lalu menerima atau mengembalikannya dengan catatan. Bila ketua auditor tidak lagi memegang jabatan, verifikasi dilakukan pembawa fungsi penjaminan mutu.
 
 ![Temuan dan RTL](screenshots/mutu/temuan.png)
 
-Menu **Temuan audit** menampilkan temuan dari laporan yang sudah final untuk unit yang Anda baca, dengan saringan audit, unit, dan kategori, serta tabel batas hari per kategori. Pembawa fungsi penjaminan mutu mengubah batas hari dengan tanggal mulai berlaku; temuan yang laporannya sudah final tetap mengikuti batas lama.
+Menu **Temuan audit** menampilkan temuan dari laporan yang sudah final untuk unit yang boleh dibaca, dengan saringan audit, unit, kategori, dan keadaan RTL. Tab **Batas hari RTL** menampilkan batas hari per kategori. Pembawa fungsi penjaminan mutu mengubahnya dengan **Ubah batas hari** dan tanggal mulai berlakunya; temuan yang laporannya sudah final tetap mengikuti batas lama.
 
 ![Daftar temuan](screenshots/mutu/temuan-daftar.png)
 
@@ -94,15 +94,15 @@ Pemeriksaan harian mengirim satu pemberitahuan kepada kepala unit dan pembawa fu
 
 ## Monev
 
-Menu **Monev** menampilkan capaian setiap indikator buku standar yang berlaku pada periode yang dipilih, per unit, dibandingkan dengan targetnya. Hasil **Belum mencapai** perlu tindakan. Indikator tanpa target angka dinilai pembawa fungsi penjaminan mutu: **Menyimpang** dengan alasan, atau sesuai. Angka capaian terbuka bagi semua pegawai; penilaian, analisis, dan tindak lanjutnya tampil hanya untuk unit yang Anda baca.
+Menu **Monev** menampilkan capaian setiap indikator buku standar yang berlaku pada periode yang dipilih, per unit, dibandingkan dengan targetnya. Hasil **Belum mencapai** perlu tindakan. Indikator tanpa target angka dinilai pembawa fungsi penjaminan mutu: **Tandai menyimpang** dengan alasan, atau dibiarkan tanpa tanda. Angka capaian terbuka bagi semua pegawai; penilaian, analisis, dan tindak lanjutnya tampil hanya untuk unit yang boleh dibaca.
 
-Laporan monev didaftarkan sebagai kegiatan monev untuk satu periode. Setiap baris yang perlu tindakan diberi analisis dan tindak lanjut (tindakan, jabatan, tenggat). Laporan monev tidak dapat dilampirkan sebagai final selama ada baris yang perlu tindakan tanpa analisis.
+**Daftarkan laporan monev** mencatat laporan sebagai kegiatan untuk satu periode. Setiap baris yang perlu tindakan diberi analisis dan tindak lanjut dengan **Catat analisis** (tindakan, jabatan, tenggat). Laporan monev tidak dapat dilampirkan sebagai final selama ada baris yang perlu tindakan tanpa analisis.
 
 ![Monev](screenshots/mutu/monev.png)
 
 ## Survei kepuasan
 
-Survei dijalankan di luar aplikasi. Menu **Survei kepuasan** mencatat rekapitulasinya sebagai kegiatan: kelompok responden, periode, jumlah populasi, dan jumlah responden. Aplikasi tidak menyimpan jawaban maupun identitas responden. Tingkat respons yang di bawah minimum kelompoknya ditandai.
+Survei dijalankan di luar aplikasi. Menu **Survei kepuasan** menampilkan rekapitulasinya. **Catat survei** mencatat satu survei sebagai kegiatan: kelompok responden, periode, jumlah populasi, dan jumlah responden. Aplikasi tidak menyimpan jawaban maupun identitas responden. Tingkat respons yang di bawah minimum kelompoknya ditandai.
 
 | Kelompok | Tingkat respons minimum |
 |---|---|
@@ -119,7 +119,7 @@ Indeks kepuasan dicatat sebagai capaian indikator di bab [Strategi dan Indikator
 
 ## Rapat tinjauan manajemen
 
-Menu **Rapat tinjauan manajemen** mendaftarkan RTM sebagai kegiatan beserta periode yang ditinjau. Halaman RTM menyusun masukannya dari catatan aplikasi:
+Menu **Rapat tinjauan manajemen** menampilkan RTM; **Daftarkan RTM** mencatat rapat baru sebagai kegiatan beserta periode yang ditinjau. Halaman RTM menampilkan putusan rapat dan masukannya, satu tab per jenis masukan:
 
 | Masukan | Isi |
 |---|---|
@@ -132,9 +132,9 @@ Menu **Rapat tinjauan manajemen** mendaftarkan RTM sebagai kegiatan beserta peri
 | Tindak lanjut lewat tenggat | Tindak lanjut kegiatan yang melewati tenggat |
 | Perubahan sejak RTM sebelumnya | Versi rencana dan buku standar yang mulai berlaku |
 
-Sampai tanggal rapat, masukan dibaca langsung dari data terkini. Pada tanggal rapat, pemeriksaan harian membekukan masukan dan menutup periode indikator standar yang sudah berakhir; pembawa fungsi penjaminan mutu juga dapat memilih **Bekukan masukan sekarang** lebih awal. Koreksi capaian sesudah itu tidak mengubah masukan yang dibekukan.
+Hingga tanggal rapat, masukan dibaca langsung dari data terkini. Pada tanggal rapat, pemeriksaan harian membekukan masukan dan menutup periode indikator standar yang sudah berakhir; pembawa fungsi penjaminan mutu juga dapat memilih **Bekukan masukan** lebih awal. Koreksi capaian sesudah itu tidak mengubah masukan yang dibekukan.
 
-Putusan RTM dicatat sebagai tindak lanjut kegiatan RTM (uraian, jabatan, tenggat, dan rujukan yang dijawabnya, misalnya `indikator:IND-MOU` atau `temuan:<id>`). Putusan atas temuan: **RTL diterima**, **Tenggat diperpanjang** dengan tanggal baru, atau **Eskalasi**. Perpanjangan oleh RTM tidak dibatasi kategori; perubahan tenggat oleh kepala unit tetap dibatasi.
+**Catat putusan** mencatat putusan sebagai tindak lanjut kegiatan RTM: uraian, penanggung jawab, tenggat, dan masukan yang dijawabnya, dipilih dari daftar. **Putuskan temuan** mencatat putusan atas satu temuan audit: **RTL diterima**, **Tenggat diperpanjang** dengan tanggal baru, atau **Eskalasi**. Perpanjangan oleh RTM tidak dibatasi kategori; perubahan tenggat oleh kepala unit tetap dibatasi.
 
 ![Rapat tinjauan manajemen](screenshots/mutu/rtm.png)
 
@@ -156,6 +156,6 @@ Rentang tahun akademik diambil dari kalender akademik di bab Kewajiban. Tahap ta
 
 ## Arsip siklus terdahulu
 
-Audit sebelum aplikasi berjalan dicatat dengan pilihan **Dicatat dari dokumen arsip** saat membuat rencana. Aturan tim, batas pemberitahuan, dan batas tenggat RTL tidak diterapkan pada audit arsip. **Catat audit arsip** mencatat rencana sebagai disetujui dan mendaftarkan kegiatan AMI tiap unit. Pembawa fungsi penjaminan mutu mencatat temuan, memfinalkan laporan dengan tanggal aslinya, dan mencatat RTL sebagaimana tertulis di laporan. Temuan yang tidak punya catatan penutupan tetap terbuka sampai pemiliknya menutupnya.
+Audit sebelum aplikasi berjalan dicatat dengan pilihan **Dicatat dari dokumen arsip** saat membuat rencana. Aturan tim, batas pemberitahuan, dan batas tenggat RTL tidak diterapkan pada audit arsip. **Catat audit arsip** mencatat rencana sebagai disetujui dan mendaftarkan kegiatan AMI tiap unit. Pembawa fungsi penjaminan mutu mencatat temuan, memfinalkan laporan dengan tanggal aslinya, dan mencatat RTL sesuai tulisan di laporan. Temuan yang tidak punya catatan penutupan tetap terbuka hingga pemiliknya menutupnya.
 
-Pengisian buku standar, audit arsip, dan RTM terdahulu dalam jumlah banyak dapat dikerjakan agen AI melalui API (`docs/api/mutu.md`) dengan token pribadi pembawa fungsi penjaminan mutu.
+Pengisian buku standar, audit arsip, dan RTM terdahulu dalam jumlah banyak dapat dikerjakan agen AI lewat API (`docs/api/mutu.md`) dengan token pribadi pembawa fungsi penjaminan mutu.

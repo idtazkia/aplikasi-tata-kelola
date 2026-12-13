@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah pernyataan standar</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Tambah pernyataan standar</h1>
+        <form method="post" th:action="@{/mutu/standar/{v}/butir(v=${v.id()})}" th:with="isi=${@kueriMutu.standarVersi(v.id())}">
+            <label for="indukKode">Standar</label>
+            <select id="indukKode" name="indukKode">
+                <th:block th:each="p : ${isi}"><option th:if="${p.jenis() == 'standar'}" th:value="${p.kode()}" th:text="|${p.kode()} ${p.teks()}|"></option></th:block>
+            </select>
+            <div class="berdampingan">
+                <div><label for="kode">Kode</label><input id="kode" type="text" name="kode" required></div>
+                <div><label for="urutan">Nomor urut</label><input id="urutan" type="number" name="urutan" required></div>
+            </div>
+            <label for="teks">Pernyataan</label>
+            <textarea id="teks" name="teks" rows="3" required></textarea>
+            <fieldset>
+                <legend>Unsur ABCD</legend>
+                <label for="audience">Siapa (audience)</label><input id="audience" type="text" name="audience" required>
+                <label for="behavior">Melakukan apa (behavior)</label><input id="behavior" type="text" name="behavior" required>
+                <label for="condition">Dalam kondisi apa (condition)</label><input id="condition" type="text" name="condition" required>
+                <label for="degree">Seberapa tinggi ukurannya (degree)</label><input id="degree" type="text" name="degree" required>
+            </fieldset>
+            <div th:replace="~{layout/bagian :: kirim('Tambah', @{/strategi/versi/{id}(id=${v.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

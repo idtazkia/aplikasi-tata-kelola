@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Koreksi nama</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/organisasi/unit/{id}(id=${id},tanggal=${tanggal})}" th:text="${nama}"></a></p>
+        <h1>Koreksi nama</h1>
+        <p>Koreksi berlaku untuk nama yang salah sejak awal, pada semua tanggal yang menggunakan nama ini. Nama baru yang berlaku
+            sejak tanggal tertentu dicatat melalui perubahan organisasi.</p>
+        <form method="post" th:action="@{/organisasi/unit/{id}/koreksi-nama(id=${id})}"
+              x-data="konfirmasi" x-on:submit="tanya" data-pesan="Koreksi berlaku untuk semua tanggal yang menggunakan nama ini. Lanjutkan?">
+            <input type="hidden" name="tanggal" th:value="${tanggal}">
+            <label for="nama">Nama yang benar</label>
+            <input id="nama" name="nama" type="text" th:value="${nama}" maxlength="200" required>
+            <label for="alasan">Alasan</label>
+            <input id="alasan" name="alasan" type="text" required>
+            <div th:replace="~{layout/bagian :: kirim('Koreksi nama', @{/organisasi/unit/{id}(id=${id},tanggal=${tanggal})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

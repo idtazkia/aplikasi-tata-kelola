@@ -1,9 +1,13 @@
 package id.ac.tazkia.tatakelola.akses;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
@@ -11,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -33,9 +38,13 @@ class TokenController {
     }
 
     @GetMapping
-    String daftar(Model model) {
-        model.addAttribute("daftar", layanan.milik());
-        model.addAttribute("maksHari", pengaturan.tokenMaksHari());
+    @Tindakan(value = "buat", bila = "berorang")
+    String daftar(@RequestParam(required = false) Integer hal, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        // The installation account is no person and has no tokens.
+        boolean berorang = pengguna.orangId() != null;
+        model.addAttribute("berorang", berorang);
+        model.addAttribute("daftar", Halaman.dari(berorang ? layanan.milik() : List.of(), hal));
+        model.addAttribute("hariIni", LocalDate.now(jam));
         model.addAttribute("batas", LocalDate.now(jam).plusDays(pengaturan.tokenMaksHari()));
         return "akses/token";
     }
@@ -45,7 +54,7 @@ class TokenController {
                 LocalDate berakhir, RedirectAttributes redirect) {
         try {
             redirect.addFlashAttribute("rahasia", layanan.buat(nama, berakhir));
-            redirect.addFlashAttribute("pesan", "Token dibuat. Salin sekarang; token ini tidak ditampilkan lagi.");
+            redirect.addFlashAttribute("pesan", "Token dibuat. Salin sekarang, karena token tidak ditampilkan lagi.");
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
         }

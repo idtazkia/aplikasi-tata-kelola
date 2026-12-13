@@ -237,7 +237,7 @@ public class ImporSejarah {
     private static JsonNode wajib(JsonNode n, String medan) {
         JsonNode v = n.get(medan);
         if (v == null || v.isNull()) {
-            throw new IllegalArgumentException("medan wajib tidak ada: " + medan + " pada " + n);
+            throw new IllegalArgumentException("isian wajib tidak ada: " + medan + " pada " + n);
         }
         return v;
     }

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Beri nomor sisipan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/register/nomor/{id}(id=${n.id()})}" th:text="${n.teks()}"></a></p>
+        <h1>Beri nomor sisipan</h1>
+        <p>Untuk naskah yang tanggalnya harus di antara nomor ini dan nomor berikutnya.</p>
+        <form method="post" th:action="@{/register/nomor/{id}/sisipan(id=${n.id()})}">
+            <label for="sPerihal">Perihal</label>
+            <input id="sPerihal" type="text" name="perihal" required>
+            <div class="berdampingan">
+                <div><label for="sTanggal">Tanggal penandatanganan</label>
+                    <input id="sTanggal" type="date" name="tanggal" required></div>
+                <div><label for="sKlas">Klasifikasi</label>
+                    <select id="sKlas" name="klas"><option value="">Pilih klasifikasi</option>
+                        <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option></select></div>
+                <div th:if="${n.subjenis()}"><label for="sSubjenis">Subjenis surat</label>
+                    <select id="sSubjenis" name="subjenis"><option value="">Pilih subjenis</option>
+                        <option th:each="k : ${daftarSubjenis}" th:value="${k.kode()}" th:text="${k.nama()}"></option></select></div>
+            </div>
+            <label for="sRujukan">Lokasi dokumen</label>
+            <input id="sRujukan" type="text" name="rujukanDokumen">
+            <span class="petunjuk">Folder atau tautan tempat naskah disimpan. Boleh dikosongkan.</span>
+            <label for="sAlasan">Alasan sisipan</label>
+            <input id="sAlasan" type="text" name="alasan" required>
+            <div th:replace="~{layout/bagian :: kirim('Beri nomor sisipan', @{/register/nomor/{id}(id=${n.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

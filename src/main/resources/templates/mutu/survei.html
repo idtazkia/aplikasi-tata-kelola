@@ -6,41 +6,41 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Survei kepuasan</h1>
-    <p class="keterangan">Kuesioner dan jawaban responden tetap di alat yang mengumpulkannya; aplikasi ini mencatat kelompok,
-        periode, populasi, dan jumlah responden. Indeks per aspek dicatat sebagai capaian indikator.</p>
-    <p th:if="${daftar.isEmpty()}">Belum ada survei.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Survei kepuasan">
-        <thead><tr><th>Kegiatan</th><th>Kelompok</th><th>Periode</th><th>Populasi</th><th>Responden</th><th>Tingkat respons</th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Survei kepuasan</h1>
+            <p>Rekapitulasi survei yang dijalankan di luar aplikasi. Indeks kepuasannya dicatat sebagai capaian indikator.</p>
+        </div>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/mutu/survei(aksi='catat')}">Catat survei</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/mutu/survei}">
+        <div class="isian lebar"><label for="teks">Judul atau periode</label>
+            <input id="teks" type="search" name="teks" th:value="${param.teks}"></div>
+        <div class="isian"><label for="kelompok">Kelompok responden</label>
+            <select id="kelompok" name="kelompok">
+                <option value="">Semua</option>
+                <option th:each="k : ${ {'mahasiswa','dosen','tendik','alumni','pengguna','mitra'} }" th:value="${k}" th:text="${@label.mutu(k)}"
+                        th:selected="${#strings.equals(param.kelompok, k)}"></option>
+            </select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}" th:text="${param.isEmpty() ? 'Belum ada survei.' : 'Tidak ada survei yang cocok.'}"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Survei kepuasan">
+        <thead><tr><th>Survei</th><th>Kelompok</th><th>Periode</th><th class="angka">Populasi</th><th class="angka">Responden</th><th class="angka">Tingkat respons</th><th class="angka">Minimum</th></tr></thead>
         <tbody>
-        <tr th:each="s : ${daftar}">
+        <tr th:each="s : ${daftar.isi()}">
             <td><a th:href="@{/kegiatan/{id}(id=${s.kegiatanId()})}" th:text="${s.judul()}"></a></td>
             <td th:text="${@label.mutu(s.kelompok())}"></td>
-            <td th:text="${s.periode()}"></td>
-            <td th:text="${s.populasi()}"></td>
-            <td th:text="${s.responden()}"></td>
-            <td><span th:text="|${s.tingkat()}%|"></span>
-                <strong th:if="${s.kurang()}" th:text="|di bawah minimum ${s.minimum()}%|"></strong></td>
+            <td class="nomor" th:text="${s.periode()}"></td>
+            <td class="angka" th:text="${s.populasi()}"></td>
+            <td class="angka" th:text="${s.responden()}"></td>
+            <td class="angka"><span th:text="|${#numbers.formatDecimal(s.tingkat(), 1, 'POINT', 2, 'COMMA')}%|"></span>
+                <strong th:if="${s.kurang()}">kurang</strong></td>
+            <td class="angka" th:text="${s.minimum() == null ? '' : s.minimum().stripTrailingZeros().toPlainString() + '%'}"></td>
         </tr>
         </tbody>
     </table>
-    <details th:if="${pengelola}">
-        <summary>Catat survei</summary>
-        <form method="post" th:action="@{/mutu/survei}">
-            <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
-            <label for="kelompok">Kelompok responden</label>
-            <select id="kelompok" name="kelompok">
-                <option th:each="k : ${ {'mahasiswa','dosen','tendik','alumni','pengguna','mitra'} }" th:value="${k}" th:text="${@label.mutu(k)}"></option>
-            </select>
-            <label for="periode">Periode</label>
-            <input id="periode" type="text" name="periode">
-            <label for="populasi">Populasi</label>
-            <input id="populasi" type="number" name="populasi">
-            <label for="responden">Responden</label>
-            <input id="responden" type="number" name="responden">
-            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-        </form>
-    </details>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

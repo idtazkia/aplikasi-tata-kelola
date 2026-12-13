@@ -1,10 +1,12 @@
 package id.ac.tazkia.tatakelola.register;
 
 import id.ac.tazkia.tatakelola.bersama.HakBaca;
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.io.IOException;
@@ -71,18 +73,37 @@ class RegisterController {
         this.jam = jam;
     }
 
+    /** {@code kelompok}: nomor, arsip, or for the administrator menunggu, the numbers long without a file. */
     @GetMapping
-    String cari(@ModelAttribute("filter") KueriRegister.Filter filter, @RequestParam(required = false) String cari,
+    String cari(@ModelAttribute("filter") KueriRegister.Filter filter, @RequestParam(defaultValue = "nomor") String kelompok,
+                @RequestParam(required = false) Integer tahun, @RequestParam(required = false) Integer hal,
                 @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        boolean dicari = cari != null;
-        model.addAttribute("dicari", dicari);
-        model.addAttribute("hasil", dicari ? kueri.cari(filter, pengguna) : java.util.List.of());
-        model.addAttribute("arsip", dicari ? kueri.cariArsip(filter.teks()) : java.util.List.of());
-        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_NOMOR));
-        if (pengguna.boleh(Izin.KELOLA_NOMOR)) {
-            model.addAttribute("terlambat", kueri.cadanganTerlambat(pengguna));
+        boolean admin = pengguna.boleh(Izin.KELOLA_NOMOR);
+        model.addAttribute("admin", admin);
+        model.addAttribute("kelompok", kelompok);
+        model.addAttribute("tahun", tahun);
+        model.addAttribute("jumlahNomor", kueri.jumlahNomor());
+        model.addAttribute("jumlahArsip", kueri.jumlahArsip());
+        if (admin) {
+            model.addAttribute("jumlahMenunggu", kueri.jumlahCadanganTerlambat());
         }
-        pilihan(model);
+        switch (kelompok) {
+            case "nomor" -> {
+                model.addAttribute("daftar", kueri.halaman(filter, pengguna, hal));
+                pilihan(model);
+            }
+            case "arsip" -> {
+                model.addAttribute("daftar", kueri.arsip(filter.teks(), tahun, hal));
+                model.addAttribute("pilihanTahun", kueri.tahunArsip());
+            }
+            case "menunggu" -> {
+                if (!admin) {
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+                }
+                model.addAttribute("daftar", Halaman.dari(kueri.cadanganTerlambat(pengguna), hal));
+            }
+            default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         return "register/cari";
     }
 
@@ -116,6 +137,10 @@ class RegisterController {
     }
 
     @GetMapping("/nomor/{id}")
+    @Tindakan(value = "lampirkan", bila = "bolehTetapkan")
+    @Tindakan(value = "batal", bila = "bolehTetapkan")
+    @Tindakan(value = "koreksi", bila = "bolehKoreksi")
+    @Tindakan(value = "sisipan", bila = "bolehSisipan")
     String nomor(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         Nomor n = layanan.nomor(id);
         model.addAttribute("n", n);
@@ -126,7 +151,10 @@ class RegisterController {
         model.addAttribute("merujuk", n.merujukNomorId() == null ? null : layanan.nomor(n.merujukNomorId()));
         model.addAttribute("dirujukOleh", kueri.dirujukOleh(id, pengguna));
         model.addAttribute("koreksi", kueri.koreksi(id));
-        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_NOMOR));
+        boolean admin = pengguna.boleh(Izin.KELOLA_NOMOR);
+        model.addAttribute("bolehTetapkan", admin && n.status().equals("dicadangkan"));
+        model.addAttribute("bolehKoreksi", admin && !n.status().equals("batal") && n.klas() != null);
+        model.addAttribute("bolehSisipan", admin && n.sisipan() == null && kueri.adaSesudahnya(id));
         pilihan(model);
         return "register/nomor";
     }
@@ -148,7 +176,7 @@ class RegisterController {
     String lampirkan(@PathVariable UUID id, @RequestParam MultipartFile berkas, RedirectAttributes redirect)
             throws IOException {
         byte[] isi = berkas.getBytes();
-        return aksi(id, redirect, "Berkas tersimpan; nomor ditetapkan.",
+        return aksi(id, redirect, "File disimpan dan nomor ditetapkan.",
             () -> layanan.lampirkan(id, berkas.getOriginalFilename(), isi));
     }
 
@@ -189,7 +217,7 @@ class RegisterController {
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", jelaskan(e, LocalDate.now(jam)));
         } catch (IllegalArgumentException | JacksonException e) {
-            redirect.addFlashAttribute("galat", "Berkas tidak sesuai format: " + e.getMessage());
+            redirect.addFlashAttribute("galat", "File tidak sesuai format: " + e.getMessage());
         }
         return "redirect:/register/impor";
     }

@@ -6,36 +6,30 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${p.nama()}, ${p.unit()}|"></h1>
-    <section th:unless="${diminta.isEmpty()}" aria-labelledby="judul-diminta">
-        <h2 id="judul-diminta">Diminta untuk</h2>
-        <ul>
-            <li th:each="r : ${diminta}"><span th:text="|${r.keperluanJudul()}, paling lambat ${@tgl.hari(r.tenggat())}|"></span>
-                <span class="status" th:classappend="${r.status()}" th:text="${@label.lembar(r.status())}"></span></li>
-        </ul>
-    </section>
-    <section aria-labelledby="judul-versi">
-        <h2 id="judul-versi">Versi</h2>
-        <p th:if="${versi.isEmpty()}">Belum ada data yang terbit.</p>
-        <table th:unless="${versi.isEmpty()}" aria-label="Versi data">
-            <thead><tr><th>Versi</th><th>Per tanggal</th><th>Sumber</th><th>Keadaan</th></tr></thead>
-            <tbody>
-            <tr th:each="l : ${versi}">
-                <td><a th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}" th:text="${l.nomor() == null ? 'Belum terbit' : 'Versi ' + l.nomor()}"></a></td>
-                <td th:text="${@tgl.hari(l.perTanggal())}"></td>
-                <td th:text="${l.sumberJudul()}"></td>
-                <td><span class="status" th:classappend="${l.status()}" th:text="${@label.lembar(l.status())}"></span></td>
-            </tr>
-            </tbody>
-        </table>
-    </section>
-    <form th:if="${pengisi and !adaDraf}" method="post" th:action="@{/data-rujukan/topik/{id}/versi(id=${p.id()})}">
-        <h2>Susun versi baru</h2>
-        <p class="keterangan">Uraian dan satuan disalin dari versi terakhir. Nilainya diisi ulang.</p>
-        <label for="perTanggal">Data per tanggal</label>
-        <input id="perTanggal" type="date" name="perTanggal" th:value="${hariIni}" th:max="${hariIni}">
-        <div class="aksi"><button type="submit" class="tombol">Susun</button></div>
-    </form>
+    <p class="remah"><a th:href="@{/data-rujukan}">Data rujukan</a></p>
+    <header class="judul">
+        <div><h1 th:text="|${p.nama()}, ${p.unit()}|"></h1></div>
+        <div class="tindakan">
+            <a th:if="${menyusun}" class="tombol" th:href="@{/data-rujukan/topik/{id}(id=${p.id()},aksi='versi')}">Susun versi baru</a>
+            <a th:if="${draf}" class="tombol" th:href="@{/data-rujukan/lembar/{id}(id=${draf.id()})}">Lanjutkan versi yang belum terbit</a>
+        </div>
+    </header>
+    <th:block th:unless="${diminta.isEmpty()}">
+        <p class="peringatan" th:each="r : ${diminta}" th:unless="${r.terpenuhi()}" th:text="|Diminta untuk ${r.keperluanJudul()}, paling lambat ${@tgl.hari(r.tenggat())}. Status: ${#strings.toLowerCase(@label.lembar(r.status()))}.|"></p>
+        <p th:each="r : ${diminta}" th:if="${r.terpenuhi()}" th:text="|Sudah dipenuhi untuk ${r.keperluanJudul()}.|"></p>
+    </th:block>
+    <p th:if="${versi.isEmpty()}">Belum ada data yang terbit.</p>
+    <table th:unless="${versi.isEmpty()}" aria-label="Versi data">
+        <thead><tr><th>Versi</th><th>Per tanggal</th><th>Sumber</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${versi}">
+            <td><a th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}" th:text="${l.nomor() == null ? 'Belum terbit' : 'Versi ' + l.nomor()}"></a></td>
+            <td class="tanggal" th:text="${@tgl.hari(l.perTanggal())}"></td>
+            <td th:text="${l.sumberJudul()}"></td>
+            <td th:text="${@label.lembar(l.status())}"></td>
+        </tr>
+        </tbody>
+    </table>
 </div>
 </body>
 </html>

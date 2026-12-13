@@ -4,19 +4,23 @@ Register memberi nomor naskah dinas STMIK Tazkia menurut format `{URUT}/{JENIS}-
 
 ## Mencari nomor
 
-Menu **Cari nomor** menerima potongan nomor atau perihal, dengan saringan jenis, penerbit, klasifikasi, status, dan rentang tanggal. Hasil pencarian menampilkan penandatangan beserta jabatan yang dijalankannya pada tanggal naskah. Nomor tahun 2024–2026 yang dibaca dari naskah bertanda tangan tampil di tabel **Arsip nomor 2024–2026**, apa adanya, termasuk nomor yang dipakai lebih dari satu naskah.
+Menu **Nomor naskah** menampilkan nomor terbaru lebih dahulu, 25 nomor per halaman. Daftarnya dapat disaring dengan potongan nomor atau perihal, jenis, penerbit, klasifikasi, status, dan rentang tanggal.
 
-Naskah yang diminta aplikasi lain, misalnya surat keterangan mahasiswa, dapat bersifat tertutup. Nomor, jenis, dan tanggalnya tetap tampil, tetapi perihalnya tertulis **Tertutup** dan berkasnya tidak dapat dibuka, kecuali oleh administrator data organisasi dan penanda tangannya.
+| Tab | Isi |
+|---|---|
+| Nomor aplikasi | Nomor yang diberikan di aplikasi ini, beserta penanda tangan dan jabatan yang dijalankannya pada tanggal naskah |
+| Arsip | Nomor yang dibaca dari naskah bertanda tangan sebelum register ini digunakan. Nomornya ditulis apa adanya, termasuk nomor yang sama pada lebih dari satu naskah |
+| Menunggu file | Hanya untuk administrator: nomor yang dicadangkan lebih dari 14 hari tanpa file bertanda tangan. Jumlahnya juga tampil di samping menu **Nomor naskah** |
+
+Naskah yang diminta aplikasi lain, misalnya surat keterangan mahasiswa, dapat bersifat tertutup. Nomor, jenis, dan tanggalnya tetap tampil, tetapi perihalnya tertulis **Tertutup** dan filenya tidak dapat dibuka, kecuali oleh administrator data organisasi dan penanda tangannya.
 
 ![Hasil pencarian](screenshots/register/cari.png)
 
-Bagi administrator, halaman ini juga mencantumkan **Nomor menunggu berkas**: nomor yang dicadangkan lebih dari 14 hari tanpa berkas bertanda tangan. Jumlahnya tampil di samping menu **Cari nomor**.
-
 ## Mengalokasikan nomor
 
-Nomor diberikan pada hari naskah ditandatangani. Isi jenis naskah, penerbit, klasifikasi, tanggal penandatanganan, dan perihal. Subjenis hanya diisi untuk surat dinas (undangan, keterangan, pengantar, permohonan, pemberitahuan, ralat). Untuk ralat, isi **Merujuk nomor** dengan nomor naskah yang diralat.
+Tombol **Alokasikan nomor** ada di halaman **Nomor naskah**. Nomor diberikan pada hari naskah ditandatangani. Isi jenis naskah, penerbit, klasifikasi, tanggal penandatanganan, dan perihal. Subjenis hanya diisi untuk surat dinas (undangan, keterangan, pengantar, permohonan, pemberitahuan, ralat). Untuk ralat, isi **Nomor yang diralat** dengan nomor naskah semula.
 
-**Pratinjau** menampilkan nomor yang akan diberikan dan penandatangannya tanpa memakai nomor. Bila pemegang jabatan penerbit sedang tidak hadir, penandatangan yang tampil adalah Plh-nya. **Alokasikan** memberikan nomor dengan status **Dicadangkan**.
+**Pratinjau** menampilkan nomor yang akan diberikan dan penanda tangannya tanpa menggunakan nomor. Bila pemegang jabatan penerbit sedang tidak hadir, penanda tangan yang tampil adalah Plh-nya. **Alokasikan** memberikan nomor dengan status **Dicadangkan**.
 
 ![Pratinjau nomor](screenshots/register/alokasi.png)
 
@@ -31,37 +35,37 @@ Pengalokasian ditolak bila:
 
 ## Halaman nomor
 
-Halaman nomor menampilkan status, penandatangan, asal nomor, rujukan, dan koreksi. Selama nomor berstatus **Dicadangkan**, administrator dapat:
+Halaman nomor menampilkan status, penanda tangan, asal nomor, ralat, dan koreksi. File PDF yang sudah dilampirkan tampil di sampingnya. Tombol untuk administrator tampil sesuai status nomor; setiap tombol membuka formulirnya sendiri.
 
-| Bagian | Akibat |
+| Tombol | Akibat |
 |---|---|
-| Lampirkan berkas bertanda tangan | Berkas PDF tersimpan dan nomor berstatus **Ditetapkan**. Berkas tidak dapat diganti. Berkas yang melebihi batas ukuran ditolak dengan halaman **Berkas terlalu besar** yang menyebutkan batasnya |
-| Batalkan nomor | Nomor berstatus **Batal** dengan alasan. Nomor itu tidak diberikan lagi |
+| Lampirkan file | File PDF yang sudah ditandatangani tersimpan dan nomor berstatus **Ditetapkan**. File tidak dapat diganti. File yang melebihi batas ukuran ditolak dengan halaman **Berkas terlalu besar** yang menyebutkan batasnya |
+| Batalkan nomor | Hanya untuk nomor berstatus **Dicadangkan**. Nomor berstatus **Batal** dengan alasan. Nomor itu tidak diberikan lagi |
 | Koreksi klasifikasi | Hanya segmen klasifikasi yang berubah; koreksi tercatat beserta alasannya |
-| Nomor sisipan | Memberikan nomor berhuruf, misalnya `001A`, untuk naskah yang harus bertanggal di antara nomor ini dan nomor sesudahnya. Alasan wajib diisi |
+| Beri nomor sisipan | Memberikan nomor berhuruf, misalnya `001A`, untuk naskah yang harus bertanggal di antara nomor ini dan nomor berikutnya. Alasan wajib diisi |
 
 ![Halaman nomor](screenshots/register/nomor.png)
 
-Nomor tidak dapat dihapus, dan perihal, tanggal, serta penandatangannya tidak dapat diubah.
+Nomor tidak dapat dihapus, dan perihal, tanggal, serta penanda tangannya tidak dapat diubah.
 
 ## Naskah masuk
 
-Menu **Naskah masuk** mencatat naskah dari pihak luar dengan nomor agenda `M-{TAHUN}-{URUT}`. Nomor naskah dari pengirim tetap dicatat apa adanya.
+Menu **Naskah masuk** mencatat naskah dari pihak luar dengan nomor agenda `M-{TAHUN}-{URUT}`. Nomor naskah dari pengirim tetap dicatat apa adanya. Tombol **Catat naskah masuk** membuka formulir pencatatan. Daftarnya dapat disaring menurut pengirim, nomor, perihal, dan tahun diterima.
 
 ![Naskah masuk](screenshots/register/masuk.png)
 
 ## Dokumen terkendali
 
-SOP, formulir, standar, pedoman, kebijakan, manual, dan instruksi kerja memiliki kode `{JENIS}-{KLAS}-{NN} rev {RR}`, misalnya `SOP-PM-01 rev 00`. Setiap dokumen dan revisinya diberlakukan dengan nomor SK yang tidak batal. Semua pegawai dapat membuka daftar ini; pencatatan dan revisi hanya untuk administrator.
+SOP, formulir, standar, pedoman, kebijakan, manual, dan instruksi kerja memiliki kode `{JENIS}-{KLAS}-{NN} rev {RR}`, misalnya `SOP-PM-01 rev 00`. Setiap dokumen dan revisinya diberlakukan dengan SK yang nomornya tercatat di register dan tidak batal; SK itu dipilih dari daftar. Semua pegawai dapat membuka daftar ini; **Catat dokumen baru** dan **Catat revisi** hanya untuk administrator.
 
 ![Dokumen terkendali](screenshots/register/dokumen.png)
 
 ## Kode register
 
-Menu **Kode register** memuat jenis naskah, klasifikasi, subjenis surat, jenis dokumen terkendali, penerbit beserta jabatannya, dan izin penerbit. Kode yang sudah dipakai tidak dihapus dan tidak diberikan ke arti lain; kode yang tidak dipakai lagi ditutup dengan tanggal akhir.
+Menu **Kode register** memuat jenis naskah, klasifikasi, subjenis surat, jenis dokumen terkendali, penerbit beserta jabatannya, dan izin penerbit, masing-masing di tabnya sendiri. Kode yang sudah digunakan tidak dihapus dan tidak diberi arti lain. Kode yang tidak digunakan lagi diakhiri dengan **Akhiri** dan hari terakhir berlakunya.
 
 ![Kode register](screenshots/register/kode.png)
 
 ## Impor
 
-Menu **Impor register** membaca berkas YAML berisi daftar kode, arsip nomor 2024–2026, register format lama Desember 2026, dan nomor yang diberikan secara manual sebelum aplikasi berjalan. Setiap register yang diimpor harus berurutan tanpa celah dan tanpa tanggal mundur. Seluruh isi berkas diimpor dalam satu transaksi; satu kesalahan, misalnya celah nomor, membatalkan semuanya.
+Menu **Impor register** membaca file YAML berisi daftar kode, arsip nomor 2024–2026, register format lama Desember 2026, dan nomor yang diberikan secara manual sebelum aplikasi digunakan. Setiap register yang diimpor harus berurutan tanpa celah dan tanpa tanggal mundur. Seluruh isi file diimpor dalam satu transaksi; satu kesalahan, misalnya celah nomor, membatalkan semuanya.

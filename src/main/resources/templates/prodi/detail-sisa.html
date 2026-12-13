@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat mahasiswa tersisa</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()},bagian='penutupan')}" th:text="${d.ringkas().nama()}"></a></p>
+        <h1>Catat mahasiswa tersisa</h1>
+        <form method="post" th:action="@{/prodi/{id}/sisa(id=${d.ringkas().id()})}">
+            <label for="jumlah">Jumlah mahasiswa</label>
+            <input id="jumlah" type="number" min="0" name="jumlah" required>
+            <label for="tanggal">Pada tanggal</label>
+            <input id="tanggal" type="date" name="tanggal" required>
+            <div th:replace="~{layout/bagian :: kirim('Simpan jumlah', @{/prodi/{id}(id=${d.ringkas().id()},bagian='penutupan')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

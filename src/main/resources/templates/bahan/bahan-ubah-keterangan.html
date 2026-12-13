@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah keterangan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/bahan/{id}/ubah(id=${b.id()})}" th:text="|Susun ${v.judul()}|"></a></p>
+        <h1>Ubah keterangan</h1>
+        <form method="post" th:action="@{/bahan/{id}/kepala(id=${b.id()})}">
+            <label for="judul">Judul</label>
+            <input id="judul" type="text" name="judul" maxlength="150" th:value="${v.judul()}" required>
+            <label for="kegiatan">Kegiatan</label>
+            <input id="kegiatan" type="text" name="kegiatan" maxlength="150" th:value="${v.kegiatan()}" required>
+            <div class="berdampingan">
+                <div><label for="mulai">Hari pertama</label><input id="mulai" type="date" name="mulai" th:value="${v.mulai()}" required></div>
+                <div><label for="selesai">Hari terakhir</label><input id="selesai" type="date" name="selesai" th:value="${v.selesai()}" required></div>
+            </div>
+            <div th:replace="~{layout/bagian :: kirim('Ubah keterangan', @{/bahan/{id}/ubah(id=${b.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

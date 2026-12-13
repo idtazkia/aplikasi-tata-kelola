@@ -1,30 +1,49 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
-<head><title>Gelombang akreditasi</title></head>
+<head>
+    <title>Gelombang akreditasi</title>
+</head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Gelombang ${g.kode()}|"></h1>
+    <p class="remah"><a th:href="@{/akreditasi(bagian='gelombang')}">Gelombang akreditasi</a></p>
+    <header class="judul">
+        <h1 th:text="|Gelombang ${g.kode()}|"></h1>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/akreditasi/gelombang/{id}(id=${g.id()},aksi='pengajuan')}">Tambah pengajuan</a></div>
+    </header>
     <dl>
         <dt>Instrumen</dt><dd><a th:href="@{/akreditasi/instrumen/{id}(id=${g.instrumenId()})}" th:text="${g.instrumen()}"></a></dd>
-        <dt>Tinjauan</dt><dd th:text="|${@tgl.hari(g.tinjauanMulai())} s.d. ${@tgl.hari(g.tinjauanSampai())}|"></dd>
-        <th:block th:each="f : ${periodeFigur}"><dt th:text="|Periode angka ${f.key}|"></dt><dd th:text="${f.value}"></dd></th:block>
+        <dt>Periode yang ditinjau</dt><dd th:text="|${@tgl.hari(g.tinjauanMulai())} – ${@tgl.hari(g.tinjauanSampai())}|"></dd>
+        <th:block th:unless="${periodeFigur.isEmpty()}"><dt>Periode angka</dt><dd><span th:each="f, s : ${periodeFigur}" th:text="|${f.key}: ${f.value}${s.last ? '' : ', '}|"></span></dd></th:block>
     </dl>
-    <h2>Pengajuan</h2>
-    <p th:if="${pengajuan.isEmpty()}">Belum ada pengajuan pada gelombang ini.</p>
-    <ul th:unless="${pengajuan.isEmpty()}">
-        <li th:each="p : ${pengajuan}"><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="${p.unit()}"></a>
-            <span th:if="${p.diputuskan()}" th:text="|: ${p.keputusan()}|"></span></li>
-    </ul>
-    <form th:if="${pengelola}" method="post" th:action="@{/akreditasi/gelombang/{id}/pengajuan(id=${g.id()})}">
-        <label for="unit">Unit yang diakreditasi</label>
-        <select id="unit" name="unit"><option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option></select>
-        <div class="aksi"><button type="submit" class="tombol">Tambah pengajuan</button></div>
-    </form>
-    <h2>Butir institusi</h2>
-    <p class="keterangan">Bukti butir institusi diisi sekali dan dipakai semua pengajuan pada gelombang ini.</p>
-    <p th:if="${isian == null}">Keadaan butir dibaca penjaminan mutu, kepala program studi yang diajukan, pimpinan, dan pemilik bukti yang dikutip.</p>
-    <th:block th:if="${isian != null}"><table th:replace="~{akreditasi/butir :: tabel(${isian}, 'Butir institusi')}"></table></th:block>
+    <nav class="tab" aria-label="Bagian gelombang">
+        <a th:href="@{/akreditasi/gelombang/{id}(id=${g.id()})}" th:attr="aria-current=${bagian == 'pengajuan' ? 'page' : null}">Pengajuan<span class="jumlah" th:text="${#lists.size(pengajuan)}"></span></a>
+        <a th:if="${terbaca}" th:href="@{/akreditasi/gelombang/{id}(id=${g.id()},bagian='butir')}" th:attr="aria-current=${bagian == 'butir' ? 'page' : null}">Butir institusi<span class="jumlah" th:text="${jumlahButir}"></span></a>
+    </nav>
+    <section th:if="${bagian == 'pengajuan'}" aria-label="Pengajuan">
+        <p th:if="${pengajuan.isEmpty()}">Belum ada pengajuan pada gelombang ini.</p>
+        <table th:unless="${pengajuan.isEmpty()}" aria-label="Pengajuan">
+            <thead><tr><th>Unit</th><th>Keputusan</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pengajuan}">
+                <td><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="${p.unit()}"></a></td>
+                <td th:text="${p.keputusan() ?: 'Belum ada'}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:unless="${terbaca}" class="keterangan">Keadaan butir institusi hanya tampil untuk penjaminan mutu, kepala program studi yang diajukan, pimpinan, dan pemilik bukti yang dikutip.</p>
+    </section>
+    <section th:if="${bagian == 'butir'}" aria-label="Butir institusi">
+        <p>Bukti butir institusi dikutip satu kali dan berlaku untuk semua pengajuan pada gelombang ini.</p>
+        <form class="saringan" method="get" th:action="@{/akreditasi/gelombang/{id}(id=${g.id()})}">
+            <input type="hidden" name="bagian" value="butir">
+            <div th:replace="~{akreditasi/butir :: keadaan(${hitung})}"></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${butir.kosong()}">Tidak ada butir yang cocok.</p>
+        <th:block th:unless="${butir.kosong()}"><table th:replace="~{akreditasi/butir :: tabel(${butir.isi()}, 'Butir institusi')}"></table></th:block>
+        <nav th:replace="~{layout/bagian :: halaman(${butir})}"></nav>
+    </section>
 </div>
 </body>
 </html>

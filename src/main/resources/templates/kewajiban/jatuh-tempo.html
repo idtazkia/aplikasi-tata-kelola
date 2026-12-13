@@ -6,38 +6,28 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${j.judul()} ${j.periode()}|"></h1>
-    <p><span class="status" th:classappend="${j.status()}" th:text="${@label.statusJatuhTempo(j.status())}"></span></p>
+    <p class="remah"><a th:href="@{/kewajiban/v/{kode}(kode=${j.kode()})}" th:text="${j.judul()}"></a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|${j.judul()} ${j.periode()}|"></h1>
+            <p><span class="status" th:classappend="${j.status()}" th:text="${@label.statusJatuhTempo(j.status())}"></span></p>
+        </div>
+        <div class="tindakan">
+            <a th:if="${menautkan}" class="tombol" th:href="@{/kewajiban/jatuh-tempo/{id}(id=${j.id()},aksi='tautkan')}">Tautkan kegiatan</a>
+            <a th:if="${menutup}" class="tombol sekunder" th:href="@{/kewajiban/jatuh-tempo/{id}(id=${j.id()},aksi='tutup')}">Tutup jatuh tempo</a>
+        </div>
+    </header>
     <dl>
-        <dt>Kewajiban</dt><dd><a th:href="@{/kewajiban/v/{kode}(kode=${j.kode()})}" th:text="${j.judul()}"></a></dd>
-        <dt>Unit</dt><dd th:text="${j.unit()}"></dd>
         <dt>Jatuh tempo</dt><dd th:text="${@tgl.hari(j.tanggal())}"></dd>
-        <dt>Pemilik hari ini</dt><dd th:text="${pemilik.isEmpty() ? 'Tidak ada pemilik yang tercatat' : #strings.listJoin(pemilik, ', ')}"></dd>
-        <dt>Kegiatan pemenuh</dt>
-        <dd th:if="${kegiatan == null}">Belum ada</dd>
-        <dd th:unless="${kegiatan == null}"><a th:href="@{/kegiatan/{id}(id=${kegiatan.id()})}" th:text="${kegiatan.judul()}"></a>,
-            <span th:text="${@label.kelengkapan(kegiatan.kelengkapan())}"></span></dd>
-        <th:block th:if="${j.ditutupTanggal() != null}">
-            <dt>Ditutup</dt><dd th:text="|${@tgl.hari(j.ditutupTanggal())}: ${j.alasanTutup()}|"></dd>
-        </th:block>
+        <dt>Unit</dt><dd th:text="${j.unit()}"></dd>
+        <dt>Pemilik hari ini</dt><dd th:text="${pemilik.isEmpty() ? 'Belum ada pejabat yang tercatat' : #strings.listJoin(pemilik, ', ')}"></dd>
+        <dt>Dipenuhi dengan</dt>
+        <dd th:if="${kegiatan == null}" th:text="|Belum ada kegiatan. Yang diperlukan: kegiatan jenis ${jenisNama} dari unit ini.|"></dd>
+        <dd th:unless="${kegiatan == null}"><a th:href="@{/kegiatan/{id}(id=${kegiatan.id()})}" th:text="${kegiatan.judul()}"></a>
+            <span th:text="|(${kegiatan.status() == 'batal' ? 'dibatalkan' : 'bukti ' + #strings.toLowerCase(@label.kelengkapan(kegiatan.kelengkapan()))})|"></span></dd>
+        <th:block th:if="${j.ditutupTanggal()}"><dt>Ditutup</dt><dd th:text="${@tgl.hari(j.ditutupTanggal())}"></dd>
+            <dt>Alasan</dt><dd th:text="${j.alasanTutup()}"></dd></th:block>
     </dl>
-    <th:block th:if="${j.ditutupTanggal() == null}">
-        <h2>Tautkan kegiatan yang sudah ada</h2>
-        <p class="keterangan">Kegiatan harus berjenis sama dan diselenggarakan unit ini.</p>
-        <form method="post" th:action="@{/kewajiban/jatuh-tempo/{id}/tautkan(id=${j.id()})}">
-            <label for="kegiatan">Id kegiatan</label>
-            <input id="kegiatan" type="text" name="kegiatan">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tautkan</button></div>
-        </form>
-        <th:block th:if="${pengelola}">
-            <h2>Tutup jatuh tempo</h2>
-            <form method="post" th:action="@{/kewajiban/jatuh-tempo/{id}/tutup(id=${j.id()})}">
-                <label for="alasan">Alasan tidak berlaku lagi</label>
-                <input id="alasan" type="text" name="alasan">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Tutup</button></div>
-            </form>
-        </th:block>
-    </th:block>
 </div>
 </body>
 </html>

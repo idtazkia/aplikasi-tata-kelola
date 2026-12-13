@@ -1,15 +1,20 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.HakBaca;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
+import id.ac.tazkia.tatakelola.bersama.TanggalBerpresisi;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -58,6 +63,10 @@ public class KueriKegiatan {
     }
 
     public record Riwayat(String aksi, String catatan, String rujukan, OffsetDateTime waktu, String oleh) {
+
+        public String tautan() {
+            return rujukan == null ? null : Rujukan.halaman(rujukan);
+        }
     }
 
     public record Detail(Ringkas ringkas, String tempat, String moda, String uraian, UUID penanggungJawabId,
@@ -143,10 +152,29 @@ public class KueriKegiatan {
         """;
 
     public List<Ringkas> cari(Kriteria c) {
+        Map<String, Object> q = new HashMap<>();
+        return db.sql(susun(c, null, q)).params(q).query(Ringkas.class).list();
+    }
+
+    /** {@link #cari} for a page, and only {@code unit} when it is given. */
+    public Halaman<Ringkas> halaman(Kriteria c, List<UUID> unit, Integer hal) {
+        Map<String, Object> q = new HashMap<>();
+        return Halaman.ambil(db, susun(c, unit, q), q, Ringkas.class, hal);
+    }
+
+    public long jumlah(Kriteria c, List<UUID> unit) {
+        Map<String, Object> q = new HashMap<>();
+        return db.sql("select count(*) from (" + susun(c, unit, q) + ") semua").params(q).query(Long.class).single();
+    }
+
+    private String susun(Kriteria c, List<UUID> unit, Map<String, Object> q) {
         LocalDate t = hariIni();
         StringBuilder sql = new StringBuilder(RINGKAS).append(" where true");
-        var q = new java.util.LinkedHashMap<String, Object>();
         q.put("t", t);
+        if (unit != null) {
+            sql.append(" and k.unit_id = any(:daftarUnit)");
+            q.put("daftarUnit", unit.toArray(UUID[]::new));
+        }
         if (c.jenis() != null) {
             sql.append(" and k.jenis = :jenis");
             q.put("jenis", c.jenis());
@@ -179,8 +207,7 @@ public class KueriKegiatan {
             sql.append(" and (k.penanggung_jawab = :orang or exists (select 1 from peserta_kegiatan x where x.kegiatan_id = k.id and x.orang_id = :orang))");
             q.put("orang", c.orangId());
         }
-        sql.append(" order by k.mulai desc, k.judul");
-        return db.sql(sql.toString()).params(q).query(Ringkas.class).list();
+        return sql.append(" order by k.mulai desc, k.judul, k.id").toString();
     }
 
     public Optional<Ringkas> ringkas(UUID id) {
@@ -225,6 +252,21 @@ public class KueriKegiatan {
             ((java.sql.Date) k.get("didaftarkan_tanggal")).toLocalDate(), (String) k.get("alasan_terlambat"),
             (String) k.get("alasan_batal"), (String) k.get("asal"), (Boolean) k.get("rekonstruksi"), peserta, pesertaId,
             dasar, artefak, bukti, tindakLanjutKegiatan(id), koreksi);
+    }
+
+    /** Corrections with names and dates in place of codes and ids, for a page. */
+    public List<Koreksi> terbaca(List<Koreksi> daftar) {
+        return daftar.stream().map(k -> new Koreksi(k.kolom(), nilaiTerbaca(k, k.lama()), nilaiTerbaca(k, k.baru()), k.alasan(),
+            k.pada(), k.oleh())).toList();
+    }
+
+    private String nilaiTerbaca(Koreksi k, String nilai) {
+        return switch (k.kolom()) {
+            case "jenis" -> db.sql("select nama from jenis_kegiatan where kode = ?").param(nilai).query(String.class).single();
+            case "unit_id" -> db.sql("select nama from nama_unit_pada(?, ?)").params(UUID.fromString(nilai),
+                k.pada().toLocalDate()).query(String.class).single();
+            default -> TanggalBerpresisi.format(LocalDate.parse(nilai), "hari");
+        };
     }
 
     private static final String BUKTI = """
@@ -286,17 +328,38 @@ public class KueriKegiatan {
             .param("k", kegiatan).query(TindakLanjut.class).list();
     }
 
-    /** Open follow-ups owned by the positions the person exercises today; all of them for the administrator. */
-    public List<TindakLanjut> tindakLanjutTerbuka(UUID akun) {
-        if (hak.boleh(akun, Izin.TUTUP_TINDAK_LANJUT_SEMUA)) {
-            return db.sql(TINDAK_LANJUT + " where tl.status <> 'selesai' order by tl.tenggat").param("t", hariIni())
-                .query(TindakLanjut.class).list();
+    /**
+     * Follow-ups owned by the positions the person exercises today, all of them for the administrator:
+     * the open ones by due date, or the closed ones, last closed first.
+     */
+    public Halaman<TindakLanjut> tindakLanjutMilik(UUID akun, boolean selesai, Integer hal) {
+        Map<String, Object> q = new HashMap<>();
+        return Halaman.ambil(db, milik(akun, selesai, q), q, TindakLanjut.class, hal);
+    }
+
+    public long jumlahTindakLanjutMilik(UUID akun, boolean selesai) {
+        Map<String, Object> q = new HashMap<>();
+        return db.sql("select count(*) from (" + milik(akun, selesai, q) + ") semua").params(q).query(Long.class).single();
+    }
+
+    private String milik(UUID akun, boolean selesai, Map<String, Object> q) {
+        q.put("t", hariIni());
+        String sql = TINDAK_LANJUT + " where tl.status " + (selesai ? "=" : "<>") + " 'selesai'";
+        if (!hak.boleh(akun, Izin.TUTUP_TINDAK_LANJUT_SEMUA)) {
+            q.put("akun", akun);
+            sql += """
+                 and exists (select 1 from akun a join pelaksana_jabatan(tl.jabatan_id, :t) x on x.orang_id = a.orang_id
+                             where a.id = :akun)""";
         }
-        return db.sql(TINDAK_LANJUT + """
-                 where tl.status <> 'selesai'
-                   and exists (select 1 from akun a join pelaksana_jabatan(tl.jabatan_id, :t) x on x.orang_id = a.orang_id
-                               where a.id = :akun)
-                 order by tl.tenggat""").param("t", hariIni()).param("akun", akun).query(TindakLanjut.class).list();
+        return sql + (selesai ? " order by tl.ditutup_pada desc, tl.id" : " order by tl.tenggat, tl.id");
+    }
+
+    /** Whether the account may close or reopen it: the rule of {@code LayananKegiatan.wajibPemilik}. */
+    public boolean pemilikTindakLanjut(UUID akun, UUID tindakLanjut) {
+        return hak.boleh(akun, Izin.TUTUP_TINDAK_LANJUT_SEMUA) || db.sql("""
+                select exists (select 1 from tindak_lanjut tl cross join lateral pelaksana_jabatan(tl.jabatan_id, ?) x
+                               join akun a on a.orang_id = x.orang_id where tl.id = ? and a.id = ?)""")
+            .params(hariIni(), tindakLanjut, akun).query(Boolean.class).single();
     }
 
     public boolean bolehBaca(UUID akun, String rujukan) {
@@ -402,7 +465,7 @@ public class KueriKegiatan {
                     where p.id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "temuan" -> db.sql("""
-                    select t.kode || ' ' || t.kategori, coalesce(tl.status, t.status_konfirmasi)
+                    select 'Temuan ' || t.kode, coalesce(tl.status, t.status_konfirmasi)
                     from temuan_audit t left join tindak_lanjut tl on tl.id = t.tindak_lanjut_id where t.id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "audit" -> db.sql("select kode || ' ' || tahun_akademik, status from audit_mutu where id = ?").param(b.id())
@@ -477,6 +540,43 @@ public class KueriKegiatan {
     }
 
     public record PilihanId(UUID id, String nama) {
+    }
+
+    // Records a person may cite, chosen by number and title. Years bound the lists; the page says which.
+
+    /** Numbers in force whose subject is open and whose document the account may read (Module 15 L9). */
+    public List<PilihanId> nomorDirujuk(UUID akun, int dari, int hingga) {
+        return db.sql("""
+                select id, teks || ' ' || perihal as nama from nomor
+                where status = 'ditetapkan' and dicabut_pada is null and not perihal_tertutup
+                  and extract(year from tanggal) between ? and ? order by tanggal desc, teks""").params(dari, hingga)
+            .query(PilihanId.class).list().stream().filter(n -> bolehBaca(akun, Rujukan.dari("nomor", n.id()))).toList();
+    }
+
+    public List<PilihanId> keputusanDirujuk(int dari, int hingga) {
+        return db.sql("""
+                select id, nomor_teks || ' tentang ' || tentang as nama from keputusan
+                where status in ('ditetapkan', 'dicatat') and nomor_teks is not null
+                  and extract(year from tanggal_ditetapkan) between ? and ?
+                order by tanggal_ditetapkan desc, nomor_teks""").params(dari, hingga).query(PilihanId.class).list();
+    }
+
+    public List<PilihanId> agendaDirujuk(int dari, int hingga) {
+        return db.sql("""
+                select id, 'Agenda ' || urut || '/' || tahun || ': ' || pengirim || ', ' || perihal as nama from naskah_masuk
+                where tahun between ? and ? order by tahun desc, urut desc""").params(dari, hingga).query(PilihanId.class).list();
+    }
+
+    public List<PilihanId> dokumenDirujuk() {
+        return db.sql("""
+                select id, jenis || '-' || klas || '-' || lpad(nn::text, 2, '0') || ' ' || judul as nama
+                from dokumen_terkendali order by jenis, klas, nn""").query(PilihanId.class).list();
+    }
+
+    /** Activities not cancelled that started on a date or later, newest first. */
+    public List<Ringkas> kegiatanSejak(LocalDate dari) {
+        return cari(new Kriteria(null, null, false, dari, null, null, null, null)).stream()
+            .filter(k -> !k.status().equals("batal") && !k.mulai().isBefore(dari)).toList();
     }
 
     public List<Pilihan> jenisKegiatan(LocalDate t) {
@@ -554,17 +654,14 @@ public class KueriKegiatan {
             .query(UUID.class).list();
     }
 
-    /** Artefact kinds drafted from a template (ACT-71). */
+    /** Artefact kinds drafted from a template on the pages of an activity (ACT-71); the other two come from their own module. */
     public List<Pilihan> jenisBernaskah(LocalDate t) {
-        return db.sql("select kode, nama from jenis_artefak where naskah is not null and berlaku @> ?::date order by nama")
+        return db.sql("select kode, nama from jenis_artefak where naskah not in ('memo_data', 'kalender_akademik') and berlaku @> ?::date order by nama")
             .param(t).query(Pilihan.class).list();
     }
 
     public record JenisLengkap(String kode, String nama, String berkas, String naskah, String jenisNaskah,
                                boolean internalBawaan, LocalDate mulai, LocalDate sampai) {
-    }
-
-    public record ArtefakJenis(String jenisKegiatan, String jenisArtefak, boolean wajib, LocalDate mulai) {
     }
 
     public record KegiatanJenis(String kode, String nama, int hariLengkap, boolean butuhTindakLanjut, LocalDate mulai,
@@ -577,30 +674,65 @@ public class KueriKegiatan {
                        upper(berlaku) as sampai from jenis_artefak order by nama""").query(JenisLengkap.class).list();
     }
 
-    public List<KegiatanJenis> semuaJenisKegiatan() {
-        return db.sql("""
+    private static final String DITUTUP = " and upper(berlaku) is not null and upper(berlaku) <= :t";
+    private static final String BERLAKU = " and (upper(berlaku) is null or upper(berlaku) > :t)";
+
+    public Halaman<KegiatanJenis> cariJenisKegiatan(String teks, boolean ditutup, Integer hal) {
+        return Halaman.ambil(db, """
                 select kode, nama, hari_lengkap, butuh_tindak_lanjut, lower(berlaku) as mulai, upper(berlaku) as sampai
-                from jenis_kegiatan order by nama""").query(KegiatanJenis.class).list();
+                from jenis_kegiatan where (nama ilike :teks or kode ilike :teks)""" + (ditutup ? DITUTUP : BERLAKU)
+            + " order by nama, kode", Map.of("teks", Pola.memuat(teks), "t", hariIni()), KegiatanJenis.class, hal);
     }
 
-    public List<ArtefakJenis> artefakBerlaku(LocalDate t) {
+    public Optional<KegiatanJenis> jenisKegiatan(String kode) {
         return db.sql("""
-                select jenis_kegiatan, jenis_artefak, wajib, lower(berlaku) as mulai from artefak_jenis_kegiatan
-                where berlaku @> ?::date order by jenis_kegiatan, wajib desc, jenis_artefak""").param(t)
-            .query(ArtefakJenis.class).list();
+                select kode, nama, hari_lengkap, butuh_tindak_lanjut, lower(berlaku) as mulai, upper(berlaku) as sampai
+                from jenis_kegiatan where kode = ?""").param(kode).query(KegiatanJenis.class).optional();
+    }
+
+    public Halaman<JenisLengkap> cariJenisArtefak(String teks, boolean ditutup, Integer hal) {
+        return Halaman.ambil(db, """
+                select kode, nama, berkas, naskah, jenis_naskah, internal_bawaan, lower(berlaku) as mulai,
+                       upper(berlaku) as sampai
+                from jenis_artefak where (nama ilike :teks or kode ilike :teks)""" + (ditutup ? DITUTUP : BERLAKU)
+            + " order by nama, kode", Map.of("teks", Pola.memuat(teks), "t", hariIni()), JenisLengkap.class, hal);
+    }
+
+    /** One line of a type's evidence list, in force now or from a later date. */
+    public record Susunan(String jenisArtefak, String nama, boolean wajib, LocalDate mulai, LocalDate sampai) {
+    }
+
+    public List<Susunan> susunan(String jenisKegiatan) {
+        return db.sql("""
+                select a.jenis_artefak, ja.nama, a.wajib, lower(a.berlaku) as mulai, upper(a.berlaku) as sampai
+                from artefak_jenis_kegiatan a join jenis_artefak ja on ja.kode = a.jenis_artefak
+                where a.jenis_kegiatan = ? and not isempty(a.berlaku) and (upper(a.berlaku) is null or upper(a.berlaku) > ?)
+                order by a.wajib desc, ja.nama, mulai""").params(jenisKegiatan, hariIni()).query(Susunan.class).list();
     }
 
     public record Perekam(UUID id, UUID orangId, String orang, UUID unitId, String unit, OffsetDateTime diberikanPada,
                           String alasanBeri, OffsetDateTime dicabutPada, String alasanCabut) {
     }
 
-    public List<Perekam> perekam() {
-        LocalDate t = hariIni();
-        return db.sql("""
+    /** Grants in force, by name; or the revoked ones, last revoked first. */
+    public Halaman<Perekam> perekam(boolean dicabut, Integer hal) {
+        return Halaman.ambil(db, PEREKAM + " where r.dicabut_pada is " + (dicabut ? "not null order by r.dicabut_pada desc, r.id"
+            : "null order by o.nama, r.id"), Map.of("t", hariIni()), Perekam.class, hal);
+    }
+
+    public long jumlahPerekam(boolean dicabut) {
+        return db.sql("select count(*) from perekam_unit where dicabut_pada is " + (dicabut ? "not null" : "null"))
+            .query(Long.class).single();
+    }
+
+    public Optional<Perekam> perekam(UUID id) {
+        return db.sql(PEREKAM + " where r.id = :id").param("t", hariIni()).param("id", id).query(Perekam.class).optional();
+    }
+
+    private static final String PEREKAM = """
                 select r.id, r.orang_id, o.nama as orang, r.unit_id, un.nama as unit, r.diberikan_pada, r.alasan_beri,
                        r.dicabut_pada, r.alasan_cabut
                 from perekam_unit r join orang o on o.id = r.orang_id
-                join unit_nama un on un.unit_id = r.unit_id and un.berlaku @> ?::date
-                order by r.dicabut_pada nulls first, o.nama""").param(t).query(Perekam.class).list();
-    }
+                join unit_nama un on un.unit_id = r.unit_id and un.berlaku @> :t::date
+                """;
 }

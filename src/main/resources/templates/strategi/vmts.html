@@ -6,26 +6,26 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|VMTS ${namaUnit}|"></h1>
-    <form method="get" th:action="@{/strategi/vmts}" class="tanpa-cetak">
-        <label for="unit">Unit</label>
-        <select id="unit" name="unit">
-            <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unit}"></option>
-        </select>
-        <label for="tanggal">Pada tanggal</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    <header class="judul"><div>
+        <h1 th:text="|Visi dan misi ${namaUnit}|"></h1>
+        <p th:if="${v}" class="keterangan" th:text="|Versi ${v.nomor()}, berlaku sejak ${@tgl.hari(v.berlakuMulai())}${v.keputusan() == null ? '' : ', ' + v.keputusan()}|"></p>
+    </div></header>
+    <form method="get" th:action="@{/strategi/vmts}" class="saringan tanpa-cetak">
+        <div class="isian lebar"><label for="unit">Unit</label>
+            <select id="unit" name="unit">
+                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unit}"></option>
+            </select></div>
+        <div class="isian"><label for="tanggal">Pada tanggal</label>
+            <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
     <p th:unless="${v}" th:text="|Tidak ada VMTS yang berlaku pada ${@tgl.hari(tanggal)}.|"></p>
-    <th:block th:if="${v}">
-        <p class="keterangan" th:text="|Versi ${v.nomor()}, berlaku sejak ${@tgl.hari(v.berlakuMulai())}${v.keputusan() == null ? '' : ', ' + v.keputusan()}|"></p>
-        <dl>
-            <th:block th:each="p : ${pernyataan}">
-                <dt th:text="|${@label.strategi(p.jenis())} ${p.kode()}|"></dt>
-                <dd th:text="${p.teks()}"></dd>
-            </th:block>
-        </dl>
-    </th:block>
+    <dl th:if="${v}">
+        <th:block th:each="p : ${pernyataan}">
+            <dt th:text="|${@label.strategi(p.jenis())} ${p.kode()}|"></dt>
+            <dd th:text="${p.teks()}"></dd>
+        </th:block>
+    </dl>
 </div>
 </body>
 </html>

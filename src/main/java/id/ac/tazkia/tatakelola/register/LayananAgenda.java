@@ -1,12 +1,16 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.dao.DataAccessException;
@@ -52,7 +56,7 @@ public class LayananAgenda {
     /** Records an incoming document; returns its agenda number, e.g. {@code M-2027-004}. */
     public String catatMasuk(Masuk m) {
         if (m.diterima() == null || m.diterima().isAfter(LocalDate.now(jam))) {
-            throw new PerubahanDitolak("tanggal_masa_depan", "Isi tanggal diterima, paling lambat hari ini.");
+            throw new PerubahanDitolak("tanggal_masa_depan", "Isi tanggal diterima, hari ini atau sebelumnya.");
         }
         wajib(m.pengirim(), "pengirim_wajib", "Isi pengirim naskah.");
         wajib(m.perihal(), "perihal_wajib", "Isi perihal naskah.");
@@ -81,6 +85,27 @@ public class LayananAgenda {
                 select id, 'M-' || tahun || '-' || lpad(urut::text, 3, '0') as agenda, nomor_asli, pengirim,
                        tanggal_naskah, diterima, perihal
                 from naskah_masuk where tahun = ? order by urut desc""").param(tahun).query(BarisMasuk.class).list();
+    }
+
+    /** The agenda, the newest first; {@code teks} matches agenda number, sender, number, or subject. */
+    public Halaman<BarisMasuk> masuk(String teks, Integer tahun, Integer hal) {
+        Map<String, Object> p = new HashMap<>();
+        StringBuilder sql = new StringBuilder("""
+                select * from (select id, 'M-' || tahun || '-' || lpad(urut::text, 3, '0') as agenda, nomor_asli, pengirim,
+                                      tanggal_naskah, diterima, perihal, tahun, urut from naskah_masuk) m where true""");
+        if (tahun != null) {
+            sql.append(" and tahun = :tahun");
+            p.put("tahun", tahun);
+        }
+        if (teks != null && !teks.isBlank()) {
+            sql.append(" and concat_ws(' ', agenda, nomor_asli, pengirim, perihal) ilike :teks");
+            p.put("teks", Pola.memuat(teks));
+        }
+        return Halaman.ambil(db, sql.append(" order by tahun desc, urut desc").toString(), p, BarisMasuk.class, hal);
+    }
+
+    public List<Integer> tahunMasuk() {
+        return db.sql("select distinct tahun from naskah_masuk order by tahun desc").query(Integer.class).list();
     }
 
     static String agenda(int tahun, int urut) {
@@ -126,14 +151,31 @@ public class LayananAgenda {
         });
     }
 
-    public List<Dokumen> dokumen() {
-        return db.sql("""
+    private static final String DOKUMEN = """
                 select d.id, d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') as kode, d.judul, r.rev,
                        n.teks as nomor_terakhir
                 from dokumen_terkendali d
                 join lateral (select rev, nomor_id from revisi_dokumen where dokumen_id = d.id order by rev desc limit 1) r on true
                 join nomor n on n.id = r.nomor_id
-                order by d.jenis, d.klas, d.nn""").query(Dokumen.class).list();
+                where true""";
+    private static final String URUTAN_DOKUMEN = " order by d.jenis, d.klas, d.nn";
+
+    public List<Dokumen> dokumen() {
+        return db.sql(DOKUMEN + URUTAN_DOKUMEN).query(Dokumen.class).list();
+    }
+
+    public Halaman<Dokumen> dokumen(String teks, String jenis, Integer hal) {
+        Map<String, Object> p = new HashMap<>();
+        StringBuilder sql = new StringBuilder(DOKUMEN);
+        if (jenis != null && !jenis.isBlank()) {
+            sql.append(" and d.jenis = :jenis");
+            p.put("jenis", jenis);
+        }
+        if (teks != null && !teks.isBlank()) {
+            sql.append(" and concat_ws(' ', d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0'), d.judul, n.teks) ilike :teks");
+            p.put("teks", Pola.memuat(teks));
+        }
+        return Halaman.ambil(db, sql.append(URUTAN_DOKUMEN).toString(), p, Dokumen.class, hal);
     }
 
     public List<Revisi> riwayatRevisi(UUID dokumen) {

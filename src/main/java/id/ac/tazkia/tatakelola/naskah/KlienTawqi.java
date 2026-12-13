@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -28,6 +30,8 @@ import org.springframework.web.client.RestClientResponseException;
  */
 @Component
 public class KlienTawqi {
+
+    private static final Logger LOG = LoggerFactory.getLogger(KlienTawqi.class);
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Penanda(String username, String name, String status, String signedAt, String rejectionKind,
@@ -221,7 +225,8 @@ public class KlienTawqi {
         } catch (RestClientResponseException e) {
             throw new TawqiGagal(e.getStatusCode().value(), uraian(e.getStatusCode(), e.getResponseBodyAsString()));
         } catch (RestClientException e) {
-            throw new TawqiGagal(0, "Tawqi tidak dapat dihubungi: " + e.getMessage());
+            LOG.error("Tawqi tidak dapat dihubungi", e);
+            throw new TawqiGagal(0, "Tawqi tidak dapat dihubungi.");
         }
     }
 

@@ -6,20 +6,24 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Bahan wawancara</h1>
-    <p class="keterangan">Data dan sumbernya untuk pegawai, dosen, dan mahasiswa yang akan ditemui asesor atau auditor.</p>
-    <p th:if="${daftar.isEmpty()}">Tidak ada bahan yang sedang terbit.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Bahan wawancara">
-        <thead><tr><th>Bahan</th><th>Kegiatan</th><th>Untuk</th><th>Periode</th></tr></thead>
+    <header class="judul"><div>
+        <h1>Bahan wawancara</h1>
+        <p>Data dan sumbernya untuk pegawai, dosen, dan mahasiswa yang akan ditemui asesor atau auditor.</p>
+    </div></header>
+    <p th:if="${daftar.kosong()}">Tidak ada bahan yang sedang terbit.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Bahan wawancara">
+        <thead><tr><th>Bahan</th><th>Kegiatan</th><th>Untuk</th><th>Hari pertama</th><th>Hari terakhir</th></tr></thead>
         <tbody>
-        <tr th:each="x : ${daftar}">
+        <tr th:each="x : ${daftar.isi()}">
             <td><a th:href="@{/bahan/{id}(id=${x.bahan().id()})}" th:text="${x.versi().judul()}"></a></td>
             <td th:text="${x.versi().kegiatan()}"></td>
             <td th:text="|${@label.kelompokBahan(x.bahan().kelompok())}${x.bahan().program() == null ? '' : ' ' + x.bahan().program()}${x.bahan().unit().isEmpty() ? '' : ', ' + #strings.listJoin(x.bahan().unit(), ', ')}|"></td>
-            <td th:text="|${@tgl.hari(x.versi().mulai())} sampai ${@tgl.hari(x.versi().selesai())}|"></td>
+            <td class="tanggal" th:text="${@tgl.hari(x.versi().mulai())}"></td>
+            <td class="tanggal" th:text="${@tgl.hari(x.versi().selesai())}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

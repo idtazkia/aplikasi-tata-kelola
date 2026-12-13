@@ -64,7 +64,7 @@ public record Pita(int skor, BigDecimal min, Boolean minTermasuk, BigDecimal mak
 
     public String teks() {
         String bawah = min == null ? null : (minTermasuk ? "mulai " : "di atas ") + angka(min);
-        String atas = maks == null ? null : (maksTermasuk ? "sampai " : "di bawah ") + angka(maks);
+        String atas = maks == null ? null : (maksTermasuk ? "hingga " : "di bawah ") + angka(maks);
         return bawah == null ? atas : atas == null ? bawah : bawah + ", " + atas;
     }
 

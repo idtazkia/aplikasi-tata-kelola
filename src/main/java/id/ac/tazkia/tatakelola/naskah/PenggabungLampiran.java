@@ -44,26 +44,26 @@ public class PenggabungLampiran {
     public static void periksa(String nama, byte[] isi) {
         try (PDDocument d = Loader.loadPDF(isi)) {
             if (d.getNumberOfPages() == 0) {
-                throw new PerubahanDitolak("lampiran_tidak_terbaca", "Berkas " + nama + " tidak memuat halaman.");
+                throw new PerubahanDitolak("lampiran_tidak_terbaca", "File " + nama + " tidak memuat halaman.");
             }
             if (d.isEncrypted()) {
                 throw terkunci(nama);
             }
             PDAcroForm formulir = d.getDocumentCatalog().getAcroForm(null);
             if (formulir != null && (formulir.hasXFA() || !formulir.getFields().isEmpty())) {
-                throw new PerubahanDitolak("lampiran_formulir", "Berkas " + nama + " memuat kolom isian atau tanda tangan "
-                    + "digital, yang hilang bila digabungkan. Cetak berkas itu ke PDF, lalu unggah hasilnya.");
+                throw new PerubahanDitolak("lampiran_formulir", "File " + nama + " memuat kolom isian atau tanda tangan "
+                    + "digital, yang hilang bila digabungkan. Cetak file itu ke PDF, lalu unggah hasilnya.");
             }
         } catch (org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException e) {
             throw terkunci(nama);
         } catch (IOException e) {
-            throw new PerubahanDitolak("lampiran_tidak_terbaca", "Berkas " + nama + " rusak: " + e.getMessage());
+            throw new PerubahanDitolak("lampiran_tidak_terbaca", "File " + nama + " rusak: " + e.getMessage());
         }
     }
 
     private static PerubahanDitolak terkunci(String nama) {
         return new PerubahanDitolak("lampiran_terkunci",
-            "Berkas " + nama + " dikunci dengan kata sandi atau pembatasan. Simpan ulang tanpa kunci, lalu unggah hasilnya.");
+            "File " + nama + " dikunci dengan kata sandi atau pembatasan. Simpan ulang tanpa kunci, lalu unggah hasilnya.");
     }
 
     /**

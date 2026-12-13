@@ -105,7 +105,7 @@ public class LayananMutu {
                 .orElseThrow(() -> new PerubahanDitolak("monev_baris_tidak_ada",
                     "Indikator " + indikator + " tidak memiliki target untuk unit ini pada " + periode + "."));
             if (!b.perluTindakan()) {
-                throw new PerubahanDitolak("monev_tidak_perlu_tindakan", "Indikator " + indikator + " tercapai dan tidak dinilai menyimpang.");
+                throw new PerubahanDitolak("monev_tidak_perlu_tindakan", "Indikator " + indikator + " mencapai target dan tidak dinilai menyimpang, sehingga tidak memerlukan analisis.");
             }
             if (b.tindakLanjutId() != null) {
                 throw new PerubahanDitolak("monev_sudah_ditindaklanjuti", "Indikator " + indikator + " sudah memiliki tindak lanjut.");
@@ -146,7 +146,7 @@ public class LayananMutu {
         return jalankan(() -> {
             wajibPengelola();
             if (tinjauanMulai == null || tinjauanSampai == null || tinjauanSampai.isBefore(tinjauanMulai)) {
-                throw new PerubahanDitolak("rtm_tinjauan_wajib", "Periode yang ditinjau RTM wajib diisi, berurutan.");
+                throw new PerubahanDitolak("rtm_tinjauan_wajib", "Isi awal dan akhir periode yang ditinjau. Tanggal akhir tidak boleh mendahului tanggal awal.");
             }
             UUID k = daftarkan(i, pengaturan.jenisKegiatan().rtm(), "tatakelola.mutu.jenis-kegiatan.rtm");
             db.sql("insert into rtm (kegiatan_id, tinjauan) values (?, daterange(?::date, ?::date, '[]'))")
@@ -167,7 +167,7 @@ public class LayananMutu {
     void bekukanSekarang(UUID kegiatanRtm) {
         MasukanRtm.Rtm r = masukan.rtm(kegiatanRtm);
         if (r.dibekukanPada() != null) {
-            throw new PerubahanDitolak("rtm_sudah_dibekukan", "Masukan RTM sudah dibekukan pada " + r.dibekukanPada() + ".");
+            throw new PerubahanDitolak("rtm_sudah_dibekukan", "Masukan RTM sudah dibekukan.");
         }
         for (String[] x : masukan.pasanganStandar()) {
             if (masukan.periode(r).contains(x[1])) {
@@ -199,7 +199,7 @@ public class LayananMutu {
             MasukanRtm.Rtm r = masukan.rtm(kegiatanRtm);
             KueriMutu.Temuan t = kueri.temuan(temuan);
             if (putusan == null || !PUTUSAN.contains(putusan)) {
-                throw new PerubahanDitolak("putusan_rtm_sah", "Putusan atas temuan: terima_rtl, perpanjang, atau eskalasi.");
+                throw new PerubahanDitolak("putusan_rtm_sah", "Putusan atas temuan tidak dikenal: " + putusan + ".");
             }
             wajib(catatan, "putusan_rtm_catatan_isi", "Catatan putusan wajib diisi.");
             if (putusan.equals("perpanjang")) {
@@ -251,7 +251,7 @@ public class LayananMutu {
     private UUID daftarkan(IsianKegiatan i, String jenis, String kunci) {
         if (!db.sql("select exists (select 1 from jenis_kegiatan where kode = ?)").param(jenis).query(Boolean.class).single()) {
             throw new PerubahanDitolak("jenis_kegiatan_mutu_tidak_ada",
-                "Jenis kegiatan " + jenis + " (" + kunci + ") belum ada pada daftar jenis kegiatan.");
+                "Jenis kegiatan " + jenis + " (" + kunci + ") belum ada di daftar jenis kegiatan.");
         }
         wajib(i.asal(), "kegiatan_asal_wajib", "Asal pencatatan kegiatan wajib diisi.");
         return kegiatan.daftarkanUntuk(new LayananKegiatan.Daftar(i.unitId(), jenis, i.judul(), i.mulai(), i.selesai(), i.tempat(),
@@ -261,7 +261,7 @@ public class LayananMutu {
 
     private void wajibPengelola() {
         if (!kueri.pengelola(Pelaku.wajib())) {
-            throw new PerubahanDitolak("bukan_pengelola_mutu", "Hanya pembawa fungsi penjaminan mutu atau administrator yang melakukan ini.");
+            throw new PerubahanDitolak("bukan_pengelola_mutu", "Tindakan ini hanya untuk penjaminan mutu dan administrator.");
         }
     }
 

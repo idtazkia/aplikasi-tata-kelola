@@ -2,76 +2,96 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Struktur Organisasi</title>
+    <title>Struktur organisasi</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Struktur Organisasi</h1>
+    <header class="judul"><h1>Struktur organisasi</h1></header>
 
     <!-- Without JavaScript a plain GET; with HTMX only the structure is replaced and the URL follows. -->
-    <form class="sebaris" method="get" th:action="@{/organisasi}"
+    <form class="saringan" method="get" th:action="@{/organisasi}"
           hx-get="/organisasi" hx-target="#struktur" hx-select="#struktur" hx-swap="outerHTML" hx-push-url="true"
           hx-trigger="change from:#tanggal, submit">
-        <label for="tanggal">Per tanggal</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <button type="submit" class="tombol">Tampilkan</button>
+        <input type="hidden" name="bagian" th:value="${bagian}">
+        <div class="isian"><label for="tanggal">Per tanggal</label>
+            <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
 
     <div id="struktur">
-        <p class="keterangan">Keadaan per <strong th:text="${@tgl.hari(tanggal)}">1 Januari 2026</strong>.
-            <a th:href="@{/organisasi/fakta-tanpa-sk(tanggal=${tanggal})}">Fakta tanpa SK pada tanggal ini</a></p>
-
         <section class="peringatan" th:unless="${peringatan.isEmpty()}" aria-label="Peringatan">
             <h2>Peringatan</h2>
             <ul>
-                <li th:each="w : ${peringatan}" th:text="|${w.jabatan()}: ${w.orang()}, ${w.pesan()}|">Ketua: ...</li>
+                <li th:each="w : ${peringatan}" th:text="|${w.jabatan()}: ${w.orang()}, ${w.pesan()}|"></li>
             </ul>
         </section>
 
-        <p th:if="${akar.isEmpty()}">Belum ada unit pada tanggal ini.</p>
-        <ul class="pohon">
-            <li th:each="s : ${akar}"><th:block th:insert="~{organisasi/simpul :: simpul(${s}, ${tanggal})}"></th:block></li>
-        </ul>
+        <nav class="tab" aria-label="Bagian struktur">
+            <a th:href="@{/organisasi(tanggal=${tanggal},bagian='unit')}" th:attr="aria-current=${bagian == 'unit' ? 'page' : null}">Unit dan jabatan<span
+                    class="jumlah" th:text="${jumlahUnit}"></span></a>
+            <a th:href="@{/organisasi(tanggal=${tanggal},bagian='badan')}" th:attr="aria-current=${bagian == 'badan' ? 'page' : null}">Badan<span
+                    class="jumlah" th:text="${badan.size()}"></span></a>
+            <a th:href="@{/organisasi(tanggal=${tanggal},bagian='fungsi')}" th:attr="aria-current=${bagian == 'fungsi' ? 'page' : null}">Fungsi<span
+                    class="jumlah" th:text="${penugasan.size()}"></span></a>
+            <a th:href="@{/organisasi(tanggal=${tanggal},bagian='kosong')}" th:attr="aria-current=${bagian == 'kosong' ? 'page' : null}">Jabatan kosong<span
+                    class="jumlah" th:text="${kosong.size()}"></span></a>
+        </nav>
 
-        <section th:unless="${badan.isEmpty()}" aria-labelledby="judul-badan">
-            <h2 id="judul-badan">Badan</h2>
-            <th:block th:each="e : ${badan}" th:with="b=${e.key}">
-                <h3 th:text="|${b.nama()} [${b.kode()}]|">Senat</h3>
-                <p class="keterangan" th:text="|Lingkup ${b.unit()}, sejak ${@tgl.hari(b.mulai())}${b.sampai() == null ? '' : ' sampai ' + @tgl.hari(b.sampai())}|"></p>
+        <th:block th:if="${bagian == 'unit'}">
+            <p>Keadaan per <strong th:text="${@tgl.hari(tanggal)}"></strong>.
+                <a th:if="${pengguna.boleh('LIHAT_FAKTA_TANPA_SK')}" th:href="@{/organisasi/fakta-tanpa-sk(tanggal=${tanggal})}">Fakta tanpa SK pada tanggal ini</a></p>
+            <p th:if="${akar.isEmpty()}">Belum ada unit pada tanggal ini. Unit didirikan melalui perubahan organisasi.</p>
+            <ul class="pohon">
+                <li th:each="s : ${akar}"><th:block th:insert="~{organisasi/simpul :: simpul(${s}, ${tanggal})}"></th:block></li>
+            </ul>
+        </th:block>
+
+        <th:block th:if="${bagian == 'badan'}">
+            <p th:if="${badan.isEmpty()}">Belum ada badan, misalnya senat atau komite, pada tanggal ini.</p>
+            <section th:each="e : ${badan}" th:with="b=${e.key}">
+                <h2 th:text="${b.nama()}"></h2>
+                <p class="keterangan" th:text="|Lingkup ${b.unit()}, sejak ${@tgl.hari(b.mulai())}${b.sampai() == null ? '' : ' hingga ' + @tgl.hari(b.sampai())}|"></p>
                 <table th:attr="aria-label=|Anggota ${b.nama()}|">
-                    <thead><tr><th>Anggota</th><th>Peran</th><th>Duduk</th></tr></thead>
+                    <thead><tr><th>Anggota</th><th>Peran</th><th>Dasar keanggotaan</th></tr></thead>
                     <tbody>
                     <tr th:each="a : ${e.value}">
                         <td th:text="${a.nama()}"></td>
-                        <td th:text="${a.peran()}"></td>
-                        <td th:text="${a.jabatan() == null} ? 'Secara pribadi' : |Karena jabatan ${a.jabatan()}|"></td>
+                        <td th:text="${#strings.capitalize(a.peran())}"></td>
+                        <td th:text="${a.jabatan() == null} ? 'Pribadi' : |Jabatan ${a.jabatan()}|"></td>
                     </tr>
                     </tbody>
                 </table>
-            </th:block>
-        </section>
+            </section>
+        </th:block>
 
-        <section th:unless="${penugasan.isEmpty()}" aria-labelledby="judul-fungsi">
-            <h2 id="judul-fungsi">Fungsi</h2>
-            <table aria-label="Penugasan fungsi">
-                <thead><tr><th>Fungsi</th><th>Cakupan</th><th>Dibawa</th><th>Sejak</th></tr></thead>
+        <th:block th:if="${bagian == 'fungsi'}">
+            <p th:if="${penugasan.isEmpty()}">Belum ada fungsi yang ditugaskan pada tanggal ini.</p>
+            <table th:unless="${penugasan.isEmpty()}" aria-label="Penugasan fungsi">
+                <thead><tr><th>Fungsi</th><th>Cakupan</th><th>Pelaksana</th><th>Jenis pelaksana</th><th>Sejak</th></tr></thead>
                 <tbody>
                 <tr th:each="p : ${penugasan}">
                     <td th:text="${p.namaFungsi()}"></td>
                     <td th:text="${p.cakupan()}"></td>
-                    <td th:text="|${p.pembawa()} (${p.jenisPembawa()})|"></td>
-                    <td th:text="${@tgl.hari(p.mulai())}"></td>
+                    <td th:text="${p.pembawa()}"></td>
+                    <td th:text="${#strings.capitalize(p.jenisPembawa())}"></td>
+                    <td class="tanggal" th:text="${@tgl.hari(p.mulai())}"></td>
                 </tr>
                 </tbody>
             </table>
-        </section>
+        </th:block>
 
-        <section th:unless="${kosong.isEmpty()}">
-            <h2>Jabatan kosong</h2>
-            <ul class="jabatan-kosong">
-                <li th:each="j : ${kosong}" th:text="${j.nama()}">Ketua</li>
-            </ul>
-        </section>
+        <th:block th:if="${bagian == 'kosong'}">
+            <p th:if="${kosong.isEmpty()}">Semua jabatan terisi pada tanggal ini.</p>
+            <table th:unless="${kosong.isEmpty()}" aria-label="Jabatan kosong">
+                <thead><tr><th>Jabatan</th><th>Unit</th></tr></thead>
+                <tbody>
+                <tr th:each="j : ${kosong}">
+                    <td th:text="${j.nama()}"></td>
+                    <td th:text="${unitJabatan.get(j.unitId())}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
     </div>
 </div>
 </body>

@@ -238,7 +238,7 @@ public class LayananSurat implements PemilikPengajuan {
             throw new PerubahanDitolak("surat_tanpa_tujuan", "Pilih atau tulis tujuan naskah ini.");
         }
         if (d.blok().isEmpty()) {
-            throw new PerubahanDitolak("isi_surat_kosong", "Tambahkan sedikitnya satu bagian isi.");
+            throw new PerubahanDitolak("isi_surat_kosong", "Tambahkan minimal satu bagian isi.");
         }
         for (int i = 0; i < d.blok().size(); i++) {
             d.blok().get(i).periksa("bagian " + (i + 1));
@@ -308,7 +308,7 @@ public class LayananSurat implements PemilikPengajuan {
             tgl.hari(tanggal), draf);
         if (!draf && pdf.length > pengaturan.ukuranMaks().toBytes()) {
             throw new PerubahanDitolak("naskah_terlalu_besar", ("Naskah beserta lampirannya berukuran %.1f MB; Tawqi menerima "
-                + "paling besar %d MB. Perkecil berkas lampirannya.").formatted(pdf.length / 1048576.0, pengaturan.ukuranMaks().toMegabytes()));
+                + "maksimal %d MB. Perkecil file lampirannya.").formatted(pdf.length / 1048576.0, pengaturan.ukuranMaks().toMegabytes()));
         }
         return new PenyusunNaskah.Hasil(pdf, h.kotak());
     }
@@ -485,7 +485,7 @@ public class LayananSurat implements PemilikPengajuan {
             if (s.status().equals("menunggu_tanda_tangan")) {
                 UUID round = pengajuan.gagalTerakhir(PEMILIK, id)
                     .orElseThrow(() -> new PerubahanDitolak("naskah_menunggu_tidak_ditarik",
-                        "Naskah ini sudah dikirim ke Tawqi; berakhir dengan tanda tangan atau penolakan."));
+                        "Naskah ini sudah diterima Tawqi dan tidak dapat ditarik. Penanda tangan dapat menolaknya di Tawqi."));
                 register.batalkan(s.nomorId(), "Ditarik sebelum diterima Tawqi");
                 pengajuan.selesai(round, "ditarik", null, null);
             } else if (!s.status().equals("diajukan")) {
@@ -582,7 +582,7 @@ public class LayananSurat implements PemilikPengajuan {
         }
         for (UUID o : semua.stream().map(Penerima::orangId).filter(java.util.Objects::nonNull).distinct().toList()) {
             db.sql("insert into penerima_surat (surat_id, orang_id) values (?, ?)").params(s.id(), o).update();
-            pemberitahuan.kirimRujukan(o, "%s dari %s untuk Anda.".formatted(s.sebutan(), s.penandatanganSebutan()), rujukan(s.id()));
+            pemberitahuan.kirimRujukan(o, "%s dari %s.".formatted(s.sebutan(), s.penandatanganSebutan()), rujukan(s.id()));
         }
     }
 
@@ -696,7 +696,7 @@ public class LayananSurat implements PemilikPengajuan {
     public byte[] berkas(UUID id) {
         Baris s = baris(id);
         if (s.drafSha256() == null) {
-            throw new PerubahanDitolak("naskah_belum_diajukan", "Naskah ini belum memiliki berkas.");
+            throw new PerubahanDitolak("naskah_belum_diajukan", "Naskah ini belum memiliki file.");
         }
         return berkas.baca(s.berkasSha256() == null ? s.drafSha256() : s.berkasSha256());
     }
@@ -746,7 +746,7 @@ public class LayananSurat implements PemilikPengajuan {
             throw new PerubahanDitolak("unit_wajib", "Pilih unit penyusun.");
         }
         if (!akses.menulis(Pelaku.wajib(), unit)) {
-            throw new PerubahanDitolak("bukan_perekam_unit", "Anda tidak berhak menyusun surat untuk unit ini.");
+            throw new PerubahanDitolak("bukan_perekam_unit", "Akun ini tidak berhak menyusun surat untuk unit ini.");
         }
     }
 

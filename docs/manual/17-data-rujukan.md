@@ -26,28 +26,28 @@ Aplikasi ini tidak mencatat inventaris sehari-hari. Unit hanya menyatakan data y
 
 ## Mencari data
 
-Menu **Data rujukan** memuat versi terakhir setiap topik yang sudah terbit. Pencarian mencocokkan nama topik, nama unit, dan uraian datanya.
+Menu **Data rujukan** memuat versi terakhir setiap topik yang sudah terbit. Pencarian mencocokkan nama topik, nama unit, dan uraian datanya. Daftar dapat dibatasi pada satu unit.
 
 ![Daftar data rujukan](screenshots/bahan/data-daftar.png)
 
-Halaman data menampilkan tanggal, sumber, dan versi lainnya. Sumber yang tidak boleh dibuka pembaca tampil sebagai judul tanpa tautan. Keadaan **Sumber tidak berlaku lagi** berarti memo atau keputusan yang menjadi dasarnya sudah dicabut atau habis masa berlakunya. Data itu tidak dapat lagi dimasukkan ke bahan wawancara.
+Halaman data menampilkan tanggal dan sumbernya, serta tautan ke versi yang lebih baru bila ada. Semua versi tampil di halaman topik. Sumber yang tidak boleh dibuka pembaca tampil sebagai judul tanpa tautan. Status **Sumber tidak berlaku lagi** berarti memo atau keputusan yang menjadi dasarnya sudah dicabut atau habis masa berlakunya. Data itu tidak dapat lagi dimasukkan ke bahan wawancara.
 
 ## Meminta data dari unit
 
-1. Buka halaman rencana audit atau pengajuan akreditasi, lalu pilih **Data rujukan untuk audit ini** atau **Data rujukan untuk akreditasi ini**.
+1. Buka halaman rencana audit atau pengajuan akreditasi, lalu pilih **Data rujukan**.
 2. Pilih unit, tulis topiknya, dan isi tenggat. Topik yang belum ada dibuat sekaligus.
-3. Klik **Minta data**. Permintaan tampil di daftar tugas kepala unit dan perekamnya sampai datanya terbit.
+3. Klik **Minta data**. Permintaan tampil di daftar tugas kepala unit dan perekamnya hingga datanya terbit.
 
 ![Permintaan data untuk akreditasi](screenshots/bahan/keperluan.png)
 
-Tabel **Permintaan data** menunjukkan permintaan yang belum dijawab, menunggu tanda tangan, atau sudah terbit. Bila data yang sudah terbit masih sesuai, pilih **Pakai versi yang sudah terbit** agar unit tidak perlu mengisinya lagi.
+Tab **Permintaan data** menunjukkan permintaan yang belum dijawab, menunggu tanda tangan, atau sudah terbit. Bila data yang sudah terbit masih sesuai, klik **Pilih versi** agar unit tidak perlu mengisinya lagi.
 
 ## Mengisi data unit
 
-Buka tugas dari Beranda, atau menu **Isi data rujukan** untuk menambah topik sendiri.
+Buka tugas dari Beranda atau menu **Isi data rujukan**. Menu itu memuat data yang diminta penjaminan mutu dan daftar topik unit. Topik sendiri ditambahkan dengan **Tambah topik**.
 
-1. Isi **Data per tanggal**, lalu klik **Susun**. Uraian dan satuan disalin dari versi terakhir. Nilainya kosong, dan nilai versi sebelumnya tampil di bawah isian sebagai pembanding.
-2. Isi setiap baris, lalu klik **Simpan draf**. Baris yang dikosongkan seluruhnya dihapus.
+1. Di halaman topik, klik **Susun versi baru** dan isi **Data per tanggal**. Uraian dan satuan disalin dari versi terakhir. Nilainya kosong, dan nilai versi sebelumnya tampil di bawah isian sebagai pembanding.
+2. Isi setiap baris, lalu klik **Simpan data**. Baris yang dikosongkan seluruhnya dihapus.
 
 ![Mengisi data](screenshots/bahan/data-ubah.png)
 
@@ -55,11 +55,11 @@ Jangan menulis nama orang, NIK, nomor telepon, atau alamat email. Aplikasi menol
 
 ## Menerbitkan data
 
-Data terbit bila memiliki sumber. Ada dua cara.
+Data terbit bila setiap barisnya bernilai dan memiliki sumber. Ada dua cara.
 
-**Dengan memo.** Di halaman data, isi tempat penerbitan dan klasifikasi, lalu klik **Buat memo**. Isi data menjadi tabel di dalam memo, sehingga angka tidak diketik dua kali. Buka draf memo untuk pratinjau, lalu ajukan. Data terbit saat kepala unit menandatangani memo di Tawqi. Selama menunggu tanda tangan, data tidak dapat diubah. Bila kepala unit menolak, data kembali menjadi draf beserta alasannya.
+**Dengan memo.** Di halaman data, klik **Susun memo**, lalu isi tempat penerbitan dan klasifikasi. Isi data menjadi tabel di dalam memo, sehingga angka tidak diketik dua kali. Buka draf memo untuk pratinjau, lalu ajukan. Data terbit saat kepala unit menandatangani memo di Tawqi. Selama menunggu tanda tangan, data tidak dapat diubah. Bila kepala unit menolak, data kembali menjadi draf beserta alasannya.
 
-**Dari dokumen yang sudah ada.** Hanya kepala unit yang dapat memakai cara ini. Salin alamat halaman dokumennya di aplikasi ini, tempel ke isian, lalu klik **Terbitkan**. Dengan menerbitkan, kepala unit menyatakan bahwa data sesuai dengan isi dokumen itu.
+**Dari dokumen yang sudah ada.** Hanya kepala unit yang dapat memakai cara ini. Klik **Terbitkan dari dokumen**, lalu pilih jenis sumber dan dokumennya. Daftar hanya memuat keputusan yang berlaku, dokumen terkendali yang revisinya sudah ditetapkan, serta naskah bertanda tangan dan bukti final dari kegiatan unit itu. Dengan menerbitkan, kepala unit menyatakan bahwa data sesuai dengan isi dokumen itu.
 
 ![Halaman data yang menunggu diterbitkan](screenshots/bahan/data-lembar.png)
 
@@ -67,9 +67,9 @@ Data yang sudah terbit tidak dapat diubah. Koreksi dan pembaruan dibuat sebagai 
 
 ## Menyusun bahan wawancara
 
-1. Di halaman permintaan data, buka **Susun bahan baru**. Pilih kelompok pembaca. Bahan untuk dosen dan mahasiswa harus memilih program studi; bahan untuk tenaga kependidikan dapat dibatasi pada unit tertentu.
-2. Isi judul, nama kegiatan yang dibaca pembaca, serta hari pertama dan hari terakhir.
-3. Tambahkan bagian, lalu isi setiap bagian dengan pilihan di bawah **Tambah isi**.
+1. Di halaman permintaan data, klik **Susun bahan** dan pilih kelompok pembaca. Bahan untuk dosen dan mahasiswa memerlukan program studi. Bahan untuk tenaga kependidikan dapat dibatasi pada unit tertentu.
+2. Isi judul, nama kegiatan yang dikenal pembaca, serta hari pertama dan hari terakhir.
+3. Tambahkan bagian dengan **Tambah bagian**, lalu isi setiap bagian dengan **Tambah isi**.
 
 ![Menyusun bahan](screenshots/bahan/bahan-ubah.png)
 
@@ -78,28 +78,28 @@ Data yang sudah terbit tidak dapat diubah. Koreksi dan pembaruan dibuat sebagai 
 | Data rujukan | Semua baris data beserta tanggal dan sumbernya | Sudah terbit dan sumbernya masih berlaku |
 | Visi dan misi | Naskah yang berlaku | Institusi atau unit program studinya |
 | Indikator | Target dan capaian | Periode itu sudah memiliki target dan nilai |
-| Survei | Hasil survei, dan tindak lanjutnya bila ditulis | Responden mencapai batas minimum yang ditetapkan |
+| Survei | Hasil survei, dan tindak lanjutnya bila ditulis | Responden mencapai batas minimal yang ditetapkan |
 | Dokumen terkendali | Judul dan kode dokumen | Revisinya sudah ditetapkan |
 | Temuan audit atau asesor | Kalimat yang ditulis penyusun | Laporan auditnya sudah final |
-| Teks sendiri | Teks itu | Tanpa data pribadi |
+| Teks | Teks itu | Tanpa data pribadi |
 
 Pembaca bahan umumnya tidak berhak membaca laporan audit, jadi tulis ulang temuan dengan kalimat untuk mereka dan sebutkan yang sudah dikerjakan. Bahan hanya memuat data dan sumbernya. Jangan menulis contoh jawaban wawancara.
 
-Bagian **Pratinjau dan terbitkan** menampilkan bahan seperti yang akan dibaca. Bila ada isi yang belum memenuhi syarat, sebabnya tampil di bagian itu dan tombol **Terbitkan** belum ada. Bahan untuk dosen dan mahasiswa memerlukan kode PDDikti program studinya.
+Tab **Pratinjau dan terbitkan** menampilkan bahan seperti yang akan dibaca, dengan tombol **Terbitkan bahan** di bawahnya. Bila ada isi yang belum memenuhi syarat, penyebabnya tampil di atas tab dan tombol itu belum ada. Bahan untuk dosen dan mahasiswa memerlukan kode PDDikti program studinya.
 
 ## Membaca bahan
 
-Bahan untuk tenaga kependidikan tampil di Beranda sejak terbit sampai hari terakhirnya. Menu **Bahan wawancara** memuat semua bahan terbit yang boleh dibaca oleh pegawai yang masuk. Dosen dan mahasiswa membacanya di aplikasi akademik, setelah aplikasi itu diberi izin membaca bahan wawancara (lihat [Aplikasi Lain](14-integrasi.md)).
+Bahan untuk tenaga kependidikan tampil di Beranda sejak terbit hingga hari terakhirnya. Menu **Bahan wawancara** memuat semua bahan terbit yang boleh dibaca oleh pegawai yang masuk. Dosen dan mahasiswa membacanya di aplikasi akademik, setelah aplikasi itu diberi izin membaca bahan wawancara (lihat [Aplikasi Lain](14-integrasi.md)).
 
 ![Bahan wawancara untuk tenaga kependidikan](screenshots/bahan/bahan-baca.png)
 
 ## Mengganti dan menarik bahan
 
-Isi bahan yang sudah terbit tidak ikut berubah saat datanya berubah, supaya pembaca tidak menemukan angka berbeda di tengah asesmen. Aplikasi memberi tahu pembawa fungsi penjaminan mutu, dan halaman bahan menampilkan isi saat terbit di samping data terbaru.
+Isi bahan yang sudah terbit tidak ikut berubah saat datanya berubah, supaya pembaca tidak menemukan angka berbeda di tengah asesmen. Aplikasi memberi tahu pembawa fungsi penjaminan mutu, dan tab **Perubahan data** pada halaman bahan menampilkan isi saat terbit di samping data terbaru.
 
 ![Bahan yang datanya berubah sesudah terbit](screenshots/bahan/bahan-berubah.png)
 
-Bila pembaca perlu melihat data terbaru, klik **Susun pengganti**. Draf pengganti sudah memakai versi data terakhir yang sumbernya berlaku. Periksa drafnya, lalu terbitkan. Pembaca tetap melihat versi lama sampai penggantinya terbit. **Tarik bahan ini** menghentikan bahan dengan alasan, dan bahan yang ditarik tidak dapat diterbitkan lagi. Bahan yang periodenya sudah lewat hilang dari Beranda tanpa perlu ditarik.
+Bila pembaca perlu melihat data terbaru, klik **Susun pengganti**. Draf pengganti sudah memakai versi data terakhir yang sumbernya berlaku. Periksa drafnya, lalu terbitkan. Pembaca tetap melihat versi lama hingga penggantinya terbit. **Tarik bahan** menghentikan bahan dengan alasan, dan bahan yang ditarik tidak dapat diterbitkan lagi. Bahan yang periodenya sudah lewat hilang dari Beranda tanpa perlu ditarik.
 
 ## Pengisian melalui API
 

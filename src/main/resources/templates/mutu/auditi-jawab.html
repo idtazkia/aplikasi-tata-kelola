@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Jawab butir periksa</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="|Audit ${x.unit()}|"></a></p>
+        <h1>Jawab butir periksa</h1>
+        <dl>
+            <dt>Butir</dt><dd th:text="|${satu.butirKode()}, standar ${satu.pernyataanKode()}|"></dd>
+            <dt>Pertanyaan</dt><dd th:text="${satu.pertanyaan()}"></dd>
+            <th:block th:if="${satu.uraianBukti()}"><dt>File yang diminta</dt><dd th:text="${satu.uraianBukti()}"></dd></th:block>
+        </dl>
+        <form method="post" enctype="multipart/form-data" th:action="@{/mutu/auditi/{id}/butir/{b}/jawab(id=${x.id()},b=${satu.butirId()})}">
+            <fieldset>
+                <legend>Jawaban</legend>
+                <label><input type="radio" name="terpenuhi" value="true" required th:checked="${satu.terpenuhi() != null and satu.terpenuhi()}"> Terpenuhi</label>
+                <label><input type="radio" name="terpenuhi" value="false" required th:checked="${satu.terpenuhi() != null and !satu.terpenuhi()}"> Belum terpenuhi</label>
+            </fieldset>
+            <label for="catatan">Catatan</label>
+            <textarea id="catatan" name="catatan" rows="3" th:text="${satu.catatan()}"></textarea>
+            <fieldset th:if="${satu.jenisBukti() == 'aplikasi'}">
+                <legend>Bukti</legend>
+                <p th:if="${cocok.isEmpty()}">Tidak ada catatan yang cocok dalam periode yang diaudit.</p>
+                <label th:each="r : ${cocok}"><input type="checkbox" name="bukti" th:value="${r}" th:checked="${satu.bukti().contains(r)}">
+                    <span th:text="${@rujukan.judul(r)}"></span></label>
+            </fieldset>
+            <th:block th:if="${satu.jenisBukti() == 'unggah'}">
+                <label for="berkas">File PDF</label>
+                <input id="berkas" type="file" name="berkas" accept="application/pdf">
+                <span class="petunjuk" th:if="${satu.berkasNama()}" th:text="|File tersimpan: ${satu.berkasNama()}. Pilih lagi filenya karena jawaban baru menggantikan jawaban lama beserta filenya.|"></span>
+            </th:block>
+            <div th:replace="~{layout/bagian :: kirim('Simpan jawaban', @{/mutu/auditi/{id}(id=${x.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

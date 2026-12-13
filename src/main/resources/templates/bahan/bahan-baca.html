@@ -6,41 +6,45 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${v.judul()}"></h1>
-    <p th:text="|${v.kegiatan()}, ${@tgl.hari(v.mulai())} sampai ${@tgl.hari(v.selesai())}|"></p>
-    <p th:if="${b.ditarik()}" class="peringatan" th:text="|Bahan ini ditarik: ${b.alasanTarik()}|"></p>
-    <section th:if="${pengelola}" aria-labelledby="judul-kelola">
-        <h2 id="judul-kelola">Pengelolaan</h2>
-        <p th:text="|Untuk ${@label.kelompokBahan(b.kelompok())}${b.program() == null ? '' : ' ' + b.program()}. Versi ${v.nomor()}, terbit ${@tgl.waktu(v.terbitPada())}.|"></p>
-        <p><a th:href="@{${keperluan}}" th:text="${b.keperluanJudul()}"></a></p>
-        <th:block th:unless="${perubahan.isEmpty()}">
-            <p class="peringatan">Ada data yang berubah sejak bahan ini terbit. Pembaca tetap melihat isi yang terbit sampai penggantinya diterbitkan.</p>
-            <details th:each="p : ${perubahan}" class="bahan" open>
-                <summary th:text="${p.bagian()}"></summary>
-                <ul th:unless="${p.pesan().isEmpty()}"><li th:each="m : ${p.pesan()}" th:text="${m}"></li></ul>
-                <h3>Saat terbit</h3>
-                <th:block th:replace="~{bahan/isi :: kelompok(${p.kelompokLama()})}"></th:block>
-                <h3>Sekarang</h3>
-                <th:block th:replace="~{bahan/isi :: kelompok(${p.kelompokBaru()})}"></th:block>
-            </details>
-        </th:block>
-        <th:block th:unless="${b.ditarik()}">
-            <p th:if="${adaDraf}"><a th:href="@{/bahan/{id}/ubah(id=${b.id()})}">Lanjutkan draf pengganti</a></p>
+    <p class="remah"><a th:if="${pengelola}" th:href="@{${keperluan}}" th:text="${b.keperluanJudul()}"></a><a th:unless="${pengelola}" th:href="@{/bahan}">Bahan wawancara</a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="${v.judul()}"></h1>
+            <p th:text="|${v.kegiatan()}, ${@tgl.hari(v.mulai())} hingga ${@tgl.hari(v.selesai())}|"></p>
+        </div>
+        <div class="tindakan" th:if="${menarik}">
+            <a th:if="${adaDraf}" class="tombol" th:href="@{/bahan/{id}/ubah(id=${b.id()})}">Lanjutkan pengganti</a>
             <form th:unless="${adaDraf}" method="post" th:action="@{/bahan/{id}/pengganti(id=${b.id()})}">
-                <div class="aksi"><button type="submit" class="tombol sekunder">Susun pengganti</button></div>
-            </form>
-            <details>
-                <summary>Tarik bahan ini</summary>
-                <form method="post" th:action="@{/bahan/{id}/tarik(id=${b.id()})}">
-                    <label for="alasan">Alasan</label>
-                    <input id="alasan" type="text" name="alasan">
-                    <div class="aksi"><button type="submit" class="tombol bahaya">Tarik bahan</button></div>
-                </form>
-            </details>
+                <button type="submit" class="tombol">Susun pengganti</button></form>
+            <a class="tombol sekunder" th:href="@{/bahan/{id}(id=${b.id()},aksi='tarik')}">Tarik bahan</a>
+        </div>
+    </header>
+    <p th:if="${b.ditarik()}" class="penolakan" th:text="|Bahan ini ditarik. Alasan: ${b.alasanTarik()}|"></p>
+    <th:block th:if="${pengelola}">
+        <dl>
+            <dt>Pembaca</dt><dd th:text="|${@label.kelompokBahan(b.kelompok())}${b.program() == null ? '' : ' ' + b.program()}${b.unit().isEmpty() ? '' : ', ' + #strings.listJoin(b.unit(), ', ')}|"></dd>
+            <dt>Versi</dt><dd th:text="|${v.nomor()}, terbit ${@tgl.waktu(v.terbitPada())}|"></dd>
+        </dl>
+        <nav class="tab" aria-label="Bagian bahan">
+            <a th:href="@{/bahan/{id}(id=${b.id()})}" th:attr="aria-current=${tampilan.name() == 'isi'} ? 'page'">Isi</a>
+            <a th:href="@{/bahan/{id}(id=${b.id()},tampilan='perubahan')}" th:attr="aria-current=${tampilan.name() == 'perubahan'} ? 'page'">Perubahan data<span class="jumlah" th:text="${perubahan.size()}"></span></a>
+        </nav>
+    </th:block>
+    <th:block th:if="${tampilan.name() == 'perubahan'}">
+        <p th:if="${perubahan.isEmpty()}">Data pada bahan ini belum berubah sejak terbit.</p>
+        <th:block th:unless="${perubahan.isEmpty()}">
+            <p class="peringatan">Pembaca masih melihat data saat bahan ini terbit. Susun pengganti untuk menampilkan data terbaru.</p>
+            <section th:each="p : ${perubahan}" class="bahan">
+                <h2 th:text="${p.bagian()}"></h2>
+                <ul th:unless="${p.pesan().isEmpty()}"><li th:each="m : ${p.pesan()}" th:text="${m}"></li></ul>
+                <div class="berdampingan">
+                    <div><h3>Saat terbit</h3><th:block th:replace="~{bahan/isi :: kelompok(${p.kelompokLama()})}"></th:block></div>
+                    <div><h3>Sekarang</h3><th:block th:replace="~{bahan/isi :: kelompok(${p.kelompokBaru()})}"></th:block></div>
+                </div>
+            </section>
         </th:block>
-        <hr>
-    </section>
-    <th:block th:replace="~{bahan/isi :: bagian(${bagian})}"></th:block>
+    </th:block>
+    <th:block th:if="${tampilan.name() == 'isi'}"><th:block th:replace="~{bahan/isi :: bagian(${bagian})}"></th:block></th:block>
 </div>
 </body>
 </html>

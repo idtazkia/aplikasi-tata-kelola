@@ -6,7 +6,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -91,7 +93,7 @@ public class KueriPermintaan {
     /** The application's requests changed since a moment, oldest first (INT-13, INT-33). */
     Halaman berubah(UUID aplikasi, OffsetDateTime sejak, int batas, String kursor) {
         if (batas < 1 || batas > 200) {
-            throw new PerubahanDitolak("batas_tidak_sah", "batas harus 1 sampai 200.");
+            throw new PerubahanDitolak("batas_tidak_sah", "batas harus 1 hingga 200.");
         }
         OffsetDateTime dari = sejak;
         UUID sesudah = new UUID(0, 0);
@@ -131,20 +133,19 @@ public class KueriPermintaan {
     }
 
     /** Requests by application and status, latest first. */
-    public List<Ringkas> cari(UUID aplikasi, String status, int batas) {
+    public id.ac.tazkia.tatakelola.bersama.Halaman<Ringkas> cari(UUID aplikasi, String status, Integer hal) {
         StringBuilder sql = new StringBuilder(RINGKAS).append(" where true");
-        List<Object> p = new ArrayList<>();
+        Map<String, Object> p = new HashMap<>();
         if (aplikasi != null) {
-            sql.append(" and p.aplikasi_id = ?");
-            p.add(aplikasi);
+            sql.append(" and p.aplikasi_id = :aplikasi");
+            p.put("aplikasi", aplikasi);
         }
         if (status != null && !status.isBlank()) {
-            sql.append(" and p.status = ?");
-            p.add(status);
+            sql.append(" and p.status = :status");
+            p.put("status", status);
         }
-        p.add(batas);
-        return db.sql(sql.append(" order by p.dibuat_pada desc, p.id desc limit ?").toString()).params(p)
-            .query(Ringkas.class).list();
+        return id.ac.tazkia.tatakelola.bersama.Halaman.ambil(db, sql.append(" order by p.dibuat_pada desc, p.id desc").toString(), p,
+            Ringkas.class, hal);
     }
 
     /** Counted beside the menu entry: what needs the administrator, and events that failed. */

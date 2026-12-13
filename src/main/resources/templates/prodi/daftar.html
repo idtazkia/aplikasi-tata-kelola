@@ -6,42 +6,58 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Program studi</h1>
-    <p th:if="${admin}" class="aksi"><a class="tombol" th:href="@{/prodi/baru}">Catat usulan program studi</a></p>
-    <form method="get" th:action="@{/prodi}">
-        <label for="tanggal">Pada tanggal</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
-    </form>
-    <p th:if="${daftar.isEmpty()}">Belum ada program studi pada tanggal ini.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Program studi">
-        <thead><tr><th>Program studi</th><th>Jenjang</th><th>Tahap</th><th>Koordinator</th><th>Akreditasi</th><th>Berakhir</th></tr></thead>
-        <tbody>
-        <tr th:each="p : ${daftar}">
-            <td><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></td>
-            <td th:text="|${p.jenjang()} (${p.gelar()})|"></td>
-            <td><span class="status" th:classappend="${p.tahap()}" th:text="${@label.tahapProdi(p.tahap())}"></span></td>
-            <td th:text="${p.kepala() ?: '—'}"></td>
-            <td th:text="${p.peringkat() == null} ? '—' : |${p.peringkat()} (${p.lembaga()})|"></td>
-            <td th:text="${p.akreditasiSampai() == null} ? '—' : ${@tgl.hari(p.akreditasiSampai())}"></td>
-        </tr>
-        </tbody>
-    </table>
-    <section th:if="${admin}">
-        <h2>Lembaga akreditasi</h2>
-        <p th:if="${daftarLembaga.isEmpty()}">Belum ada lembaga akreditasi. Tambahkan lebih dahulu agar keputusan akreditasi dapat dicatat.</p>
-        <ul th:unless="${daftarLembaga.isEmpty()}"><li th:each="l : ${daftarLembaga}" th:text="${l.nama()}"></li></ul>
-        <form method="post" th:action="@{/prodi/lembaga-akreditasi}">
-            <label for="kodeLembaga">Kode</label>
-            <input id="kodeLembaga" type="text" name="kode" aria-describedby="petunjukKodeLembaga">
-            <p id="petunjukKodeLembaga" class="keterangan">Huruf kecil dan garis bawah, misalnya ban_pt.</p>
-            <label for="namaLembaga">Nama</label>
-            <input id="namaLembaga" type="text" name="nama">
-            <label for="mulaiLembaga">Digunakan mulai</label>
-            <input id="mulaiLembaga" type="date" name="mulai">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah lembaga</button></div>
+    <header class="judul">
+        <h1>Program studi</h1>
+        <div class="tindakan" th:if="${admin}">
+            <a th:if="${bagian == 'prodi'}" class="tombol" th:href="@{/prodi/baru}">Catat usulan</a>
+            <a th:if="${bagian == 'lembaga'}" class="tombol" th:href="@{/prodi(aksi='lembaga')}">Tambah lembaga</a>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Bagian program studi">
+        <a th:href="@{/prodi}" th:attr="aria-current=${bagian == 'prodi' ? 'page' : null}">Program studi</a>
+        <a th:href="@{/prodi(bagian='lembaga')}" th:attr="aria-current=${bagian == 'lembaga' ? 'page' : null}">Lembaga akreditasi</a>
+    </nav>
+    <th:block th:if="${bagian == 'prodi'}">
+        <form class="saringan" method="get" th:action="@{/prodi}">
+            <div class="isian lebar"><label for="teks">Nama</label>
+                <input id="teks" type="search" name="teks" th:value="${param.teks}"></div>
+            <div class="isian"><label for="jenjang">Jenjang</label>
+                <select id="jenjang" name="jenjang">
+                    <option value="">Semua</option>
+                    <option th:each="j : ${daftarJenjang}" th:value="${j}" th:text="${#strings.capitalize(j)}" th:selected="${#strings.equals(param.jenjang, j)}"></option>
+                </select></div>
+            <div class="isian"><label for="tahap">Tahap</label>
+                <select id="tahap" name="tahap">
+                    <option value="">Semua</option>
+                    <option th:each="x : ${daftarTahap}" th:value="${x}" th:text="${@label.tahapProdi(x)}" th:selected="${#strings.equals(param.tahap, x)}"></option>
+                </select></div>
+            <div class="isian"><label for="tanggal">Pada tanggal</label>
+                <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
         </form>
-    </section>
+        <p th:if="${daftar.kosong()}" th:text="${param.isEmpty() ? 'Belum ada program studi.' : 'Tidak ada program studi yang cocok.'}"></p>
+        <table th:unless="${daftar.kosong()}" aria-label="Program studi">
+            <thead><tr><th>Program studi</th><th>Jenjang</th><th>Tahap</th><th>Koordinator</th><th>Akreditasi</th><th>Berlaku hingga</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${daftar.isi()}">
+                <td><a th:href="@{/prodi/{id}(id=${p.id()})}" th:text="${p.nama()}"></a></td>
+                <td th:text="|${#strings.capitalize(p.jenjang())} (${p.gelar()})|"></td>
+                <td><span class="status" th:classappend="${p.tahap()}" th:text="${@label.tahapProdi(p.tahap())}"></span></td>
+                <td th:text="${p.kepala() ?: '–'}"></td>
+                <td th:text="${p.peringkat() == null ? '–' : p.peringkat() + ' (' + p.lembaga() + ')'}"></td>
+                <td class="tanggal" th:text="${p.akreditasiSampai() == null ? '–' : @tgl.hari(p.akreditasiSampai())}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+    <th:block th:if="${bagian == 'lembaga'}">
+        <p th:if="${daftar.kosong()}">Belum ada lembaga akreditasi. Keputusan akreditasi baru dapat dicatat setelah lembaganya ditambahkan.</p>
+        <table th:unless="${daftar.kosong()}" aria-label="Lembaga akreditasi">
+            <thead><tr><th>Nama</th><th>Kode</th></tr></thead>
+            <tbody><tr th:each="l : ${daftar.isi()}"><td th:text="${l.nama()}"></td><td class="nomor" th:text="${l.kode()}"></td></tr></tbody>
+        </table>
+    </th:block>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

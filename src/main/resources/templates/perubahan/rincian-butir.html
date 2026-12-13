@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah butir</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <p class="remah"><a th:href="@{/perubahan/{id}(id=${id})}" th:text="${p.judul()}"></a></p>
+    <h1>Tambah butir</h1>
+    <p>Pilih yang berubah. Setiap butir memuat satu perubahan.</p>
+    <div class="jenis-butir">
+        <section th:each="k : ${kelompokItem}">
+            <h2 th:text="${k.key}"></h2>
+            <ul>
+                <li th:each="j : ${k.value}"><a th:href="@{/perubahan/{id}/item/baru(id=${id},jenis=${j.kode()})}" th:text="${j.judul()}"></a></li>
+            </ul>
+        </section>
+    </div>
+    <p><a th:href="@{/perubahan/{id}(id=${id})}">Batal</a></p>
+</div>
+</body>
+</html>

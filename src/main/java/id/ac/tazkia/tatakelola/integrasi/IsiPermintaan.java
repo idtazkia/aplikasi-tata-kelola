@@ -81,7 +81,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
     void periksa() {
         wajib(referensi, "referensi");
         if (referensi.length() > 100) {
-            throw salah("referensi paling panjang 100 karakter.");
+            throw salah("referensi maksimal 100 karakter.");
         }
         for (Object[] w : new Object[][] {{jenis, "jenis"}, {penerbit, "penerbit"}, {klas, "klas"},
             {perihal, "perihal"}, {tempat, "tempat"}, {dimintaOleh, "dimintaOleh"}}) {
@@ -89,7 +89,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
         }
         LayananPengajuan.periksaPerihal(perihal);
         if (!dimintaOleh.matches("[^@\\s]+@[^@\\s]+") || dimintaOleh.length() > 200) {
-            throw salah("dimintaOleh harus alamat surel orang yang meminta naskah ini.");
+            throw salah("dimintaOleh harus alamat email orang yang meminta naskah ini.");
         }
         ada(tertutup, "tertutup");
         String bentuk = bentuk();
@@ -161,7 +161,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
 
     private static void paling(String s, int maks, String medan) {
         if (s.length() > maks) {
-            throw salah(medan + " paling panjang " + maks + " karakter.");
+            throw salah(medan + " maksimal " + maks + " karakter.");
         }
     }
 
@@ -179,7 +179,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
 
     private void tanpa(Object o, String medan) {
         if (o != null) {
-            throw salah(medan + " tidak dipakai oleh naskah berbentuk " + bentuk() + ".");
+            throw salah(medan + " tidak digunakan naskah berbentuk " + bentuk() + ".");
         }
     }
 }

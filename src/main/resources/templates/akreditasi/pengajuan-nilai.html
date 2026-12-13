@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Isi skor</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()},bagian='skor')}" th:text="|Akreditasi ${p.unit()}|"></a></p>
+        <h1>Isi skor</h1>
+        <dl>
+            <dt>Indikator</dt><dd th:text="|${skor.indikator().kode()} ${skor.indikator().teks()}|"></dd>
+            <th:block th:if="${skor.indikator().bobot()}"><dt>Bobot</dt><dd th:text="${skor.indikator().bobotTeks()}"></dd></th:block>
+        </dl>
+        <form method="post" th:action="@{/akreditasi/pengajuan/{id}/nilai(id=${p.id()})}">
+            <input type="hidden" name="indikator" th:value="${skor.indikator().kode()}">
+            <fieldset th:if="${skor.indikator().kunci() == 'terpenuhi'}">
+                <legend>Skor</legend>
+                <label><input type="radio" name="skor" th:value="${i.skorMaks()}" required th:checked="${skor.skor() == i.skorMaks()}"> <span th:text="|Terpenuhi (${i.skorMaks()})|"></span></label>
+                <label><input type="radio" name="skor" value="1" required th:checked="${skor.skor() == 1}"> Tidak terpenuhi (1)</label>
+            </fieldset>
+            <th:block th:if="${skor.indikator().kunci() == 'rubrik'}">
+                <label for="skor">Skor</label>
+                <input id="skor" type="number" name="skor" min="1" th:max="${i.skorMaks()}" required th:value="${skor.skor()}">
+                <span class="petunjuk" th:text="|1 hingga ${i.skorMaks()}, sesuai rubrik instrumen.|"></span>
+            </th:block>
+            <label for="catatan">Catatan</label>
+            <textarea id="catatan" name="catatan" rows="3" th:text="${skor.catatan()}"></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Simpan skor', @{/akreditasi/pengajuan/{id}(id=${p.id()},bagian='skor')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

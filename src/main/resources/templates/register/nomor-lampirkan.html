@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Lampirkan file</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/register/nomor/{id}(id=${n.id()})}" th:text="${n.teks()}"></a></p>
+        <h1>Lampirkan file</h1>
+        <p>File yang sudah ditandatangani. Setelah disimpan, nomor ditetapkan dan tidak dapat dibatalkan.</p>
+        <form method="post" th:action="@{/register/nomor/{id}/berkas(id=${n.id()})}" enctype="multipart/form-data">
+            <label for="berkas">File PDF</label>
+            <input id="berkas" type="file" name="berkas" accept="application/pdf" required>
+            <div th:replace="~{layout/bagian :: kirim('Simpan dan tetapkan', @{/register/nomor/{id}(id=${n.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

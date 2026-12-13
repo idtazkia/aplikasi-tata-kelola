@@ -1,11 +1,15 @@
 package id.ac.tazkia.tatakelola.kewajiban;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
+import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -50,7 +54,10 @@ public class KueriKewajiban {
     private final JdbcClient db;
     private final Clock jam;
 
-    KueriKewajiban(JdbcClient db, Clock jam) {
+    private final KueriKegiatan kegiatan;
+
+    KueriKewajiban(JdbcClient db, Clock jam, KueriKegiatan kegiatan) {
+        this.kegiatan = kegiatan;
         this.db = db;
         this.jam = jam;
     }
@@ -61,6 +68,27 @@ public class KueriKewajiban {
 
     public List<Kewajiban> daftar(LocalDate t) {
         return db.sql(KEWAJIBAN + " where w.berlaku @> :t order by w.kode").param("t", t).query(Kewajiban.class).list();
+    }
+
+    /** Obligations in force on a date, by words of the title or source and by a unit they apply to; a null filter is absent. */
+    public Halaman<Kewajiban> cari(LocalDate t, String teks, UUID unit, Integer hal) {
+        Map<String, Object> q = new LinkedHashMap<>(Map.of("t", t));
+        StringBuilder sql = new StringBuilder(KEWAJIBAN).append(" where w.berlaku @> :t");
+        if (teks != null) {
+            sql.append(" and (w.judul ilike :teks or w.sumber ilike :teks)");
+            q.put("teks", Pola.memuat(teks));
+        }
+        if (unit != null) {
+            sql.append(" and (w.unit_id = :unit or w.jenis_unit_id = (select jenis_unit_id from unit where id = :unit))");
+            q.put("unit", unit);
+        }
+        return Halaman.ambil(db, sql.append(" order by w.judul, w.kode").toString(), q, Kewajiban.class, hal);
+    }
+
+    /** The latest version of every obligation not closed, also one that starts later. */
+    public List<Kewajiban> belumDitutup() {
+        return db.sql(KEWAJIBAN + " where upper(w.berlaku) is null order by w.judul, w.kode").param("t", hariIni())
+            .query(Kewajiban.class).list();
     }
 
     /** Every version of an obligation, oldest first (OBL-03). */
@@ -85,8 +113,32 @@ public class KueriKewajiban {
 
     /** The occurrences of an obligation, latest first. */
     public List<JatuhTempo> perKode(String kode) {
-        return db.sql(JATUH_TEMPO + " where j.kode = :kode order by j.tanggal desc, unit").param("t", hariIni())
-            .param("kode", kode).query(JatuhTempo.class).list();
+        return db.sql(PER_KODE).param("t", hariIni()).param("kode", kode).query(JatuhTempo.class).list();
+    }
+
+    public Halaman<JatuhTempo> halamanPerKode(String kode, Integer hal) {
+        return Halaman.ambil(db, PER_KODE, Map.of("t", hariIni(), "kode", kode), JatuhTempo.class, hal);
+    }
+
+    private static final String PER_KODE = JATUH_TEMPO + " where j.kode = :kode order by j.tanggal desc, unit, j.id";
+
+    /**
+     * Activities the account may link to an occurrence (the rule of {@link LayananKewajiban#tautkan}): of its
+     * type and unit, not cancelled, not yet fulfilling another occurrence.
+     */
+    public List<KueriKegiatan.Ringkas> dapatDitautkan(JatuhTempo j, UUID akun) {
+        Set<UUID> terpakai = Set.copyOf(db.sql("select kegiatan_id from jatuh_tempo where kegiatan_id is not null")
+            .query(UUID.class).list());
+        return kegiatan.cari(new KueriKegiatan.Kriteria(j.jenisKegiatan(), j.unitId(), false, null, null, null, null, null)).stream()
+            .filter(k -> !k.status().equals("batal") && !terpakai.contains(k.id())
+                && kegiatan.bolehCatatKegiatan(k.id(), akun, hariIni())).toList();
+    }
+
+    public record Fungsi(String kode, String nama) {
+    }
+
+    public List<Fungsi> fungsi() {
+        return db.sql("select kode, nama from fungsi order by nama").query(Fungsi.class).list();
     }
 
     /** The names of an occurrence's owners today (R3). */
@@ -100,10 +152,18 @@ public class KueriKewajiban {
 
     /** Occurrences due in a range, by unit, owner, and state; any filter may be absent (OBL-40). */
     public List<JatuhTempo> kalender(LocalDate dari, LocalDate sampai, UUID unit, UUID pemilik, String status) {
-        LocalDate t = hariIni();
-        StringBuilder sql = new StringBuilder(JATUH_TEMPO).append(" where j.tanggal between :dari and :sampai");
         Map<String, Object> q = new LinkedHashMap<>();
-        q.put("t", t);
+        return db.sql(susun(dari, sampai, unit, pemilik, status, q)).params(q).query(JatuhTempo.class).list();
+    }
+
+    public Halaman<JatuhTempo> halamanKalender(LocalDate dari, LocalDate sampai, UUID unit, String status, Integer hal) {
+        Map<String, Object> q = new LinkedHashMap<>();
+        return Halaman.ambil(db, susun(dari, sampai, unit, null, status, q), q, JatuhTempo.class, hal);
+    }
+
+    private String susun(LocalDate dari, LocalDate sampai, UUID unit, UUID pemilik, String status, Map<String, Object> q) {
+        StringBuilder sql = new StringBuilder(JATUH_TEMPO).append(" where j.tanggal between :dari and :sampai");
+        q.put("t", hariIni());
         q.put("dari", dari);
         q.put("sampai", sampai);
         if (unit != null) {
@@ -118,8 +178,7 @@ public class KueriKewajiban {
             sql.append(" and status_jatuh_tempo(j.id, :t) = :status");
             q.put("status", status);
         }
-        sql.append(" order by j.tanggal, w.judul, unit");
-        return db.sql(sql.toString()).params(q).query(JatuhTempo.class).list();
+        return sql.append(" order by j.tanggal, w.judul, unit, j.id").toString();
     }
 
     /** A person's own occurrences not yet settled, and those settled in the last 90 days (OBL-40). */

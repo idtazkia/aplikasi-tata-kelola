@@ -31,6 +31,10 @@ tatakelola:
   akses:
     domain: contoh.invalid
     admin-awal: admin@contoh.invalid
+  # The example theme and a made-up name; an installation states its own (ADR-0008).
+  tampilan:
+    institusi: Institusi Contoh
+    tema: tema/contoh
   naskah:
     # The generic letterhead; an installation points this at its own (review R1).
     kop: src/main/resources/naskah/kop

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Findings of a version (KueriStrategi.Matriks): an empty cell is no finding; the rest names the periods. -->
+<table th:fragment="tabel(m, nama, subjek)" class="periksa" th:attr="aria-label=${nama}">
+    <thead><tr><th>Kode</th><th th:text="${subjek}"></th><th th:each="j : ${m.jenis()}" class="hasil" th:text="${@label.strategi(j)}"></th></tr></thead>
+    <tbody>
+    <tr th:each="b : ${m.baris()}">
+        <td class="nomor"><a th:if="${b.halaman()}" th:href="@{${b.halaman()}}" th:text="${b.kode()}"></a><span th:unless="${b.halaman()}" th:text="${b.kode()}"></span></td>
+        <td th:text="${b.teks()}"></td>
+        <td th:each="j : ${m.jenis()}" th:class="${b.sel().containsKey(j) ? 'kurang' : 'bebas'}"
+            th:text="${!b.sel().containsKey(j) ? '' : (b.sel().get(j).isEmpty() ? 'Ya' : b.sel().get(j))}"></td>
+    </tr>
+    </tbody>
+    <tfoot><tr><td th:attr="colspan=${2 + m.jenis().size()}">
+        <dl><th:block th:each="j : ${m.jenis()}"><dt th:text="${@label.strategi(j)}"></dt><dd th:text="${@label.temuanRencana(j)}"></dd></th:block></dl>
+    </td></tr></tfoot>
+</table>
+</body>
+</html>

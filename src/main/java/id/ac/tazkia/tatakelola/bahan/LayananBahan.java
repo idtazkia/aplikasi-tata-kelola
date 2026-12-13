@@ -68,14 +68,14 @@ public class LayananBahan {
             wajibPengelola();
             String judul = permintaan.judul(keperluan);
             if (kelompok == null || !KELOMPOK.contains(kelompok)) {
-                throw new PerubahanDitolak("bahan_kelompok_sah", "Pilih kelompok pembaca: tendik, dosen, atau mahasiswa.");
+                throw new PerubahanDitolak("bahan_kelompok_sah", "Kelompok pembaca wajib dipilih.");
             }
             if (kelompok.equals("tendik") != (program == null)) {
                 throw new PerubahanDitolak("bahan_program_kelompok",
-                    "Bahan dosen dan mahasiswa untuk satu program studi; bahan tendik tanpa program studi.");
+                    "Bahan dosen dan mahasiswa memerlukan program studi. Bahan tenaga kependidikan tanpa program studi.");
             }
             if (!unit.isEmpty() && !kelompok.equals("tendik")) {
-                throw new PerubahanDitolak("bahan_unit_tendik", "Hanya bahan tendik yang dapat dibatasi pada unit.");
+                throw new PerubahanDitolak("bahan_unit_tendik", "Hanya bahan tenaga kependidikan yang dapat dibatasi pada unit.");
             }
             periksa(k);
             UUID id = Uuid7.baru();
@@ -128,7 +128,7 @@ public class LayananBahan {
             UUID v = kunciDraf(bahan).id();
             wajibMilik(v, bagian);
             if (jenis == null || !JENIS.contains(jenis)) {
-                throw new PerubahanDitolak("butir_bahan_jenis_sah", "Jenis butir " + jenis + " tidak dikenal.");
+                throw new PerubahanDitolak("butir_bahan_jenis_sah", "Jenis isi " + jenis + " tidak dikenal.");
             }
             UUID id = Uuid7.baru();
             db.sql("""
@@ -145,7 +145,7 @@ public class LayananBahan {
             int n = db.sql("delete from butir_bahan where id = ? and bagian_id in (select id from bagian_bahan where versi_id = ?)")
                 .params(butir, v).update();
             if (n == 0) {
-                throw new PerubahanDitolak("butir_bahan_tidak_ada", "Butir itu tidak ada pada draf ini.");
+                throw new PerubahanDitolak("butir_bahan_tidak_ada", "Isi itu tidak ada pada draf ini.");
             }
             return null;
         });
@@ -160,7 +160,7 @@ public class LayananBahan {
             for (BagianDraf g : bagian) {
                 UUID id = tambahBagian(bahan, g.judul());
                 if (g.butir() == null) {
-                    throw new PerubahanDitolak("susunan_bahan_wajib", "Daftar butir bagian " + g.judul() + " wajib diisi.");
+                    throw new PerubahanDitolak("susunan_bahan_wajib", "Daftar isi bagian " + g.judul() + " wajib diisi.");
                 }
                 g.butir().forEach(x -> tambahButir(bahan, id, x.jenis(), x.rujukan(), x.unitId(), x.periode(), x.teks()));
             }
@@ -276,7 +276,7 @@ public class LayananBahan {
             throw new PerubahanDitolak("versi_bahan_judul_isi", "Judul dan nama kegiatan wajib diisi.");
         }
         if (k.mulai() == null || k.selesai() == null || k.selesai().isBefore(k.mulai())) {
-            throw new PerubahanDitolak("versi_bahan_periode_sah", "Isi hari pertama dan hari terakhir; hari terakhir tidak sebelum hari pertama.");
+            throw new PerubahanDitolak("versi_bahan_periode_sah", "Isi hari pertama dan hari terakhir. Hari terakhir tidak boleh sebelum hari pertama.");
         }
     }
 
@@ -289,7 +289,7 @@ public class LayananBahan {
     private KueriBahan.Versi kunciDraf(UUID bahan) {
         kunci(bahan);
         return kueri.draf(bahan)
-            .orElseThrow(() -> new PerubahanDitolak("bahan_sudah_terbit", "Bahan ini sudah terbit. Buat pengganti untuk mengubahnya."));
+            .orElseThrow(() -> new PerubahanDitolak("bahan_sudah_terbit", "Bahan ini sudah terbit. Susun pengganti untuk mengubahnya."));
     }
 
     /** Orders everything done to one material; nothing is done to withdrawn material. */

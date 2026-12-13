@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.strategi;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -16,13 +17,16 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
@@ -89,8 +93,29 @@ public class KueriStrategi {
                           UUID menggantikanId, String alasan, boolean berlaku) {
     }
 
-    /** A finding of the second tier; {@code menghalangi} findings block adoption (STR-14). */
-    public record Temuan(String jenis, String rujukan, String pesan, boolean menghalangi) {
+    /**
+     * A finding of the second tier; {@code menghalangi} findings block adoption (STR-14).
+     * {@code periode} is null for one that is not about a year or semester.
+     */
+    public record Temuan(String jenis, String rujukan, String pesan, boolean menghalangi, String periode) {
+
+        Temuan(String jenis, String rujukan, String pesan, boolean menghalangi) {
+            this(jenis, rujukan, pesan, menghalangi, null);
+        }
+    }
+
+    /**
+     * The findings of a version as a table: a row for each statement or indicator with a gap, a column
+     * for each kind found, and in the cell the periods it holds for ("" when it is not about a period).
+     */
+    public record Matriks(List<String> jenis, List<BarisMatriks> baris) {
+    }
+
+    public record BarisMatriks(String kode, String teks, String halaman, Map<String, String> sel) {
+    }
+
+    /** How many findings of each kind a version has; the overview of all plans. */
+    public record RingkasanTemuan(Versi versi, Map<String, Long> jumlah, long menghalangi) {
     }
 
     /**
@@ -272,6 +297,24 @@ public class KueriStrategi {
 
     public List<Indikator> indikator(LocalDate t) {
         return db.sql(INDIKATOR + " where i.berlaku @> :t::date order by i.kode").param("t", t).query(Indikator.class).list();
+    }
+
+    /** The indicators in force on {@code t}: {@code teks} in the code, name or person in charge; {@code metode} "tanpa" for none. */
+    public Halaman<Indikator> cariIndikator(LocalDate t, String teks, String metode, Integer hal) {
+        Map<String, Object> p = new java.util.HashMap<>();
+        p.put("t", t);
+        StringBuilder q = new StringBuilder("select * from (" + INDIKATOR + " where i.berlaku @> :t::date) x where true");
+        if (teks != null && !teks.isBlank()) {
+            q.append(" and x.kode || ' ' || x.nama || ' ' || coalesce(x.penanggung, '') ilike '%' || :teks || '%'");
+            p.put("teks", teks.strip());
+        }
+        if ("tanpa".equals(metode)) {
+            q.append(" and x.metode is null");
+        } else if (metode != null && !metode.isBlank()) {
+            q.append(" and x.metode = :metode");
+            p.put("metode", metode);
+        }
+        return Halaman.ambil(db, q + " order by x.kode", p, Indikator.class, hal);
     }
 
     public Optional<Indikator> indikatorKode(String kode, LocalDate t) {
@@ -577,7 +620,7 @@ public class KueriStrategi {
                 for (int tahun = v.periodeMulai().getYear(); tahun <= Math.min(v.periodeSampai().getYear(), t.getYear()); tahun++) {
                     if (!adaButir(v.rencanaId(), p.kode(), tahun)) {
                         hasil.add(new Temuan("program_tanpa_butir", "pernyataan:" + p.id(),
-                            "Program " + p.kode() + " tidak memiliki butir pada rencana operasional mana pun tahun " + tahun + ".", false));
+                            "Program " + p.kode() + " tidak memiliki butir pada rencana operasional mana pun tahun " + tahun + ".", false, String.valueOf(tahun)));
                     }
                 }
             }
@@ -596,7 +639,7 @@ public class KueriStrategi {
             int tahun = Integer.parseInt(x.periode().substring(0, 4));
             if (v.periodeMulai() != null && (tahun < v.periodeMulai().getYear() || tahun > v.periodeSampai().getYear())) {
                 hasil.add(new Temuan("di_luar_periode", "indikator:" + x.indikatorKode(),
-                    "Target " + x.indikatorKode() + " " + x.unit() + " " + x.periode() + " di luar periode rencana.", true));
+                    "Target " + x.indikatorKode() + " " + x.unit() + " " + x.periode() + " di luar periode rencana.", true, x.periode()));
             }
         }
         temuanTarget(v, target, hasil);
@@ -621,7 +664,7 @@ public class KueriStrategi {
                 try {
                     p = periode(x.indikatorKode(), x.periode());
                 } catch (PerubahanDitolak e) {
-                    hasil.add(new Temuan("capaian_kosong", "indikator:" + x.indikatorKode(), e.getMessage(), false));
+                    hasil.add(new Temuan("capaian_kosong", "indikator:" + x.indikatorKode(), e.getMessage(), false, x.periode()));
                     continue;
                 }
                 if (!p.akhir().isBefore(t)) {
@@ -630,10 +673,10 @@ public class KueriStrategi {
                 BarisCapaian b = baris(x, null);
                 if (b.nilai() == null || !b.nilai().ada()) {
                     hasil.add(new Temuan("capaian_kosong", "indikator:" + x.indikatorKode(),
-                        x.indikatorKode() + " " + x.unit() + " " + x.periode() + " belum memiliki capaian.", false));
+                        x.indikatorKode() + " " + x.unit() + " " + x.periode() + " belum memiliki capaian.", false, x.periode()));
                 } else if (Boolean.FALSE.equals(b.tercapai())) {
                     hasil.add(new Temuan("capaian_di_bawah_target", "indikator:" + x.indikatorKode(),
-                        x.indikatorKode() + " " + x.unit() + " " + x.periode() + " tidak mencapai target.", false));
+                        x.indikatorKode() + " " + x.unit() + " " + x.periode() + " tidak mencapai target.", false, x.periode()));
                 }
             }
             for (Pernyataan p : daftar) {
@@ -647,6 +690,54 @@ public class KueriStrategi {
             temuanStandar(v, daftar, hasil);
         }
         return hasil;
+    }
+
+    /** {@link #temuan} of every plan in force or in draft that has any. */
+    public List<RingkasanTemuan> ringkasanTemuan() {
+        return rencana().stream()
+            .flatMap(r -> Stream.of(r.versiBerlakuId(), r.versiDrafId()).filter(Objects::nonNull))
+            .map(v -> {
+                List<Temuan> t = temuan(v);
+                return new RingkasanTemuan(versi(v), t.stream().collect(Collectors.groupingBy(Temuan::jenis, Collectors.counting())),
+                    t.stream().filter(Temuan::menghalangi).count());
+            })
+            .filter(r -> !r.jumlah().isEmpty()).toList();
+    }
+
+    /** The findings about statements, or those about indicators ({@code subjek} "pernyataan" or "indikator"). */
+    public Matriks matriks(UUID versiId, List<Temuan> temuan, String subjek) {
+        Map<UUID, Pernyataan> pernyataan = pernyataan(versiId).stream().collect(Collectors.toMap(Pernyataan::id, p -> p));
+        Map<String, Map<String, List<String>>> perSubjek = new LinkedHashMap<>();
+        Set<String> jenis = new LinkedHashSet<>();
+        for (Temuan t : temuan) {
+            String[] r = t.rujukan().split(":", 2);
+            if (!r[0].equals(subjek)) {
+                continue;
+            }
+            jenis.add(t.jenis());
+            List<String> periode = perSubjek.computeIfAbsent(kunci(r[0], r[1]), k -> new HashMap<>())
+                .computeIfAbsent(t.jenis(), k -> new ArrayList<>());
+            if (t.periode() != null && !periode.contains(t.periode())) {
+                periode.add(t.periode());
+            }
+        }
+        List<BarisMatriks> baris = perSubjek.entrySet().stream().map(e -> {
+            Map<String, String> sel = new HashMap<>();
+            e.getValue().forEach((k, v) -> sel.put(k, String.join(", ", v)));
+            if (subjek.equals("pernyataan")) {
+                Pernyataan p = pernyataan.get(UUID.fromString(e.getKey()));
+                return new BarisMatriks(p.kode(), p.teks(), "/strategi/pernyataan/" + p.id(), sel);
+            }
+            List<Indikator> i = riwayatIndikator(e.getKey());
+            return new BarisMatriks(e.getKey(), i.isEmpty() ? null : i.getLast().nama(),
+                i.isEmpty() ? null : "/strategi/indikator/" + e.getKey(), sel);
+        }).toList();
+        return new Matriks(List.copyOf(jenis), baris);
+    }
+
+    /** An indicator is named by its code; a finding about one definition names the row. */
+    private String kunci(String subjek, String nilai) {
+        return subjek.equals("indikator") && nilai.matches("[0-9a-f]{8}-[0-9a-f-]{27}") ? indikatorId(UUID.fromString(nilai)).kode() : nilai;
     }
 
     /**
@@ -678,7 +769,7 @@ public class KueriStrategi {
                     .params(v.rencanaId(), ta, p.kode(), p.kode()).query(Boolean.class).single();
                 if (!diliput) {
                     hasil.add(new Temuan("standar_tanpa_butir_periksa", "pernyataan:" + p.id(),
-                        "Standar " + p.kode() + " tidak diperiksa butir audit mana pun pada tahun akademik " + ta + ".", false));
+                        "Standar " + p.kode() + " tidak diperiksa butir audit mana pun pada tahun akademik " + ta + ".", false, ta));
                 }
             }
         }
@@ -689,7 +780,7 @@ public class KueriStrategi {
                     .params(x.indikatorKode(), lalu).query(Boolean.class).single();
                 if (!ada) {
                     hasil.add(new Temuan("indikator_tanpa_capaian_tahun", "indikator:" + x.indikatorKode(),
-                        x.indikatorKode() + " tidak memiliki capaian tahun " + lalu + ".", false));
+                        x.indikatorKode() + " tidak memiliki capaian tahun " + lalu + ".", false, lalu));
                 }
             }
         }
@@ -717,7 +808,7 @@ public class KueriStrategi {
                         && PERINGKAT_RENCANA.get(jenisRencana.get(y.rencanaKode())) < peringkatSendiri && !samaNilai(x, y)) {
                     hasil.add(new Temuan("target_bentrok", "indikator:" + x.indikatorKode(),
                         "Target " + x.indikatorKode() + " " + x.unit() + " " + x.periode() + " " + teksNilai(x) + " berbeda dengan "
-                            + teksNilai(y) + " pada " + y.rencanaKode() + ".", true));
+                            + teksNilai(y) + " pada " + y.rencanaKode() + ".", true, x.periode()));
                 }
             }
         }
@@ -747,7 +838,7 @@ public class KueriStrategi {
                     hasil.add(new Temuan("target_agregasi", "indikator:" + ik,
                         "Target " + ik + " " + induk.unit() + " " + induk.periode() + " " + teksNilai(induk)
                             + " tidak dapat dicapai dari target unit di bawahnya ("
-                            + anak.stream().map(c -> c.unit() + " " + teksNilai(c)).collect(Collectors.joining(", ")) + ").", true));
+                            + anak.stream().map(c -> c.unit() + " " + teksNilai(c)).collect(Collectors.joining(", ")) + ").", true, induk.periode()));
                 }
             }
         }
@@ -766,7 +857,7 @@ public class KueriStrategi {
                     hasil.add(new Temuan("target_berlawanan_arah", "indikator:" + urut.get(i).indikatorKode(),
                         "Target " + urut.get(i).indikatorKode() + " " + urut.get(i).unit() + " " + urut.get(i).periode() + " "
                             + teksNilai(urut.get(i)) + " bergerak berlawanan arah indikator dari " + urut.get(i - 1).periode() + " "
-                            + teksNilai(urut.get(i - 1)) + ".", true));
+                            + teksNilai(urut.get(i - 1)) + ".", true, urut.get(i).periode()));
                 }
             }
         }
@@ -1111,6 +1202,22 @@ public class KueriStrategi {
             return pengelolaStandar(akun);
         }
         return r.unitId().equals(lembaga(hariIni())) ? pengelolaLembaga(akun) : bolehSusunUnit(akun, r.unitId());
+    }
+
+    /** The indicator's person in charge, the head of the unit reported, or the administrator. */
+    public boolean bolehLapor(UUID akun, Indikator i, UUID unit) {
+        if (hak.boleh(akun, Izin.LAPOR_CAPAIAN_SEMUA) || kepala(akun, unit)) {
+            return true;
+        }
+        return i.jabatanId() != null
+            ? db.sql("""
+                    select exists (select 1 from akun a where a.id = ?
+                                   and a.orang_id in (select orang_id from pelaksana_jabatan(?, ?)))""")
+                .params(akun, i.jabatanId(), hariIni()).query(Boolean.class).single()
+            : db.sql("""
+                    select exists (select 1 from akun a where a.id = ?
+                                   and a.orang_id in (select orang_id from pembawa_fungsi(?, ?, ?)))""")
+                .params(akun, i.fungsi(), unit, hariIni()).query(Boolean.class).single();
     }
 
     /** A unit's own plan is its head's (A7). */

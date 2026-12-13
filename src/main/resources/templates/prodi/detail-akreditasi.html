@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat akreditasi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()},bagian='akreditasi')}" th:text="${d.ringkas().nama()}"></a></p>
+        <h1>Catat akreditasi</h1>
+        <form method="post" th:action="@{/prodi/{id}/akreditasi(id=${d.ringkas().id()})}">
+            <th:block th:replace="~{prodi/akreditasi :: medan}"></th:block>
+            <div th:replace="~{layout/bagian :: kirim('Catat akreditasi', @{/prodi/{id}(id=${d.ringkas().id()},bagian='akreditasi')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

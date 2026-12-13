@@ -1,66 +1,91 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
-<head><title>Instrumen akreditasi</title></head>
+<head>
+    <title>Instrumen akreditasi</title>
+</head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${i.nama()} versi ${i.versi()}|"></h1>
+    <p class="remah"><a th:href="@{/akreditasi/instrumen}">Instrumen akreditasi</a></p>
+    <header class="judul"><h1 th:text="|${i.nama()} versi ${i.versi()}|"></h1></header>
     <dl>
         <dt>Lembaga</dt><dd th:text="${i.lembagaNama()}"></dd>
         <dt>Jenjang</dt><dd th:text="${i.jenjang()}"></dd>
         <dt>Skema</dt><dd th:text="${i.skema()}"></dd>
         <dt>Sumber</dt><dd th:text="${i.sumber()}"></dd>
-        <dt>Peringkat</dt>
-        <dd th:each="a : ${ambang}" th:text="|${a.peringkat()}: ${a.termasuk() ? 'mulai' : 'di atas'} ${a.batasTeks()}|"></dd>
+        <th:block th:unless="${ambang.isEmpty()}"><dt>Peringkat</dt><dd><ul>
+            <li th:each="a : ${ambang}" th:text="|${a.peringkat()}: ${a.termasuk() ? 'mulai' : 'di atas'} ${a.batasTeks()}|"></li></ul></dd></th:block>
     </dl>
-    <h2>Indikator</h2>
-    <table aria-label="Indikator instrumen">
-        <thead><tr><th>Kode</th><th>Kriteria</th><th>Indikator</th><th>Penilaian</th><th>Bobot</th></tr></thead>
-        <tbody>
-        <tr th:each="x : ${indikator}">
-            <td th:text="${x.kode()}"></td><td th:text="${x.kriteriaKode()}"></td><td th:text="${x.teks()}"></td>
-            <td><span th:text="${@label.akreditasi(x.kunci())}"></span>
-                <th:block th:unless="${x.pita().isEmpty()}">
-                    <a th:href="@{/strategi/indikator/{k}(k=${x.indikatorKode()})}" th:text="${x.indikatorKode()}"></a>
-                    <ul><li th:each="p : ${x.pita()}" th:text="|Skor ${p.skor()}: ${p.teks()}|"></li></ul>
-                </th:block></td>
-            <td th:text="${x.bobotTeks() ?: 'Tidak dinyatakan instrumen'}"></td>
-        </tr>
-        </tbody>
-    </table>
-    <h2>Butir bukti</h2>
-    <p th:unless="${tanpaPernyataan.isEmpty()}" th:text="|Belum dijawab pernyataan standar atau rencana mana pun: butir ${#strings.listJoin(tanpaPernyataan, ', ')}.|"></p>
-    <table aria-label="Butir bukti">
-        <thead><tr><th>No</th><th>Indikator</th><th>Bukti yang diminta</th><th>Lingkup</th><th>Jenis bukti</th><th>Dijawab pernyataan</th></tr></thead>
-        <tbody>
-        <tr th:each="b : ${butir}">
-            <td th:text="${b.nomor()}"></td><td th:text="${b.indikatorKode()}"></td>
-            <td><span th:text="${b.buktiDiminta()}"></span><br th:if="${b.subKriteria()}"><small th:if="${b.subKriteria()}" th:text="${b.subKriteria()}"></small></td>
-            <td th:text="${@label.akreditasi(b.lingkup())}"></td>
-            <td th:text="${@label.akreditasi(b.jenisBukti())}"></td>
-            <td>
-                <form th:each="n : ${b.pernyataan()}" method="post" th:action="@{/akreditasi/instrumen/{i}/butir/{b}/pernyataan(i=${i.id()},b=${b.id()})}">
-                    <span th:text="|${n.rencanaKode()} ${n.pernyataanKode()}|"></span>
-                    <th:block th:if="${pengelola}">
-                        <input type="hidden" name="rencana" th:value="${n.rencanaKode()}">
-                        <input type="hidden" name="pernyataan" th:value="${n.pernyataanKode()}">
-                        <button type="submit" name="lepas" value="true" class="tombol sekunder">Lepas</button>
-                    </th:block>
-                </form>
-                <details th:if="${pengelola}">
-                    <summary>Petakan</summary>
-                    <form method="post" th:action="@{/akreditasi/instrumen/{i}/butir/{b}/pernyataan(i=${i.id()},b=${b.id()})}">
-                        <label th:for="|rencana-${b.nomor()}|">Kode rencana atau buku standar</label>
-                        <input th:id="|rencana-${b.nomor()}|" type="text" name="rencana">
-                        <label th:for="|pernyataan-${b.nomor()}|">Kode pernyataan</label>
-                        <input th:id="|pernyataan-${b.nomor()}|" type="text" name="pernyataan">
-                        <div class="aksi"><button type="submit" class="tombol sekunder">Simpan</button></div>
-                    </form>
-                </details>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+    <nav class="tab" aria-label="Bagian instrumen">
+        <a th:href="@{/akreditasi/instrumen/{id}(id=${i.id()})}" th:attr="aria-current=${bagian == 'indikator' ? 'page' : null}">Indikator<span class="jumlah" th:text="${jumlahIndikator}"></span></a>
+        <a th:href="@{/akreditasi/instrumen/{id}(id=${i.id()},bagian='butir')}" th:attr="aria-current=${bagian == 'butir' ? 'page' : null}">Butir bukti<span class="jumlah" th:text="${jumlahButir}"></span></a>
+    </nav>
+    <section th:if="${bagian == 'indikator'}" aria-label="Indikator">
+        <form class="saringan" method="get" th:action="@{/akreditasi/instrumen/{id}(id=${i.id()})}">
+            <div class="isian lebar"><label for="kriteria">Kriteria</label>
+                <select id="kriteria" name="kriteria">
+                    <option value="">Semua</option>
+                    <option th:each="k : ${kriteria}" th:value="${k.kode()}" th:text="|${k.kode()} ${k.nama()}|" th:selected="${#strings.equals(param.kriteria, k.kode())}"></option>
+                </select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${indikator.kosong()}">Tidak ada indikator yang cocok.</p>
+        <table th:unless="${indikator.kosong()}" aria-label="Indikator instrumen">
+            <thead><tr><th>Kode</th><th>Kriteria</th><th>Indikator</th><th>Penilaian</th><th class="angka">Bobot</th></tr></thead>
+            <tbody>
+            <tr th:each="x : ${indikator.isi()}">
+                <td class="nomor" th:text="${x.kode()}"></td><td class="nomor" th:text="${x.kriteriaKode()}"></td><td th:text="${x.teks()}"></td>
+                <td><span th:text="${@label.akreditasi(x.kunci())}"></span>
+                    <th:block th:unless="${x.pita().isEmpty()}">
+                        <a th:href="@{/strategi/indikator/{k}(k=${x.indikatorKode()})}" th:text="${x.indikatorKode()}"></a>
+                        <ul><li th:each="p : ${x.pita()}" th:text="|Skor ${p.skor()}: ${p.teks()}|"></li></ul>
+                    </th:block></td>
+                <td class="angka" th:text="${x.bobotTeks() ?: '–'}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${indikator})}"></nav>
+    </section>
+    <section th:if="${bagian == 'butir'}" aria-label="Butir bukti">
+        <form class="saringan" method="get" th:action="@{/akreditasi/instrumen/{id}(id=${i.id()})}">
+            <input type="hidden" name="bagian" value="butir">
+            <div class="isian lebar"><label for="kriteria">Kriteria</label>
+                <select id="kriteria" name="kriteria">
+                    <option value="">Semua</option>
+                    <option th:each="k : ${kriteria}" th:value="${k.kode()}" th:text="|${k.kode()} ${k.nama()}|" th:selected="${#strings.equals(param.kriteria, k.kode())}"></option>
+                </select></div>
+            <div class="isian"><label for="pemetaan">Pemetaan</label>
+                <select id="pemetaan" name="pemetaan">
+                    <option value="">Semua</option>
+                    <option value="belum" th:text="|Belum dipetakan (${tanpaPernyataan})|" th:selected="${#strings.equals(param.pemetaan, 'belum')}"></option>
+                    <option value="sudah" th:selected="${#strings.equals(param.pemetaan, 'sudah')}">Sudah dipetakan</option>
+                </select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${butir.kosong()}">Tidak ada butir yang cocok.</p>
+        <table th:unless="${butir.kosong()}" aria-label="Butir bukti">
+            <thead><tr><th>No.</th><th>Indikator</th><th>Bukti yang diminta</th><th>Lingkup</th><th>Jenis bukti</th><th>Pernyataan standar atau rencana</th></tr></thead>
+            <tbody>
+            <tr th:each="b : ${butir.isi()}">
+                <td class="nomor" th:text="${b.nomor()}"></td><td class="nomor" th:text="${b.indikatorKode()}"></td>
+                <td><span th:text="${b.buktiDiminta()}"></span><span class="petunjuk" th:if="${b.subKriteria()}" th:text="${b.subKriteria()}"></span></td>
+                <td th:text="${@label.akreditasi(b.lingkup())}"></td>
+                <td th:text="${@label.akreditasi(b.jenisBukti())}"></td>
+                <td>
+                    <div th:each="n : ${b.pernyataan()}"><span th:text="|${n.rencanaKode()} ${n.pernyataanKode()}|"></span>
+                        <form th:if="${pengelola}" method="post" th:action="@{/akreditasi/instrumen/{i}/butir/{b}/pernyataan(i=${i.id()},b=${b.id()})}">
+                            <input type="hidden" name="rencana" th:value="${n.rencanaKode()}">
+                            <input type="hidden" name="pernyataan" th:value="${n.pernyataanKode()}">
+                            <button type="submit" name="lepas" value="true" class="tautan" th:attr="aria-label=|Hapus ${n.rencanaKode()} ${n.pernyataanKode()}|">Hapus</button>
+                        </form></div>
+                    <span class="keterangan" th:if="${b.pernyataan().isEmpty() and !pengelola}">Belum dipetakan</span>
+                    <a th:if="${pengelola}" th:href="@{/akreditasi/instrumen/{id}(id=${i.id()},aksi='petakan',butir=${b.id()})}" th:attr="aria-label=|Petakan butir ${b.nomor()}|">Petakan</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <nav th:replace="~{layout/bagian :: halaman(${butir})}"></nav>
+    </section>
 </div>
 </body>
 </html>

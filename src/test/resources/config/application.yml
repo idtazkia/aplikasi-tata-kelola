@@ -21,6 +21,9 @@ tatakelola:
     domain: contoh.invalid
     # Not a person in the fabricated history (Access test scenarios, starting point).
     admin-awal: admin@contoh.invalid
+  tampilan:
+    institusi: Institusi Contoh
+    tema: tema/contoh
   naskah:
     kop: src/main/resources/naskah/kop
     typst: typst

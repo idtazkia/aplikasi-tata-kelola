@@ -58,8 +58,9 @@ public class LayananAkses {
             if (n == 0) {
                 throw new PerubahanDitolak("peran_sudah_dicabut", "hibah peran " + hibah + " tidak aktif");
             }
-            String uraian = db.sql("select o.nama || ' sebagai ' || p.peran from peran_orang p join orang o on o.id = p.orang_id where p.id = ?")
-                .param(hibah).query(String.class).single();
+            String uraian = db.sql("select o.nama, p.peran from peran_orang p join orang o on o.id = p.orang_id where p.id = ?")
+                .param(hibah).query((rs, i) -> Peran.dari(rs.getString("peran")).nama().toLowerCase(java.util.Locale.ROOT)
+                    + " dari " + rs.getString("nama")).single();
             jejak.catat("cabut_peran", Peran.ADMIN_SISTEM, "peran_orang", hibah,
                 "Mencabut peran " + uraian + ". Alasan: " + alasan);
             return null;

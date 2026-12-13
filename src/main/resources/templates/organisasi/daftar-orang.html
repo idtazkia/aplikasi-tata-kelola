@@ -6,19 +6,36 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Orang</h1>
-    <p class="keterangan">Orang dicatat melalui perubahan organisasi (butir "Catat orang").</p>
-    <p th:if="${daftar.isEmpty()}">Belum ada orang.</p>
-    <table th:unless="${daftar.isEmpty()}">
-        <thead><tr><th>Nama</th><th>Jenis</th><th>Surel</th></tr></thead>
+    <header class="judul">
+        <div>
+            <h1>Orang</h1>
+            <p>Orang baru dicatat melalui <a th:if="${pengguna.boleh('KELOLA_PERUBAHAN')}" th:href="@{/perubahan}">perubahan organisasi</a><span
+                    th:unless="${pengguna.boleh('KELOLA_PERUBAHAN')}">perubahan organisasi oleh administrator data organisasi</span>.</p>
+        </div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/organisasi/orang}">
+        <div class="isian lebar"><label for="teks">Nama atau email</label>
+            <input id="teks" type="search" name="teks" th:value="${param.teks}"></div>
+        <div class="isian"><label for="jenis">Jenis</label>
+            <select id="jenis" name="jenis">
+                <option value="">Semua</option>
+                <option th:each="j : ${ {'pegawai','eksternal'} }" th:value="${j}" th:text="${@label.jenisOrang(j)}"
+                        th:selected="${#strings.equals(param.jenis, j)}"></option>
+            </select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}">Tidak ada orang yang cocok.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Orang">
+        <thead><tr><th>Nama</th><th>Jenis</th><th>Email</th></tr></thead>
         <tbody>
-        <tr th:each="o : ${daftar}">
-            <td><a th:href="@{/organisasi/orang/{id}(id=${o.id()})}" th:text="${o.nama()}">Nama</a></td>
-            <td th:text="${o.jenis()}">pegawai</td>
+        <tr th:each="o : ${daftar.isi()}">
+            <td><a th:href="@{/organisasi/orang/{id}(id=${o.id()})}" th:text="${o.nama()}"></a></td>
+            <td th:text="${@label.jenisOrang(o.jenis())}"></td>
             <td th:text="${o.email()}"></td>
         </tr>
         </tbody>
     </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

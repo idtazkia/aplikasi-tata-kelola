@@ -1,6 +1,6 @@
 # Strategi dan Indikator
 
-Modul ini mencatat rantai perencanaan institusi: visi, misi, tujuan, dan sasaran (VMTS), Rencana Induk Pengembangan (RIP), Rencana Strategis (Renstra), dan Rencana Operasional (Renop) tiap tahun sampai ke kegiatan yang melaksanakannya. Setiap pernyataan rencana ditautkan ke pernyataan di atasnya beserta uraian kontribusinya, sehingga aplikasi dapat menelusuri rantai ke atas dan ke bawah, menemukan mata rantai yang putus, dan menghitung capaian indikator terhadap targetnya. Tugas berulang dari dokumen mutu dicatat di bab [Kewajiban](10-kewajiban.md), bukan di sini.
+Modul ini mencatat rantai perencanaan institusi: visi, misi, tujuan, dan sasaran (VMTS), Rencana Induk Pengembangan (RIP), Rencana Strategis (Renstra), dan Rencana Operasional (Renop) tiap tahun hingga kegiatan yang melaksanakannya. Setiap pernyataan rencana ditautkan ke pernyataan di atasnya beserta uraian kontribusinya, sehingga aplikasi dapat menelusuri rantai ke atas dan ke bawah, menemukan mata rantai yang putus, dan menghitung capaian indikator terhadap targetnya. Tugas berulang dari dokumen mutu dicatat di bab [Kewajiban](10-kewajiban.md), bukan di sini.
 
 Semua pegawai membaca rencana yang berlaku, jejaknya, dan daftar indikator. Rencana institusi dikelola administrator data organisasi dan pembawa fungsi perencanaan institusi. VMTS program studi dan Renop unit dikelola kepala unitnya. Laporan capaian dan temuan rencana dibaca pengelola rencana dan pembawa fungsi penjaminan mutu.
 
@@ -19,15 +19,23 @@ Butir Renop menyebut jabatan penanggung jawab dan rentang tanggal pelaksanaannya
 
 ## Daftar rencana
 
-Menu **Rencana** menampilkan semua rencana dengan versi yang berlaku hari ini dan drafnya. Pengelola membuat rencana baru di halaman yang sama: jenis, unit, kode, judul, rentang tahun (kecuali VMTS), dan keterangan apakah rencana dicatat dari arsip.
+Menu **Rencana** menampilkan semua rencana dengan versi yang berlaku hari ini dan drafnya. Tombol **Buat rencana** membuka formulir rencana baru: jenis, unit, kode, judul, rentang tahun (kecuali VMTS), dan keterangan apakah rencana dicatat dari arsip. Tombol itu hanya tampil bagi pengelola rencana dan kepala unit.
 
 ![Daftar rencana](screenshots/strategi/daftar.png)
 
 ## Menyusun draf
 
-Halaman versi menampilkan pernyataan, tautan, indikator, target, dan temuan draf. Setiap pernyataan diberi kode yang tetap antarversi (misalnya `S1`, `P2.1`, `B-TI3`). **Tautkan** mengisi rencana atas, kode pernyataan atasnya, dan uraian kontribusi: bagaimana pernyataan ini membantu mencapai pernyataan di atasnya. Kontribusi wajib diisi dan tidak boleh disalin dari tautan lain.
+Halaman versi terdiri atas tiga bagian: **Pernyataan**, **Indikator dan target**, dan **Temuan**. Setiap perubahan draf memiliki halaman sendiri:
 
-**Buka revisi** di halaman rencana menyalin versi yang berlaku menjadi draf baru, lengkap dengan pernyataan, tautan, indikator, dan targetnya. Versi yang berlaku tetap berlaku sampai draf ditetapkan. **Batalkan draf** menutup draf tanpa menghapus isinya.
+| Bagian | Tombol atau tautan |
+|---|---|
+| Pernyataan | **Tambah pernyataan**; **Ubah** dan **Tambah turunan** di baris pernyataan |
+| Indikator dan target | **Kutip indikator**, **Tetapkan target** |
+| Temuan | **Periksa kemiripan**; **Nilai** di baris dugaan |
+
+Setiap pernyataan diberi kode yang tetap antarversi (misalnya `S1`, `P2.1`, `B-TI3`). **Tambah turunan** mencatat rencana di atasnya, kode pernyataannya, dan uraian kontribusi: bagaimana pernyataan ini membantu mencapai pernyataan di atasnya. Kontribusi wajib diisi dan tidak boleh disalin dari tautan lain.
+
+**Buka revisi** di halaman rencana menyalin versi yang berlaku menjadi draf baru, lengkap dengan pernyataan, tautan, indikator, dan targetnya. Versi yang berlaku tetap berlaku hingga draf ditetapkan. **Batalkan draf** menutup draf tanpa menghapus isinya.
 
 ![Draf rencana](screenshots/strategi/versi.png)
 
@@ -37,26 +45,26 @@ Tautan mencatat versi pernyataan atas yang dikonfirmasi pengelola. Bila teks per
 
 ## Indikator dan target
 
-Menu **Indikator** menampilkan indikator yang berlaku hari ini. Pengelola rencana institusi menambah indikator di halaman yang sama:
+Menu **Indikator** menampilkan indikator yang berlaku hari ini, 25 indikator per halaman. Daftar dapat disaring menurut kode, nama, penanggung jawab, dan metode. Pengelola rencana institusi menambah indikator dengan tombol **Tambah indikator**:
 
 | Isian | Keterangan |
 |---|---|
 | Kode | Huruf besar, angka, dan tanda hubung; tetap antarversi |
-| Satuan dan arah | Arah naik (makin besar makin baik) atau turun; indikator peringkat memakai skala, misalnya peringkat akreditasi |
+| Satuan dan arah | Arah naik (makin besar makin baik) atau turun; indikator peringkat menggunakan skala, misalnya peringkat akreditasi |
 | Metode | **Dilaporkan** oleh penanggung jawab dengan bukti; **Dihitung aplikasi** dari data modul lain; **Dari aplikasi lain** (PDDikti, SISTER, SILINCAH, HRIS) dengan rujukan datanya |
 | Periode | Tahun, tahun akademik, atau semester |
 | Penanggung jawab | Jabatan atau fungsi yang melaporkan capaian |
 | Agregasi | Cara menggabungkan capaian unit menjadi capaian institusi: jumlah, rata-rata, rata-rata tertimbang dengan indikator bobot, minimum, atau tidak diagregasi |
 
-Indikator tanpa metode hanya boleh dicatat dari arsip, dan menjadi temuan yang menghalangi penetapan rencana yang mengutipnya. **Ubah mulai tanggal** menyimpan definisi baru; capaian periode sebelumnya tetap dibaca dengan definisi lama.
+Indikator tanpa metode hanya boleh dicatat dari arsip, dan menjadi temuan yang menghalangi penetapan rencana yang mengutipnya. **Ubah definisi** di halaman indikator menyimpan definisi baru mulai tanggal yang diisi; capaian periode sebelumnya tetap dibaca dengan definisi lama.
 
 ![Daftar indikator](screenshots/strategi/indikator.png)
 
-Di halaman draf, **Kutip** menautkan indikator ke sasaran atau program sebagai IKU atau IKT, dan **Tetapkan** mencatat target per unit dan periode. Target baru untuk unit dan periode yang sama menggantikan yang lama.
+Di halaman draf, **Kutip indikator** menautkan indikator ke sasaran atau program sebagai IKU atau IKT, dan **Tetapkan target** mencatat target per unit dan periode. Target baru untuk unit dan periode yang sama menggantikan yang lama.
 
 ## Capaian
 
-Halaman indikator menampilkan definisi, riwayat versinya, target dari semua rencana, dan capaian per unit dan periode.
+Halaman indikator menampilkan definisi, target dari semua rencana, dan riwayat capaian. **Laporkan capaian**, **Koreksi**, **Tutup periode**, dan **Ubah definisi** masing-masing membuka halaman sendiri, dan hanya tampil bagi orang yang berhak melakukannya.
 
 - Capaian indikator **Dilaporkan** dicatat penanggung jawab, kepala unit, atau administrator, dengan minimal satu bukti (kegiatan, keputusan, atau naskah). Capaian awal (_baseline_) ditandai sebagai nilai awal.
 - Capaian indikator **Dari aplikasi lain** dilampiri ekspor dari aplikasi sumbernya.
@@ -67,6 +75,8 @@ Capaian yang salah diperbaiki dengan **Koreksi** beserta alasannya; capaian lama
 Capaian institusi digabung dari capaian unit menurut agregasi indikatornya. Rata-rata tertimbang dibulatkan ke satu angka desimal.
 
 ![Halaman indikator](screenshots/strategi/indikator-detail.png)
+
+![Laporkan capaian](screenshots/strategi/indikator-lapor.png)
 
 ## Temuan
 
@@ -85,21 +95,25 @@ Aplikasi memeriksa setiap draf dan setiap versi yang berlaku. Temuan yang mengha
 | Belum ada capaian, Di bawah target | Capaian periode yang sudah berakhir kosong atau tidak mencapai target | Tidak |
 | Butir tanpa kegiatan | Butir yang tanggal pelaksanaannya sudah lewat belum punya kegiatan | Tidak |
 
+Bagian **Temuan** di halaman versi menampilkan satu baris untuk setiap pernyataan atau indikator yang bermasalah dan satu kolom untuk setiap jenis temuan. Sel berisi tahun atau periode yang bermasalah; sel kosong berarti tidak ada temuan. Cara menyelesaikan setiap jenis temuan tercantum di bawah tabel.
+
+![Temuan satu rencana](screenshots/strategi/versi-temuan.png)
+
 ### Dugaan
 
 Kontradiksi dan duplikasi tidak dapat dipastikan aplikasi. **Periksa kemiripan** di halaman draf membandingkan teks indikator, pernyataan, dan uraian kontribusi, lalu mencatat pasangan yang mirip sebagai dugaan. Pengelola rencana, pembawa fungsi penjaminan mutu, dan agen AI dengan token mereka juga dapat mengajukan dugaan kontradiksi, duplikasi, atau ketidaksesuaian dengan alasannya.
 
-Dugaan yang terbuka menghalangi penetapan. Pengelola rencana atau pembawa fungsi penjaminan mutu memutuskan **Terima** (dugaan benar, rencana diperbaiki) atau **Tolak** (bukan masalah) beserta catatannya. Dugaan yang ditolak dibuka kembali bila teks yang dibandingkan berubah. Dugaan yang diterima tetap diterima dan ditandai teksnya sudah berubah.
+Dugaan yang belum dinilai menghalangi penetapan. Pengelola rencana atau pembawa fungsi penjaminan mutu memilih **Nilai**, lalu **Terima dugaan** (dugaan benar, rencana diperbaiki) atau **Tolak dugaan** (bukan masalah) beserta catatannya. Dugaan yang ditolak perlu dinilai kembali bila teks yang dibandingkan berubah. Dugaan yang diterima tetap diterima dan ditandai teksnya sudah berubah.
 
-Menu **Temuan rantai rencana** menampilkan semua dugaan dan temuan setiap rencana.
+Menu **Temuan rencana** menampilkan jumlah temuan setiap rencana menurut jenisnya. Kode rencana membuka temuannya. Tab **Dugaan** menampilkan dugaan dari semua rencana.
 
-![Temuan rantai rencana](screenshots/strategi/temuan.png)
+![Temuan rencana](screenshots/strategi/temuan.png)
 
 ## Penetapan
 
 | Rencana | Cara penetapan | Berlaku sejak |
 |---|---|---|
-| VMTS, RIP, Renstra, Renop institusi | Draf rencana dilampirkan pada draf keputusan (bab [Keputusan](07-keputusan.md)); pemeriksaan temuan dijalankan saat keputusan diajukan ke Tawqi | Tanggal berlaku keputusan, saat keputusan ditandatangani |
+| VMTS, RIP, Renstra, Renop institusi | **Lampirkan ke keputusan** melampirkan draf rencana pada draf keputusan (bab [Keputusan](07-keputusan.md)); pemeriksaan temuan dijalankan saat keputusan diajukan ke Tawqi | Tanggal berlaku keputusan, saat keputusan ditandatangani |
 | Renop unit | **Ajukan** oleh kepala unit; **Setujui** atau **Kembalikan** dengan catatan oleh kepala unit induk | Tanggal persetujuan |
 | Rencana dari arsip | **Catat dari arsip** dengan keputusan arsip atau keputusan pihak luar; temuan tidak menghalangi | Tanggal berlaku keputusan itu |
 
@@ -117,7 +131,7 @@ Menu **Visi dan misi** menampilkan VMTS institusi atau program studi yang berlak
 
 ## Jejak dan kegiatan
 
-Halaman pernyataan menampilkan rantai ke atas sampai visi dan rantai ke bawah sampai butir Renop, dengan indikator, target, capaian, dan kegiatan di setiap simpul.
+Halaman pernyataan menampilkan rantai ke atas hingga visi dan rantai ke bawah hingga butir Renop, dengan indikator, target, capaian, dan kegiatan di setiap simpul.
 
 ![Jejak pernyataan](screenshots/strategi/pernyataan.png)
 

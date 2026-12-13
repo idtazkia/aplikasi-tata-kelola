@@ -6,64 +6,88 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Keputusan</h1>
-    <p th:if="${penyusun}" class="aksi">
-        <a class="tombol" th:href="@{/keputusan/baru}">Susun keputusan</a>
-        <a th:if="${admin}" class="tombol sekunder" th:href="@{/keputusan/eksternal}">Catat keputusan pihak luar</a>
-    </p>
-    <form method="get" th:action="@{/keputusan}" role="search">
-        <label for="cari">Cari tentang, nomor, atau penerbit</label>
-        <input id="cari" type="search" name="cari" th:value="${cari}">
-        <label class="centang"><input type="checkbox" name="semua" value="true" th:checked="${semua}"> Termasuk yang tidak berlaku</label>
-        <div class="aksi"><button type="submit" class="tombol sekunder">Cari</button></div>
-    </form>
+    <header class="judul">
+        <h1>Keputusan</h1>
+        <div class="tindakan" th:if="${penyusun}">
+            <a class="tombol" th:href="@{/keputusan/baru}">Susun keputusan</a>
+            <a th:if="${admin}" class="tombol sekunder" th:href="@{/keputusan/eksternal}">Catat keputusan pihak luar</a>
+        </div>
+    </header>
+    <nav class="tab" aria-label="Kelompok keputusan">
+        <a th:href="@{/keputusan}" th:attr="aria-current=${kelompok == 'institusi' ? 'page' : null}">Institusi<span class="jumlah" th:text="${jumlah['institusi']}"></span></a>
+        <a th:href="@{/keputusan(kelompok='luar')}" th:attr="aria-current=${kelompok == 'luar' ? 'page' : null}">Pihak luar<span class="jumlah" th:text="${jumlah['luar']}"></span></a>
+        <a th:href="@{/keputusan(kelompok='proses')}" th:attr="aria-current=${kelompok == 'proses' ? 'page' : null}">Sedang diproses<span class="jumlah" th:text="${jumlah['proses']}"></span></a>
+        <a th:if="${admin}" th:href="@{/keputusan(kelompok='tindakan')}" th:attr="aria-current=${kelompok == 'tindakan' ? 'page' : null}">Perlu tindakan<span class="jumlah" th:text="${jumlah['tindakan']}"></span></a>
+    </nav>
 
-    <section th:if="${admin and !peringatan.isEmpty()}" aria-labelledby="judul-peringatan">
-        <h2 id="judul-peringatan">Segera berakhir</h2>
-        <table>
-            <thead><tr><th>Tanggal</th><th>Keputusan</th><th>Yang berakhir</th></tr></thead>
+    <th:block th:if="${kelompok != 'tindakan'}">
+        <form class="saringan" method="get" th:action="@{/keputusan}">
+            <input type="hidden" name="kelompok" th:value="${kelompok}">
+            <div class="isian lebar"><label for="cari">Tentang, nomor, atau penerbit</label>
+                <input id="cari" type="search" name="cari" th:value="${saringan.cari()}"></div>
+            <div class="isian" th:if="${kelompok != 'proses'}"><label for="penerbit">Penerbit</label>
+                <select id="penerbit" name="penerbit">
+                    <option value="">Semua</option>
+                    <option th:each="p : ${pilihanPenerbit}" th:value="${p}" th:selected="${p == saringan.penerbit()}"
+                            th:text="${kelompok == 'institusi' and namaPenerbit.containsKey(p) ? namaPenerbit.get(p) : p}"></option>
+                </select></div>
+            <div class="isian" th:if="${kelompok != 'proses'}"><label for="tahun">Tahun</label>
+                <select id="tahun" name="tahun">
+                    <option value="">Semua</option>
+                    <option th:each="t : ${pilihanTahun}" th:value="${t}" th:text="${t}" th:selected="${t == saringan.tahun()}"></option>
+                </select></div>
+            <label class="centang" th:if="${kelompok != 'proses'}"><input type="checkbox" name="berlaku" value="true"
+                    th:checked="${saringan.berlaku()}"> Hanya yang berlaku</label>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <p th:if="${daftar.kosong()}" th:text="${kelompok == 'proses' ? 'Tidak ada keputusan yang sedang diproses.' : 'Tidak ada keputusan yang cocok.'}"></p>
+        <table th:if="${!daftar.kosong() and kelompok != 'proses'}" aria-label="Daftar keputusan">
+            <thead><tr><th>Nomor</th><th>Tentang</th><th>Penerbit</th><th>Ditetapkan</th></tr></thead>
             <tbody>
-            <tr th:each="p : ${peringatan}">
-                <td th:text="${@tgl.hari(p.tanggal())}"></td>
-                <td><a th:href="@{/keputusan/{id}(id=${p.keputusanId()})}" th:text="${p.nomor()}"></a> <span th:text="${p.tentang()}"></span></td>
-                <td th:text="${p.uraian()}"></td>
+            <tr th:each="k : ${daftar.isi()}">
+                <td class="nomor"><a th:href="@{/keputusan/{id}(id=${k.id()})}" th:text="${k.nomor()}"></a></td>
+                <td><span th:text="${k.tentang()}"></span>
+                    <span th:if="${k.keadaan()}" class="status" th:classappend="${k.keadaan()}" th:text="${@label.keadaanKeputusan(k.keadaan())}"></span>
+                    <span th:if="${k.berlakuSampai() != null or k.tanggalBerlaku() != k.tanggalDitetapkan()}" class="rujukan"
+                          th:text="${k.berlakuSampai() == null ? 'Berlaku sejak ' + @tgl.hari(k.tanggalBerlaku()) : 'Berlaku ' + @tgl.hari(k.tanggalBerlaku()) + ' – ' + @tgl.hari(k.berlakuSampai())}"></span></td>
+                <td th:text="${k.penerbit()}"></td>
+                <td class="tanggal" th:text="${@tgl.hari(k.tanggalDitetapkan())}"></td>
             </tr>
             </tbody>
         </table>
-    </section>
-
-    <section th:if="${admin and !dasarGugur.isEmpty()}" aria-labelledby="judul-gugur">
-        <h2 id="judul-gugur">Fakta yang keputusannya tidak berlaku lagi</h2>
-        <p class="keterangan">Tidak ada yang berakhir dengan sendirinya: akhiri lewat perubahan bila memang harus berakhir.</p>
-        <table>
-            <thead><tr><th>Fakta</th><th>Keputusan</th><th>Sebab</th></tr></thead>
+        <table th:if="${!daftar.kosong() and kelompok == 'proses'}" aria-label="Daftar keputusan">
+            <thead><tr><th>Tentang</th><th>Penerbit</th><th>Penyusun</th><th>Status</th></tr></thead>
             <tbody>
-            <tr th:each="g : ${dasarGugur}">
-                <td th:text="${g.uraian()}"></td>
-                <td><a th:href="@{/keputusan/{id}(id=${g.keputusanId()})}" th:text="${g.nomor()}"></a></td>
-                <td th:text="${g.sebab()}"></td>
+            <tr th:each="k : ${daftar.isi()}">
+                <td><a th:href="@{/keputusan/{id}(id=${k.id()})}" th:text="${k.tentang()}"></a>
+                    <span th:unless="${k.nomor().isEmpty()}" class="rujukan" th:text="${k.nomor()}"></span></td>
+                <td th:text="${k.penerbit()}"></td>
+                <td th:text="${k.unit() ?: 'Administrator'}"></td>
+                <td><span class="status" th:classappend="${k.status()}" th:text="${@label.statusKeputusan(k.status())}"></span></td>
             </tr>
             </tbody>
         </table>
-    </section>
+        <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    </th:block>
 
-    <table aria-label="Daftar keputusan">
-        <thead><tr><th>Nomor</th><th>Tentang</th><th>Penerbit</th><th>Ditetapkan</th><th>Berlaku</th><th>Status</th></tr></thead>
-        <tbody>
-        <tr th:each="k : ${daftar}">
-            <td><a th:href="@{/keputusan/{id}(id=${k.id()})}" th:text="${k.nomor().isEmpty()} ? 'Draf' : ${k.nomor()}"></a></td>
-            <td th:text="${k.tentang()}"></td>
-            <td th:text="${k.penerbit()}"></td>
-            <td th:text="${@tgl.hari(k.tanggalDitetapkan())}"></td>
-            <td><span th:text="${k.tanggalBerlaku() == null} ? 'Sejak tanggal ditetapkan' : ${@tgl.hari(k.tanggalBerlaku())}"></span><span th:if="${k.berlakuSampai()}"
-                    th:text="| s.d. ${@tgl.hari(k.berlakuSampai())}|"></span></td>
-            <td><span class="status" th:classappend="${k.status()}" th:text="${@label.statusKeputusan(k.status())}"></span>
-                <span th:if="${k.status() == 'ditetapkan' or k.status() == 'dicatat'}"
-                      th:text="${k.berlaku()} ? '' : '(tidak berlaku)'"></span></td>
-        </tr>
-        <tr th:if="${daftar.isEmpty()}"><td colspan="6">Tidak ada keputusan yang dapat Anda baca.</td></tr>
-        </tbody>
-    </table>
+    <th:block th:if="${kelompok == 'tindakan'}">
+        <p th:if="${tindakan.kosong()}">Tidak ada keputusan yang segera berakhir, dan semua data organisasi masih didasari keputusan yang berlaku.</p>
+        <th:block th:unless="${tindakan.kosong()}">
+            <p class="keterangan">Data organisasi yang keputusan dasarnya berakhir atau dicabut tetap berlaku hingga diakhiri melalui perubahan data.</p>
+            <table aria-label="Perlu tindakan">
+                <thead><tr><th>Keputusan</th><th>Tentang</th><th>Sebab</th><th>Tanggal</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${tindakan.isi()}">
+                    <td class="nomor"><a th:href="@{/keputusan/{id}(id=${t.keputusanId()})}" th:text="${t.nomor()}"></a></td>
+                    <td th:text="${t.uraian()}"></td>
+                    <td th:text="${t.sebab()}"></td>
+                    <td class="tanggal" th:text="${t.tanggal() == null ? '' : @tgl.hari(t.tanggal())}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </th:block>
+        <nav th:replace="~{layout/bagian :: halaman(${tindakan})}"></nav>
+    </th:block>
 </div>
 </body>
 </html>

@@ -27,7 +27,7 @@ final class FormulirItem {
     }
 
     /** {@code idBaru}: the item creates something and gets a new identity in field {@code id}. */
-    record Jenis(String kode, String judul, boolean idBaru, List<Medan> medan) {}
+    record Jenis(String kelompok, String kode, String judul, boolean idBaru, List<Medan> medan) {}
 
     private static Medan wajib(String nama, String label, Tipe tipe) {
         return new Medan(nama, label, tipe, true);
@@ -39,78 +39,78 @@ final class FormulirItem {
 
     static final Map<String, Jenis> SEMUA = new LinkedHashMap<>();
 
-    private static void jenis(String kode, String judul, boolean idBaru, Medan... medan) {
-        SEMUA.put(kode, new Jenis(kode, judul, idBaru, List.of(medan)));
+    private static void jenis(String kelompok, String kode, String judul, boolean idBaru, Medan... medan) {
+        SEMUA.put(kode, new Jenis(kelompok, kode, judul, idBaru, List.of(medan)));
     }
 
     static {
-        jenis("dirikan_unit", "Dirikan unit", true,
+        jenis("Unit", "dirikan_unit", "Dirikan unit", true,
             wajib("jenisUnit", "Jenis unit", Tipe.JENIS_UNIT), wajib("kode", "Kode", Tipe.TEKS),
             wajib("nama", "Nama", Tipe.TEKS), boleh("induk", "Induk", Tipe.UNIT),
-            boleh("pendahulu", "Pendahulu (penggabungan atau pemecahan)", Tipe.DAFTAR_UNIT));
-        jenis("ganti_nama_unit", "Ganti nama unit", false,
+            boleh("pendahulu", "Unit yang diteruskan (penggabungan atau pemecahan)", Tipe.DAFTAR_UNIT));
+        jenis("Unit", "ganti_nama_unit", "Ganti nama unit", false,
             wajib("unit", "Unit", Tipe.UNIT), wajib("kode", "Kode baru", Tipe.TEKS), wajib("nama", "Nama baru", Tipe.TEKS));
-        jenis("pindah_unit", "Pindahkan unit", false,
+        jenis("Unit", "pindah_unit", "Pindahkan unit", false,
             wajib("unit", "Unit", Tipe.UNIT), wajib("induk", "Induk baru", Tipe.UNIT));
-        jenis("bubarkan_unit", "Bubarkan unit", false, wajib("unit", "Unit", Tipe.UNIT));
-        jenis("dirikan_jabatan", "Dirikan jabatan", true,
+        jenis("Unit", "bubarkan_unit", "Bubarkan unit", false, wajib("unit", "Unit", Tipe.UNIT));
+        jenis("Jabatan", "dirikan_jabatan", "Dirikan jabatan", true,
             wajib("unit", "Unit", Tipe.UNIT), wajib("kode", "Kode", Tipe.TEKS), wajib("nama", "Nama", Tipe.TEKS),
             boleh("atasan", "Atasan", Tipe.JABATAN), boleh("kodeTawqi", "Kode Tawqi (jabatan penanda tangan)", Tipe.TEKS),
             boleh("periodeMaks", "Batas periode berturut-turut", Tipe.ANGKA));
-        jenis("ganti_nama_jabatan", "Ganti nama jabatan", false,
+        jenis("Jabatan", "ganti_nama_jabatan", "Ganti nama jabatan", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("kode", "Kode baru", Tipe.TEKS), wajib("nama", "Nama baru", Tipe.TEKS));
-        jenis("pindah_jabatan", "Pindahkan jabatan ke unit lain", false,
+        jenis("Jabatan", "pindah_jabatan", "Pindahkan jabatan ke unit lain", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("unit", "Unit baru", Tipe.UNIT));
-        jenis("ubah_garis_lapor", "Ubah garis lapor", false,
+        jenis("Jabatan", "ubah_garis_lapor", "Ubah garis lapor", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("atasan", "Atasan baru", Tipe.JABATAN));
-        jenis("hapus_jabatan", "Hapus jabatan", false, wajib("jabatan", "Jabatan", Tipe.JABATAN));
-        jenis("tetapkan_kode_tawqi", "Tetapkan kode Tawqi jabatan", false,
+        jenis("Jabatan", "hapus_jabatan", "Hapus jabatan", false, wajib("jabatan", "Jabatan", Tipe.JABATAN));
+        jenis("Jabatan", "tetapkan_kode_tawqi", "Tetapkan kode Tawqi jabatan", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("kode", "Kode di Tawqi", Tipe.TEKS));
-        jenis("tetapkan_urutan_plh", "Tetapkan urutan Plh", false,
+        jenis("Jabatan", "tetapkan_urutan_plh", "Tetapkan urutan Plh", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("pengganti", "Pengganti, menurut urutan", Tipe.DAFTAR_JABATAN));
-        jenis("angkat", "Angkat pemegang jabatan", false,
+        jenis("Pemegang jabatan", "angkat", "Angkat pemegang jabatan", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("orang", "Orang", Tipe.ORANG),
-            wajib("status", "Status", Tipe.STATUS_PEMEGANG), boleh("sampai", "Sampai (hari terakhir)", Tipe.TANGGAL));
-        jenis("akhiri", "Akhiri masa jabatan", false,
+            wajib("status", "Status", Tipe.STATUS_PEMEGANG), boleh("sampai", "Hingga (hari terakhir)", Tipe.TANGGAL));
+        jenis("Pemegang jabatan", "akhiri", "Akhiri masa jabatan", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("orang", "Orang", Tipe.ORANG));
-        jenis("catat_ketidakhadiran", "Catat ketidakhadiran pemegang", false,
+        jenis("Pemegang jabatan", "catat_ketidakhadiran", "Catat ketidakhadiran pemegang", false,
             wajib("jabatan", "Jabatan", Tipe.JABATAN), wajib("orang", "Orang", Tipe.ORANG),
-            wajib("sampai", "Sampai (hari terakhir)", Tipe.TANGGAL));
-        jenis("tetapkan_kepala_unit", "Tetapkan kepala unit", false,
+            wajib("sampai", "Hingga (hari terakhir)", Tipe.TANGGAL));
+        jenis("Unit", "tetapkan_kepala_unit", "Tetapkan kepala unit", false,
             wajib("unit", "Unit", Tipe.UNIT), wajib("jabatan", "Jabatan kepala", Tipe.JABATAN));
-        jenis("akhiri_kepala_unit", "Akhiri kepala unit", false, wajib("unit", "Unit", Tipe.UNIT));
-        jenis("bentuk_badan", "Bentuk badan (senat, SPI, dewan penyantun, tim)", true,
+        jenis("Unit", "akhiri_kepala_unit", "Akhiri kepala unit", false, wajib("unit", "Unit", Tipe.UNIT));
+        jenis("Badan", "bentuk_badan", "Bentuk badan (senat, SPI, dewan penyantun, tim)", true,
             wajib("jenisBadan", "Jenis badan", Tipe.JENIS_BADAN), wajib("kode", "Kode", Tipe.TEKS),
             wajib("nama", "Nama", Tipe.TEKS), wajib("unit", "Lingkup (unit)", Tipe.UNIT),
             wajib("wajibKetua", "Wajib memiliki ketua", Tipe.YA_TIDAK),
             wajib("wajibSekretaris", "Wajib memiliki sekretaris", Tipe.YA_TIDAK),
-            boleh("minAnggota", "Paling sedikit anggota", Tipe.ANGKA),
+            boleh("minAnggota", "Jumlah anggota minimal", Tipe.ANGKA),
             boleh("larangan", "Jabatan yang tidak boleh menjadi ketua atau sekretaris", Tipe.DAFTAR_JABATAN));
-        jenis("bubarkan_badan", "Bubarkan badan", false, wajib("badan", "Badan", Tipe.BADAN));
-        jenis("tetapkan_anggota", "Tetapkan anggota badan", false,
+        jenis("Badan", "bubarkan_badan", "Bubarkan badan", false, wajib("badan", "Badan", Tipe.BADAN));
+        jenis("Badan", "tetapkan_anggota", "Tetapkan anggota badan", false,
             wajib("badan", "Badan", Tipe.BADAN), wajib("peran", "Peran", Tipe.PERAN_BADAN),
             boleh("jabatan", "Karena jabatan (isi salah satu)", Tipe.JABATAN),
             boleh("orang", "Secara pribadi (isi salah satu)", Tipe.ORANG));
-        jenis("akhiri_anggota", "Akhiri anggota badan", false,
+        jenis("Badan", "akhiri_anggota", "Akhiri anggota badan", false,
             wajib("badan", "Badan", Tipe.BADAN), boleh("jabatan", "Karena jabatan (isi salah satu)", Tipe.JABATAN),
             boleh("orang", "Secara pribadi (isi salah satu)", Tipe.ORANG));
-        jenis("tugaskan_fungsi", "Tugaskan fungsi", false,
+        jenis("Fungsi", "tugaskan_fungsi", "Tugaskan fungsi", false,
             wajib("fungsi", "Fungsi", Tipe.FUNGSI), wajib("cakupan", "Cakupan (unit dan di bawahnya)", Tipe.UNIT),
             boleh("unit", "Kepada unit (isi salah satu)", Tipe.UNIT), boleh("jabatan", "Kepada jabatan (isi salah satu)", Tipe.JABATAN),
             boleh("badan", "Kepada badan (isi salah satu)", Tipe.BADAN));
-        jenis("akhiri_fungsi", "Akhiri penugasan fungsi", false,
+        jenis("Fungsi", "akhiri_fungsi", "Akhiri penugasan fungsi", false,
             wajib("fungsi", "Fungsi", Tipe.FUNGSI), wajib("cakupan", "Cakupan", Tipe.UNIT));
-        jenis("catat_orang", "Catat orang", true,
+        jenis("Orang", "catat_orang", "Catat orang", true,
             wajib("jenisOrang", "Jenis", Tipe.JENIS_ORANG), wajib("nama", "Nama tanpa gelar", Tipe.TEKS),
             boleh("gelarDepan", "Gelar depan", Tipe.TEKS), boleh("gelarBelakang", "Gelar belakang", Tipe.TEKS),
-            wajib("email", "Surel kantor", Tipe.TEKS), wajib("ponsel", "Ponsel", Tipe.TEKS),
+            wajib("email", "Email kantor", Tipe.TEKS), wajib("ponsel", "Ponsel", Tipe.TEKS),
             boleh("nip", "NIP", Tipe.TEKS), boleh("nidn", "NIDN", Tipe.TEKS));
-        jenis("ubah_gelar", "Ubah gelar", false,
+        jenis("Orang", "ubah_gelar", "Ubah gelar", false,
             wajib("orang", "Orang", Tipe.ORANG), boleh("gelarDepan", "Gelar depan", Tipe.TEKS),
             boleh("gelarBelakang", "Gelar belakang", Tipe.TEKS));
-        jenis("ubah_kebijakan_pelaksana", "Ubah batas hari Plh", false,
+        jenis("Kebijakan", "ubah_kebijakan_pelaksana", "Ubah batas hari Plh", false,
             wajib("batasHariPlh", "Batas hari Plh", Tipe.ANGKA));
-        jenis("tetapkan_rute", "Tetapkan rute persetujuan", false,
+        jenis("Kebijakan", "tetapkan_rute", "Tetapkan rute persetujuan", false,
             wajib("jenisItem", "Untuk jenis butir", Tipe.DAFTAR_JENIS_ITEM),
             boleh("jabatanSasaran", "Hanya untuk butir tentang jabatan", Tipe.JABATAN),
             wajib("usul", "Diusulkan oleh", Tipe.JABATAN),

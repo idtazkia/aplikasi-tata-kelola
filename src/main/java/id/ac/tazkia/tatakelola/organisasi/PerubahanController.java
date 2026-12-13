@@ -2,7 +2,8 @@ package id.ac.tazkia.tatakelola.organisasi;
 
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
-import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.TanggalBerpresisi;
+import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -86,8 +88,9 @@ class PerubahanController {
     }
 
     @GetMapping
-    String daftar(Model model) {
-        model.addAttribute("daftar", layanan.daftar());
+    String daftar(@RequestParam(required = false) String teks, @RequestParam(required = false) String status,
+                  @RequestParam(required = false) String dasar, @RequestParam(required = false) Integer hal, Model model) {
+        model.addAttribute("daftar", layanan.cari(teks, status, dasar, hal));
         return "perubahan/daftar";
     }
 
@@ -98,13 +101,15 @@ class PerubahanController {
     }
 
     @PostMapping
-    String buat(@Valid @ModelAttribute("form") FormPerubahan form, BindingResult hasil, Model model) {
+    String buat(@Valid @ModelAttribute("form") FormPerubahan form, BindingResult hasil, Model model,
+                RedirectAttributes redirect) {
         if (hasil.hasErrors()) {
             return "perubahan/form";
         }
         try {
             UUID id = layanan.buatDraf(new Perubahan(null, form.judul(), form.tanggalBerlaku(), form.presisiTanggal(),
                 form.jenisDasar(), form.keteranganDasar(), form.rute()));
+            redirect.addFlashAttribute("pesan", "Perubahan dibuat sebagai draf. Tambahkan butirnya.");
             return "redirect:/perubahan/" + id;
         } catch (PerubahanDitolak e) {
             model.addAttribute("galat", penjelas.jelaskan(e, form.tanggalBerlaku()));
@@ -113,20 +118,40 @@ class PerubahanController {
     }
 
     @GetMapping("/{id}")
-    String rincian(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    @Tindakan(value = "butir", bila = "bolehUbah")
+    @Tindakan(value = "setujui", bila = "pemutus")
+    @Tindakan(value = "kembalikan", bila = "pemutus")
+    @Tindakan(value = "tolak", bila = "pemutus")
+    String rincian(@PathVariable UUID id, @RequestParam(required = false) String bagian,
+                   @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         Perubahan p = baca(id);
         boolean admin = pengguna.boleh(Izin.KELOLA_PERUBAHAN);
         if (!admin && !persetujuan.terlibat(id, pengguna)) {
             throw new AccessDeniedException("tidak terlibat dalam perubahan " + id);
         }
         String status = layanan.status(id);
+        boolean draf = status.equals("draf");
+        boolean lewatPersetujuan = p.rute().equals("persetujuan");
+        String tab = bagian == null ? "butir" : bagian;
+        if (!tab.equals("butir") && !(tab.equals("pratinjau") && draf) && !(tab.equals("persetujuan") && lewatPersetujuan)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "bagian " + bagian);
+        }
+        LayananPersetujuan.Tugas tugas = persetujuan.tugas(pengguna).stream().filter(t -> t.perubahanId().equals(id))
+            .findFirst().orElse(null);
+        List<ItemPerubahan> item = layanan.item(id);
+        boolean berute = false;
+        model.addAttribute("bagian", tab);
         model.addAttribute("admin", admin);
+        model.addAttribute("bolehUbah", admin && draf);
+        model.addAttribute("bolehTarikPengajuan", admin && persetujuan.bolehTarik(id, pengguna));
         model.addAttribute("langkah", persetujuan.langkah(id));
-        model.addAttribute("tugas", persetujuan.tugas(pengguna).stream().filter(t -> t.perubahanId().equals(id))
-            .findFirst().orElse(null));
-        if (status.equals("draf") && p.rute().equals("persetujuan")) {
+        model.addAttribute("tugas", tugas);
+        model.addAttribute("pemutus", tugas != null);
+        model.addAttribute("perluRujukan", tugas != null && (tugas.atasNama() || tugas.peran().equals("pertimbangan")));
+        if (draf && lewatPersetujuan) {
             try {
                 model.addAttribute("rute", persetujuan.ruteHariIni(id));
+                berute = true;
             } catch (PerubahanDitolak e) {
                 model.addAttribute("ruteDitolak", penjelas.jelaskan(e, p.tanggalBerlaku()));
             }
@@ -134,14 +159,18 @@ class PerubahanController {
         model.addAttribute("p", p);
         model.addAttribute("id", id);
         model.addAttribute("status", status);
-        model.addAttribute("uraian", uraian.uraikan(p, layanan.item(id)));
+        model.addAttribute("uraian", uraian.uraikan(p, item));
+        model.addAttribute("urutan", layanan.urutanItem(id));
         if (!status.equals("diberlakukan")) {
-            List<ItemPerubahan> item = layanan.item(id);
             model.addAttribute("dampak", dampak.stream().flatMap(x -> x.dampak(item).stream()).toList());
         }
-        model.addAttribute("jenisItem", FormulirItem.SEMUA.values());
-        if (status.equals("draf")) {
+        model.addAttribute("kelompokItem", FormulirItem.SEMUA.values().stream()
+            .collect(Collectors.groupingBy(FormulirItem.Jenis::kelompok, LinkedHashMap::new, Collectors.toList())).entrySet());
+        if (draf) {
             LayananPerubahan.Pratinjau pratinjau = layanan.pratinjau(id);
+            boolean siap = admin && pratinjau.diterima() && !item.isEmpty();
+            model.addAttribute("bolehAjukan", siap && berute);
+            model.addAttribute("bolehBerlakukan", siap && !lewatPersetujuan);
             model.addAttribute("diterima", pratinjau.diterima());
             if (pratinjau.diterima()) {
                 model.addAttribute("selisih", selisih(pratinjau, p.tanggalBerlaku()));
@@ -168,7 +197,7 @@ class PerubahanController {
 
     private static String tampil(KueriOrganisasi.UnitStruktur u, Map<UUID, String> nama) {
         if (u == null) {
-            return "—";
+            return "Tidak ada";
         }
         return "%s [%s]%s".formatted(u.nama(), u.kode(), u.indukId() == null ? "" : ", di bawah " + nama.get(u.indukId()));
     }
@@ -176,6 +205,9 @@ class PerubahanController {
     @GetMapping("/{id}/item/baru")
     String formItem(@PathVariable UUID id, @RequestParam String jenis, Model model) {
         Perubahan p = baca(id);
+        if (!layanan.status(id).equals("draf")) {
+            throw new AccessDeniedException("perubahan " + id + " bukan draf");
+        }
         model.addAttribute("p", p);
         model.addAttribute("id", id);
         model.addAttribute("jenis", jenisAda(jenis));
@@ -195,10 +227,10 @@ class PerubahanController {
         if (galat.isEmpty()) {
             try {
                 layanan.tambahItem(id, FormulirItem.ikat(jenis, isian, json));
-                redirect.addFlashAttribute("pesan", jenis.judul() + " ditambahkan.");
+                redirect.addFlashAttribute("pesan", "Butir ditambahkan: " + jenis.judul() + ".");
                 return "redirect:/perubahan/" + id;
             } catch (JacksonException e) {
-                galatUmum = "Isian tidak sah: " + e.getOriginalMessage();
+                galatUmum = "Isian tidak sesuai: " + e.getOriginalMessage();
             } catch (PerubahanDitolak e) {
                 galatUmum = penjelas.jelaskan(e, p.tanggalBerlaku());
             }
@@ -230,7 +262,8 @@ class PerubahanController {
         Perubahan p = baca(id);
         try {
             layanan.berlakukan(id);
-            redirect.addFlashAttribute("pesan", "Perubahan diberlakukan mulai " + p.tanggalBerlaku() + ".");
+            redirect.addFlashAttribute("pesan", "Perubahan diberlakukan mulai "
+                + TanggalBerpresisi.format(p.tanggalBerlaku(), p.presisiTanggal()) + ".");
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, p.tanggalBerlaku()));
         }
@@ -246,7 +279,7 @@ class PerubahanController {
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, p.tanggalBerlaku()));
         }
-        return "redirect:/perubahan/" + id;
+        return "redirect:/perubahan/" + id + "?bagian=persetujuan";
     }
 
     record FormLangkah(String keputusan, String catatan, String rujukan) {}
@@ -265,7 +298,7 @@ class PerubahanController {
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, p.tanggalBerlaku()));
         }
-        return "redirect:/perubahan/" + id;
+        return "redirect:/perubahan/" + id + "?bagian=persetujuan";
     }
 
     @PostMapping("/{id}/tarik-pengajuan")

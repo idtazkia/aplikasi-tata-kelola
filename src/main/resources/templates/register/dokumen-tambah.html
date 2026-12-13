@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat dokumen baru</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/register/dokumen}">Dokumen terkendali</a></p>
+        <h1>Catat dokumen baru</h1>
+        <form method="post" th:action="@{/register/dokumen}">
+            <label for="judul">Judul</label>
+            <input id="judul" type="text" name="judul" required>
+            <div class="berdampingan">
+                <div><label for="jenis">Jenis dokumen</label>
+                    <select id="jenis" name="jenis" required><option value="">Pilih jenis</option>
+                        <option th:each="k : ${daftarJenisDokumen}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option></select></div>
+                <div><label for="klas">Klasifikasi</label>
+                    <select id="klas" name="klas" required><option value="">Pilih klasifikasi</option>
+                        <option th:each="k : ${daftarKlas}" th:value="${k.kode()}" th:text="|${k.kode()} — ${k.nama()}|"></option></select></div>
+            </div>
+            <label for="keputusan">Keputusan yang memberlakukan</label>
+            <select id="keputusan" name="keputusan" required><option value="">Pilih keputusan</option>
+                <option th:each="k : ${daftarKeputusan}" th:value="${k.teks()}" th:text="|${k.teks()} — ${k.terbaca() ? k.perihal() : 'perihal tertutup'}|"></option></select>
+            <span class="petunjuk">Hanya keputusan yang nomornya tercatat di register ini.</span>
+            <div th:replace="~{layout/bagian :: kirim('Catat', @{/register/dokumen})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

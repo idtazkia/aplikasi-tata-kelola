@@ -1,12 +1,15 @@
 package id.ac.tazkia.tatakelola.surat;
 
+import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Pola;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -72,35 +75,110 @@ public class KueriSurat {
             .query(Penerbit.class).list();
     }
 
-    /** Letters of the person's units, the latest first. {@code status}, {@code jenis}, {@code teks}: null for any. */
-    public List<Ringkas> daftar(Pengguna p, String status, String jenis, String teks) {
-        return db.sql("""
+    /** The letters by where they stand: {@link #TERBIT}, {@link #PROSES}, {@link #DRAF}, {@link #DICABUT}. */
+    static final String TERBIT = "ditandatangani";
+    static final String PROSES = "proses";
+    static final String DRAF = "draf";
+    static final String DICABUT = "dicabut";
+    private static final String KELOMPOK =
+        "case when s.status in ('diajukan', 'menunggu_tanda_tangan') then 'proses' else s.status end";
+
+    /** Letters of the person's units; every one for the administrator. */
+    private static final String MILIK = """
+                s.status <> 'dibatalkan'
+                and (cast(:admin as boolean) or boleh_catat_kegiatan(s.unit_id, cast(:orang as uuid), :t::date))
+        """;
+
+    private static final String RINGKAS = """
                 select s.id, s.jenis, s.nomor_teks as nomor, s.perihal, s.tertutup,
                        (select nama from nama_unit_pada(s.unit_id, :t::date)) as unit, s.status,
                        coalesce(s.tanggal, (s.dibuat_pada at time zone :zona)::date) as tanggal,
                        s.status = 'draf' and s.alasan_kembali is not null as kembali
-                from surat s
-                where s.status <> 'dibatalkan'
-                  and (cast(:admin as boolean) or boleh_catat_kegiatan(s.unit_id, cast(:orang as uuid), :t::date))
-                  and (cast(:status as varchar) is null or s.status = :status)
-                  and (cast(:jenis as varchar) is null or s.jenis = :jenis)
-                  and (cast(:teks as varchar) is null or s.perihal ilike :teks or s.nomor_teks ilike :teks)
-                order by s.dibuat_pada desc, s.id desc limit 200""")
-            .param("t", hariIni()).param("zona", jam.getZone().getId()).param("admin", p.boleh(Izin.KELOLA_SURAT_SEMUA))
-            .param("orang", p.orangId()).param("status", status).param("jenis", jenis)
-            .param("teks", teks == null ? null : Pola.memuat(teks)).query(Ringkas.class).list();
+                from surat s where""" + " " + MILIK;
+
+    private Map<String, Object> milik(Pengguna p) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("t", hariIni());
+        m.put("zona", jam.getZone().getId());
+        m.put("admin", p.boleh(Izin.KELOLA_SURAT_SEMUA));
+        m.put("orang", p.orangId());
+        return m;
     }
 
-    /** What was addressed to the person, the latest first. */
-    public List<Masuk> masuk(Pengguna p, String teks) {
-        return db.sql("""
+    /** Letters of the person's units, the latest first. {@code status}, {@code jenis}, {@code teks}: null for any. */
+    public List<Ringkas> daftar(Pengguna p, String status, String jenis, String teks) {
+        Map<String, Object> m = milik(p);
+        StringBuilder sql = new StringBuilder(RINGKAS);
+        tambah(sql, m, "s.status = :status", "status", status);
+        saring(sql, m, jenis, teks);
+        return db.sql(sql.append(" order by s.dibuat_pada desc, s.id desc limit 200").toString()).params(m).query(Ringkas.class).list();
+    }
+
+    public Halaman<Ringkas> halaman(Pengguna p, String kelompok, String jenis, String teks, Integer tahun, Integer hal) {
+        Map<String, Object> m = milik(p);
+        StringBuilder sql = new StringBuilder(RINGKAS);
+        tambah(sql, m, KELOMPOK + " = :kelompok", "kelompok", kelompok);
+        saring(sql, m, jenis, teks);
+        tambah(sql, m, "extract(year from " + TANGGAL + ") = :tahun", "tahun", tahun);
+        return Halaman.ambil(db, sql.append(" order by " + TANGGAL + " desc, s.dibuat_pada desc, s.id desc").toString(), m, Ringkas.class, hal);
+    }
+
+    private static final String TANGGAL = "coalesce(s.tanggal, (s.dibuat_pada at time zone :zona)::date)";
+
+    private static void saring(StringBuilder sql, Map<String, Object> m, String jenis, String teks) {
+        tambah(sql, m, "s.jenis = :jenis", "jenis", jenis);
+        tambah(sql, m, "(s.perihal ilike :teks or s.nomor_teks ilike :teks)", "teks", teks == null ? null : Pola.memuat(teks));
+    }
+
+    private static void tambah(StringBuilder sql, Map<String, Object> m, String syarat, String nama, Object nilai) {
+        if (nilai != null) {
+            sql.append(" and ").append(syarat);
+            m.put(nama, nilai);
+        }
+    }
+
+    /** How many stand in each group; a group without letters is absent. */
+    public Map<String, Long> jumlah(Pengguna p) {
+        Map<String, Long> hasil = new HashMap<>();
+        db.sql("select " + KELOMPOK + " as k, count(*) as n from surat s where " + MILIK + " group by 1")
+            .param("t", hariIni()).param("admin", p.boleh(Izin.KELOLA_SURAT_SEMUA)).param("orang", p.orangId())
+            .query((rs, i) -> hasil.put(rs.getString("k"), rs.getLong("n"))).list();
+        return hasil;
+    }
+
+    public List<Integer> tahun(Pengguna p) {
+        return db.sql("select distinct extract(year from " + TANGGAL + ")::int from surat s where " + MILIK + " order by 1 desc")
+            .params(milik(p)).query(Integer.class).list();
+    }
+
+    private static final String MASUK = """
                 select s.id, s.jenis, s.nomor_teks as nomor, s.perihal, s.tertutup, s.penandatangan_sebutan as dari, s.tanggal,
                        s.ditandatangani_pada as diterima, s.status = 'dicabut' as dicabut
                 from surat s
-                where s.status in ('ditandatangani', 'dicabut') and %s
-                  and (cast(:teks as varchar) is null or s.perihal ilike :teks or s.nomor_teks ilike :teks)
-                order by s.ditandatangani_pada desc, s.id desc limit 200""".formatted(AksesSurat.diterima()))
-            .param("orang", p.orangId()).param("teks", teks == null ? null : Pola.memuat(teks)).query(Masuk.class).list();
+                where s.status in ('ditandatangani', 'dicabut') and %s""".formatted(AksesSurat.diterima());
+    private static final String URUTAN_MASUK = " order by s.ditandatangani_pada desc, s.id desc";
+
+    /** What was addressed to the person, the latest first. */
+    public List<Masuk> masuk(Pengguna p, String teks) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("orang", p.orangId());
+        StringBuilder sql = new StringBuilder(MASUK);
+        saring(sql, m, null, teks);
+        return db.sql(sql.append(URUTAN_MASUK + " limit 200").toString()).params(m).query(Masuk.class).list();
+    }
+
+    public Halaman<Masuk> masuk(Pengguna p, String teks, String jenis, Integer tahun, Integer hal) {
+        Map<String, Object> m = new HashMap<>();
+        m.put("orang", p.orangId());
+        StringBuilder sql = new StringBuilder(MASUK);
+        saring(sql, m, jenis, teks);
+        tambah(sql, m, "extract(year from s.tanggal) = :tahun", "tahun", tahun);
+        return Halaman.ambil(db, sql.append(URUTAN_MASUK).toString(), m, Masuk.class, hal);
+    }
+
+    public List<Integer> tahunMasuk(Pengguna p) {
+        return db.sql("select distinct extract(year from tanggal)::int from (" + MASUK + ") m order by 1 desc")
+            .param("orang", p.orangId()).query(Integer.class).list();
     }
 
     /** Every letter the person may read that contains the text. */

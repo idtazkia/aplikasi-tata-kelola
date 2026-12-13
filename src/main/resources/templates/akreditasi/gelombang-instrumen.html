@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Buka gelombang</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akreditasi(bagian='gelombang')}">Gelombang akreditasi</a></p>
+        <h1>Buka gelombang</h1>
+        <p th:if="${daftarInstrumen.isEmpty()}">Belum ada instrumen akreditasi. <a th:href="@{/akreditasi/instrumen}">Muat instrumen</a> terlebih dahulu.</p>
+        <form th:unless="${daftarInstrumen.isEmpty()}" method="get" th:action="@{/akreditasi/gelombang/baru}">
+            <label for="instrumen">Instrumen</label>
+            <select id="instrumen" name="instrumen" required>
+                <option value="">Pilih instrumen</option>
+                <option th:each="i : ${daftarInstrumen}" th:value="${i.id()}" th:text="|${i.nama()} versi ${i.versi()}|"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Lanjut', @{/akreditasi(bagian='gelombang')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

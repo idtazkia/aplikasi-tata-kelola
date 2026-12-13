@@ -2,27 +2,25 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title th:text="${id == null} ? 'Tambah Jenis Unit' : 'Ubah Jenis Unit'">Jenis Unit</title>
+    <title th:text="|${id == null ? 'Tambah jenis unit' : 'Ubah jenis unit'}|">Jenis unit</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="${id == null} ? 'Tambah Jenis Unit' : 'Ubah Jenis Unit'">Jenis Unit</h1>
-
-    <form method="post" th:object="${form}"
-          th:action="${id == null} ? @{/jenis-unit} : @{/jenis-unit/{id}(id=${id})}">
-        <label for="kode">Kode</label>
-        <input id="kode" type="text" th:field="*{kode}" maxlength="20" autocomplete="off">
-        <p class="galat" th:if="${#fields.hasErrors('kode')}" th:errors="*{kode}"></p>
-
-        <label for="nama">Nama</label>
-        <input id="nama" type="text" th:field="*{nama}" maxlength="100" autocomplete="off">
-        <p class="galat" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
-
-        <div class="aksi">
-            <button type="submit" class="tombol">Simpan</button>
-            <a th:href="@{/jenis-unit}">Batal</a>
-        </div>
-    </form>
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/jenis-unit}">Jenis unit</a></p>
+        <h1 th:text="${id == null} ? 'Tambah jenis unit' : 'Ubah jenis unit'"></h1>
+        <form method="post" th:object="${form}"
+              th:action="${id == null} ? @{/jenis-unit} : @{/jenis-unit/{id}(id=${id})}">
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" th:field="*{kode}" maxlength="20" autocomplete="off" aria-describedby="petunjuk-kode">
+            <span class="petunjuk" id="petunjuk-kode">Huruf kecil tanpa spasi, misalnya prodi.</span>
+            <p class="galat" th:if="${#fields.hasErrors('kode')}" th:errors="*{kode}"></p>
+            <label for="nama">Nama</label>
+            <input id="nama" type="text" th:field="*{nama}" maxlength="100" autocomplete="off">
+            <p class="galat" th:if="${#fields.hasErrors('nama')}" th:errors="*{nama}"></p>
+            <div th:replace="~{layout/bagian :: kirim('Simpan', @{/jenis-unit})}"></div>
+        </form>
+    </div>
 </div>
 </body>
 </html>

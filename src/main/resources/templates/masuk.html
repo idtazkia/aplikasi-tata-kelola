@@ -6,9 +6,15 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Masuk</h1>
-    <p>Masuk dengan akun Google institusi.</p>
-    <p><a class="tombol" th:href="@{/oauth2/authorization/google}">Masuk dengan Google</a></p>
+    <div class="masuk">
+        <div class="pembuka" aria-hidden="true"></div>
+        <div class="pintu">
+            <h1>Tata Kelola</h1>
+            <p th:text="${institusi}"></p>
+            <p><a class="tombol" th:href="@{/oauth2/authorization/google}">Masuk dengan Google</a></p>
+            <p class="keterangan">Gunakan akun Google institusi.</p>
+        </div>
+    </div>
 </div>
 </body>
 </html>

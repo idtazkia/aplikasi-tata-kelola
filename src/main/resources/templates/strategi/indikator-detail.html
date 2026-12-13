@@ -6,30 +6,38 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|${i.kode()} ${i.nama()}|"></h1>
+    <p class="remah"><a th:href="@{/strategi/indikator}">Indikator</a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="|${i.kode()} ${i.nama()}|"></h1>
+            <p th:text="${i.definisi()}"></p>
+        </div>
+        <div class="tindakan">
+            <a th:if="${pelapor and i.metode() != 'hitung'}" class="tombol" th:href="@{/strategi/indikator/{kode}(kode=${i.kode()},aksi='lapor')}">Laporkan capaian</a>
+            <a th:if="${pengelola}" class="tombol sekunder" th:href="@{/strategi/indikator/{kode}(kode=${i.kode()},aksi='ubah')}">Ubah definisi</a>
+            <a th:if="${pengelola}" class="tombol sekunder" th:href="@{/strategi/indikator/{kode}(kode=${i.kode()},aksi='tutup')}">Tutup periode</a>
+        </div>
+    </header>
     <dl>
-        <dt>Definisi</dt><dd th:text="${i.definisi()}"></dd>
-        <dt>Satuan</dt><dd th:text="${@label.strategi(i.satuan())}"></dd>
-        <dt>Arah</dt><dd th:text="${@label.strategi(i.arah())}"></dd>
-        <dt>Metode</dt><dd th:text="${i.metode() == null ? 'Belum ada' : @label.strategi(i.metode())}"></dd>
+        <dt>Penanggung jawab</dt><dd th:text="${i.penanggung()}"></dd>
+        <dt>Satuan</dt><dd th:text="|${@label.strategi(i.satuan())}, ${#strings.toLowerCase(@label.strategi(i.arah()))}|"></dd>
+        <dt>Metode</dt><dd th:text="${i.metode() == null ? 'Belum ditetapkan' : @label.strategi(i.metode())}"></dd>
         <th:block th:if="${i.pengukur()}"><dt>Pengukur</dt><dd th:text="|${i.pengukur()} ${i.parameter() == null ? '' : i.parameter()}|"></dd></th:block>
         <th:block th:if="${i.sumberLuar()}"><dt>Sumber</dt><dd th:text="|${@label.strategi(i.sumberLuar())}, ${i.rujukanLuar()}|"></dd></th:block>
         <dt>Periode</dt><dd th:text="${@label.strategi(i.jenisPeriode())}"></dd>
-        <dt>Agregasi</dt><dd th:text="|${@label.strategi(i.agregasi())}${i.bobotIndikator() == null ? '' : ' dengan bobot ' + i.bobotIndikator()}|"></dd>
-        <dt>Penanggung jawab</dt><dd th:text="${i.penanggung()}"></dd>
+        <dt>Agregasi ke unit induk</dt><dd th:text="|${@label.strategi(i.agregasi())}${i.bobotIndikator() == null ? '' : ' dengan bobot ' + i.bobotIndikator()}|"></dd>
+        <dt>Definisi berlaku sejak</dt><dd th:text="|${@tgl.hari(i.mulai())}${riwayat.size() > 1 ? ', versi ke-' + riwayat.size() : ''}|"></dd>
         <th:block th:unless="${tertutup.isEmpty()}"><dt>Periode ditutup</dt><dd th:text="${#strings.listJoin(tertutup, ', ')}"></dd></th:block>
     </dl>
-    <p th:if="${riwayat.size() > 1}" class="keterangan"
-       th:text="|${riwayat.size()} versi definisi; yang ditampilkan berlaku sejak ${@tgl.hari(i.mulai())}.|"></p>
 
     <section aria-labelledby="judul-target">
         <h2 id="judul-target">Target dan capaian</h2>
         <p th:if="${target.isEmpty()}">Belum ada target pada rencana yang berlaku atau draf.</p>
         <table th:unless="${target.isEmpty()}" aria-label="Target dan capaian">
-            <thead><tr><th>Rencana</th><th>Unit</th><th>Periode</th><th>Target</th><th>Capaian</th><th>Tercapai</th></tr></thead>
+            <thead><tr><th>Rencana</th><th>Unit</th><th>Periode</th><th class="angka">Target</th><th>Capaian</th><th>Tercapai</th></tr></thead>
             <tbody>
             <tr th:each="b : ${target}">
-                <td th:text="${b.rencanaKode()}"></td>
+                <td class="nomor" th:text="${b.rencanaKode()}"></td>
                 <td th:text="${b.unit()}"></td>
                 <td th:text="${b.periode()}"></td>
                 <td th:replace="~{strategi/simpul :: target(${b})}"></td>
@@ -40,80 +48,28 @@
         </table>
     </section>
 
-    <section aria-labelledby="judul-capaian">
-        <h2 id="judul-capaian">Capaian tersimpan</h2>
-        <p th:if="${capaian.isEmpty()}">Belum ada.</p>
-        <table th:unless="${capaian.isEmpty()}" aria-label="Capaian tersimpan">
-            <thead><tr><th>Unit</th><th>Periode</th><th>Nilai</th><th>Asal</th><th>Bukti</th><th>Keterangan</th></tr></thead>
+    <section th:unless="${capaian.isEmpty()}" aria-labelledby="judul-capaian">
+        <h2 id="judul-capaian">Riwayat capaian</h2>
+        <table aria-label="Riwayat capaian">
+            <thead><tr><th>Unit</th><th>Periode</th><th class="angka">Nilai</th><th>Asal</th><th>Bukti</th><th>Keterangan</th></tr></thead>
             <tbody>
             <tr th:each="c : ${capaian}">
                 <td th:text="${c.unit()}"></td>
                 <td th:text="${c.periode()}"></td>
-                <td th:text="${c.nilai() != null ? c.nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkat(i.skalaKode(), c.nilaiPeringkat())}"></td>
+                <td class="angka" th:text="${c.nilai() != null ? c.nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkat(i.skalaKode(), c.nilaiPeringkat())}"></td>
                 <td th:text="${@label.strategi(c.asal())}"></td>
                 <td><span th:text="${#strings.listJoin(c.bukti(), ', ')}"></span>
-                    <span th:if="${c.berkasNama()}" th:text="|Berkas: ${c.berkasNama()}|"></span></td>
+                    <span th:if="${c.berkasNama()}" th:text="|File: ${c.berkasNama()}|"></span></td>
                 <td>
-                    <span th:unless="${c.berlaku()}">Dikoreksi</span>
-                    <span th:if="${c.alasan()}" th:text="|Koreksi: ${c.alasan()}|"></span>
-                    <details th:if="${c.berlaku() and c.asal() != 'hitung_beku'}">
-                        <summary>Koreksi</summary>
-                        <form method="post" th:action="@{/strategi/capaian/{id}/koreksi(id=${c.id()})}">
-                            <label th:for="|nilai-${c.id()}|">Nilai</label>
-                            <input th:id="|nilai-${c.id()}|" type="number" step="any" name="nilai">
-                            <label th:for="|peringkat-${c.id()}|">Peringkat</label>
-                            <input th:id="|peringkat-${c.id()}|" type="text" name="peringkat">
-                            <label th:for="|alasan-${c.id()}|">Alasan</label>
-                            <input th:id="|alasan-${c.id()}|" type="text" name="alasan">
-                            <div class="aksi"><button type="submit" class="tombol sekunder">Koreksi</button></div>
-                        </form>
-                    </details>
+                    <span th:unless="${c.berlaku()}">Sudah dikoreksi</span>
+                    <span th:if="${c.alasan()}" th:text="|Alasan koreksi: ${c.alasan()}|"></span>
+                    <a th:if="${pelapor and c.berlaku() and c.asal() != 'hitung_beku'}"
+                       th:href="@{/strategi/indikator/{kode}(kode=${i.kode()},aksi='koreksi',capaian=${c.id()})}">Koreksi</a>
                 </td>
             </tr>
             </tbody>
         </table>
     </section>
-
-    <section th:if="${i.metode() != 'hitung'}" aria-labelledby="judul-lapor">
-        <h2 id="judul-lapor">Laporkan capaian</h2>
-        <p class="keterangan">Dilaporkan penanggung jawab indikator, kepala unit itu, atau administrator, dengan bukti.</p>
-        <form method="post" th:action="@{/strategi/indikator/{kode}/capaian(kode=${i.kode()})}" enctype="multipart/form-data">
-            <label for="unitId">Unit</label>
-            <select id="unitId" name="unitId">
-                <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-            </select>
-            <label for="periode">Periode</label>
-            <input id="periode" type="text" name="periode">
-            <label for="nilai">Nilai</label>
-            <input id="nilai" type="number" step="any" name="nilai">
-            <label for="peringkat">Peringkat</label>
-            <select id="peringkat" name="peringkat">
-                <option value="">Tidak ada</option>
-                <option th:each="e : ${skala}" th:value="${e.value}" th:text="${e.value}"></option>
-            </select>
-            <label for="bukti">Bukti: rujukan rekaman, satu per baris (mis. kegiatan:&lt;id&gt;)</label>
-            <textarea id="bukti" name="bukti" rows="2"></textarea>
-            <label for="berkas">Atau berkas bukti</label>
-            <input id="berkas" type="file" name="berkas">
-            <label><input type="checkbox" name="baseline" value="true"> Nilai awal (baseline)</label>
-            <div class="aksi"><button type="submit" class="tombol">Laporkan</button></div>
-        </form>
-    </section>
-
-    <th:block th:if="${pengelola}">
-        <h2>Tutup periode</h2>
-        <p class="keterangan">Nilai yang dihitung disimpan dan tidak berubah lagi.</p>
-        <form method="post" th:action="@{/strategi/indikator/{kode}/tutup(kode=${i.kode()})}">
-            <label for="tutup-periode">Periode</label>
-            <input id="tutup-periode" type="text" name="periode">
-            <div class="aksi"><button type="submit" class="tombol sekunder">Tutup periode</button></div>
-        </form>
-        <h2>Ubah definisi</h2>
-        <form method="post" th:action="@{/strategi/indikator/{kode}/ubah(kode=${i.kode()})}">
-            <th:block th:replace="~{strategi/form-indikator :: medan(${i})}"></th:block>
-            <div class="aksi"><button type="submit" class="tombol sekunder">Ubah mulai tanggal itu</button></div>
-        </form>
-    </th:block>
 </div>
 </body>
 </html>

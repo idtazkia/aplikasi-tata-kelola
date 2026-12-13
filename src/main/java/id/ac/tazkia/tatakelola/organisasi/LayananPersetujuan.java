@@ -260,6 +260,14 @@ public class LayananPersetujuan {
     private static final java.util.Map<String, String> NAMA_KEPUTUSAN = java.util.Map.of(
         "setuju", "Menyetujui", "kembalikan", "Mengembalikan", "tolak", "Menolak");
 
+    /** Whether {@link #tarik} is open to the person. */
+    boolean bolehTarik(UUID id, Pengguna pengguna) {
+        return db.sql("""
+                select exists (select 1 from perubahan where id = ? and diajukan_oleh = ?
+                               and status in ('diajukan', 'dalam_persetujuan'))""")
+            .params(id, pengguna.akunId()).query(Boolean.class).single();
+    }
+
     /** Withdraws a submitted change set; only the person who submitted it may (ORG-25a). */
     public void tarik(UUID id, Pengguna pengguna) {
         jalankan(() -> {

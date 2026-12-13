@@ -6,28 +6,36 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Indikator</h1>
-    <p th:if="${daftar.isEmpty()}">Belum ada indikator.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Indikator">
-        <thead><tr><th>Kode</th><th>Nama</th><th>Satuan</th><th>Metode</th><th>Agregasi</th><th>Penanggung jawab</th></tr></thead>
+    <header class="judul">
+        <h1>Indikator</h1>
+        <div class="tindakan" th:if="${pengelola}"><a class="tombol" th:href="@{/strategi/indikator(aksi='tambah')}">Tambah indikator</a></div>
+    </header>
+    <form class="saringan" method="get" th:action="@{/strategi/indikator}">
+        <div class="isian lebar"><label for="teks">Kode, nama, atau penanggung jawab</label>
+            <input id="teks" type="search" name="teks" th:value="${param.teks}"></div>
+        <div class="isian"><label for="metode">Metode</label>
+            <select id="metode" name="metode">
+                <option value="">Semua</option>
+                <option th:each="m : ${ {'lapor','hitung','aplikasi_lain'} }" th:value="${m}" th:text="${@label.strategi(m)}"
+                        th:selected="${#strings.equals(param.metode, m)}"></option>
+                <option value="tanpa" th:selected="${#strings.equals(param.metode, 'tanpa')}">Belum ditetapkan</option>
+            </select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}">Tidak ada indikator yang cocok.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Indikator">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Satuan</th><th>Metode</th><th>Penanggung jawab</th></tr></thead>
         <tbody>
-        <tr th:each="i : ${daftar}">
-            <td><a th:href="@{/strategi/indikator/{kode}(kode=${i.kode()})}" th:text="${i.kode()}"></a></td>
+        <tr th:each="i : ${daftar.isi()}">
+            <td class="nomor"><a th:href="@{/strategi/indikator/{kode}(kode=${i.kode()})}" th:text="${i.kode()}"></a></td>
             <td th:text="${i.nama()}"></td>
             <td th:text="${@label.strategi(i.satuan())}"></td>
-            <td th:text="${i.metode() == null ? 'Belum ada' : @label.strategi(i.metode())}"></td>
-            <td th:text="${@label.strategi(i.agregasi())}"></td>
+            <td th:text="${i.metode() == null ? 'Belum ditetapkan' : @label.strategi(i.metode())}"></td>
             <td th:text="${i.penanggung()}"></td>
         </tr>
         </tbody>
     </table>
-    <th:block th:if="${pengelola}">
-        <h2>Tambah indikator</h2>
-        <form method="post" th:action="@{/strategi/indikator}">
-            <th:block th:replace="~{strategi/form-indikator :: medan(null)}"></th:block>
-            <div class="aksi"><button type="submit" class="tombol">Tambah</button></div>
-        </form>
-    </th:block>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

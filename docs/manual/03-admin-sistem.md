@@ -4,17 +4,17 @@ Untuk pegawai yang memegang peran administrator sistem. Halaman pada kelompok me
 
 ## Administrator sistem pertama
 
-Instalasi baru belum memiliki pegawai. Pengelola server menetapkan surel administrator pertama di konfigurasi `tatakelola.akses.admin-awal`, lalu:
+Instalasi baru belum memiliki pegawai. Pengelola server menetapkan email administrator pertama di konfigurasi `tatakelola.akses.admin-awal`, lalu:
 
-1. Pemilik surel tersebut masuk dan memegang peran administrator sistem dan administrator data organisasi.
+1. Pemilik email tersebut masuk dan memegang peran administrator sistem dan administrator data organisasi.
 2. Sebagai administrator data organisasi, ia mengimpor sejarah organisasi atau mencatat pegawai.
 3. Sebagai administrator sistem, ia memberi peran administrator sistem kepada pegawai.
 
-Setelah ada pegawai yang memegang peran administrator sistem, akun instalasi tidak dapat masuk lagi, kecuali surel tersebut juga tercatat sebagai surel pegawai. Dalam hal itu akun instalasi menjadi akun pegawai tersebut.
+Setelah ada pegawai yang memegang peran administrator sistem, akun instalasi tidak dapat masuk lagi, kecuali email tersebut juga tercatat sebagai email pegawai. Dalam hal itu akun instalasi menjadi akun pegawai tersebut.
 
 ## Daftar akses
 
-Menu **Akses** mencantumkan semua pegawai beserta peran dan status blokirnya.
+Menu **Akses** mencantumkan semua pegawai beserta peran dan status blokirnya. Daftar dapat disaring menurut nama atau email, peran, dan status blokir.
 
 ![Daftar akses](screenshots/admin-sistem/daftar-akses.png)
 
@@ -22,8 +22,8 @@ Menu **Akses** mencantumkan semua pegawai beserta peran dan status blokirnya.
 
 Pilih nama pegawai di daftar akses.
 
-- **Memberi peran**: pilih peran, isi alasan, lalu pilih **Beri peran**.
-- **Mencabut peran**: isi alasan pencabutan pada baris peran, lalu pilih **Cabut**.
+- **Memberi peran**: pilih **Beri peran**, pilih perannya, isi alasan, lalu simpan.
+- **Mencabut peran**: pilih **Cabut** pada baris peran, isi alasan, lalu pilih **Cabut peran**.
 
 ![Akses pegawai](screenshots/admin-sistem/akses-orang.png)
 
@@ -31,7 +31,7 @@ Riwayat peran tetap tersimpan setelah peran dicabut. Perubahan berlaku pada klik
 
 ## Peran dan izin
 
-Menu **Peran dan izin** menampilkan apa yang boleh dilakukan setiap peran. Hanya dua peran yang diberikan dengan tangan, yaitu kedua administrator. Peran lain mengikuti catatan di aplikasi:
+Menu **Peran dan izin** menampilkan izin satu peran, yang dipilih di **Peran**. **Bagian** membatasinya pada satu bagian aplikasi. Hanya dua peran yang diberikan dengan tangan, yaitu kedua administrator. Peran lain mengikuti catatan di aplikasi:
 
 | Peran | Dimiliki oleh |
 |---|---|
@@ -43,17 +43,17 @@ Menu **Peran dan izin** menampilkan apa yang boleh dilakukan setiap peran. Hanya
 | Penjaminan mutu, Perencanaan | Pembawa fungsi itu untuk institusi |
 | Auditor | Anggota tim audit mutu internal |
 
-![Tabel peran dan izin](screenshots/admin-sistem/peran-izin.png)
+![Izin satu peran](screenshots/admin-sistem/peran-izin.png)
 
-Untuk mengubahnya, pilih peran di **Ubah izin peran**, pilih **Tampilkan**, ubah nilainya, lalu pilih **Simpan**:
+Untuk mengubahnya, pilih **Ubah izin**, ubah nilainya, lalu pilih **Simpan izin**:
 
 - **tidak**: halaman atau tindakan ditolak.
-- **boleh**: dapat dibuka lewat tautan atau alamatnya, tetapi tidak ada di menu.
+- **boleh**: dapat dibuka melalui tautan atau alamatnya, tetapi tidak ada di menu.
 - **boleh, di menu**: juga tampil di menu peran itu.
 
 ![Mengubah izin satu peran](screenshots/admin-sistem/ubah-izin.png)
 
-Izin peran Pegawai berlaku bagi semua orang. Pada peran lain, keterangan "semua pegawai" di samping pilihan menunjukkan izin yang sudah dimiliki lewat peran Pegawai, sehingga nilai **tidak** pada peran itu tidak menutup halamannya.
+Izin peran Pegawai berlaku bagi semua orang. Pada peran lain, keterangan "semua pegawai" di samping pilihan menunjukkan izin yang sudah dimiliki melalui peran Pegawai, sehingga nilai **tidak** pada peran itu tidak menghalangi orang itu membuka halamannya.
 
 Izin hanya membuka halaman atau tindakan. Catatan mana yang boleh diubah tetap mengikuti unit dan tahapnya: kepala unit dengan izin menjawab audit hanya menjawab audit unitnya sendiri.
 
@@ -61,11 +61,11 @@ Izin membuka halaman ini dan halaman **Akses** tidak dapat diambil dari administ
 
 ## Memblokir akses
 
-Aplikasi belum mencatat tanggal pegawai keluar. Selama itu, akses pegawai yang sudah keluar atau yang aksesnya dihentikan sementara ditutup dengan blokir: isi **Alasan pemblokiran** di halaman akses pegawai, lalu pilih **Blokir**. Sesi pegawai yang sedang masuk berakhir pada klik berikutnya. Untuk membuka kembali, isi **Alasan membuka blokir**, lalu pilih **Buka blokir**.
+Aplikasi belum mencatat tanggal pegawai keluar. Selama itu, akses pegawai yang sudah keluar atau yang aksesnya dihentikan sementara dihentikan dengan blokir: pilih **Blokir akses** di halaman akses pegawai, isi alasannya, lalu simpan. Sesi pegawai yang sedang masuk berakhir pada klik berikutnya. Untuk mengizinkannya masuk kembali, pilih **Buka blokir** dan isi alasannya.
 
 ## Jejak audit
 
-Menu **Jejak audit** menampilkan 200 entri terbaru: waktu, pelaku, peran yang digunakan pelaku, tindakan, dan uraiannya. Pilih jenis tindakan di **Tindakan** untuk menyaring.
+Menu **Jejak audit** menampilkan semua catatan dari yang terbaru, 25 per halaman: waktu, pelaku, peran yang digunakan pelaku, tindakan, dan uraiannya. Catatan dapat disaring menurut pelaku, tindakan, dan rentang tanggal.
 
 ![Jejak audit](screenshots/admin-sistem/jejak.png)
 

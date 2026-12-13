@@ -6,15 +6,18 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Akreditasi institusi</h1>
+    <header class="judul">
+        <h1>Akreditasi institusi</h1>
+        <div class="tindakan" th:if="${admin}"><a class="tombol" th:href="@{/akreditasi-institusi(aksi='akreditasi')}">Catat akreditasi</a></div>
+    </header>
+    <dl th:if="${berlaku}">
+        <dt>Peringkat</dt><dd th:text="${berlaku.peringkat()}"></dd>
+        <dt>Lembaga</dt><dd th:text="${berlaku.lembaga()}"></dd>
+        <dt>Berlaku hingga</dt><dd th:text="${@tgl.hari(berlaku.sampai())}"></dd>
+    </dl>
+    <p th:if="${berlaku == null and !akreditasi.isEmpty()}">Tidak ada akreditasi yang berlaku hari ini.</p>
+    <h2 th:unless="${akreditasi.isEmpty()}">Riwayat</h2>
     <th:block th:replace="~{prodi/akreditasi :: riwayat(${akreditasi})}"></th:block>
-    <details th:if="${admin}">
-        <summary>Catat keputusan akreditasi</summary>
-        <form method="post" th:action="@{/akreditasi-institusi}">
-            <th:block th:replace="~{prodi/akreditasi :: formulir(${akreditasi})}"></th:block>
-            <div class="aksi"><button type="submit" class="tombol">Catat</button></div>
-        </form>
-    </details>
 </div>
 </body>
 </html>

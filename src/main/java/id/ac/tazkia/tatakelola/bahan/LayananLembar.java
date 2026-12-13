@@ -226,7 +226,7 @@ public class LayananLembar {
                     "Sumber data adalah keputusan, naskah kegiatan, bukti kegiatan, atau dokumen terkendali.");
             }
             if (!keadaan.bolehBaca(sumber, Pelaku.wajib())) {
-                throw new PerubahanDitolak("sumber_tidak_terbaca", "Anda tidak berhak membaca dokumen itu.");
+                throw new PerubahanDitolak("sumber_tidak_terbaca", "Tidak berhak membaca dokumen itu.");
             }
             if (!k.akhir()) {
                 throw new PerubahanDitolak("sumber_belum_final", k.judul() + " belum final atau tidak berlaku lagi.");
@@ -247,7 +247,7 @@ public class LayananLembar {
                 where a.jenis_kegiatan = ? and j.naskah = ? and a.berlaku @> ?::date""")
             .params(pengaturan.jenisKegiatan(), MemoData.NASKAH, t).query(String.class).optional()
             .orElseThrow(() -> new PerubahanDitolak("jenis_kegiatan_tanpa_memo", "Jenis kegiatan " + pengaturan.jenisKegiatan()
-                + " (tatakelola.bahan.jenis-kegiatan) tidak memiliki artefak dengan templat memo_data."));
+                + " (tatakelola.bahan.jenis-kegiatan) tidak memiliki jenis bukti dengan template memo data."));
     }
 
     private void periksaTanggal(LocalDate perTanggal) {
@@ -258,7 +258,7 @@ public class LayananLembar {
 
     private void wajibMengisi(UUID unit) {
         if (!akses.mengisi(Pelaku.wajib(), unit)) {
-            throw new PerubahanDitolak("bukan_perekam_unit", "Anda tidak berhak mengisi data rujukan unit "
+            throw new PerubahanDitolak("bukan_perekam_unit", "Tidak berhak mengisi data rujukan unit "
                 + organisasi.namaUnitPada(unit, hariIni()).map(KueriOrganisasi.Nama::nama)
                     .orElseThrow(() -> new PerubahanDitolak("unit_tidak_ada", "Unit " + unit + " tidak ada.")) + ".");
         }

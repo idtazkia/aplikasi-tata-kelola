@@ -2,33 +2,30 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Akses Saya</title>
+    <title>Akses saya</title>
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Akses Saya</h1>
+    <h1>Akses saya</h1>
     <dl class="data">
         <dt>Nama</dt><dd th:text="${pengguna.nama()}"></dd>
-        <dt>Surel</dt><dd th:text="${pengguna.email()}"></dd>
+        <dt>Email</dt><dd th:text="${pengguna.email()}"></dd>
+        <dt>Peran</dt>
+        <dd><th:block th:if="${namaPeran.isEmpty()}">Tidak ada</th:block>
+            <ul th:unless="${namaPeran.isEmpty()}" aria-label="Peran" class="datar"><li th:each="p : ${namaPeran}" th:text="${p}"></li></ul></dd>
     </dl>
 
-    <h2>Peran</h2>
-    <p th:if="${namaPeran.isEmpty()}">Tidak memegang peran.</p>
-    <ul th:unless="${namaPeran.isEmpty()}" aria-label="Peran">
-        <li th:each="p : ${namaPeran}" th:text="${p}"></li>
-    </ul>
-
     <h2>Jabatan yang dijalankan</h2>
-    <form class="sebaris" method="get" th:action="@{/saya}">
-        <label for="tanggal">Per tanggal</label>
-        <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}">
-        <button type="submit" class="tombol">Tampilkan</button>
+    <form class="saringan" method="get" th:action="@{/saya}">
+        <div class="isian"><label for="tanggal">Per tanggal</label>
+            <input id="tanggal" type="date" name="tanggal" th:value="${tanggal}"></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p class="keterangan">Pemegang jabatan yang berhalangan tidak menjalankan jabatannya selama berhalangan; Plh yang menjalankannya.</p>
     <p th:if="${jabatan.isEmpty()}">Tidak menjalankan jabatan pada tanggal ini.</p>
     <ul th:unless="${jabatan.isEmpty()}" aria-label="Jabatan yang dijalankan">
         <li th:each="j : ${jabatan}" th:text="${j.sebutan()}"></li>
     </ul>
+    <p class="keterangan">Selama pemegang jabatan berhalangan, jabatannya dijalankan oleh Plh.</p>
 </div>
 </body>
 </html>

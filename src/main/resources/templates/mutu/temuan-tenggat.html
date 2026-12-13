@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Ubah tenggat</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/mutu/temuan/{id}(id=${t.id()})}" th:text="|Temuan ${t.kode()}|"></a></p>
+        <h1>Ubah tenggat</h1>
+        <p th:text="${t.kondisi()}"></p>
+        <form method="post" th:action="@{/mutu/temuan/{id}/tenggat(id=${t.id()})}">
+            <label for="tenggat">Tenggat baru</label>
+            <input id="tenggat" type="date" name="tenggat" required th:value="${t.tenggat()}">
+            <span class="petunjuk" th:text="|Paling lambat ${@tgl.hari(batas)}. Perpanjangan lebih dari itu diputuskan di RTM.|"></span>
+            <label for="alasan">Alasan</label>
+            <textarea id="alasan" name="alasan" rows="2" required></textarea>
+            <div th:replace="~{layout/bagian :: kirim('Ubah tenggat', @{/mutu/temuan/{id}(id=${t.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

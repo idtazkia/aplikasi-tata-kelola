@@ -24,6 +24,19 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  # Stylesheet and scripts at addresses that carry a hash of their content, kept by the browser until
+  # they change. The theme of the installation is served the same way (KonfigurasiTampilan).
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 365d
+          cache-public: true
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /css/**, /js/**, /vendor/**
   # Sign-in through Google (Access module). Google's endpoints are Spring's built-in defaults for a
   # registration named google; the scopes are stated because a provider given by issuer-uri (the
   # stand-in in development and tests) gets none by default. client-id and client-secret come from

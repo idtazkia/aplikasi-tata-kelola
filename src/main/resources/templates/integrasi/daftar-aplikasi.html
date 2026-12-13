@@ -6,38 +6,26 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1>Aplikasi lain</h1>
-    <p class="keterangan">Aplikasi kampus yang meminta penerbitan naskah atau membaca data organisasi lewat API (petunjuk: docs/api/integrasi.md).</p>
-    <p th:if="${daftar.isEmpty()}">Belum ada aplikasi terdaftar.</p>
-    <table th:unless="${daftar.isEmpty()}" aria-label="Aplikasi">
+    <header class="judul">
+        <div>
+            <h1>Aplikasi lain</h1>
+            <p>Aplikasi kampus yang meminta penerbitan naskah atau membaca data organisasi melalui API.</p>
+        </div>
+        <div class="tindakan"><a class="tombol" th:href="@{/akses/aplikasi(aksi='daftar')}">Daftarkan aplikasi</a></div>
+    </header>
+    <p th:if="${daftar.kosong()}">Belum ada aplikasi terdaftar. Daftarkan aplikasi untuk memberinya izin dan kunci.</p>
+    <table th:unless="${daftar.kosong()}" aria-label="Aplikasi">
         <thead><tr><th>Nama</th><th>Kode</th><th>Penanggung jawab</th><th>Status</th></tr></thead>
         <tbody>
-        <tr th:each="a : ${daftar}">
+        <tr th:each="a : ${daftar.isi()}">
             <td><a th:href="@{/akses/aplikasi/{id}(id=${a.id()})}" th:text="${a.nama()}"></a></td>
-            <td th:text="${a.kode()}"></td>
+            <td><code th:text="${a.kode()}"></code></td>
             <td th:text="${a.penanggungJawab()}"></td>
             <td th:text="${a.dinonaktifkanPada() == null} ? 'Aktif' : |Dinonaktifkan ${@tgl.waktu(a.dinonaktifkanPada())}|"></td>
         </tr>
         </tbody>
     </table>
-
-    <h2>Daftarkan aplikasi</h2>
-    <form method="post" th:action="@{/akses/aplikasi}">
-        <label for="nama">Nama aplikasi</label>
-        <input id="nama" type="text" name="nama" th:value="${form.nama()}">
-        <label for="kode">Kode aplikasi (huruf kecil, tidak dapat diubah)</label>
-        <input id="kode" type="text" name="kode" maxlength="16" th:value="${form.kode()}">
-        <label for="penanggungJawab">Penanggung jawab</label>
-        <select id="penanggungJawab" name="penanggungJawab">
-            <option value="">—</option>
-            <option th:each="o : ${pegawai}" th:value="${o.id()}" th:text="${o.nama()}" th:selected="${o.id() == form.penanggungJawab()}"></option>
-        </select>
-        <label for="urlCallback" th:text="|Alamat callback (${skema}://)|"></label>
-        <input id="urlCallback" type="text" name="urlCallback" th:value="${form.urlCallback()}">
-        <label class="centang"><input type="checkbox" name="bacaOrganisasi" value="true" th:checked="${form.bacaOrganisasi() == true}"> Boleh membaca unit, jabatan, dan program studi</label>
-        <label class="centang"><input type="checkbox" name="bacaBahan" value="true" th:checked="${form.bacaBahan() == true}"> Boleh membaca bahan wawancara dosen dan mahasiswa</label>
-        <div class="aksi"><button type="submit" class="tombol">Daftarkan</button></div>
-    </form>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
 </div>
 </body>
 </html>

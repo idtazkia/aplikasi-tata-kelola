@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Buat kunci</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/akses/aplikasi/{id}(id=${a.id()})}" th:text="${a.nama()}"></a></p>
+        <h1>Buat kunci</h1>
+        <p>Kunci ditampilkan sekali saja sesudah dibuat. Simpan langsung di pengaturan aplikasi yang menggunakannya.</p>
+        <form method="post" th:action="@{/akses/aplikasi/{id}/kunci(id=${a.id()})}">
+            <label for="namaKunci">Nama kunci</label>
+            <input id="namaKunci" type="text" name="nama" aria-describedby="petunjuk-nama">
+            <span class="petunjuk" id="petunjuk-nama">Misalnya produksi atau uji.</span>
+            <label for="berakhir">Berakhir</label>
+            <input id="berakhir" type="date" name="berakhir" th:max="${batas}" aria-describedby="petunjuk-berakhir">
+            <span class="petunjuk" id="petunjuk-berakhir" th:text="|Paling lambat ${@tgl.hari(batas)}.|"></span>
+            <div th:replace="~{layout/bagian :: kirim('Buat kunci', @{/akses/aplikasi/{id}(id=${a.id()},bagian='kunci')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

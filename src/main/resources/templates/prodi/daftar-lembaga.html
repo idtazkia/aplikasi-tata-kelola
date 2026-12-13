@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tambah lembaga akreditasi</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/prodi(bagian='lembaga')}">Lembaga akreditasi</a></p>
+        <h1>Tambah lembaga akreditasi</h1>
+        <form method="post" th:action="@{/prodi/lembaga-akreditasi}">
+            <label for="nama">Nama</label>
+            <input id="nama" type="text" name="nama" required>
+            <label for="kode">Kode</label>
+            <input id="kode" type="text" name="kode" required pattern="[a-z][a-z0-9_]*">
+            <span class="petunjuk">Huruf kecil, angka, dan garis bawah, misalnya ban_pt.</span>
+            <label for="mulai">Digunakan mulai</label>
+            <input id="mulai" type="date" name="mulai" required>
+            <div th:replace="~{layout/bagian :: kirim('Tambah lembaga', @{/prodi(bagian='lembaga')})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

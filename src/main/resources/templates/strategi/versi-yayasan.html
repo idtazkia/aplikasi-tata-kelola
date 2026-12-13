@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat persetujuan yayasan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:text="|${v.rencanaKode()} ${v.judul()}, versi ${v.nomor()}|"></a></p>
+        <h1>Catat persetujuan yayasan</h1>
+        <p>Catat keputusan yayasan sebagai <a th:href="@{/keputusan/eksternal}">keputusan pihak luar</a> lebih dahulu.</p>
+        <form method="post" th:action="@{/mutu/standar/{v}/yayasan(v=${v.id()})}">
+            <label for="keputusan">Keputusan yayasan</label>
+            <select id="keputusan" name="keputusan" required>
+                <option value="">Pilih keputusan</option>
+                <option th:each="k : ${keputusanTercatat}" th:value="${k.id()}"
+                        th:text="|${k.nomor().isEmpty() ? '' : k.nomor() + ', '}${#strings.abbreviate(k.tentang(), 110)}|"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Catat persetujuan', @{/strategi/versi/{id}(id=${v.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Pages of a list (bersama.Halaman): the neighbours of this one, the first and the last.
+     An href may not call a bean, so the element around a link computes its address. -->
+<nav th:fragment="halaman (h)" th:if="${h.jumlah() > 0}" class="halaman" aria-label="Halaman daftar"
+     th:with="dekat=${#numbers.sequence(h.nomor() > 2 ? h.nomor() - 2 : 1, h.nomor() + 2 < h.banyak() ? h.nomor() + 2 : h.banyak(), 1)}">
+    <p th:text="|${h.dari()}–${h.hingga()} dari ${h.jumlah()}|"></p>
+    <ul th:if="${h.banyak() > 1}">
+        <li th:if="${h.nomor() > 1}" th:with="alamat=${@tautan.halaman(h.nomor() - 1)}"><a rel="prev" th:href="${alamat}">Sebelumnya</a></li>
+        <li th:if="${h.nomor() > 3}" th:with="alamat=${@tautan.halaman(1)}"><a th:href="${alamat}">1</a></li>
+        <li th:if="${h.nomor() > 4}" aria-hidden="true">…</li>
+        <li th:each="n : ${dekat}" th:with="alamat=${@tautan.halaman(n)}">
+            <a th:if="${n != h.nomor()}" th:href="${alamat}" th:text="${n}"></a>
+            <span th:if="${n == h.nomor()}" aria-current="page" th:text="${n}"></span>
+        </li>
+        <li th:if="${h.nomor() + 3 < h.banyak()}" aria-hidden="true">…</li>
+        <li th:if="${h.nomor() + 2 < h.banyak()}" th:with="alamat=${@tautan.halaman(h.banyak())}"><a th:href="${alamat}" th:text="${h.banyak()}"></a></li>
+        <li th:if="${h.nomor() < h.banyak()}" th:with="alamat=${@tautan.halaman(h.nomor() + 1)}"><a rel="next" th:href="${alamat}">Berikutnya</a></li>
+    </ul>
+</nav>
+
+<!-- Buttons that end a form: the one that sends it, and the way back without sending. -->
+<div th:fragment="kirim (tombol, kembali)" class="aksi">
+    <button type="submit" class="tombol" th:text="${tombol}"></button>
+    <a th:href="${kembali}">Batal</a>
+</div>
+</body>
+</html>

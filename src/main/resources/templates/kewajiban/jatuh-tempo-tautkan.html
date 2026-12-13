@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tautkan kegiatan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/kewajiban/jatuh-tempo/{id}(id=${j.id()})}" th:text="|${j.judul()} ${j.periode()}|"></a></p>
+        <h1>Tautkan kegiatan</h1>
+        <p th:text="|Daftar memuat kegiatan ${j.unit()} berjenis ${jenisNama} yang belum ditautkan dengan jatuh tempo lain.|"></p>
+        <form method="post" th:action="@{/kewajiban/jatuh-tempo/{id}/tautkan(id=${j.id()})}">
+            <label for="kegiatan">Kegiatan</label>
+            <select id="kegiatan" name="kegiatan" required>
+                <option value="">Pilih kegiatan</option>
+                <option th:each="k : ${pilihan}" th:value="${k.id()}" th:text="|${@tgl.hari(k.mulai())}, ${k.judul()}|"></option>
+            </select>
+            <div th:replace="~{layout/bagian :: kirim('Tautkan kegiatan', @{/kewajiban/jatuh-tempo/{id}(id=${j.id()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
