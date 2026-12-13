@@ -78,8 +78,10 @@ class KewajibanUiTest extends KewajibanUiTestBase {
         siapkan();
         masuk("sari@contoh.invalid");
         page.navigate(url("/kewajiban/saya"));
-        var tabel = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Kewajiban saya"));
-        assertThat(tabel).containsText("Pengumpulan RPS dan kontrak kuliah");
-        assertThat(tabel).not().containsText("Audit mutu internal");
+        // TU-31: the former page leads to the filter of the to-do list, with what is due later below it.
+        assertThat(page).hasURL(url("/?tugas=kewajiban"));
+        var tugas = page.locator(".beranda .tugas");
+        assertThat(tugas).containsText("Pengumpulan RPS dan kontrak kuliah");
+        assertThat(tugas).not().containsText("Audit mutu internal");
     }
 }

@@ -215,11 +215,17 @@ class KeputusanUiTest extends SejarahUiTestBase {
         masuk("eko@contoh.invalid");
         // Eko drafts for no unit: refused before the record is looked at, which says nothing about it.
         org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + "/ubah").status()).isEqualTo(403);
+        // TU-41: the search keeps quiet about it too; the reviewer finds it.
+        page.navigate(url("/cari?teks=Praktikum"));
+        assertThat(page.locator("main")).containsText("Tidak ada yang memuat");
+        assertThat(page.locator("main")).not().containsText("Pedoman Praktikum");
         for (String jalur : List.of("", "/pratinjau")) {
             org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + jalur).status()).as(jalur).isEqualTo(404);
         }
 
         masuk("fajar@contoh.invalid");
+        page.navigate(url("/cari?teks=praktikum"));
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Keputusan"))).containsText("Pedoman Praktikum");
         page.navigate(url("/"));
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Telaah keputusan: Pedoman Praktikum")).click();
         org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + "/pratinjau").status()).isEqualTo(200);
@@ -238,7 +244,9 @@ class KeputusanUiTest extends SejarahUiTestBase {
 
         masuk("fajar@contoh.invalid");
         page.navigate(halaman);
+        diLayarSempit(page);
         klik("Setujui");
+        page.setViewportSize(1280, 720);
         assertThat(page.locator("dl.data")).containsText("Selesai ditelaah");
         assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Telaah").setExact(true))).containsText("Disetujui");
 

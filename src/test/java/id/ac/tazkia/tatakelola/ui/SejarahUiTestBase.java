@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.ui;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import id.ac.tazkia.tatakelola.DataUji;
@@ -57,6 +59,26 @@ abstract class SejarahUiTestBase extends PlaywrightTestBase {
     void mulaiKosong() {
         DataUji.kosongkan(db);
         masukSebagaiPemasang();
+    }
+
+    /**
+     * A page on which an official decides, on a phone (Module 13, TU-44): nothing beside the screen,
+     * and the decision after everything it is about. The page stays narrow for the decision itself.
+     */
+    void diLayarSempit(Page p) {
+        p.setViewportSize(360, 800);
+        assertThat((Boolean) p.evaluate("() => document.documentElement.scrollWidth <= document.documentElement.clientWidth"))
+            .as("tanpa gulir mendatar").isTrue();
+        assertThat((Boolean) p.evaluate("""
+                () => {
+                    const setuju = Array.from(document.querySelectorAll('main button')).filter(b => b.textContent.trim() === 'Setujui').pop()
+                    const atas = setuju.getBoundingClientRect().top
+                    return Array.from(document.querySelectorAll('main table')).every(t => t.getBoundingClientRect().bottom <= atas)
+                }""")).as("putusan sesudah isi").isTrue();
+        assertThat((Boolean) p.evaluate("""
+                () => Array.from(document.querySelectorAll('main table.susun td'))
+                    .every(c => c.dataset.kolom !== undefined && getComputedStyle(c).display !== 'table-cell')"""))
+            .as("baris tabel tersusun").isTrue();
     }
 
     void klik(String tombol) {

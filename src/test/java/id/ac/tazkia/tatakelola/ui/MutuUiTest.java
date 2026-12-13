@@ -145,7 +145,9 @@ class MutuUiTest extends SejarahUiTestBase {
 
         masuk("rina@contoh.invalid");
         page.navigate(url("/mutu/audit/" + audit));
+        diLayarSempit(page);
         klik("Setujui");
+        page.setViewportSize(1280, 720);
         status("Rencana audit disetujui.");
         UUID auditi = kueri.daftarAuditi(audit).getFirst().id();
 

@@ -279,7 +279,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/persetujuan"));
         manualScreenshot("persetujuan/tugas");
 
-        page.getByLabel("Tugas persetujuan").getByText("Bagian SDM menjadi Bagian Kepegawaian").click();
+        page.getByText("Putuskan perubahan: Bagian SDM menjadi Bagian Kepegawaian").click();
         assertThat(page.getByLabel("Keputusan")).isVisible();
         manualScreenshot("persetujuan/keputusan");
 
@@ -476,6 +476,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/kegiatan"));
         manualScreenshot("kegiatan/daftar");
+        page.navigate(url("/cari?teks=rapat"));
+        manualScreenshot("beranda/cari");
 
         page.navigate(url("/kegiatan/baru"));
         manualScreenshot("kegiatan/baru");

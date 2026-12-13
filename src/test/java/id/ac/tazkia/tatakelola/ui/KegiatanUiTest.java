@@ -21,6 +21,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -156,6 +157,55 @@ class KegiatanUiTest extends SejarahUiTestBase {
         eko.navigate(url("/kegiatan/baru"));
         assertThat(eko.locator("main")).containsText("Peran Anda tidak memiliki izin: Daftarkan kegiatan.");
         galatHalaman.removeIf(g -> g.contains("status of 403"));
+    }
+
+    /** TU-24, TU-43, TU-40, TU-42: forms refused on opening, own activities, and the search field. */
+    @Test
+    void formulirDitolakKegiatanSayaDanPencarian() throws IOException {
+        masuk(DEWI);
+        String alamat = daftarkanRtm();
+
+        // Dedi records for another unit: the permission is there, the record refuses.
+        masuk("dedi@contoh.invalid");
+        for (String formulir : List.of("/ubah", "/naskah/baru?jenisArtefak=notulen")) {
+            page.navigate(alamat + formulir);
+            assertThat(page).hasURL(alamat);
+            assertThat(penolakan()).containsText("Anda tidak berhak mencatat kegiatan unit Lembaga Penjaminan Mutu.");
+        }
+        page.navigate(url("/kegiatan"));
+        Locator daftar = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Daftar kegiatan"));
+        assertThat(daftar).containsText("Rapat Tinjauan Manajemen 2027");
+
+        // Eko records for no unit and took no part: the list starts empty, and the switch shows all.
+        masuk("eko@contoh.invalid");
+        page.navigate(url("/kegiatan"));
+        assertThat(page.getByText("Tidak ada kegiatan dengan Anda sebagai penanggung jawab atau peserta.")).isVisible();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Semua kegiatan")).click();
+        assertThat(daftar).containsText("Rapat Tinjauan Manajemen 2027");
+
+        Locator cari = page.getByRole(AriaRole.SEARCHBOX);
+        cari.fill("tinjauan MANAJEMEN");
+        klik("Telusuri");
+        Locator kegiatan = page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Kegiatan"));
+        kegiatan.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Rapat Tinjauan Manajemen 2027")).click();
+        assertThat(page).hasURL(alamat);
+        cari.fill("fajar");
+        klik("Telusuri");
+        assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Orang"))).containsText("Kepala Lembaga Penjaminan Mutu");
+        for (String harfiah : List.of("%%", "__", "a'b", "\\\\")) {
+            cari.fill(harfiah);
+            klik("Telusuri");
+            assertThat(page.locator("main")).containsText("Tidak ada yang memuat \"" + harfiah + "\"");
+        }
+        // A number of the archive opens the register's search on it.
+        try (InputStream in = getClass().getResourceAsStream("/register/arsip-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        cari.fill("wisuda");
+        klik("Telusuri");
+        page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Nomor naskah")).getByRole(AriaRole.LINK).first().click();
+        assertThat(page.locator("h1")).hasText("Register Naskah");
+        assertThat(page.locator("main")).containsText(java.util.regex.Pattern.compile("wisuda", java.util.regex.Pattern.CASE_INSENSITIVE));
     }
 
     /** TG-68: the text of an internal document has the readers of evidence, draft included. */

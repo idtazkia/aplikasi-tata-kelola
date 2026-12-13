@@ -173,6 +173,9 @@ class IntegrasiUiTest extends SejarahUiTestBase {
         assertThat(page.getByText("Putri Contoh")).hasCount(0);
         page.navigate(url("/register?teks=001/S-WK1&cari=1"));
         assertThat(tabel("Hasil pencarian")).containsText("Tertutup");
+        // TU-41: the search field neither finds the number by its subject nor shows the subject.
+        page.navigate(url("/cari?teks=Keterangan+aktif+kuliah"));
+        assertThat(page.locator("main")).containsText("Tidak ada yang memuat");
         for (String jalur : new String[] {"/permintaan/" + surat, "/permintaan/" + surat + "/berkas", "/register/nomor/" + nomor + "/berkas"}) {
             org.assertj.core.api.Assertions.assertThat(page.request().get(url(jalur)).status()).as(jalur).isEqualTo(404);
         }

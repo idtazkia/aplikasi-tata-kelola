@@ -974,7 +974,7 @@ class SkenarioKegiatanTest {
     void tg71Cari() {
         UUID k = rtmTigaArtefak();
         KueriKegiatan.Kriteria c = new KueriKegiatan.Kriteria("rtm", h.id("lpm"), false, t("2027-01-01"), t("2027-12-31"),
-            "lengkap", null);
+            "lengkap", null, null);
         assertThat(kueri.cari(c)).isEmpty();
         finalDok(k, "berita_acara", "berita-acara.pdf");
         assertThat(kueri.cari(c)).extracting(KueriKegiatan.Ringkas::id).containsExactly(k);

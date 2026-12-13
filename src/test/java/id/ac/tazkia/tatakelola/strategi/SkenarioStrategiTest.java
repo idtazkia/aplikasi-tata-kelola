@@ -3,7 +3,9 @@ package id.ac.tazkia.tatakelola.strategi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.beranda.DaftarTugas;
 import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.SumberTugas;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -80,6 +82,9 @@ class SkenarioStrategiTest {
     LayananStrategi layanan;
     @Autowired
     KueriStrategi kueri;
+
+    @Autowired
+    DaftarTugas beranda;
 
     ImporSejarah.Hasil h;
     PersetujuanUji uji;
@@ -579,6 +584,52 @@ class SkenarioStrategiTest {
         assertThat(x.berlakuMulai()).isEqualTo(t("2027-03-05"));
         assertThat(x.disetujuiOleh()).isEqualTo("Rina Contoh");
         assertThat(x.keputusanId()).isNull();
+    }
+
+    private List<String> tugas(String ref) {
+        return beranda.untuk(uji.pengguna(h.id(ref))).stream().map(x -> x.judul()).toList();
+    }
+
+    /** TU-32: a plan handed in waits in the list of the head of the parent unit, who is notified. */
+    @Test
+    void tu32RencanaUnitMenungguPersetujuan() {
+        String setujui = "Setujui rencana operasional RENOP-TI-2027";
+        assertThat(tugas("rina")).doesNotContain(setujui);
+        sebagai("dedi");
+        layanan.ajukanRenop(v("RENOP-TI-2027"));
+        assertThat(tugas("rina")).contains(setujui);
+        assertThat(tugas("dedi")).doesNotContain(setujui);
+        assertThat(beranda.untuk(uji.pengguna(h.id("rina")), SumberTugas.Jenis.persetujuan)).extracting(x -> x.judul()).contains(setujui);
+        assertThat(db.sql("select teks from pemberitahuan where orang_id = ? order by waktu desc limit 1").param(h.id("rina"))
+            .query(String.class).single()).startsWith("Rencana operasional RENOP-TI-2027 dari").endsWith("menunggu persetujuan Anda.");
+        sebagai("rina");
+        layanan.kembalikanRenop(v("RENOP-TI-2027"), "B-TI2 perlu mitra");
+        assertThat(tugas("rina")).doesNotContain(setujui);
+        assertThat(tugas("dedi")).contains("Perbaiki rencana operasional RENOP-TI-2027");
+        sebagai("dedi");
+        layanan.ajukanRenop(v("RENOP-TI-2027"));
+        assertThat(tugas("dedi")).doesNotContain("Perbaiki rencana operasional RENOP-TI-2027");
+        sebagai("rina");
+        layanan.setujuiRenop(v("RENOP-TI-2027"));
+        assertThat(tugas("rina")).doesNotContain(setujui);
+    }
+
+    /** TU-33: a reported indicator is due after its period, for its person in charge, until the value is there. */
+    @Test
+    void tu33CapaianDitunggu() {
+        berlakukanSemua();
+        assertThat(tugas("wati")).noneMatch(x -> x.startsWith("Laporkan capaian"));
+        pada("2028-01-03");
+        // One line for each program; the institution's value follows from theirs, and IND-PKM is computed.
+        List<DaftarTugas.Butir> butir = beranda.untuk(uji.pengguna(h.id("wati")), SumberTugas.Jenis.rencana);
+        assertThat(butir).extracting(DaftarTugas.Butir::judul)
+            .containsExactly("Laporkan capaian IND-SERTIFIKASI periode 2027", "Laporkan capaian IND-SERTIFIKASI periode 2027");
+        assertThat(butir).extracting(DaftarTugas.Butir::keterangan).allMatch(x -> x.startsWith("Persentase dosen bersertifikat kompetensi, "));
+        assertThat(tugas("eko")).isEmpty();
+        pada("2027-03-01");
+        laporDosen();
+        pada("2028-01-03");
+        assertThat(tugas("wati")).noneMatch(x -> x.startsWith("Laporkan capaian"));
     }
 
     @Test

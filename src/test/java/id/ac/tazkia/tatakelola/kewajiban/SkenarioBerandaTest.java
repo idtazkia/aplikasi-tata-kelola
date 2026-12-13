@@ -7,6 +7,7 @@ import id.ac.tazkia.tatakelola.beranda.DaftarTugas.Desakan;
 import id.ac.tazkia.tatakelola.beranda.KalenderInstitusi;
 import id.ac.tazkia.tatakelola.beranda.KalenderInstitusi.Baris;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.SumberTugas;
 import id.ac.tazkia.tatakelola.bersama.SumberAcara.Jenis;
 import id.ac.tazkia.tatakelola.kegiatan.LayananKegiatan;
 import java.time.LocalDate;
@@ -78,6 +79,29 @@ class SkenarioBerandaTest extends DasarKewajiban {
         assertThat(tugas("eko")).isEmpty();
         assertThat(tugas.untuk(new Pengguna(db.sql("select id from akun where instalasi").query(UUID.class).single(), null,
             "Akun instalasi", null, java.util.Set.of(), java.util.Set.of()))).isEmpty();
+    }
+
+    /** TU-30: each filter shows its kind, and its count is the number of its lines. */
+    @Test
+    void tu30Saringan() {
+        jalankan("2027-01-11");
+        sebagai("wati");
+        UUID k = kegiatanFajar("Rapat persiapan audit", "2027-01-11", "2027-01-11");
+        kegiatan.catatTindakLanjut(k, "Susun jadwal audit", h.id("kepala_lpm"), t("2027-02-05"));
+        kegiatan.catatTindakLanjut(k, "Susun laporan audit", h.id("kepala_lpm"), t("2027-08-05"));
+        pada("2027-01-18");
+        Pengguna fajar = uji.pengguna(h.id("fajar"));
+        List<DaftarTugas.Saringan> saringan = tugas.saringan(fajar);
+        assertThat(saringan).extracting(DaftarTugas.Saringan::jenis)
+            .contains(SumberTugas.Jenis.kewajiban, SumberTugas.Jenis.kegiatan, SumberTugas.Jenis.tindak_lanjut);
+        for (DaftarTugas.Saringan s : saringan) {
+            assertThat(tugas.untuk(fajar, s.jenis())).hasSize(s.jumlah()).allMatch(b -> b.jenis() == s.jenis());
+        }
+        assertThat(tugas.untuk(fajar, SumberTugas.Jenis.tindak_lanjut)).extracting(DaftarTugas.Butir::judul)
+            .containsExactly("Tindak lanjut: Susun jadwal audit");
+        assertThat(tugas.berikutnya(fajar, SumberTugas.Jenis.tindak_lanjut)).extracting(DaftarTugas.Butir::judul)
+            .containsExactly("Tindak lanjut: Susun laporan audit");
+        assertThat(tugas.saringan(uji.pengguna(h.id("eko")))).isEmpty();
     }
 
     @Test

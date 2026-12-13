@@ -124,7 +124,9 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         Page rina = halamanLain();
         masuk(rina, "rina@contoh.invalid");
         rina.navigate(url("/persetujuan"));
-        rina.getByLabel("Tugas persetujuan").getByText("Bagian SDM menjadi Bagian Kepegawaian").click();
+        assertThat(rina).hasURL(url("/?tugas=persetujuan"));
+        rina.getByText("Putuskan perubahan: Bagian SDM menjadi Bagian Kepegawaian").click();
+        diLayarSempit(rina);
         rina.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Setujui")).click();
         assertThat(rina.getByRole(AriaRole.STATUS)).containsText("Langkah disetujui");
         // The test clock stands at 10 December 2026 09:00 in Jakarta; times are shown in that zone.
@@ -133,7 +135,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         page.navigate(url("/pemberitahuan"));
         assertThat(page.locator("ul.pemberitahuan")).containsText("Ketua Yayasan Tazkia Cendekia");
         page.navigate(url("/persetujuan"));
-        page.getByLabel("Tugas persetujuan").getByText("Bagian SDM menjadi Bagian Kepegawaian").click();
+        page.getByText("Putuskan perubahan: Bagian SDM menjadi Bagian Kepegawaian").click();
         assertThat(page.getByLabel("Rujukan dokumen putusan")).hasAttribute("required", "");
         page.getByLabel("Rujukan dokumen putusan").fill("SK Yayasan uji");
         klik("Setujui");

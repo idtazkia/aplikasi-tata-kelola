@@ -141,6 +141,7 @@ class StrategiUiTest extends SejarahUiTestBase {
         klik("Ajukan");
         masuk("rina@contoh.invalid");
         page.navigate(url("/strategi/versi/" + r.versi.get("RENOP-TI-2027")));
+        diLayarSempit(page);
         klik("Setujui");
         assertThat(page.getByRole(AriaRole.STATUS)).hasText("Rencana operasional disetujui dan berlaku.");
         assertThat(page.locator("dl")).containsText("Rina Contoh");
