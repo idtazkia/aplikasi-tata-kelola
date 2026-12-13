@@ -19,10 +19,15 @@ public class KueriPermintaan {
     public record Penandatangan(String nama, String sebutan) {
     }
 
+    /** Tawqi's code and public page of a signed document (INT-53). */
+    public record Verifikasi(String kode, String url) {
+    }
+
     /** A request as its sender reads it, in the endpoints and in the body of an event. */
     public record Naskah(UUID id, String referensi, String jenis, String subjenis, String penerbit, String klas,
                          String bentuk, String perihal, String status, String tertundaKarena, String alasan,
-                         String nomor, LocalDate tanggal, Penandatangan penandatangan, boolean berkas, UUID menggantikan,
+                         String nomor, LocalDate tanggal, Penandatangan penandatangan, Verifikasi verifikasi,
+                         boolean berkas, UUID menggantikan,
                          OffsetDateTime dibuatPada, OffsetDateTime berubahPada) {
     }
 
@@ -50,16 +55,20 @@ public class KueriPermintaan {
     private static final String NASKAH = """
         select id, referensi, jenis, subjenis, penerbit, klas, bentuk, perihal, status, tertunda_karena, alasan,
                nomor_teks, tanggal, penandatangan_nama, penandatangan_sebutan, berkas_sha256 is not null as berkas,
-               menggantikan_id, dibuat_pada, berubah_pada
-        from permintaan_naskah""";
+               v.kode_dokumen, v.url_verifikasi, menggantikan_id, dibuat_pada, berubah_pada
+        from permintaan_naskah p left join lateral (
+            select r.kode_dokumen, r.url_verifikasi from pengajuan_tawqi r
+            where r.status = 'ditandatangani' and (r.permintaan_id = p.id or r.keputusan_id = p.keputusan_id)) v on true""";
 
     private static Naskah naskah(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
         String ttd = rs.getString("penandatangan_nama");
+        String kode = rs.getString("kode_dokumen");
         return new Naskah(rs.getObject("id", UUID.class), rs.getString("referensi"), rs.getString("jenis"),
             rs.getString("subjenis"), rs.getString("penerbit"), rs.getString("klas"), rs.getString("bentuk"),
             rs.getString("perihal"), rs.getString("status"), rs.getString("tertunda_karena"), rs.getString("alasan"),
             rs.getString("nomor_teks"), rs.getObject("tanggal", LocalDate.class),
-            ttd == null ? null : new Penandatangan(ttd, rs.getString("penandatangan_sebutan")), rs.getBoolean("berkas"),
+            ttd == null ? null : new Penandatangan(ttd, rs.getString("penandatangan_sebutan")),
+            kode == null ? null : new Verifikasi(kode, rs.getString("url_verifikasi")), rs.getBoolean("berkas"),
             rs.getObject("menggantikan_id", UUID.class), rs.getObject("dibuat_pada", OffsetDateTime.class),
             rs.getObject("berubah_pada", OffsetDateTime.class));
     }

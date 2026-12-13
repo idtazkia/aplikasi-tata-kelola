@@ -63,6 +63,8 @@ The answer is `201` with the request's `id` and status `diterima`. Number, date,
 | `tembusan`, `lampiran` | Required; an empty list when there are none. An attachment has `judul` and `blok` |
 | `dimintaOleh` | Email of the person who asked; kept in the audit trail |
 | `tertutup` | `true` when the subject names a student or is otherwise not for every employee |
+| `perihal` | What the document is about, at most 400 characters |
+| `subjek` | Optional, not for `SK`: the person the document is about, `{"nama", "pengenal", "labelPengenal"}`, such as a student's name, number and `NIM`. `pengenal` and `labelPengenal` come together or not at all. Anyone who scans the code on the document sees it, also when the document is `tertutup`. Without it the document's number is shown |
 | `menggantikan` | Optional: `id` of your earlier request this one replaces, which was rejected, withdrawn or revoked |
 
 There is no field for a template or layout: this application chooses it from `jenis` and `subjenis`, and answers with its choice in `bentuk`. A field the layout does not use is refused, so a mistake does not go unnoticed.
@@ -76,9 +78,13 @@ There is no field for a template or layout: this application chooses it from `je
 | `daftar` | `penomoran`: `angka`, `huruf`, `tanpa`; `butir: []` | Points |
 | `berlabel` | `label`, `penomoran`, `butir` | A label with points beside it, as in the basis of an assignment |
 | `tengah` | `teks`, `tebal` | A centred line |
-| `tabel` | `kolom: [{judul, lebar, rata}]`, `baris: [[]]` | A bordered table. `lebar` is a share from 1 to 100; `rata` is `kiri`, `tengah` or `kanan`; every row has as many cells as there are columns |
+| `tabel` | `kolom: [{judul, lebar, rata}]`, `baris: [[]]` | A bordered table. `lebar` is a share from 1 to 100; `rata` is `kiri`, `tengah` or `kanan`; every row has as many cells as there are columns. A cell may be empty (`""`), not `null` |
 
 Text is printed as written; there is no markup.
+
+### Preview
+
+`POST /naskah/pratinjau` takes the same body as a request and answers the PDF (`application/pdf`), marked DRAF, with "…" for number, signer's name and NIP. The same errors apply. Nothing is stored and `referensi` is not used up. It works when nobody holds the issuing position and when Tawqi is down.
 
 ### Decrees
 
@@ -94,6 +100,10 @@ Text is printed as written; there is no markup.
 }
 ```
 
+A decree that takes effect on the date it is set has `"berlakuSejakDitetapkan": true` instead of `tanggalBerlaku`; exactly one of the two. That date is the one printed on the decree ("pada tanggal …"), the day it is sent for signature here, not the day of the signature. It comes back as `tanggal`.
+
+Every attachment page gets a line with the decree's number and date.
+
 A decree arrives as a draft. The administrator here completes and submits it, or refuses it with a reason. `tertutup` must be `false`: a decree's readers are set on the decree.
 
 ## Status
@@ -107,6 +117,8 @@ A decree arrives as a draft. The administrator here completes and submits it, or
 | `ditolak` | Rejected, `alasan` says why. Send a corrected document as a new request with `menggantikan` |
 | `ditarik` | Withdrawn |
 | `dicabut` | Signed and later revoked |
+
+`verifikasi` holds Tawqi's document code (`kode`) and public address (`url`) from the signature on, and stays after revocation; before that it is `null`.
 
 `POST /naskah/{id}/tarik` withdraws a document the signer has not received; after that it is refused (`naskah_menunggu_tidak_ditarik`). `POST /naskah/{id}/cabut` revokes a signed document; a decree is revoked by another decree. Both take `{"alasan": "…"}`.
 

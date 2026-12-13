@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.integrasi;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import id.ac.tazkia.tatakelola.naskah.LayananPengajuan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.LocalDate;
 import java.util.List;
@@ -18,7 +19,7 @@ import java.util.UUID;
 public record IsiPermintaan(String referensi, String jenis, String subjenis, String penerbit, String klas,
                             String judul, String perihal, List<String> kepada, String tempat, List<Blok> blok,
                             List<String> tembusan, List<Lampiran> lampiran, String dimintaOleh, Boolean tertutup,
-                            UUID menggantikan, Keputusan keputusan) {
+                            UUID menggantikan, Subjek subjek, Keputusan keputusan) {
 
     /** Number types printed from blocks, with the kind Tawqi knows them by ({@code tatakelola.tawqi.jenis-dokumen}). */
     static final Map<String, String> JENIS_TAWQI = Map.of("S", "surat", "ST", "surat_tugas", "MEMO", "memo");
@@ -33,10 +34,23 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
     public record Lampiran(String judul, List<Blok> blok) {
     }
 
-    /** The parts of a decree; {@code perihal} is what it is about. */
+    /** Whom the document is about, shown by Tawqi to anyone who checks it (INT-51). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Subjek(String nama, String pengenal, String labelPengenal) {
+    }
+
+    /**
+     * The parts of a decree; {@code perihal} is what it is about. It takes effect on
+     * {@code tanggalBerlaku}, or on the date it is set when {@code berlakuSejakDitetapkan} (INT-52).
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Keputusan(List<String> menimbang, List<String> mengingat, List<String> memperhatikan,
-                            List<String> diktum, LocalDate tanggalBerlaku, LocalDate berlakuSampai) {
+                            List<String> diktum, LocalDate tanggalBerlaku, Boolean berlakuSejakDitetapkan,
+                            LocalDate berlakuSampai) {
+
+        boolean sejakDitetapkan() {
+            return Boolean.TRUE.equals(berlakuSejakDitetapkan);
+        }
     }
 
     /** One block of text (design section 2, Blocks); {@code naskah/blok.typ} prints each kind. */
@@ -160,6 +174,7 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
             {perihal, "perihal"}, {tempat, "tempat"}, {dimintaOleh, "dimintaOleh"}}) {
             wajib((String) w[0], (String) w[1]);
         }
+        LayananPengajuan.periksaPerihal(perihal);
         if (!dimintaOleh.matches("[^@\\s]+@[^@\\s]+") || dimintaOleh.length() > 200) {
             throw salah("dimintaOleh harus alamat surel orang yang meminta naskah ini.");
         }
@@ -198,13 +213,42 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
             if (!keputusan.memperhatikan().isEmpty()) {
                 semuaBerisi(keputusan.memperhatikan(), "keputusan.memperhatikan");
             }
-            ada(keputusan.tanggalBerlaku(), "keputusan.tanggalBerlaku");
+            if (keputusan.sejakDitetapkan()) {
+                if (keputusan.tanggalBerlaku() != null) {
+                    throw salah("keputusan.tanggalBerlaku tidak diisi bila keputusan.berlakuSejakDitetapkan true.");
+                }
+            } else if (keputusan.tanggalBerlaku() == null) {
+                throw new PerubahanDitolak("isi_tidak_lengkap",
+                    "Isi salah satu: medan keputusan.tanggalBerlaku, atau keputusan.berlakuSejakDitetapkan dengan true.");
+            }
+            tanpa(subjek, "subjek");
             if (tertutup) {
                 throw salah("tertutup tidak berlaku untuk keputusan; pembacanya diatur pada keputusan itu.");
             }
         } else {
             tanpa(keputusan, "keputusan");
             periksaBlok(blok, "blok");
+            if (subjek != null) {
+                periksaSubjek();
+            }
+        }
+    }
+
+    /** The lengths are Tawqi's. */
+    private void periksaSubjek() {
+        wajib(subjek.nama(), "subjek.nama");
+        paling(subjek.nama(), 255, "subjek.nama");
+        if (subjek.pengenal() != null || subjek.labelPengenal() != null) {
+            wajib(subjek.pengenal(), "subjek.pengenal");
+            paling(subjek.pengenal(), 255, "subjek.pengenal");
+            wajib(subjek.labelPengenal(), "subjek.labelPengenal");
+            paling(subjek.labelPengenal(), 100, "subjek.labelPengenal");
+        }
+    }
+
+    private static void paling(String s, int maks, String medan) {
+        if (s.length() > maks) {
+            throw salah(medan + " paling panjang " + maks + " karakter.");
         }
     }
 

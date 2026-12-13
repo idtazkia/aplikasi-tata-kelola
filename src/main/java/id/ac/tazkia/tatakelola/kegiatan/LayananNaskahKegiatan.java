@@ -174,6 +174,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             Baris n = wajibDraf(id);
             LayananKegiatan.Baris k = kegiatan.baris(n.kegiatanId());
             kegiatan.wajibPerekam(k);
+            LayananPengajuan.periksaPerihal(k.judul());
             Jenis j = jenis(n.jenisArtefak());
             LocalDate t = hariIni();
             List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(id, t);
@@ -391,7 +392,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         Jenis j = jenis(n.jenisArtefak());
         String label = j.nama() + (n.nomorTeks() == null ? "" : " " + n.nomorTeks());
         LayananPengajuan.Kiriman x = pengajuan.kirim(round, berkas.baca(n.drafSha256()),
-            label + " — " + kegiatan.baris(n.kegiatanId()).judul(), n.tanggal(), j.naskah(),
+            label + " — " + kegiatan.baris(n.kegiatanId()).judul(), KlienTawqi.Subjek.naskah(label), n.tanggal(), j.naskah(),
             new LayananPengajuan.Konteks("kegiatan", n.kegiatanId(), label, "perekam"));
         if (!x.terkirim()) {
             LOG.error("Pengiriman {} ke Tawqi gagal: {}", label, x.galat());

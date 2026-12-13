@@ -21,7 +21,7 @@
         <th:block th:if="${k.tanggalDitetapkan()}"><dt>Ditetapkan</dt>
             <dd th:text="${k.tempat() != null} ? |${k.tempat()}, ${@tgl.hari(k.tanggalDitetapkan())}| : ${@tgl.hari(k.tanggalDitetapkan())}"></dd></th:block>
         <dt>Berlaku</dt>
-        <dd><span th:text="${@tgl.hari(k.tanggalBerlaku())}"></span><span th:if="${k.berlakuSampai()}"
+        <dd><span th:text="${k.tanggalBerlaku() == null} ? 'Sejak tanggal ditetapkan' : ${@tgl.hari(k.tanggalBerlaku())}"></span><span th:if="${k.berlakuSampai()}"
                 th:text="| sampai ${@tgl.hari(k.berlakuSampai())}|"></span></dd>
         <th:block th:if="${k.penandatanganNama()}"><dt>Penanda tangan</dt>
             <dd th:text="|${k.penandatanganNama()}, ${k.penandatanganSebutan()}|"></dd></th:block>

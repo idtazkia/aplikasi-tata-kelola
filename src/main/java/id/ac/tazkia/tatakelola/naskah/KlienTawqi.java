@@ -36,7 +36,7 @@ public class KlienTawqi {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Dokumen(String id, String documentCode, String externalReference, String status,
-                          List<Penanda> signers) {
+                          String verificationUrl, List<Penanda> signers) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -67,6 +67,18 @@ public class KlienTawqi {
 
     /** The signature box, in PDF points from the bottom-left of the page; {@code page} 1-based. */
     public record Kotak(int page, double x, double y, double width, double height) {
+    }
+
+    /**
+     * Whom or what a document is about, as Tawqi's public page shows it; {@code pengenal} (a student
+     * number, say) and its label come together or not at all.
+     */
+    public record Subjek(String nama, String pengenal, String labelPengenal) {
+
+        /** A document about no person is named by its number, or by its kind when it has none. */
+        public static Subjek naskah(String nomor) {
+            return new Subjek(nomor, null, null);
+        }
     }
 
     /** One signer of a submission: a Tawqi position code, whether its Plh signs, and the box. */
@@ -102,7 +114,7 @@ public class KlienTawqi {
      * {@code POST /documents}, pattern A: {@code SINGLE} for one signer, {@code ANY_ORDER} for more
      * (DEC-10, ACT-72). {@code jenis}: the kind of document, mapped to Tawqi's document type.
      */
-    public Dokumen ajukan(byte[] pdf, String referensi, String judul, LocalDate tanggal, String jenis,
+    public Dokumen ajukan(byte[] pdf, String referensi, String judul, Subjek subjek, LocalDate tanggal, String jenis,
                           List<PenandaKirim> penanda) {
         if (penanda.isEmpty()) {
             throw new IllegalArgumentException("pengajuan tanpa penanda tangan");
@@ -119,7 +131,8 @@ public class KlienTawqi {
         metadata.put("externalReference", referensi);
         metadata.put("documentType", pengaturan.jenisDokumen(jenis));
         metadata.put("title", judul);
-        metadata.put("subject", Map.of("name", judul));
+        metadata.put("subject", subjek.pengenal() == null ? Map.of("name", subjek.nama())
+            : Map.of("name", subjek.nama(), "identifier", subjek.pengenal(), "identifierLabel", subjek.labelPengenal()));
         metadata.put("issueDate", tanggal.toString());
         metadata.put("signers", daftar);
         metadata.put("workflow", daftar.size() == 1 ? "SINGLE" : "ANY_ORDER");

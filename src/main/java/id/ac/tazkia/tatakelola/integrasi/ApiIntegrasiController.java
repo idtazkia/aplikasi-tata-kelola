@@ -60,6 +60,13 @@ public class ApiIntegrasiController {
         return ResponseEntity.status(d.baru() ? 201 : 200).body(kueri.milik(a.aplikasiId(), d.id()));
     }
 
+    /** The same body as a draft; nothing is stored (INT-50). */
+    @PostMapping("/naskah/pratinjau")
+    ResponseEntity<byte[]> pratinjau(@RequestAttribute(LayananAplikasi.Pemakai.ATRIBUT) LayananAplikasi.Pemakai a,
+                                     @RequestBody byte[] badan) {
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).body(layanan.pratinjau(a, badan));
+    }
+
     @GetMapping("/naskah")
     KueriPermintaan.Halaman berubah(@RequestAttribute(LayananAplikasi.Pemakai.ATRIBUT) LayananAplikasi.Pemakai a,
                                     @RequestParam OffsetDateTime sejak, @RequestParam int batas,

@@ -55,7 +55,7 @@
             <td th:text="${k.tentang()}"></td>
             <td th:text="${k.penerbit()}"></td>
             <td th:text="${@tgl.hari(k.tanggalDitetapkan())}"></td>
-            <td><span th:text="${@tgl.hari(k.tanggalBerlaku())}"></span><span th:if="${k.berlakuSampai()}"
+            <td><span th:text="${k.tanggalBerlaku() == null} ? 'Sejak tanggal ditetapkan' : ${@tgl.hari(k.tanggalBerlaku())}"></span><span th:if="${k.berlakuSampai()}"
                     th:text="| s.d. ${@tgl.hari(k.berlakuSampai())}|"></span></td>
             <td><span class="status" th:classappend="${k.status()}" th:text="${@label.statusKeputusan(k.status())}"></span>
                 <span th:if="${k.status() == 'ditetapkan' or k.status() == 'dicatat'}"

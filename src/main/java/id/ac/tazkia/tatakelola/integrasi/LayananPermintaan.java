@@ -109,18 +109,8 @@ public class LayananPermintaan implements PemilikPengajuan {
 
     /** {@code badan}: the request as received. A body that does not parse is a {@link JacksonException}. */
     public Diterima terima(LayananAplikasi.Pemakai a, byte[] badan) {
-        if (badan.length > BATAS_ISI) {
-            throw new PerubahanDitolak("isi_terlalu_besar", "Isi permintaan paling besar " + BATAS_ISI + " byte.");
-        }
-        IsiPermintaan p = json.readValue(badan, IsiPermintaan.class);
-        if (p == null) {
-            throw new PerubahanDitolak("isi_tidak_lengkap", "Badan permintaan kosong.");
-        }
-        p.periksa();
+        IsiPermintaan p = urai(badan);
         String isi = json.writeValueAsString(p);
-        if (isi.contains("\\u0000")) {
-            throw new PerubahanDitolak("isi_tidak_sesuai", "Isi memuat karakter NUL (U+0000).");
-        }
         String hash = LayananAplikasi.sha256(isi);
         return jalankan(() -> {
             // One application's requests are accepted one after the other, so a repeat sent at the same
@@ -135,15 +125,7 @@ public class LayananPermintaan implements PemilikPengajuan {
                 }
                 return new Diterima((UUID) ada.get().get("id"), false);
             }
-            register.periksaKode(p.jenis(), p.penerbit(), p.klas(), p.subjenis(), hariIni());
-            if (db.sql("select count(*) from izin_aplikasi where aplikasi_id = ? and jenis = ? and penerbit = ? and klas = ?")
-                    .params(a.aplikasiId(), p.jenis(), p.penerbit(), p.klas()).query(Integer.class).single() == 0) {
-                throw new PerubahanDitolak("izin_aplikasi_kurang", "Aplikasi %s tidak diizinkan meminta naskah %s-%s/%s."
-                    .formatted(a.kode(), p.jenis(), p.penerbit(), p.klas()));
-            }
-            if (p.menggantikan() != null) {
-                periksaMenggantikan(a, p.menggantikan());
-            }
+            periksaWewenang(a, p);
             UUID id = Uuid7.baru();
             UUID draf = p.berupaKeputusan() ? drafKeputusan(p) : null;
             db.sql("""
@@ -164,6 +146,61 @@ public class LayananPermintaan implements PemilikPengajuan {
         });
     }
 
+    /** The request, checked by itself. */
+    private IsiPermintaan urai(byte[] badan) {
+        if (badan.length > BATAS_ISI) {
+            throw new PerubahanDitolak("isi_terlalu_besar", "Isi permintaan paling besar " + BATAS_ISI + " byte.");
+        }
+        IsiPermintaan p = json.readValue(badan, IsiPermintaan.class);
+        if (p == null) {
+            throw new PerubahanDitolak("isi_tidak_lengkap", "Badan permintaan kosong.");
+        }
+        p.periksa();
+        if (json.writeValueAsString(p).contains("\\u0000")) {
+            throw new PerubahanDitolak("isi_tidak_sesuai", "Isi memuat karakter NUL (U+0000).");
+        }
+        return p;
+    }
+
+    /** The request against the codes in force, the application's permissions, and the request it replaces. */
+    private void periksaWewenang(LayananAplikasi.Pemakai a, IsiPermintaan p) {
+        register.periksaKode(p.jenis(), p.penerbit(), p.klas(), p.subjenis(), hariIni());
+        if (db.sql("select count(*) from izin_aplikasi where aplikasi_id = ? and jenis = ? and penerbit = ? and klas = ?")
+                .params(a.aplikasiId(), p.jenis(), p.penerbit(), p.klas()).query(Integer.class).single() == 0) {
+            throw new PerubahanDitolak("izin_aplikasi_kurang", "Aplikasi %s tidak diizinkan meminta naskah %s-%s/%s."
+                .formatted(a.kode(), p.jenis(), p.penerbit(), p.klas()));
+        }
+        if (p.menggantikan() != null) {
+            periksaMenggantikan(a, p.menggantikan());
+        }
+    }
+
+    /**
+     * The document a request would become, marked as a draft (INT-50). Checked as a request; nothing
+     * is written, and neither a holder of the position nor Tawqi is needed.
+     */
+    public byte[] pratinjau(LayananAplikasi.Pemakai a, byte[] badan) {
+        IsiPermintaan p = urai(badan);
+        periksaWewenang(a, p);
+        if (!p.berupaKeputusan()) {
+            return pratinjau(p.bentuk(), p.penerbit(), json.writeValueAsString(p));
+        }
+        IsiPermintaan.Keputusan k = p.keputusan();
+        return keputusan.pratinjau(kepala(p), Map.of("menimbang", k.menimbang(), "mengingat", k.mengingat(),
+                "memperhatikan", k.memperhatikan(), "tembusan", p.tembusan()), k.diktum(),
+            p.lampiran().stream().map(l -> new LayananKeputusan.LampiranPdf(l.judul(), lampiranPdf(l))).toList());
+    }
+
+    private static LayananKeputusan.Draf kepala(IsiPermintaan p) {
+        IsiPermintaan.Keputusan k = p.keputusan();
+        return new LayananKeputusan.Draf(p.penerbit(), p.klas(), p.perihal(), p.tempat(), k.tanggalBerlaku(),
+            k.sejakDitetapkan(), k.berlakuSampai());
+    }
+
+    private byte[] lampiranPdf(IsiPermintaan.Lampiran l) {
+        return penyusun.susunTanpaTanda("lampiran", peta(json.writeValueAsString(l)));
+    }
+
     /** A corrected document names the one it replaces (INT-26), which has ended without being in use. */
     private void periksaMenggantikan(LayananAplikasi.Pemakai a, UUID lama) {
         String status = db.sql("select status from permintaan_naskah where id = ? and aplikasi_id = ?")
@@ -177,8 +214,7 @@ public class LayananPermintaan implements PemilikPengajuan {
     /** The decree as a draft for the administrator (R1). */
     private UUID drafKeputusan(IsiPermintaan p) {
         IsiPermintaan.Keputusan k = p.keputusan();
-        UUID id = keputusan.buatDraf(new LayananKeputusan.Draf(p.penerbit(), p.klas(), p.perihal(), p.tempat(),
-            k.tanggalBerlaku(), k.berlakuSampai()), "aplikasi");
+        UUID id = keputusan.buatDraf(kepala(p), "aplikasi");
         keputusan.simpanBagian(id, "menimbang", bagian(k.menimbang()));
         keputusan.simpanBagian(id, "mengingat", bagian(k.mengingat()));
         keputusan.simpanBagian(id, "memperhatikan", bagian(k.memperhatikan()));
@@ -186,7 +222,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         keputusan.simpanDiktum(id, k.diktum());
         for (IsiPermintaan.Lampiran l : p.lampiran()) {
             keputusan.tambahLampiran(id, l.judul(), l.judul().replaceAll("[^A-Za-z0-9 ._-]", "-") + ".pdf",
-                penyusun.susunTanpaTanda("lampiran", peta(json.writeValueAsString(l))));
+                lampiranPdf(l));
         }
         return id;
     }
@@ -247,7 +283,7 @@ public class LayananPermintaan implements PemilikPengajuan {
             UUID nomor = register.alokasi(new LayananRegister.Permintaan(p.jenis(), p.penerbit(), p.klas(), p.subjenis(), t,
                 p.perihal(), "permintaan:" + id, null, p.tertutup()));
             String teks = register.nomor(nomor).teks();
-            PenyusunNaskah.Hasil h = susun(p, teks, t, ttd.cetak(), false);
+            PenyusunNaskah.Hasil h = susun(p.bentuk(), p.isi(), teks, t, ttd.cetak(), false);
             OffsetDateTime kini = OffsetDateTime.now(jam);
             db.sql("update permintaan_naskah set " + Pelaku.UBAH + """
                     , status = 'menunggu_tanda_tangan', tanggal = ?, nomor_id = ?, nomor_teks = ?,
@@ -275,7 +311,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         LayananPengajuan.Kiriman k = pengajuan.kirim(round, berkas.baca(p.drafSha256()),
             // Tawqi shows the title outside the document itself; a closed subject stays inside it.
             p.tertutup() ? p.nomorTeks() : p.nomorTeks() + " — " + p.perihal(),
-            p.tanggal(), IsiPermintaan.JENIS_TAWQI.get(p.jenis()),
+            subjek(p), p.tanggal(), IsiPermintaan.JENIS_TAWQI.get(p.jenis()),
             new LayananPengajuan.Konteks("permintaan", p.id(), p.nomorTeks(), "aplikasi"));
         if (k.terkirim()) {
             db.sql("update permintaan_naskah set " + Pelaku.UBAH + """
@@ -288,6 +324,13 @@ public class LayananPermintaan implements PemilikPengajuan {
         return k;
     }
 
+    /** Whom the document is about, or its number (INT-51); also for a closed document (Q7). */
+    private KlienTawqi.Subjek subjek(Baris p) {
+        IsiPermintaan.Subjek s = json.readValue(p.isi(), IsiPermintaan.class).subjek();
+        return s == null ? KlienTawqi.Subjek.naskah(p.nomorTeks())
+            : new KlienTawqi.Subjek(s.nama(), s.pengenal(), s.labelPengenal());
+    }
+
     /** Whoever exercises the issuing position today, checked here and in Tawqi; a Plh signs these (INT-24). */
     private LayananPengajuan.Penandatangan penanda(Baris p, LocalDate t) {
         UUID jabatan = db.sql("select jabatan_id from penerbit where kode = ? and berlaku @> ?::date").params(p.penerbit(), t)
@@ -296,9 +339,10 @@ public class LayananPermintaan implements PemilikPengajuan {
         return pengajuan.periksaPenanda(jabatan, t);
     }
 
-    private PenyusunNaskah.Hasil susun(Baris p, String nomor, LocalDate tanggal, Map<String, Object> penanda, boolean draf) {
-        Map<String, Object> d = peta(p.isi());
-        d.put("bentuk", p.bentuk());
+    private PenyusunNaskah.Hasil susun(String bentuk, String isi, String nomor, LocalDate tanggal, Map<String, Object> penanda,
+                                       boolean draf) {
+        Map<String, Object> d = peta(isi);
+        d.put("bentuk", bentuk);
         // Fields the shape does not use are absent in what was sent; the template reads every one.
         d.putIfAbsent("judul", "");
         d.putIfAbsent("kepada", List.of());
@@ -325,11 +369,16 @@ public class LayananPermintaan implements PemilikPengajuan {
         if (p.keputusanId() != null) {
             return keputusan.pratinjau(p.keputusanId());
         }
+        return pratinjau(p.bentuk(), p.penerbit(), p.isi());
+    }
+
+    /** Rendered now as a draft, without a number or a signer's name. */
+    private byte[] pratinjau(String bentuk, String penerbit, String isi) {
         LocalDate t = hariIni();
         String sebutan = db.sql("""
                 select n.nama from penerbit x cross join lateral nama_jabatan_pada(x.jabatan_id, ?) n where x.kode = ?""")
-            .params(t, p.penerbit()).query(String.class).single();
-        return susun(p, "…", t, LayananPengajuan.Penandatangan.blok(sebutan, "…", "…"), true).pdf();
+            .params(t, penerbit).query(String.class).single();
+        return susun(bentuk, isi, "…", t, LayananPengajuan.Penandatangan.blok(sebutan, "…", "…"), true).pdf();
     }
 
     /** The signed file, for the sender. */
@@ -496,7 +545,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         UUID round = jalankan(() -> {
             Baris p = wajibMenunggu(id);
             LayananPengajuan.Penandatangan ttd = penanda(p, hariIni());
-            PenyusunNaskah.Hasil h = susun(p, p.nomorTeks(), p.tanggal(), ttd.cetak(), false);
+            PenyusunNaskah.Hasil h = susun(p.bentuk(), p.isi(), p.nomorTeks(), p.tanggal(), ttd.cetak(), false);
             OffsetDateTime kini = OffsetDateTime.now(jam);
             db.sql("update permintaan_naskah set " + Pelaku.UBAH + """
                     , penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?, draf_sha256 = ?,

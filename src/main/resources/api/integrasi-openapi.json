@@ -193,6 +193,75 @@
     }
    }
   },
+  "/naskah/pratinjau": {
+   "post": {
+    "operationId": "pratinjauNaskah",
+    "summary": "Pratinjau naskah sebagai PDF bertanda DRAF; tidak ada yang disimpan",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Permintaan"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Pratinjau",
+      "content": {
+       "application/pdf": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/naskah/{id}": {
    "get": {
     "operationId": "naskah",
@@ -1038,7 +1107,8 @@
       "type": "string"
      },
      "perihal": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 400
      },
      "kepada": {
       "type": "array",
@@ -1097,6 +1167,9 @@
       "type": "string",
       "format": "uuid"
      },
+     "subjek": {
+      "$ref": "#/components/schemas/Subjek"
+     },
      "keputusan": {
       "$ref": "#/components/schemas/Keputusan"
      }
@@ -1150,6 +1223,10 @@
       "type": "string",
       "format": "date"
      },
+     "berlakuSejakDitetapkan": {
+      "type": "boolean",
+      "description": "true: berlaku pada tanggal ditetapkan yang tercetak, tanpa tanggalBerlaku"
+     },
      "berlakuSampai": {
       "type": "string",
       "format": "date"
@@ -1159,10 +1236,36 @@
      "menimbang",
      "mengingat",
      "memperhatikan",
-     "diktum",
-     "tanggalBerlaku"
+     "diktum"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "oneOf": [
+     {
+      "required": [
+       "tanggalBerlaku"
+      ],
+      "properties": {
+       "berlakuSejakDitetapkan": {
+        "const": false
+       }
+      }
+     },
+     {
+      "required": [
+       "berlakuSejakDitetapkan"
+      ],
+      "properties": {
+       "berlakuSejakDitetapkan": {
+        "const": true
+       }
+      },
+      "not": {
+       "required": [
+        "tanggalBerlaku"
+       ]
+      }
+     }
+    ]
    },
    "Blok": {
     "oneOf": [
@@ -1456,6 +1559,33 @@
        }
       ]
      },
+     "verifikasi": {
+      "description": "Null sebelum ditandatangani",
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "kode": {
+          "type": "string"
+         },
+         "url": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "format": "uri"
+         }
+        },
+        "required": [
+         "kode",
+         "url"
+        ]
+       }
+      ]
+     },
      "berkas": {
       "type": "boolean"
      },
@@ -1490,6 +1620,7 @@
      "nomor",
      "tanggal",
      "penandatangan",
+     "verifikasi",
      "berkas",
      "menggantikan",
      "dibuatPada",
@@ -1558,6 +1689,36 @@
      "berlaku",
      "jenis"
     ]
+   },
+   "Subjek": {
+    "type": "object",
+    "description": "Orang yang diterangkan naskah; tampil pada halaman verifikasi Tawqi. Tidak dipakai untuk SK",
+    "properties": {
+     "nama": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "pengenal": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "labelPengenal": {
+      "type": "string",
+      "maxLength": 100
+     }
+    },
+    "required": [
+     "nama"
+    ],
+    "dependentRequired": {
+     "pengenal": [
+      "labelPengenal"
+     ],
+     "labelPengenal": [
+      "pengenal"
+     ]
+    },
+    "additionalProperties": false
    }
   }
  }

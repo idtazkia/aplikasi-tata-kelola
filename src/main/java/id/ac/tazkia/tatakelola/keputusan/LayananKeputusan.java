@@ -50,9 +50,21 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     private static final Logger LOG = LoggerFactory.getLogger(LayananKeputusan.class);
 
-    /** The header of a draft. {@code tanggalBerlaku} is required: there is no default effective date. */
+    /**
+     * The header of a draft. It states either {@code tanggalBerlaku} or {@code sejakDitetapkan} (the
+     * decree takes effect on the date it is set, INT-52); there is no default effective date.
+     */
     public record Draf(String penerbit, String klas, String tentang, String tempat, LocalDate tanggalBerlaku,
-                       LocalDate berlakuSampai) {
+                       boolean sejakDitetapkan, LocalDate berlakuSampai) {
+
+        /** A decree that takes effect on a stated date. */
+        public Draf(String penerbit, String klas, String tentang, String tempat, LocalDate tanggalBerlaku, LocalDate berlakuSampai) {
+            this(penerbit, klas, tentang, tempat, tanggalBerlaku, false, berlakuSampai);
+        }
+    }
+
+    /** An attachment of a decree that is previewed without a draft. */
+    public record LampiranPdf(String judul, byte[] pdf) {
     }
 
     /** A consideration, legal basis, matter noted, or copy; {@code merujuk}: a decree here (DEC-21). */
@@ -145,11 +157,11 @@ public class LayananKeputusan implements PemilikPengajuan {
             periksaDraf(d);
             UUID id = Uuid7.baru();
             db.sql("""
-                    insert into keputusan (id, asal, status, penerbit, klas, tentang, tempat, tanggal_berlaku, berlaku_sampai,
-                                           unit_penyusun_id)
-                    values (?, 'diterbitkan', 'draf', ?, ?, ?, ?, ?, ?, ?)""")
+                    insert into keputusan (id, asal, status, penerbit, klas, tentang, tempat, tanggal_berlaku,
+                                           berlaku_sejak_ditetapkan, berlaku_sampai, unit_penyusun_id)
+                    values (?, 'diterbitkan', 'draf', ?, ?, ?, ?, ?, ?, ?, ?)""")
                 .params(id, d.penerbit(), d.klas(), d.tentang().strip(), d.tempat().strip(), d.tanggalBerlaku(),
-                    d.berlakuSampai(), unit).update();
+                    d.sejakDitetapkan(), d.berlakuSampai(), unit).update();
             jejak.catat("draf_keputusan", kapasitas, "keputusan", id, "Menyusun draf keputusan " + d.tentang().strip());
             return id;
         });
@@ -159,14 +171,15 @@ public class LayananKeputusan implements PemilikPengajuan {
         jalankan(() -> {
             Baris k = wajibDraf(id);
             periksaDraf(d);
-            if (k.perubahanId() != null && !d.tanggalBerlaku().equals(perubahan.baca(k.perubahanId()).tanggalBerlaku())) {
+            if (k.perubahanId() != null && !perubahan.baca(k.perubahanId()).tanggalBerlaku().equals(d.tanggalBerlaku())) {
                 throw tanggalBeda();
             }
             db.sql("update keputusan set " + Pelaku.UBAH + """
-                    , penerbit = ?, klas = ?, tentang = ?, tempat = ?, tanggal_berlaku = ?, berlaku_sampai = ?
+                    , penerbit = ?, klas = ?, tentang = ?, tempat = ?, tanggal_berlaku = ?,
+                        berlaku_sejak_ditetapkan = ?, berlaku_sampai = ?
                     where id = ?""")
                 .params(d.penerbit(), d.klas(), d.tentang().strip(), d.tempat().strip(), d.tanggalBerlaku(),
-                    d.berlakuSampai(), id).update();
+                    d.sejakDitetapkan(), d.berlakuSampai(), id).update();
             jejak.catat("ubah_draf_keputusan", kapasitas(k), "keputusan", id, "Mengubah draf " + d.tentang().strip());
             return null;
         });
@@ -177,8 +190,16 @@ public class LayananKeputusan implements PemilikPengajuan {
         wajib(d.klas(), "kode_wajib", "Pilih klasifikasi.");
         wajib(d.tentang(), "tentang_wajib", "Isi tentang apa keputusan ini.");
         wajib(d.tempat(), "tempat_wajib", "Isi tempat penetapan.");
-        if (d.tanggalBerlaku() == null) {
-            throw new PerubahanDitolak("tanggal_berlaku_wajib", "Isi tanggal mulai berlaku.");
+        LayananPengajuan.periksaPerihal(d.tentang());
+        if (d.tanggalBerlaku() == null && !d.sejakDitetapkan()) {
+            throw new PerubahanDitolak("tanggal_berlaku_wajib", "Isi tanggal mulai berlaku, atau pilih berlaku sejak tanggal ditetapkan.");
+        }
+        if (d.tanggalBerlaku() != null && d.sejakDitetapkan()) {
+            throw new PerubahanDitolak("tanggal_berlaku_ganda",
+                "Keputusan yang berlaku sejak tanggal ditetapkan tidak memakai tanggal mulai berlaku.");
+        }
+        if (d.tanggalBerlaku() != null && d.berlakuSampai() != null && d.berlakuSampai().isBefore(d.tanggalBerlaku())) {
+            throw new PerubahanDitolak("keputusan_masa_berlaku", "Tanggal berakhir lebih awal dari tanggal mulai berlaku.");
         }
         register.periksaKode("SK", d.penerbit(), d.klas(), null, hariIni());
     }
@@ -207,9 +228,7 @@ public class LayananKeputusan implements PemilikPengajuan {
         jalankan(() -> {
             wajibDraf(id);
             List<String> ada = isi.stream().filter(t -> t != null && !t.isBlank()).map(String::strip).toList();
-            if (ada.size() > LABEL.size()) {
-                throw new PerubahanDitolak("diktum_terlalu_banyak", "Diktum paling banyak " + LABEL.size() + ".");
-            }
+            periksaJumlahDiktum(ada);
             db.sql("delete from diktum where keputusan_id = ?").param(id).update();
             for (int i = 0; i < ada.size(); i++) {
                 db.sql("insert into diktum (id, keputusan_id, urutan, teks) values (?, ?, ?, ?)")
@@ -217,6 +236,12 @@ public class LayananKeputusan implements PemilikPengajuan {
             }
             return null;
         });
+    }
+
+    private static void periksaJumlahDiktum(List<String> diktum) {
+        if (diktum.size() > LABEL.size()) {
+            throw new PerubahanDitolak("diktum_terlalu_banyak", "Diktum paling banyak " + LABEL.size() + ".");
+        }
     }
 
     public void tambahLampiran(UUID id, String judul, String nama, byte[] isi) {
@@ -370,6 +395,19 @@ public class LayananKeputusan implements PemilikPengajuan {
             p.map(Pelaksana::namaLengkap).orElse("…"), "…")), k.id(), true).pdf();
     }
 
+    /**
+     * As {@link #pratinjau(UUID)}, for a decree nobody has drafted (INT-50): checked as a draft, and
+     * nothing is written. {@code bagian}: the texts by part.
+     */
+    public byte[] pratinjau(Draf d, Map<String, List<String>> bagian, List<String> diktum, List<LampiranPdf> lampiran) {
+        periksaDraf(d);
+        periksaJumlahDiktum(diktum);
+        String jabatan = namaJabatanPenerbit(d.penerbit(), hariIni());
+        Map<String, Object> data = data(jabatan, d.tentang().strip(), d.tempat().strip(), bagian, diktum,
+            lampiran.stream().map(LampiranPdf::judul).toList(), "…", "…", LayananPengajuan.Penandatangan.blok(jabatan, "…", "…"));
+        return gabung(data, lampiran.stream().map(LampiranPdf::pdf).toList(), true).pdf();
+    }
+
     // --- Setting and signing (DEC-10 to DEC-16)
 
     /**
@@ -402,10 +440,11 @@ public class LayananKeputusan implements PemilikPengajuan {
             PenyusunNaskah.Hasil h = susun(k, teks, t, ttd);
             db.sql("update keputusan set " + Pelaku.UBAH + """
                     , status = 'menunggu_tanda_tangan', nomor_id = ?, nomor_teks = ?, tanggal_ditetapkan = ?,
+                        tanggal_berlaku = case when berlaku_sejak_ditetapkan then ? else tanggal_berlaku end,
                         penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?,
                         draf_sha256 = ?, alasan_kembali = null, dikembalikan_oleh = null, alasan_tanpa_telaah = ?
                     where id = ?""")
-                .params(nomor, teks, t, ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()),
+                .params(nomor, teks, t, t, ttd.orangId(), ttd.namaLengkap(), ttd.sebutan(), berkas.simpan(h.pdf()),
                     kosong(alasanTanpaTelaah), id)
                 .update();
             UUID p = pengajuan.siapkan("keputusan", id, List.of(ttd), LayananPengajuan.kotak(h, 1));
@@ -487,7 +526,8 @@ public class LayananKeputusan implements PemilikPengajuan {
         UUID id = pengajuan.pengajuan(round).pemilikId();
         Baris k = baris(id);
         LayananPengajuan.Kiriman x = pengajuan.kirim(round, berkas.baca(k.drafSha256()),
-            "Keputusan " + k.nomorTeks() + " tentang " + k.tentang(), k.tanggalDitetapkan(), "keputusan",
+            "Keputusan " + k.nomorTeks() + " tentang " + k.tentang(), KlienTawqi.Subjek.naskah(k.nomorTeks()),
+            k.tanggalDitetapkan(), "keputusan",
             new LayananPengajuan.Konteks("keputusan", k.id(), k.nomorTeks(), Peran.ADMIN_ORGANISASI.kode()));
         return new Kiriman(k.nomorTeks(), x.terkirim(), x.galat());
     }
@@ -505,9 +545,12 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     /** The decree and its attachments as one file, so one signature covers both (DEC-18). */
     private PenyusunNaskah.Hasil susun(Map<String, Object> data, UUID id, boolean draf) {
+        return gabung(data, db.sql("select berkas_sha256 from lampiran_keputusan where keputusan_id = ? order by urutan")
+            .param(id).query(String.class).list().stream().map(berkas::baca).toList(), draf);
+    }
+
+    private PenyusunNaskah.Hasil gabung(Map<String, Object> data, List<byte[]> lampiran, boolean draf) {
         PenyusunNaskah.Hasil h = penyusun.susun("keputusan", data, draf);
-        List<byte[]> lampiran = db.sql("select berkas_sha256 from lampiran_keputusan where keputusan_id = ? order by urutan")
-            .param(id).query(String.class).list().stream().map(berkas::baca).toList();
         return new PenyusunNaskah.Hasil(penggabung.gabung(h.pdf(), lampiran, (String) data.get("jabatan"),
             (String) data.get("nomor"), (String) data.get("tanggal")), h.kotak());
     }
@@ -639,6 +682,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     void kembaliKeDraf(UUID id, String alasan, String oleh) {
         db.sql("update keputusan set " + Pelaku.UBAH + """
                 , status = 'draf', nomor_id = null, nomor_teks = null, tanggal_ditetapkan = null,
+                    tanggal_berlaku = case when berlaku_sejak_ditetapkan then null else tanggal_berlaku end,
                     penandatangan_orang_id = null, penandatangan_nama = null, penandatangan_sebutan = null,
                     draf_sha256 = null, alasan_tanpa_telaah = null, alasan_kembali = ?, dikembalikan_oleh = ?
                 where id = ?""").params(alasan, oleh, id).update();
@@ -660,8 +704,9 @@ public class LayananKeputusan implements PemilikPengajuan {
         return jalankan(() -> {
             UUID id = Uuid7.baru();
             db.sql("""
-                    insert into keputusan (id, asal, status, penerbit_luar, tentang, tanggal_berlaku, berlaku_sampai)
-                    values (?, 'eksternal', 'draf', ?, ?, ?, ?)""")
+                    insert into keputusan (id, asal, status, penerbit_luar, tentang, tanggal_berlaku,
+                        berlaku_sejak_ditetapkan, berlaku_sampai)
+                    values (?, 'eksternal', 'draf', ?, ?, ?, false, ?)""")
                 .params(id, e.penerbitLuar().strip(), e.tentang().strip(), e.tanggalBerlaku(), e.berlakuSampai()).update();
             for (Pembaca p : e.pembaca()) {
                 sisipkanPembaca(id, p, null);
@@ -696,7 +741,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     // --- Reading for other classes of this module
 
     record Baris(UUID id, String asal, String status, String penerbit, String penerbitLuar, String klas, String tentang,
-                 String tempat, LocalDate tanggalBerlaku, LocalDate berlakuSampai, UUID nomorId, String nomorTeks,
+                 String tempat, LocalDate tanggalBerlaku, boolean berlakuSejakDitetapkan, LocalDate berlakuSampai, UUID nomorId, String nomorTeks,
                  LocalDate tanggalDitetapkan, UUID penandatanganOrangId, String penandatanganNama,
                  String penandatanganSebutan, UUID perubahanId, String drafSha256, String berkasSha256,
                  String berkasNama, String alasanKembali, String agenda, UUID unitPenyusunId,
@@ -711,8 +756,8 @@ public class LayananKeputusan implements PemilikPengajuan {
     static final List<String> DISIAPKAN = List.of("draf", "ditelaah", "disetujui");
 
     static final String KOLOM_BARIS = """
-            select id, asal, status, penerbit, penerbit_luar, klas, tentang, tempat, tanggal_berlaku, berlaku_sampai,
-                   nomor_id, nomor_teks, tanggal_ditetapkan, penandatangan_orang_id, penandatangan_nama,
+            select id, asal, status, penerbit, penerbit_luar, klas, tentang, tempat, tanggal_berlaku,
+                   berlaku_sejak_ditetapkan, berlaku_sampai, nomor_id, nomor_teks, tanggal_ditetapkan, penandatangan_orang_id, penandatangan_nama,
                    penandatangan_sebutan, perubahan_id, draf_sha256, berkas_sha256, berkas_nama, alasan_kembali, agenda,
                    unit_penyusun_id, telaah_diajukan_oleh, alasan_tanpa_telaah, dikembalikan_oleh
             from keputusan where id = ?""";
@@ -807,24 +852,38 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     private Map<String, Object> data(Baris k, LocalDate pada, String nomor, String tanggal,
                                      Map<String, Object> penanda) {
-        Map<String, Object> d = new LinkedHashMap<>();
-        d.put("jabatan", namaJabatanPenerbit(k.penerbit(), pada));
-        d.put("nomor", nomor);
-        d.put("tentang", k.tentang());
-        for (String jenis : List.of("menimbang", "mengingat", "memperhatikan", "tembusan")) {
-            d.put(jenis, db.sql("select teks from keputusan_bagian where keputusan_id = ? and jenis = ? order by urutan")
+        Map<String, List<String>> bagian = new LinkedHashMap<>();
+        for (String jenis : BAGIAN) {
+            bagian.put(jenis, db.sql("select teks from keputusan_bagian where keputusan_id = ? and jenis = ? order by urutan")
                 .params(k.id(), jenis).query(String.class).list());
         }
-        List<String> diktum = db.sql("select teks from diktum where keputusan_id = ? order by urutan").param(k.id())
-            .query(String.class).list();
+        return data(namaJabatanPenerbit(k.penerbit(), pada), k.tentang(), k.tempat(), bagian,
+            db.sql("select teks from diktum where keputusan_id = ? order by urutan").param(k.id()).query(String.class).list(),
+            db.sql("select judul from lampiran_keputusan where keputusan_id = ? order by urutan").param(k.id())
+                .query(String.class).list(), nomor, tanggal, penanda);
+    }
+
+    /** The parts printed as lists, in the order of {@code keputusan_bagian.jenis}. */
+    private static final List<String> BAGIAN = List.of("menimbang", "mengingat", "memperhatikan", "tembusan");
+
+    /** What {@code naskah/keputusan.typ} reads. */
+    private static Map<String, Object> data(String jabatan, String tentang, String tempat, Map<String, List<String>> bagian,
+                                            List<String> diktum, List<String> lampiran, String nomor, String tanggal,
+                                            Map<String, Object> penanda) {
+        if (!bagian.keySet().containsAll(BAGIAN)) {
+            throw new IllegalArgumentException("bagian keputusan tidak lengkap: " + bagian.keySet());
+        }
+        Map<String, Object> d = new LinkedHashMap<>(bagian);
+        d.put("jabatan", jabatan);
+        d.put("nomor", nomor);
+        d.put("tentang", tentang);
         List<Map<String, String>> dk = new ArrayList<>();
         for (int i = 0; i < diktum.size(); i++) {
             dk.add(Map.of("label", LABEL.get(i), "teks", diktum.get(i)));
         }
         d.put("diktum", dk);
-        d.put("lampiran", db.sql("select judul from lampiran_keputusan where keputusan_id = ? order by urutan")
-            .param(k.id()).query(String.class).list());
-        d.put("tempat", k.tempat());
+        d.put("lampiran", lampiran);
+        d.put("tempat", tempat);
         d.put("tanggal", tanggal);
         d.put("penanda", penanda);
         return d;

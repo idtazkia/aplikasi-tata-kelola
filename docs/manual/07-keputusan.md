@@ -10,7 +10,7 @@ Menu **Daftar keputusan** menampilkan SK yang berlaku hari ini dan dapat Anda ba
 
 ## Menyusun draf
 
-Tombol **Susun keputusan** pada daftar keputusan tampil bagi administrator dan bagi pegawai yang menyusun SK untuk unitnya, yaitu pejabat unit itu atau unit di atasnya, dan pegawai yang diberi peran perekam unit. Pilih unit penyusun; hanya administrator yang dapat membuat draf tanpa unit. Draf dibuat dari penerbit, klasifikasi, tentang, tempat, dan tanggal mulai berlaku. Halaman draf memuat setiap bagian SK:
+Tombol **Susun keputusan** pada daftar keputusan tampil bagi administrator dan bagi pegawai yang menyusun SK untuk unitnya, yaitu pejabat unit itu atau unit di atasnya, dan pegawai yang diberi peran perekam unit. Pilih unit penyusun; hanya administrator yang dapat membuat draf tanpa unit. Draf dibuat dari penerbit, klasifikasi, tentang, tempat, dan tanggal mulai berlaku. Untuk SK yang berlaku sejak ditetapkan, centang **Berlaku sejak tanggal ditetapkan** dan kosongkan tanggalnya; aplikasi mengisinya dengan tanggal yang tercetak pada SK. Halaman draf memuat setiap bagian SK:
 
 | Bagian | Isi |
 |---|---|

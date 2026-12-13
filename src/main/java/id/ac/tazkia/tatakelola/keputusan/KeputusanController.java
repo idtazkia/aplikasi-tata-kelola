@@ -53,9 +53,11 @@ class KeputusanController {
 
     record FormDraf(String penerbit, String klas, String tentang, String tempat,
                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tanggalBerlaku,
+                    // A checkbox: absent when it is not ticked.
+                    Boolean sejakDitetapkan,
                     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate berlakuSampai) {
         LayananKeputusan.Draf draf() {
-            return new LayananKeputusan.Draf(penerbit, klas, tentang, tempat, tanggalBerlaku, berlakuSampai);
+            return new LayananKeputusan.Draf(penerbit, klas, tentang, tempat, tanggalBerlaku, sejakDitetapkan != null && sejakDitetapkan, berlakuSampai);
         }
     }
 
@@ -156,7 +158,7 @@ class KeputusanController {
 
     @GetMapping("/baru")
     String baru(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("form", new FormDraf(null, null, null, null, null, null));
+        model.addAttribute("form", new FormDraf(null, null, null, null, null, null, null));
         pilihanBaru(pengguna, model);
         return "keputusan/baru";
     }
@@ -190,7 +192,7 @@ class KeputusanController {
         model.addAttribute("d", d);
         LayananKeputusan.Baris k = d.k();
         model.addAttribute("form", new FormDraf(k.penerbit(), k.klas(), k.tentang(), k.tempat(), k.tanggalBerlaku(),
-            k.berlakuSampai()));
+            k.berlakuSejakDitetapkan(), k.berlakuSampai()));
         Map<String, String> teks = new HashMap<>();
         for (String jenis : List.of("menimbang", "mengingat", "memperhatikan", "tembusan")) {
             teks.put(jenis, String.join("\n", d.bagian(jenis).stream().map(KueriKeputusan.BagianTampil::teks).toList()));

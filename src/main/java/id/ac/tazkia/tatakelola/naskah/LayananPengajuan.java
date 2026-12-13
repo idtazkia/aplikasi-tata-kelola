@@ -169,6 +169,17 @@ public class LayananPengajuan {
         return new Penandatangan(jabatan, x.orangId(), x.sebutan(), diTawqi.name(), diTawqi.nip(), kode, plh);
     }
 
+    /** Tawqi's title holds 500 characters: the subject line, the number, and the words around them. */
+    private static final int PERIHAL_MAKS = 400;
+
+    /** Refuses a subject line Tawqi would refuse, before a number is given (INT-58). */
+    public static void periksaPerihal(String perihal) {
+        if (perihal.strip().length() > PERIHAL_MAKS) {
+            throw new PerubahanDitolak("perihal_terlalu_panjang", "Perihal atau judul naskah paling panjang " + PERIHAL_MAKS
+                + " karakter; yang ini " + perihal.strip().length() + ".");
+        }
+    }
+
     // --- Rounds
 
     /**
@@ -201,7 +212,8 @@ public class LayananPengajuan {
      * Sends a prepared or failed round (DEC-15). Called after the owner's transaction commits; the
      * same external reference makes a repeat safe.
      */
-    public Kiriman kirim(UUID pengajuanId, byte[] pdf, String judul, LocalDate tanggal, String jenisDokumen, Konteks k) {
+    public Kiriman kirim(UUID pengajuanId, byte[] pdf, String judul, KlienTawqi.Subjek subjek, LocalDate tanggal,
+                         String jenisDokumen, Konteks k) {
         Pengajuan p = pengajuan(pengajuanId);
         if (!p.status().equals("disiapkan") && !p.status().equals("gagal_kirim")) {
             throw new PerubahanDitolak("pengajuan_sudah_dikirim", "Pengajuan ini sudah dikirim.");
@@ -209,12 +221,12 @@ public class LayananPengajuan {
         List<KlienTawqi.PenandaKirim> penanda = penanda(pengajuanId).stream()
             .map(x -> new KlienTawqi.PenandaKirim(x.kodeJabatan(), x.plh(), x.kotak())).toList();
         try {
-            KlienTawqi.Dokumen d = tawqi.ajukan(pdf, p.referensi(), judul, tanggal, jenisDokumen, penanda);
+            KlienTawqi.Dokumen d = tawqi.ajukan(pdf, p.referensi(), judul, subjek, tanggal, jenisDokumen, penanda);
             jalankan(() -> {
                 db.sql("update pengajuan_tawqi set " + Pelaku.UBAH + """
-                        , status = 'menunggu', dokumen_tawqi_id = ?, kode_dokumen = ?, galat = null,
-                            dikirim_pada = ? where id = ?""")
-                    .params(d.id(), d.documentCode(), OffsetDateTime.now(jam), p.id()).update();
+                        , status = 'menunggu', dokumen_tawqi_id = ?, kode_dokumen = ?, url_verifikasi = ?,
+                            galat = null, dikirim_pada = ? where id = ?""")
+                    .params(d.id(), d.documentCode(), d.verificationUrl(), OffsetDateTime.now(jam), p.id()).update();
                 jejak.catat("kirim_tawqi", k.kapasitas(), k.objek(), k.objekId(),
                     "Mengirim " + k.label() + " ke Tawqi (" + d.documentCode() + ")");
                 return null;

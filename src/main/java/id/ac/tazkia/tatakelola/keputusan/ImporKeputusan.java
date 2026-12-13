@@ -126,9 +126,9 @@ public class ImporKeputusan {
         UUID arsip = nomorArsip(nomor, tanggal);
         UUID id = Uuid7.baru();
         db.sql("""
-                insert into keputusan (id, asal, status, penerbit, tentang, tempat, tanggal_berlaku, berlaku_sampai,
-                    nomor_arsip_id, nomor_teks, tanggal_ditetapkan, berkas_sha256, berkas_nama, tanda_tangan_tangan)
-                values (?, 'arsip', 'draf', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true)""")
+                insert into keputusan (id, asal, status, penerbit, tentang, tempat, tanggal_berlaku,
+                    berlaku_sejak_ditetapkan, berlaku_sampai, nomor_arsip_id, nomor_teks, tanggal_ditetapkan, berkas_sha256, berkas_nama, tanda_tangan_tangan)
+                values (?, 'arsip', 'draf', ?, ?, ?, ?, false, ?, ?, ?, ?, ?, ?, true)""")
             .params(id, teks(k, "penerbit"), teks(k, "tentang"), opsional(k, "tempat"), tanggal(k, "tanggal_berlaku"),
                 k.has("berlaku_sampai") ? tanggal(k, "berlaku_sampai") : null, arsip, nomor, tanggal,
                 berkas.simpan(pindaian), teks(k, "pindaian"))
