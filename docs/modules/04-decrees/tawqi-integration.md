@@ -1,6 +1,6 @@
 # Tawqi integration: what each side must provide
 
-Status: decrees (Module 4) and activity documents (Module 5) run against the stand-in Tawqi (`TawqiUji`) only. This note lists what the real Tawqi installation needs before the integration phase, and the one gap on this application's side. Checked against Tawqi `8b3372e` (developer guide `docs/developer-guide/README.md`) on 11 Dec 2026: no conflict with what this application sends.
+Status (13 Dec 2026): decrees (Module 4), activity documents (Module 5), requested letters (Module 11) and the push of position holders run against the published Tawqi image 2026.12.12 in CI (`TawqiTerpasangIT`). Memos and the academic calendar run against the stand-in (`TawqiUji`) only. No production Tawqi is connected yet. This note lists what the real Tawqi installation needs before go-live.
 
 ## Signers
 
@@ -69,7 +69,7 @@ Entries for the provisioning file in the Tawqi deployment repository (`Provision
 
 - `documentTypes`: `SK_TATA_KELOLA`, `UNDANGAN_TATA_KELOLA`, `ST_TATA_KELOLA`, `BA_TATA_KELOLA`, `NOTULEN_TATA_KELOLA`, `KALENDER_TATA_KELOLA`, `SURAT_TATA_KELOLA`, `MEMO_TATA_KELOLA`, with their names, and the same codes in `tatakelola.tawqi.jenis-dokumen`.
 - `positions`: every position that signs here with its Tawqi code (`ketua`, `ketua.senat`, `waket1`, `waket2`, `kabag.aak` (the Kabag AAK, who signs the academic calendar, Module 7), `kaprodi.si`, `kaprodi.ti`), each with the document types it may sign and this application as API client. A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c).
-- `apiClients`: this application's client with the six document types and `holder-admin: true`.
+- `apiClients`: this application's client with the eight document types and `holder-admin: true`.
 
 Then the first load above, then DEC-51 must list no mismatch before the first document is submitted.
 
@@ -79,7 +79,7 @@ The change-set item `tetapkan_kode_tawqi (jabatan, kode)` sets the Tawqi code of
 
 ## Testing against a real Tawqi
 
-`TawqiTerpasangIT` runs the signing scenarios against the sandbox of Tawqi's published image (Tawqi developer guide, "Sandbox for client CI"; release pinned in CI as `TAWQI_IMAGE_TAG`). `docker/tawqi-uji/compose.yml` is Tawqi's compose file with this application's email domain; `docker/tawqi-uji/pack.yml` seeds the officials of the fabricated history with the same emails, the five document types, an API client and an admin token. Keys, secrets and TOTP seeds there are public on purpose and valid only in the sandbox.
+`TawqiTerpasangIT` runs the signing scenarios against the sandbox of Tawqi's published image (Tawqi developer guide, "Sandbox for client CI"; release pinned in CI as `TAWQI_IMAGE_TAG`). `docker/tawqi-uji/compose.yml` is Tawqi's compose file with this application's email domain; `docker/tawqi-uji/pack.yml` seeds the officials of the fabricated history with the same emails, the document types the tests use, an API client and an admin token. Keys, secrets and TOTP seeds there are public on purpose and valid only in the sandbox.
 
 ```bash
 cd docker/tawqi-uji && TAWQI_IMAGE_TAG=2026.12.12 docker compose up -d --wait
