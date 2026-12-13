@@ -65,7 +65,7 @@ A holding that reaches its own last day needs no call: Tawqi ends it by its term
 
 ## Go-live provisioning
 
-Checked 13 Dec 2026 against Tawqi 2026.12.12 (`ProvisionRunner`, `ApiClientService`). Provisioning only creates: it refuses an existing document type, API client or position. Existing positions are extended on Tawqi's admin pages.
+Checked 13 Dec 2026 against Tawqi 2026.12.13. Provisioning creates document types, API clients and positions, and refuses existing ones. Since 2026.12.13 its section `position-grants` also adds document types and client access to existing positions; it never removes any. An older release ignores that section without a message.
 
 | Position | Document types it signs here |
 |---|---|
@@ -78,7 +78,7 @@ A code is chosen once and never changed or reused; the same code is set on the p
 Steps, in order. Steps 1, 2 and 6 belong to Tawqi's operator.
 
 1. Run the provisioning file that creates the document types, the missing positions, and the client's document types. `api-client-scopes` replaces the client's whole set, so the file lists all eight types.
-2. On the admin pages: add the types above to each existing position, keeping the types it has for other applications. Then open the client's access form. Saving it replaces both its document types and its positions, so all eight types and all seven positions must be ticked, including those ticked before.
+2. Run the file with `position-grants` that adds the types above to the positions other applications already use, and gives the client access to them. The client then has all eight types and all seven positions. The client's access form on the admin pages replaces the whole set, so use it only to correct something.
 3. Put Tawqi's credentials in this application's deployment secrets: the API key as `TAWQI_KUNCI_API` and `TAWQI_KUNCI_PEMEGANG` (one client with `holder-admin`), and the webhook secret as `TAWQI_RAHASIA_WEBHOOK`.
 4. Set `TAWQI_URL_CALLBACK` (HTTPS, path `/tawqi/webhook`). Tawqi does not store it: it is sent as `callbackUrl` with each document.
 5. Run the first load above; holders activate; DEC-51 must list no mismatch before the first document is submitted.
