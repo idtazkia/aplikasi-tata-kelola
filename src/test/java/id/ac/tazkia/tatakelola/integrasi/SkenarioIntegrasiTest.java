@@ -914,7 +914,7 @@ class SkenarioIntegrasiTest {
         isi.put(surat("r-2"), List.of("Permohonan izin kunjungan", "PT Mitra Contoh"));
         isi.put(memo, List.of("MEMO", "Kami memohon izin kunjungan mahasiswa."));
         isi.put(kalender("r-3"), List.of("KALENDER AKADEMIK 2027/2028", "Statuta STMIK Contoh", "Wakil Ketua I",
-            "Awal kuliah", "Lampiran Keputusan Ketua Institut Contoh Nomor …"));
+            "Awal kuliah", "DRAF Lampiran Keputusan Ketua Institut Contoh Nomor …"));
         isi.forEach((badan, teks) -> {
             Jawab j = pratinjau(badan);
             assertThat(j.status()).as(String.valueOf(j.isi())).isEqualTo(200);
