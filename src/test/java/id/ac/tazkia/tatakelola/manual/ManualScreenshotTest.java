@@ -50,6 +50,10 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import id.ac.tazkia.tatakelola.ui.PlaywrightTestBase;
+import id.ac.tazkia.tatakelola.naskah.Blok;
+import id.ac.tazkia.tatakelola.surat.JenisSurat;
+import id.ac.tazkia.tatakelola.surat.LayananSurat;
+import id.ac.tazkia.tatakelola.surat.Tujuan;
 import id.ac.tazkia.tatakelola.strategi.KueriStrategi;
 import id.ac.tazkia.tatakelola.strategi.LayananStrategi;
 import id.ac.tazkia.tatakelola.strategi.RantaiUji;
@@ -146,6 +150,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananPermintaanData permintaanData;
     @Autowired
     LayananBahan bahan;
+    @Autowired
+    LayananSurat surat;
 
     ImporSejarah.Hasil h;
 
@@ -1099,6 +1105,45 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/bahan/" + b));
         assertThat(page.getByText("Ada data yang berubah sejak bahan ini terbit.")).isVisible();
         manualScreenshot("bahan/bahan-berubah");
+    }
+
+    @Test
+    void surat() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        kegiatan.beriPerekam(h.id("tono"), h.id("ti"), "Staf administrasi program studi");
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        TawqiUji.kosongkan();
+        TawqiUji.posisi("kaprodi.ti", "Koordinator TI", "Dedi Contoh", "dedi@contoh.invalid", true);
+        masuk("tono@contoh.invalid");
+        UUID tono = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("tono"));
+        UUID id = Pelaku.sebagai(tono, () -> surat.buat(new LayananSurat.Draf(h.id("ti"), JenisSurat.MEMO, null, "TI", "AK",
+            "Rapat peninjauan kurikulum", "Kota Contoh", List.of(
+                new Blok.Paragraf("Rapat peninjauan kurikulum diadakan pada waktu berikut."),
+                new Blok.Rincian(List.of(new Blok.Pasangan("Hari", "Senin, 18 Januari 2027"), new Blok.Pasangan("Pukul", "09.00"),
+                    new Blok.Pasangan("Tempat", "Ruang rapat")))), null,
+            List.of(new Tujuan("unit", h.id("ti"))), List.of(new Tujuan("orang", h.id("maya"))), null, false)));
+        page.navigate(url("/surat/baru?dari=" + id));
+        manualScreenshot("surat/formulir");
+        page.navigate(url("/surat/" + id));
+        manualScreenshot("surat/draf");
+        Pelaku.sebagai(tono, () -> surat.ajukan(id));
+        TawqiUji.Webhook w = TawqiUji.tandatangani(TawqiUji.satuDokumen());
+        HttpRequest r = HttpRequest.newBuilder(URI.create(url("/tawqi/webhook"))).header("Content-Type", "application/json")
+            .header("X-Tawqi-Signature", w.tanda()).header("X-Tawqi-Delivery", w.kiriman()).header("X-Tawqi-Event", "SIGNED")
+            .POST(HttpRequest.BodyPublishers.ofString(w.isi())).build();
+        org.assertj.core.api.Assertions.assertThat(HttpClient.newHttpClient().send(r, HttpResponse.BodyHandlers.discarding()).statusCode())
+            .isEqualTo(200);
+        page.navigate(url("/surat/" + id));
+        assertThat(page.locator("main")).containsText("Ditandatangani");
+        manualScreenshot("surat/ditandatangani");
+        Page maya = halamanLain();
+        maya.setViewportSize(1280, 480);
+        masuk(maya, "maya@contoh.invalid");
+        maya.navigate(url("/surat/masuk"));
+        manualScreenshot(maya, "surat/masuk");
+        TawqiUji.kosongkan();
     }
 
     private UUID isiLab(UUID topik, LocalDate tanggal, String komputer) {
