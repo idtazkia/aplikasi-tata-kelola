@@ -628,7 +628,12 @@ class SkenarioIntegrasiTest {
         webhook(TawqiUji.tandatangani(TawqiUji.satuDokumen()));
         assertThat(akhiri(id, "cabut", "Mahasiswa cuti").teks("status")).isEqualTo("dicabut");
         assertThat(TawqiUji.satuDokumen().status).isEqualTo("REVOKED");
-        assertThat(register.nomor(permintaan.baris(id).nomorId()).status()).isEqualTo("ditetapkan");
+        // The number was used, so it stays set; the register says the document was revoked (TS-26).
+        assertThat(register.nomor(permintaan.baris(id).nomorId())).satisfies(n -> {
+            assertThat(n.status()).isEqualTo("ditetapkan");
+            assertThat(n.dicabutPada()).isNotNull();
+            assertThat(n.alasanCabut()).isEqualTo("Mahasiswa cuti");
+        });
         assertThat(baca("/naskah/" + id + "/berkas").status()).isEqualTo(200);
     }
 

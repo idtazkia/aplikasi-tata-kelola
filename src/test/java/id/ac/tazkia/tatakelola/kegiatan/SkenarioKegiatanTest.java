@@ -860,6 +860,8 @@ class SkenarioKegiatanTest {
         UUID n = ajukanBa(k);
         assertThat(kirim(TawqiUji.tandatangani(dokumenTawqi(n)))).isEqualTo(200);
         naskah.cabut(n, "Salah nama petugas");
+        assertThat(db.sql("select alasan_cabut from nomor where id = ?").param(naskah.baris(n).nomorId()).query(String.class).single())
+            .isEqualTo("Salah nama petugas");
         assertThat(dokumenTawqi(n).status).isEqualTo("REVOKED");
         assertThat(dokumenTawqi(n).alasanCabut).isEqualTo("Salah nama petugas");
         assertThat(naskah.baris(n).status()).isEqualTo("dicabut");
