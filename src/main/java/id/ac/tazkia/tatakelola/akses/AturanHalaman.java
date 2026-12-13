@@ -129,6 +129,13 @@ final class AturanHalaman {
         halaman(POST, izin(KUTIP_BUKTI), "/akreditasi/isian/*/kutip", "/akreditasi/isian/*/lepas");
         halaman(POST, izin(KELOLA_AKREDITASI), "/akreditasi/**");
 
+        // Reference data: the service checks the unit, and a draft answers 404 to anyone else (Module 14).
+        halaman(GET, izin(ISI_DATA_RUJUKAN), "/data-rujukan/unit", "/data-rujukan/lembar/*/ubah");
+        halaman(GET, izin(LIHAT_DATA_RUJUKAN), "/data-rujukan", "/data-rujukan/topik/*", "/data-rujukan/lembar/*");
+        halaman(POST, izin(ISI_DATA_RUJUKAN), "/data-rujukan/**");
+        halaman(null, izin(KELOLA_BAHAN), "/bahan/keperluan/*/*", "/bahan/keperluan/*/*/permintaan", "/bahan/permintaan/*/jawab",
+            "/bahan/permintaan/*/batal");
+
         halaman(GET, izin(LIHAT_KEWAJIBAN_SAYA), "/kewajiban/saya");
         halaman(GET, izin(LIHAT_JATUH_TEMPO), "/kewajiban/kalender", "/kewajiban/jatuh-tempo/*");
         halaman(GET, izin(LIHAT_LAPORAN_KEWAJIBAN), "/kewajiban/laporan");
@@ -185,6 +192,9 @@ final class AturanHalaman {
         api(GET, izin(LIHAT_AKREDITASI), "/akreditasi/**");
         api(POST, izin(KUTIP_BUKTI), "/akreditasi/isian/*/bukti", "/akreditasi/isian/*/lepas");
         api(null, izin(KELOLA_AKREDITASI), "/akreditasi/**");
+
+        api(GET, izin(LIHAT_DATA_RUJUKAN), "/data-rujukan", "/data-rujukan/lembar/*");
+        api(null, izin(ISI_DATA_RUJUKAN), "/data-rujukan/**");
 
         api(GET, izin(LIHAT_KEWAJIBAN), "/kewajiban");
         api(GET, izin(LIHAT_JATUH_TEMPO), "/kewajiban/jatuh-tempo", "/kewajiban/jatuh-tempo/*");

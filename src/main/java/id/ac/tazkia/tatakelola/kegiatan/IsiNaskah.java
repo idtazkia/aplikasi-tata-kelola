@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -15,6 +16,12 @@ public interface IsiNaskah {
 
     /** Refuses a draft with a {@code PerubahanDitolak}; the acting account is {@code Pelaku}. */
     void periksa(UUID kegiatanId, Map<String, Object> isi);
+
+    /**
+     * Refuses to submit a draft whose content moved on since it was written; {@code penanda}: its
+     * signing positions in order.
+     */
+    void periksaAjukan(UUID naskahId, UUID kegiatanId, Map<String, Object> isi, List<UUID> penanda);
 
     /** The fields as the template reads them. */
     Map<String, Object> tampilan(Map<String, Object> isi);

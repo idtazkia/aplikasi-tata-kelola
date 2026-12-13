@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Isi data rujukan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Isi data rujukan</h1>
+    <section th:unless="${diminta.isEmpty()}" aria-labelledby="judul-diminta">
+        <h2 id="judul-diminta">Diminta penjaminan mutu</h2>
+        <table aria-label="Data yang diminta">
+            <thead><tr><th>Topik</th><th>Unit</th><th>Untuk</th><th>Tenggat</th><th>Keadaan</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${diminta}">
+                <td><a th:href="@{/data-rujukan/topik/{id}(id=${r.topikId()})}" th:text="${r.topik()}"></a></td>
+                <td th:text="${r.unit()}"></td>
+                <td th:text="${r.keperluanJudul()}"></td>
+                <td th:text="${@tgl.hari(r.tenggat())}"></td>
+                <td><span class="status" th:classappend="${r.status()}" th:text="${@label.lembar(r.status())}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section aria-labelledby="judul-topik">
+        <h2 id="judul-topik">Topik</h2>
+        <p th:if="${topik.isEmpty()}">Belum ada topik.</p>
+        <table th:unless="${topik.isEmpty()}" aria-label="Topik data rujukan">
+            <thead><tr><th>Topik</th><th>Unit</th><th>Versi terakhir</th><th>Keadaan</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${topik}">
+                <td><a th:href="@{/data-rujukan/topik/{id}(id=${e.key.id()})}" th:text="${e.key.nama()}"></a></td>
+                <td th:text="${e.key.unit()}"></td>
+                <td th:text="${e.value == null ? 'Belum ada' : 'Per ' + @tgl.hari(e.value.perTanggal())}"></td>
+                <td><span th:if="${e.value}" class="status" th:classappend="${e.value.status()}" th:text="${@label.lembar(e.value.status())}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section th:unless="${daftarUnit.isEmpty()}" aria-labelledby="judul-baru">
+        <h2 id="judul-baru">Topik baru</h2>
+        <p class="keterangan">Satu topik memuat data yang diperbarui bersama, misalnya laboratorium komputer atau koleksi perpustakaan.</p>
+        <form method="post" th:action="@{/data-rujukan/topik}">
+            <label for="unitId">Unit</label>
+            <select id="unitId" name="unitId">
+                <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}"></option>
+            </select>
+            <label for="nama">Nama topik</label>
+            <input id="nama" type="text" name="nama" maxlength="150">
+            <div class="aksi"><button type="submit" class="tombol">Tambah topik</button></div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

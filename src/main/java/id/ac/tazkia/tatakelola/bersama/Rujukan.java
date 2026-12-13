@@ -26,7 +26,9 @@ public final class Rujukan {
         Map.entry("temuan", "/mutu/temuan/"),
         Map.entry("audit", "/mutu/audit/"),
         Map.entry("akreditasi", "/akreditasi/pengajuan/"),
-        Map.entry("temuan_asesmen", "/akreditasi/temuan/"));
+        Map.entry("temuan_asesmen", "/akreditasi/temuan/"),
+        Map.entry("topik", "/data-rujukan/topik/"),
+        Map.entry("lembar", "/data-rujukan/lembar/"));
 
     public record Bagian(String jenis, UUID id) {
     }

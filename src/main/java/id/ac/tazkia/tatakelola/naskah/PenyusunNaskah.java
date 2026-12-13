@@ -30,7 +30,7 @@ public class PenyusunNaskah {
 
     /** The templates in resources/naskah: a decree and the internal documents of activities. */
     public static final List<String> TEMPLAT = List.of("keputusan", "undangan", "surat_tugas", "berita_acara", "notulen",
-        "kalender_akademik", "permintaan", "lampiran", "identitas_lampiran");
+        "kalender_akademik", "memo_data", "permintaan", "lampiran", "identitas_lampiran");
     /** Imported by templates, not rendered itself. */
     private static final List<String> PUSTAKA = List.of("blok", "tanda");
     private static final long BATAS_DETIK = 60;

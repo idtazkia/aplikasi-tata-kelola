@@ -128,6 +128,8 @@ class NaskahKegiatanController {
         model.addAttribute("kegiatan", ringkas(n.kegiatanId()));
         model.addAttribute("form", form(n));
         model.addAttribute("naskah", n.naskah());
+        // A memo of reference data is written on its sheet (Module 14), not here.
+        model.addAttribute("lembar", n.naskah().equals("memo_data") ? teks(json.readTree(n.isi()), "lembar") : null);
         model.addAttribute("pembaca", bolehBaca(n, pengguna));
         model.addAttribute("perekam", kueri.bolehCatatKegiatan(n.kegiatanId(), pengguna.akunId(),
             LocalDate.now(jam)));

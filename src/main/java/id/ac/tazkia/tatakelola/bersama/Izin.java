@@ -91,6 +91,10 @@ public enum Izin {
     KUTIP_BUKTI(Kelompok.AKREDITASI, "Mengutip bukti pada butir akreditasi"),
     KELOLA_AKREDITASI(Kelompok.AKREDITASI, "Mengelola gelombang, instrumen, pengajuan, dan paket"),
 
+    LIHAT_DATA_RUJUKAN(Kelompok.BAHAN, "Data rujukan", "/data-rujukan", GrupMenu.CARI),
+    ISI_DATA_RUJUKAN(Kelompok.BAHAN, "Isi data rujukan", "/data-rujukan/unit", GrupMenu.KERJA),
+    KELOLA_BAHAN(Kelompok.BAHAN, "Meminta data rujukan dan menyusun bahan wawancara"),
+
     LIHAT_KEWAJIBAN_SAYA(Kelompok.KEWAJIBAN, "Kewajiban saya", "/kewajiban/saya", GrupMenu.KERJA),
     LIHAT_JATUH_TEMPO(Kelompok.KEWAJIBAN, "Jatuh tempo", "/kewajiban/kalender", GrupMenu.MUTU),
     LIHAT_KEWAJIBAN(Kelompok.KEWAJIBAN, "Daftar kewajiban", "/kewajiban", GrupMenu.MUTU),
@@ -120,6 +124,7 @@ public enum Izin {
         STRATEGI("Strategi"),
         MUTU("Mutu"),
         AKREDITASI("Akreditasi"),
+        BAHAN("Data rujukan dan bahan wawancara"),
         KEWAJIBAN("Kewajiban"),
         INTEGRASI("Integrasi"),
         SISTEM("Sistem");

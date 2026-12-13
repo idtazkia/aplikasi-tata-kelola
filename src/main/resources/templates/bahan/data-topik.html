@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Topik data rujukan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|${p.nama()}, ${p.unit()}|"></h1>
+    <section th:unless="${diminta.isEmpty()}" aria-labelledby="judul-diminta">
+        <h2 id="judul-diminta">Diminta untuk</h2>
+        <ul>
+            <li th:each="r : ${diminta}"><span th:text="|${r.keperluanJudul()}, paling lambat ${@tgl.hari(r.tenggat())}|"></span>
+                <span class="status" th:classappend="${r.status()}" th:text="${@label.lembar(r.status())}"></span></li>
+        </ul>
+    </section>
+    <section aria-labelledby="judul-versi">
+        <h2 id="judul-versi">Versi</h2>
+        <p th:if="${versi.isEmpty()}">Belum ada data yang terbit.</p>
+        <table th:unless="${versi.isEmpty()}" aria-label="Versi data">
+            <thead><tr><th>Versi</th><th>Per tanggal</th><th>Sumber</th><th>Keadaan</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${versi}">
+                <td><a th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}" th:text="${l.nomor() == null ? 'Belum terbit' : 'Versi ' + l.nomor()}"></a></td>
+                <td th:text="${@tgl.hari(l.perTanggal())}"></td>
+                <td th:text="${l.sumberJudul()}"></td>
+                <td><span class="status" th:classappend="${l.status()}" th:text="${@label.lembar(l.status())}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <form th:if="${pengisi and !adaDraf}" method="post" th:action="@{/data-rujukan/topik/{id}/versi(id=${p.id()})}">
+        <h2>Susun versi baru</h2>
+        <p class="keterangan">Uraian dan satuan disalin dari versi terakhir. Nilainya diisi ulang.</p>
+        <label for="perTanggal">Data per tanggal</label>
+        <input id="perTanggal" type="date" name="perTanggal" th:value="${hariIni}" th:max="${hariIni}">
+        <div class="aksi"><button type="submit" class="tombol">Susun</button></div>
+    </form>
+</div>
+</body>
+</html>

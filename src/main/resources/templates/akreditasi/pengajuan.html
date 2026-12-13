@@ -11,6 +11,8 @@
         <dt>Keputusan</dt><dd th:text="${p.keputusan() ?: 'Belum ada'}"></dd>
     </dl>
 
+    <p th:if="${pengelola}" class="aksi"><a class="tombol sekunder" th:href="@{/bahan/keperluan/akreditasi/{id}(id=${p.id()})}">Data rujukan untuk akreditasi ini</a></p>
+
     <p th:unless="${kesiapan}" class="keterangan">Kesiapan bukti, perkiraan skor, dan temuan asesor dibaca penjaminan mutu, kepala program studi,
         pimpinan, dan pemilik bukti yang dikutip.</p>
     <section th:if="${kesiapan}" aria-labelledby="kesiapan">

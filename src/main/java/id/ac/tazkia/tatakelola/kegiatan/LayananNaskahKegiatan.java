@@ -66,7 +66,8 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         "surat_tugas", List.of("tempat", "petugas", "tugas", "waktu"),
         "berita_acara", List.of("tempat", "uraian"),
         "notulen", List.of("tempat", "pimpinan", "pembahasan", "keputusan"),
-        "kalender_akademik", List.of("tempat", "tahun_akademik", "semester"));
+        "kalender_akademik", List.of("tempat", "tahun_akademik", "semester"),
+        "memo_data", List.of("tempat", "lembar"));
 
 
     private final JdbcClient db;
@@ -176,6 +177,11 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
             kegiatan.wajibPerekam(k);
             LayananPengajuan.periksaPerihal(k.judul());
             Jenis j = jenis(n.jenisArtefak());
+            for (IsiNaskah x : isiNaskah) {
+                if (x.naskah().equals(j.naskah())) {
+                    x.periksaAjukan(id, n.kegiatanId(), json.readValue(n.isi(), Map.class), penandaDraf(id));
+                }
+            }
             LocalDate t = hariIni();
             List<LayananPengajuan.Penandatangan> ttd = periksaPenanda(id, t);
             UUID nomor = null;

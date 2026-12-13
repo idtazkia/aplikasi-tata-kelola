@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Isi data rujukan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Isi data ${l.topik()}, ${l.unit()}|"></h1>
+    <p class="keterangan">Jangan menulis data pribadi seperti nama, NIK, nomor telepon, atau alamat email. Baris yang dikosongkan seluruhnya dihapus.</p>
+    <form method="post" th:action="@{/data-rujukan/lembar/{id}/ubah(id=${l.id()})}">
+        <label for="perTanggal">Data per tanggal</label>
+        <input id="perTanggal" type="date" name="perTanggal" th:value="${perTanggal}">
+        <table aria-label="Baris data">
+            <thead><tr><th>Uraian</th><th>Nilai</th><th>Satuan</th><th>Keterangan</th></tr></thead>
+            <tbody>
+            <tr th:each="b, i : ${baris}">
+                <td><input type="text" name="label" th:value="${b.label()}" maxlength="150" th:attr="aria-label=|Uraian baris ${i.count}|"></td>
+                <td><input type="text" name="nilai" th:value="${b.nilai()}" maxlength="300" th:attr="aria-label=|Nilai baris ${i.count}|">
+                    <span th:if="${b.nilaiSebelumnya()}" class="rujukan" th:text="|${@tgl.hari(sebelumnya.perTanggal())}: ${b.nilaiSebelumnya()}|"></span></td>
+                <td><input type="text" name="satuan" th:value="${b.satuan()}" maxlength="50" th:attr="aria-label=|Satuan baris ${i.count}|"></td>
+                <td><input type="text" name="keterangan" th:value="${b.keterangan()}" maxlength="300" th:attr="aria-label=|Keterangan baris ${i.count}|"></td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="aksi"><button type="submit" class="tombol">Simpan draf</button>
+            <a class="tombol sekunder" th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}">Kembali</a></div>
+    </form>
+</div>
+</body>
+</html>

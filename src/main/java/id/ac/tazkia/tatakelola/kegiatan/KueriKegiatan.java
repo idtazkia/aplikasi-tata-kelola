@@ -332,6 +332,7 @@ public class KueriKegiatan {
             case "temuan_asesmen" -> "Temuan asesmen " + db.sql("select kriteria_kode from temuan_asesmen where id = ?").param(b.id())
                 .query(String.class).single();
             case "tindak_lanjut" -> "Tindak lanjut";
+            case "lembar" -> "Draf data rujukan";
             default -> throw new IllegalStateException("rekaman tertutup tanpa sebutan: " + b.jenis());
         };
         return new Status(rujukan, b.jenis(), judul, null);
@@ -406,6 +407,16 @@ public class KueriKegiatan {
             case "temuan_asesmen" -> db.sql("""
                     select x.kriteria_kode || ' ' || x.uraian, coalesce(tl.status, 'tanpa_tindak_lanjut')
                     from temuan_asesmen x left join tindak_lanjut tl on tl.id = x.tindak_lanjut_id where x.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "topik" -> db.sql("""
+                    select p.nama || ', ' || (select nama from nama_unit_pada(p.unit_id, ?)), 'topik' from topik_rujukan p where p.id = ?""")
+                .params(hariIni(), b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "lembar" -> db.sql("""
+                    select p.nama || ', ' || (select nama from nama_unit_pada(p.unit_id, l.per_tanggal))
+                               || coalesce(' (versi ' || l.nomor || ')', ''),
+                           case when l.terbit_pada is null then 'draf' else 'terbit' end
+                    from lembar l join topik_rujukan p on p.id = l.topik_id where l.id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };

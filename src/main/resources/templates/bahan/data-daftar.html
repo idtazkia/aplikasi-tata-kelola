@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Data rujukan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Data rujukan</h1>
+    <p class="keterangan">Data yang dinyatakan unit dengan tanggal dan sumbernya, untuk dirujuk dalam audit dan akreditasi.</p>
+    <form method="get" th:action="@{/data-rujukan}" role="search">
+        <label for="cari">Cari topik, unit, atau uraian data</label>
+        <input id="cari" type="search" name="cari" th:value="${cari}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Cari</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Tidak ada data yang cocok.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Data rujukan yang terbit">
+        <thead><tr><th>Topik</th><th>Unit</th><th>Per tanggal</th><th>Keadaan</th></tr></thead>
+        <tbody>
+        <tr th:each="l : ${daftar}">
+            <td><a th:href="@{/data-rujukan/lembar/{id}(id=${l.id()})}" th:text="${l.topik()}"></a></td>
+            <td th:text="${l.unit()}"></td>
+            <td th:text="${@tgl.hari(l.perTanggal())}"></td>
+            <td><span class="status" th:classappend="${l.status()}" th:text="${@label.lembar(l.status())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

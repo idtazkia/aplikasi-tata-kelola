@@ -396,6 +396,18 @@ public class Label {
         Map.entry("asesmen_kecukupan", "Asesmen kecukupan"), Map.entry("asesmen_lapangan", "Asesmen lapangan"),
         Map.entry("publik", "Publik"), Map.entry("terbatas", "Terbatas"));
 
+    /** States of a sheet of reference data and of a request for one (Module 14 design E2, E7). */
+    static final Map<String, String> LEMBAR = Map.of(
+        "belum_ada", "Belum ada",
+        "draf", "Draf",
+        "menunggu_tanda_tangan", "Menunggu tanda tangan",
+        "terbit", "Terbit",
+        "sumber_gugur", "Sumber tidak berlaku lagi");
+
+    public String lembar(String kode) {
+        return dari(LEMBAR, kode, "keadaan data rujukan");
+    }
+
     public String akreditasi(String kode) {
         return dari(AKREDITASI, kode, "akreditasi");
     }

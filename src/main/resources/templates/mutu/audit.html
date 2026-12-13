@@ -18,6 +18,8 @@
         <dt>Keputusan tim</dt><dd th:text="${a.keputusanTim() ?: 'Belum ditautkan'}"></dd>
     </dl>
 
+    <p th:if="${pengelola}" class="aksi"><a class="tombol sekunder" th:href="@{/bahan/keperluan/audit/{id}(id=${a.id()})}">Data rujukan untuk audit ini</a></p>
+
     <section aria-labelledby="judul-auditi">
         <h2 id="judul-auditi">Unit yang diaudit</h2>
         <p th:if="${auditi.isEmpty()}">Belum ada unit yang diaudit.</p>

@@ -14,7 +14,8 @@
 
     <th:block th:if="${n.status() == 'draf'}">
         <p th:if="${pembaca}"><a class="tombol sekunder" th:href="@{/kegiatan/naskah/{id}/pratinjau(id=${n.id()})}">Pratinjau PDF</a></p>
-        <form th:if="${perekam}" method="post" th:action="@{/kegiatan/naskah/{id}(id=${n.id()})}">
+        <p th:if="${lembar}">Isi memo ini diambil dari <a th:href="@{/data-rujukan/lembar/{id}(id=${lembar})}">lembar data rujukan</a>. Ubah isinya di lembar itu.</p>
+        <form th:if="${perekam and lembar == null}" method="post" th:action="@{/kegiatan/naskah/{id}(id=${n.id()})}">
             <div th:replace="~{kegiatan/naskah-form :: kolom}"></div>
             <div class="aksi"><button type="submit" class="tombol sekunder">Simpan draf</button></div>
         </form>

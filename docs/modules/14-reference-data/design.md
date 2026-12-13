@@ -2,14 +2,14 @@
 
 Status: **written 13 Dec 2026**, on the requirements as reviewed (R1, R2). The endpoint of section 5 is with the SILINCAH side for a check before it is built.
 
-Package `id.ac.tazkia.tatakelola.bahan`; migration `V2026.12.13.4__bahan_wawancara.sql`. No trigger, view, or stored procedure: rules are checked in Java inside the transaction, with plain constraints behind them.
+Package `id.ac.tazkia.tatakelola.bahan`; one migration per build step, the first `V2026.12.13.4__data_rujukan.sql`. No trigger, view, or stored procedure: rules are checked in Java inside the transaction, with plain constraints behind them.
 
 ## 1. Sheets (RUJ-01 to RUJ-07)
 
 | Table | Columns |
 |---|---|
-| `topik_rujukan` | `id`, `unit_id`, `nama`, `ditutup_pada`; one name once per unit |
-| `lembar` | `id`, `topik_id`, `nomor` (null until published), `per_tanggal`, `kegiatan_id`, `naskah_id` (the memo made from it), `sumber` (a reference, when the source existed already), `terbit_pada`, `terbit_oleh` |
+| `topik_rujukan` | `id`, `unit_id`, `nama`; one name once per unit |
+| `lembar` | `id`, `topik_id`, `nomor` (null until published), `per_tanggal`, `naskah_id` (the memo made from it), `sumber` (what the published values rest on, the memo included), `terbit_pada`. The activity is the memo's; who published is in the audit trail |
 | `baris_lembar` | `lembar_id`, `urutan`, `label`, `nilai` (text), `satuan` (nullable), `keterangan` (nullable) |
 
 **E1. One row of `lembar` is one version.** A topic has at most one unpublished version; `nomor` is given at publication. A published version and its lines never change (RUJ-04).
@@ -41,7 +41,7 @@ The activity is the one started from the obligation when there is one; otherwise
 
 `permintaan_data`: `id`, `keperluan` (`audit:<id>` or `akreditasi:<id>`), `topik_id`, `tenggat`, `lembar_id`, `dibatalkan_pada`, `alasan_batal`. One topic once per occasion.
 
-**E7. A request is answered by one named version.** A version drafted from the request is linked when drafting starts. Quality assurance may also name a version already published, when its date is recent enough for the occasion; the unit then has nothing to do. The occasion keeps that version when a later one appears (RUJ-04).
+**E7. A request is answered by one named version.** Starting a version links every request of the topic that no published version answers, and a request made while a version is being drafted is linked to it. A request whose version lost its source returns to the unit. Quality assurance may also name a version already published, when its date is recent enough for the occasion; the unit then has nothing to do. The occasion keeps that version when a later one appears (RUJ-04).
 
 The state of a request is *missing*, or the state of its sheet. Until `terbit` it stands in the to-do list (`SumberTugas`, kind *Mutu*) of the unit's head and recorders with its due date, and the unit is notified once when it is asked.
 
@@ -143,9 +143,11 @@ No defaults; the application does not start without them.
 | Path | Does |
 |---|---|
 | `/data-rujukan` | Published sheets by unit and topic; search |
-| `/data-rujukan/lembar/{id}` | One version: lines, source, versions before and after, occasions that used it |
-| `/data-rujukan/lembar/{id}/ubah` | Lines with the earlier values beside them; make the memo, or name a source |
-| `/bahan/keperluan/{rujukan}` | One occasion: requests with state and due date, material per group |
+| `/data-rujukan/unit` | For those who fill data: what is asked, the topics of their units, a new topic |
+| `/data-rujukan/topik/{id}` | The versions of a topic, who asked for it, start a version |
+| `/data-rujukan/lembar/{id}` | One version: lines, source, other versions, occasions that used it; make the memo, or name a source |
+| `/data-rujukan/lembar/{id}/ubah` | Lines with the earlier values beside them |
+| `/bahan/keperluan/{jenis}/{id}` | One occasion: requests with state and due date, material per group |
 | `/bahan` | Material the reader may open |
 | `/bahan/{id}` | As its group reads it; for quality assurance also the changes since publication |
 | `/bahan/{id}/ubah` | Parts and items, preview, publish |

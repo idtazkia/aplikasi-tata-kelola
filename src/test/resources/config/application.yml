@@ -40,6 +40,7 @@ tatakelola:
       kalender_akademik: KALENDER_TATA_KELOLA
       surat: SURAT_TATA_KELOLA
       memo: MEMO_TATA_KELOLA
+      memo_data: MEMO_TATA_KELOLA
     periksa-setelah: 30m
     ukuran-maks: 20MB
     jadwal-periksa: "-"
@@ -69,6 +70,8 @@ tatakelola:
     jadwal-periksa: "-"
   beranda:
     hari-tugas: 30
+  bahan:
+    jenis-kegiatan: penyusunan_data_rujukan
   integrasi:
     kunci-induk: kunci-induk-untuk-pengujian-32-karakter
     skema-callback: http

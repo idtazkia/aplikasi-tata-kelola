@@ -62,6 +62,11 @@ class KalenderAkademik implements IsiNaskah {
         periksaTanggal(String.valueOf(isi.get("tahun_akademik")), semester(isi));
     }
 
+    /** The draft holds every date itself, so nothing can have changed. */
+    @Override
+    public void periksaAjukan(UUID naskahId, UUID kegiatanId, Map<String, Object> isi, List<UUID> penanda) {
+    }
+
     @Override
     public Map<String, Object> tampilan(Map<String, Object> isi) {
         Map<String, Object> hasil = new LinkedHashMap<>(isi);

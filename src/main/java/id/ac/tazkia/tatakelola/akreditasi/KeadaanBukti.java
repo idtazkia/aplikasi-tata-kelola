@@ -100,8 +100,18 @@ public class KeadaanBukti {
             case "versi", "pernyataan" -> jadi(s, s.keadaan(), s.keadaan().equals("berlaku"), List.of());
             case "temuan", "tindak_lanjut" -> jadi(s, s.keadaan(), s.keadaan().equals("selesai"), List.of());
             case "audit" -> jadi(s, s.keadaan(), s.keadaan().equals("disetujui"), List.of());
+            case "lembar" -> {
+                Optional<String> sumber = db.sql("select sumber from lembar where id = ? and terbit_pada is not null").param(b.id())
+                    .query(String.class).optional();
+                if (sumber.isEmpty()) {
+                    yield jadi(s, s.keadaan(), false, List.of());
+                }
+                // Worth what its source is worth (Module 14 design E4); the values are on paper there.
+                Keadaan x = baca(sumber.get(), unit, sampai);
+                yield jadi(s, x.akhir() ? "terbit" : "sumber_gugur", x.akhir(), x.berkas());
+            }
             case "prodi" -> jadi(s, s.keadaan(), s.keadaan().equals("beroperasi"), List.of());
-            case "kewajiban", "akreditasi", "temuan_asesmen" -> throw new PerubahanDitolak("rujukan_bukan_bukti",
+            case "kewajiban", "akreditasi", "temuan_asesmen", "topik" -> throw new PerubahanDitolak("rujukan_bukan_bukti",
                 "Rujukan " + b.jenis() + " bukan bukti akreditasi; kutip catatan yang dihasilkannya.");
             default -> throw new IllegalStateException("jenis rujukan belum memiliki aturan bukti akreditasi: " + b.jenis());
         };
@@ -168,7 +178,7 @@ public class KeadaanBukti {
      * Whether the account may read the files of a record. A citation opens them to whoever judges
      * the item, so only a reader of the record may cite it (C10).
      */
-    boolean bolehBaca(String rujukan, UUID akun) {
+    public boolean bolehBaca(String rujukan, UUID akun) {
         if (rujukan.startsWith(INDIKATOR)) {
             return true;
         }
@@ -185,6 +195,7 @@ public class KeadaanBukti {
                 Optional<UUID> k = db.sql("select kegiatan_id from naskah_kegiatan where id = ?").param(b.id()).query(UUID.class).optional();
                 yield k.isPresent() && kegiatan.bolehBacaBukti(k.get(), akun, t);
             }
+            case "lembar" -> kegiatan.bolehBaca(akun, rujukan);
             // Numbers, controlled documents, plans, audits, findings and programs are read by every employee.
             default -> true;
         };
