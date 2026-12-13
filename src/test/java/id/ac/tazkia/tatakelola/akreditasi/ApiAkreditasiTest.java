@@ -116,16 +116,28 @@ class ApiAkreditasiTest extends DasarAkreditasi {
         String eko = tokenUntuk("eko");
         JsonNode x = kirim("GET", "/pengajuan/" + p, eko, null).kode(200).json();
         assertThat(x.path("pengajuan").path("keputusan").asString()).contains("311/AK/2027");
+        // Stage and decision are open; readiness, estimate, findings, and packages are not (TU-56).
+        assertThat(x.path("tahap")).isNotEmpty();
+        for (String tertutup : List.of("butir", "perkiraan", "temuan")) {
+            assertThat(x.path(tertutup).isNull()).as(tertutup).isTrue();
+        }
+        kirim("GET", "/isian/" + isian(p, 1), eko, null).kode(404);
+        kirim("GET", "/pengajuan/" + p + "/paket", eko, null).kode(404);
+        kirim("GET", "/paket/" + paketPertama, eko, null).kode(404);
+        kirim("GET", "/paket/" + paketKedua + "/selisih", eko, null).kode(404);
+        kirim("GET", "/paket/" + paketPertama + "/berkas", eko, null).kode(403);
+
+        String dedi = tokenUntuk("dedi");
+        x = kirim("GET", "/pengajuan/" + p, dedi, null).kode(200).json();
         assertThat(x.path("butir").get(0).path("status").asString()).isEqualTo("ditinjau");
         assertThat(x.path("butir").get(0).path("bukti").get(0).path("rujukan").asString()).isEqualTo("keputusan:" + kebijakan);
         assertThat(x.path("butir").get(1).path("status").asString()).isEqualTo("absen");
         assertThat(x.path("perkiraan").path("total").isNull()).isTrue();
         assertThat(x.path("temuan").get(0).path("statusTindakLanjut").asString()).isEqualTo("terbuka");
 
-        assertThat(kirim("GET", "/pengajuan/" + p + "/paket", eko, null).kode(200).json()).hasSize(2);
-        assertThat(kirim("GET", "/paket/" + paketPertama, eko, null).kode(200).json().path("kriteria")).hasSize(2);
-        assertThat(kirim("GET", "/paket/" + paketKedua + "/selisih", eko, null).kode(200).json().path("ditambah")).isEmpty();
-        kirim("GET", "/paket/" + paketPertama + "/berkas", eko, null).kode(403);
+        assertThat(kirim("GET", "/pengajuan/" + p + "/paket", dedi, null).kode(200).json()).hasSize(2);
+        assertThat(kirim("GET", "/paket/" + paketPertama, dedi, null).kode(200).json().path("kriteria")).hasSize(2);
+        assertThat(kirim("GET", "/paket/" + paketKedua + "/selisih", dedi, null).kode(200).json().path("ditambah")).isEmpty();
         assertThat(kirim("GET", "/paket/" + paketPertama + "/berkas", f, null).kode(200).isi()).startsWith('P', 'K');
     }
 

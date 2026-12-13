@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.akreditasi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.HakBaca;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
@@ -17,12 +18,18 @@ import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import tools.jackson.databind.JsonNode;
 
 /** Module 10 test scenarios TA-01 to TA-56 (docs/modules/10-accreditation/test-scenarios.md). */
 @SpringBootTest
 class SkenarioAkreditasiTest extends DasarAkreditasi {
+
+    @Autowired
+    AksesAkreditasi baca;
+    @Autowired
+    HakBaca hakBaca;
 
     @org.springframework.beans.factory.annotation.Autowired
     id.ac.tazkia.tatakelola.beranda.KalenderInstitusi kalender;
@@ -496,6 +503,34 @@ class SkenarioAkreditasiTest extends DasarAkreditasi {
         ditolak("zona_publik_dinyatakan", () -> paket.tetapkanZona("keputusan:" + k, "publik", null, false));
         ditolak("zona_terbatas_beralasan", () -> paket.tetapkanZona("keputusan:" + k, "terbatas", null, false));
         ditolak("zona_sah", () -> paket.tetapkanZona("keputusan:" + k, "umum", null, false));
+    }
+
+    // --- Who reads a round (Module 13, UI-35, UI-36)
+
+    List<String> pembaca(java.util.function.Predicate<UUID> boleh) {
+        return java.util.stream.Stream.of("dedi", "sari", "budi", "rina", "fajar", "dewi", "wati", "agus", "nina", "lina", "eko")
+            .filter(r -> boleh.test(akun(r))).toList();
+    }
+
+    @Test
+    void tu56PembacaPengajuan() {
+        // TI is headed by Dedi and SI, as Plt, by Sari, who is also Wakil Ketua II.
+        assertThat(pembaca(a -> baca.paket(a, ti))).containsExactly("dedi", "fajar", "dewi", "wati");
+        assertThat(pembaca(a -> baca.kesiapan(a, ti))).containsExactly("dedi", "sari", "budi", "rina", "fajar", "dewi", "wati");
+        assertThat(pembaca(a -> baca.kesiapanInstitusi(a, gelombang))).containsExactly("dedi", "sari", "budi", "rina", "fajar", "dewi", "wati");
+
+        // An activity of TI is cited: the officials who may record it own the evidence, and read that round only.
+        pkmDikutip();
+        assertThat(pembaca(a -> baca.kesiapan(a, ti))).contains("agus").doesNotContain("nina", "lina", "eko");
+        assertThat(pembaca(a -> baca.kesiapan(a, si))).doesNotContain("agus", "dedi", "nina", "eko");
+        assertThat(pembaca(a -> baca.paket(a, ti))).doesNotContain("agus");
+
+        akreditasi.catatTahap(ti, "asesmen_lapangan", t("2027-03-20"), asesmen());
+        UUID temuan = akreditasi.catatTemuan(ti, "asesmen_lapangan", "K1", "Target belum ditetapkan");
+        UUID tl = akreditasi.tindakLanjuti(temuan, "Tetapkan target", h.id("kabag_apk"), t("2027-06-30"));
+        assertThat(pembaca(a -> hakBaca.boleh(a, "temuan_asesmen:" + temuan))).contains("dedi", "agus").doesNotContain("nina", "eko");
+        assertThat(kueriKegiatan.statusUntuk(akun("eko"), "temuan_asesmen:" + temuan).judul()).isEqualTo("Temuan asesmen K1");
+        assertThat(pembaca(a -> hakBaca.boleh(a, "tindak_lanjut:" + tl))).contains("nina").doesNotContain("eko");
     }
 
     @Test

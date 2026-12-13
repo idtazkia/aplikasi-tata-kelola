@@ -865,6 +865,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
             .params(kalender, kalender).update();
         page.navigate(url("/mutu/siklus?tahun=2026/2027"));
         manualScreenshot("mutu/siklus");
+        page.navigate(url("/ringkasan/2027"));
+        manualScreenshot("ringkasan/tahun");
     }
 
     @Test

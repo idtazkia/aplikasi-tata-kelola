@@ -222,9 +222,19 @@ class ApiMutuTest {
         JsonNode a = ok(200, kirim("/audit/" + audit, eko, null)).isi();
         assertThat(a.path("audit").path("kode").asString()).isEqualTo("AMI-2025");
         assertThat(a.path("konsolidasi").path("perKategori").path("kts_minor").asInt()).isEqualTo(1);
-        JsonNode x = ok(200, kirim("/auditi/" + auditi, eko, null)).isi();
+        // Without a position: figures, not the report, its findings, or what is done about them (TU-50, TU-51).
+        assertThat(ok(404, kirim("/auditi/" + auditi, eko, null)).isi().path("aturan").asString()).isEqualTo("auditi_tidak_ada");
+        assertThat(ok(200, kirim("/temuan?audit=" + audit, eko, null)).isi()).isEmpty();
+        JsonNode s = ok(200, kirim("/api/v1/status?rujukan=temuan:" + temuan, eko, null)).isi();
+        assertThat(s.path("judul").asString()).isEqualTo("Temuan " + t.kode());
+        assertThat(s.path("keadaan").isNull()).isTrue();
+        String kunjungan = ok(200, kirim("/api/v1/kegiatan/" + kueri.auditi(auditi).kegiatanId(), eko, null)).isi().toString();
+        assertThat(kunjungan).contains(rtl.toString()).doesNotContain("Jajaki mitra industri");
+
+        String agus = tokenUntuk("agus");
+        JsonNode x = ok(200, kirim("/auditi/" + auditi, agus, null)).isi();
         assertThat(x.path("temuan").get(0).path("kode").asString()).startsWith("2025-AMI-");
-        assertThat(ok(200, kirim("/temuan?audit=" + audit, eko, null)).isi().get(0).path("tindakLanjutId").asString())
+        assertThat(ok(200, kirim("/temuan?audit=" + audit, agus, null)).isi().get(0).path("tindakLanjutId").asString())
             .isEqualTo(rtl.toString());
         assertThat(ok(200, kirim("/audit", eko, null)).isi()).hasSize(1);
     }
@@ -262,11 +272,14 @@ class ApiMutuTest {
             "tenggat", "2025-12-31", "menjawab", null)));
         ok(200, kirim("/rtm/" + rtm + "/bekukan", fajar, "{}"));
         String eko = tokenUntuk("eko");
-        JsonNode r = ok(200, kirim("/rtm/" + rtm, eko, null)).isi();
+        assertThat(ok(404, kirim("/rtm/" + rtm, eko, null)).isi().path("aturan").asString()).isEqualTo("rtm_tidak_ada");
+        assertThat(ok(200, kirim("/rtm", eko, null)).isi()).isEmpty();
+        String budi = tokenUntuk("budi");
+        JsonNode r = ok(200, kirim("/rtm/" + rtm, budi, null)).isi();
         assertThat(r.path("masukan").path("dibekukanPada").isNull()).isFalse();
         assertThat(r.path("masukan").path("survei")).hasSize(1);
         assertThat(r.path("putusan").get(0).path("uraian").asString()).isEqualTo("Susun SOP penjajakan mitra");
-        assertThat(ok(200, kirim("/rtm", eko, null)).isi()).hasSize(1);
+        assertThat(ok(200, kirim("/rtm", budi, null)).isi()).hasSize(1);
         assertThat(ok(422, kirim("/rtm/" + rtm + "/bekukan", fajar, "{}")).isi().path("aturan").asString())
             .isEqualTo("rtm_sudah_dibekukan");
     }

@@ -8,6 +8,7 @@ import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
+import id.ac.tazkia.tatakelola.bersama.HakBaca;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
@@ -25,6 +26,7 @@ import id.ac.tazkia.tatakelola.register.ImporRegister;
 import id.ac.tazkia.tatakelola.strategi.KueriStrategi;
 import id.ac.tazkia.tatakelola.strategi.LayananStrategi;
 import id.ac.tazkia.tatakelola.strategi.RantaiUji;
+import id.ac.tazkia.tatakelola.ringkasan.KueriRingkasan;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -87,6 +89,12 @@ class SkenarioMutuTest {
     KueriMutu kueri;
     @Autowired
     KueriSiklus siklus;
+    @Autowired
+    AksesMutu baca;
+    @Autowired
+    HakBaca hakBaca;
+    @Autowired
+    KueriRingkasan ringkasan;
     @Autowired
     MasukanRtm masukan;
     @Autowired
@@ -615,10 +623,8 @@ class SkenarioMutuTest {
         assertThat(audit.cocok(aSi, k01)).isEmpty();
         audit.jawab(aSi, k01, false, "Belum ada PkM", List.of(), null);
         assertThat(kueri.jawaban(aSi).get(0).terpenuhi()).isFalse();
-        assertThat(kueri.bolehBacaJawaban(akun("eko"), aTi)).isFalse();
-        assertThat(kueri.bolehBacaJawaban(akun("nina"), aTi)).isTrue();
-        assertThat(kueri.bolehBacaJawaban(akun("fajar"), aTi)).isTrue();
-        assertThat(kueri.bolehBacaJawaban(akun("dedi"), aTi)).isTrue();
+        assertThat(pembaca(a -> baca.bolehAuditi(a, aTi), "eko", "nina", "fajar", "dedi", "rina", "agus"))
+            .containsExactly("nina", "fajar", "dedi");
         sebagai("nina");
         audit.tandaiLiput(aTi, k02, true);
         audit.nilai(aTi, k01, "mencapai");
@@ -678,8 +684,7 @@ class SkenarioMutuTest {
         assertThat(t2.alasanSanggah()).isEqualTo("RPS terbit sebelum kuliah pertama");
         assertThat(t2.putusanSanggah()).startsWith("Temuan tetap");
         assertThat(kueri.auditi(aTi).laporanFinalPada()).isEqualTo(t("2027-04-15"));
-        assertThat(kueri.bolehBacaJawaban(akun("eko"), aTi)).isTrue();
-        assertThat(kueri.daftarTemuan(ami, null, null)).hasSize(3);
+        assertThat(kueri.daftarTemuan(akun("fajar"), ami, null, null)).hasSize(3);
         sebagai("dedi");
         assertThat(audit.batasTenggat(t.get("01"))).isEqualTo(t("2027-07-14"));
         ditolak("rtl_melewati_batas", () -> audit.catatRtl(t.get("01"), "Tetapkan penanggung jawab mitra", t("2027-08-01")));
@@ -995,6 +1000,127 @@ class SkenarioMutuTest {
             "Ruang rapat", "luring", h.id("fajar"), List.of(), "dicatat", null), t("2027-01-20"), t("2027-07-19"));
         assertThat(masukan.masukan(rtm2).putusanSebelumnya()).extracting(KueriKegiatan.TindakLanjut::id).containsExactly(putusan);
         assertThat(masukan.daftar()).hasSize(2);
+    }
+
+    // --- Who reads audit details (Module 13, UI-30 to UI-34), and the summary (UI-20, UI-21)
+
+    /** Of these people, those the rule lets read. */
+    List<String> pembaca(java.util.function.Predicate<UUID> boleh, String... ref) {
+        return java.util.Arrays.stream(ref).filter(r -> boleh.test(akun(r))).toList();
+    }
+
+    static final String[] SEMUA = {"dedi", "agus", "budi", "sari", "rina", "fajar", "dewi", "wati", "nina", "tono", "joko", "gita",
+        "lina", "maya", "eko"};
+
+    /** Officials of the program and of the institution above it, quality assurance, administrator, audit team. */
+    static final String[] PEMBACA_TI = {"dedi", "agus", "budi", "sari", "rina", "fajar", "dewi", "wati", "nina", "tono", "joko", "gita"};
+
+    @Test
+    void tu50Tu52PembacaTemuan() {
+        Map<String, UUID> t = laporanTi();
+        UUID satu = t.get("01");
+        assertThat(pembaca(a -> baca.bolehAuditi(a, aTi), SEMUA)).containsExactly(PEMBACA_TI);
+        assertThat(pembaca(a -> baca.bolehTemuan(a, satu), SEMUA)).containsExactly(PEMBACA_TI);
+        assertThat(pembaca(a -> kueri.daftarTemuan(a, ami, null, null).size() == 3, SEMUA)).containsExactly(PEMBACA_TI);
+        assertThat(pembaca(a -> kueri.daftarTemuan(a, ami, null, null).isEmpty(), SEMUA)).containsExactly("lina", "maya", "eko");
+        assertThat(kueri.konsolidasiUntuk(akun("eko"), ami).praktikBaik()).isEmpty();
+        assertThat(kueri.konsolidasiUntuk(akun("eko"), ami).temuan()).isEqualTo(2);
+        assertThat(kueri.konsolidasiUntuk(akun("agus"), ami).praktikBaik()).hasSize(1);
+
+        sebagai("dedi");
+        UUID tl = audit.catatRtl(satu, "Tetapkan penanggung jawab mitra", t("2027-06-30"));
+        assertThat(pembaca(a -> hakBaca.boleh(a, "tindak_lanjut:" + tl), SEMUA)).containsExactly(PEMBACA_TI);
+        // The follow-up moves to the head of academic administration: the finding behind it, not the rest of the report.
+        langsung(() -> db.sql("update tindak_lanjut set jabatan_id = ? where id = ?").params(h.id("kabag_aak"), tl).update());
+        UUID lina = akun("lina");
+        assertThat(hakBaca.boleh(lina, "tindak_lanjut:" + tl)).isTrue();
+        assertThat(baca.bolehTemuan(lina, satu)).isTrue();
+        assertThat(baca.bolehTemuan(lina, t.get("02"))).isFalse();
+        assertThat(baca.bolehAuditi(lina, aTi)).isFalse();
+        assertThat(kueri.daftarTemuan(lina, ami, null, null)).extracting(KueriMutu.Temuan::id).containsExactly(satu);
+    }
+
+    @Test
+    void tu53RujukanTertutup() {
+        Map<String, UUID> t = laporanTi();
+        sebagai("dedi");
+        UUID tl = audit.catatRtl(t.get("01"), "Tetapkan penanggung jawab mitra", t("2027-06-30"));
+        UUID eko = akun("eko");
+        KueriKegiatan.Status s = kueriKegiatan.statusUntuk(eko, "temuan:" + t.get("01"));
+        assertThat(s.judul()).isEqualTo("Temuan " + kueri.temuan(t.get("01")).kode());
+        assertThat(s.keadaan()).isNull();
+        assertThat(kueriKegiatan.statusUntuk(eko, "tindak_lanjut:" + tl).judul()).isEqualTo("Tindak lanjut");
+        assertThat(kueriKegiatan.statusUntuk(akun("agus"), "tindak_lanjut:" + tl).judul()).endsWith("Tetapkan penanggung jawab mitra");
+        KueriKegiatan.TindakLanjut x = kueriKegiatan.untuk(eko, List.of(kueriKegiatan.tindakLanjut(tl))).getFirst();
+        assertThat(x.uraian()).isNull();
+        assertThat(x.tenggat()).isEqualTo(t("2027-06-30"));
+        assertThatThrownBy(() -> kueriKegiatan.statusUntuk(eko, "temuan:" + UUID.randomUUID())).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void tu54KepalaBerganti() {
+        laporanTi();
+        pada("2027-06-01");
+        assertThat(baca.bolehAuditi(akun("dedi"), aTi)).isTrue();
+        ubahOrganisasi("Ketua Program Studi TI berganti", "2027-06-01", new ItemPerubahan.Akhiri(h.id("kps_ti"), h.id("dedi")),
+            new ItemPerubahan.Angkat(h.id("kps_ti"), h.id("eko"), "definitif", t("2029-01-31")));
+        assertThat(baca.bolehAuditi(akun("eko"), aTi)).isTrue();
+        assertThat(baca.bolehAuditi(akun("dedi"), aTi)).isFalse();
+    }
+
+    @Test
+    void tu50MonevDanRtm() {
+        capaian();
+        sebagai("fajar");
+        UUID monev = mutu.buatMonev(kegiatanLpm("Monev 2027", "2027-03-10"), "2027");
+        UUID analisis = mutu.analisis(monev, "IND-SERTIFIKASI", h.id("si"), "Dosen baru belum mengikuti uji kompetensi",
+            "Uji kompetensi dosen SI", h.id("kps_si"), t("2027-09-30"));
+        for (String ref : List.of("lina", "eko")) {
+            KueriMutu.BarisMonev b = kueri.monevUntuk(akun(ref), "2027").stream().filter(x -> x.unitId().equals(h.id("si"))).findFirst()
+                .orElseThrow();
+            assertThat(b.nilai()).isEqualByComparingTo("30");
+            assertThat(b.analisis() != null).isEqualTo(ref.equals("lina"));
+            assertThat(hakBaca.boleh(akun(ref), "tindak_lanjut:" + analisis)).isEqualTo(ref.equals("lina"));
+        }
+        UUID rtm = mutu.buatRtm(new LayananMutu.IsianKegiatan(h.id("stmik"), "RTM 2027", t("2027-03-20"), t("2027-03-20"), "Ruang rapat",
+            "luring", h.id("fajar"), List.of(h.id("rina")), "dicatat", null), t("2026-09-01"), t("2027-03-19"));
+        UUID putusan = mutu.catatPutusan(rtm, "Tambah satu MoU industri", h.id("kabag_aak"), t("2027-12-31"), null);
+        assertThat(pembaca(a -> baca.boleh(a, h.id("stmik")), SEMUA)).contains("rina", "budi", "sari", "fajar", "dewi", "wati")
+            .doesNotContain("dedi", "agus", "lina", "eko");
+        assertThat(pembaca(a -> hakBaca.boleh(a, "tindak_lanjut:" + putusan), "lina", "dedi", "eko")).containsExactly("lina");
+    }
+
+    @Test
+    void tu60Tu61Ringkasan() {
+        capaian();
+        Map<String, UUID> t = laporanTi();
+        sebagai("fajar");
+        UUID survei = mutu.catatSurvei(kegiatanLpm("Survei kepuasan mahasiswa", "2027-04-20"),
+            new LayananMutu.IsianSurvei("mahasiswa", "2026/2027", 47, 25));
+        sebagai("wati");
+        strategi.laporCapaian(new LayananStrategi.IsianCapaian("IND-MOU", h.id("stmik"), "2027", new BigDecimal("1"), null,
+            List.of("kegiatan:" + survei), null, null, false));
+        KueriRingkasan.Ringkasan r = ringkasan.ringkasan(2027);
+        assertThat(r.indikator()).extracting(KueriRingkasan.Indikator::baris)
+            .containsExactlyInAnyOrderElementsOf(kueriStrategi.laporan("2027", t("2027-04-15")));
+        KueriMutu.Konsolidasi k = kueri.konsolidasi(ami);
+        assertThat(r.audit()).singleElement().satisfies(a -> {
+            assertThat(a.minor()).isEqualTo(k.perKategori().get("kts_minor"));
+            assertThat(a.observasi()).isEqualTo(k.perKategori().get("observasi"));
+            assertThat(a.praktikBaik()).isEqualTo(k.perKategori().get("praktik_baik"));
+            assertThat(a.perluTindakan()).isEqualTo(k.temuan());
+            assertThat(a.ditutup()).isEqualTo(k.ditutup());
+        });
+        assertThat(r.survei()).singleElement().satisfies(s -> {
+            assertThat(s.survei().tingkat()).isEqualByComparingTo("53.19");
+            assertThat(s.survei().kurang()).isTrue();
+            assertThat(s.aspek()).extracting(KueriStrategi.BarisCapaian::indikatorKode).containsExactly("IND-MOU");
+        });
+        assertThat(r.indikator()).filteredOn(KueriRingkasan.Indikator::ditahan).extracting(i -> i.baris().indikatorKode())
+            .containsExactly("IND-MOU");
+        assertThat(r.toString()).doesNotContain("Contoh, M.Kom.", kueri.temuan(t.get("01")).kondisi(), kueri.temuan(t.get("03")).kondisi());
+        assertThat(ringkasan.ringkasan(2026).audit()).isEmpty();
+        assertThat(ringkasan.ringkasan(2028).survei()).isEmpty();
     }
 
     // --- Benchmarking and cycle report (QC-61, QC-70)

@@ -181,5 +181,8 @@ class AkreditasiUiTest extends SejarahUiTestBase {
         assertThat(page.getByRole(AriaRole.TABLE)).containsText("Teknik Informatika");
         page.navigate(url("/akreditasi/pengajuan/" + p));
         assertThat(page.getByText("Buat paket")).hasCount(0);
+        assertThat(page.locator("main")).containsText("Kesiapan bukti, perkiraan skor, dan temuan asesor dibaca");
+        assertThat(page.locator("main")).not().containsText("Target belum ditetapkan");
+        assertThat(page.getByText("Paket 1")).hasCount(0);
     }
 }

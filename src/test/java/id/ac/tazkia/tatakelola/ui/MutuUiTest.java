@@ -201,6 +201,30 @@ class MutuUiTest extends SejarahUiTestBase {
         assertThat(page.locator("main")).containsText(kueri.temuan(temuan).kode());
         page.navigate(url("/mutu/audit/" + audit));
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan per kategori"))).containsText("KTS minor");
+        tertutupBagiYangLain(audit, auditi, temuan);
+    }
+
+    /** TU-50, TU-51, TU-60, TU-61: an employee without a position reads the figures, nowhere the text. */
+    private void tertutupBagiYangLain(UUID audit, UUID auditi, UUID temuan) {
+        KueriMutu.Temuan t = kueri.temuan(temuan);
+        masuk("eko@contoh.invalid");
+        for (String jalur : List.of("/mutu/auditi/" + auditi, "/mutu/temuan/" + temuan, "/tindak-lanjut/" + t.tindakLanjutId())) {
+            org.assertj.core.api.Assertions.assertThat(page.request().get(url(jalur)).status()).as(jalur).isEqualTo(404);
+        }
+        for (String jalur : List.of("/mutu/temuan", "/mutu/audit/" + audit, "/kegiatan/" + kueri.auditi(auditi).kegiatanId(),
+            "/cari?teks=MoU", "/ringkasan/2027")) {
+            org.assertj.core.api.Assertions.assertThat(page.navigate(url(jalur)).status()).as(jalur).isEqualTo(200);
+            assertThat(page.locator("main")).not().containsText(t.kondisi());
+            assertThat(page.locator("main")).not().containsText(t.tindakLanjut());
+            assertThat(page.locator("a[href*='/mutu/auditi/'], a[href*='/mutu/temuan/'], a[href*='/tindak-lanjut/']")).hasCount(0);
+        }
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ringkasan kinerja")).first().click();
+        assertThat(page.locator("h1")).hasText("Ringkasan kinerja 2027");
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan audit"))).containsText("0 dari 1");
+        page.setViewportSize(360, 800);
+        org.assertj.core.api.Assertions.assertThat((Boolean) page.evaluate(
+            "() => document.documentElement.scrollWidth <= document.documentElement.clientWidth")).as("tanpa gulir mendatar").isTrue();
+        org.assertj.core.api.Assertions.assertThat(page.request().get(url("/ringkasan/abc")).status()).isEqualTo(404);
     }
 
     @Test
