@@ -62,7 +62,7 @@ class IntegrasiUiTest extends SejarahUiTestBase {
 
     String kunci() {
         UUID id = aplikasi.daftarkan(new LayananAplikasi.Isian("siakad", "SIAKAD Contoh", h.id("lina"),
-            "http://localhost:1/callback", true));
+            "http://localhost:1/callback", true, false));
         aplikasi.beriIzin(id, "S", "WK1", "AK");
         aplikasi.beriIzin(id, "SK", "KET", "AK");
         return aplikasi.buatKunci(id, "Produksi", LocalDate.of(2027, 6, 30));

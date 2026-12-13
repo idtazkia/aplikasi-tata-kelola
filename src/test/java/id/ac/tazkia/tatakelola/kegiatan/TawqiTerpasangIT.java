@@ -306,10 +306,10 @@ class TawqiTerpasangIT {
     @Test
     @Order(0)
     void permintaanAplikasiSampaiHalamanVerifikasi() {
-        UUID a = aplikasi.daftarkan(new LayananAplikasi.Isian("siakad", "Aplikasi siakad", h.id("lina"), "http://localhost:1/callback", false));
+        UUID a = aplikasi.daftarkan(new LayananAplikasi.Isian("siakad", "Aplikasi siakad", h.id("lina"), "http://localhost:1/callback", false, false));
         aplikasi.beriIzin(a, "S", "WK1", "AK");
         UUID akun = db.sql("select akun_id from aplikasi where id = ?").param(a).query(UUID.class).single();
-        LayananAplikasi.Pemakai siakad = new LayananAplikasi.Pemakai(a, "siakad", akun, "uji", false);
+        LayananAplikasi.Pemakai siakad = new LayananAplikasi.Pemakai(a, "siakad", akun, "uji", false, false);
         Map<String, Object> isi = PermintaanUji.keterangan("terpasang-" + UUID.randomUUID());
         isi.put("subjek", Map.of("nama", "Putri Contoh", "pengenal", "M-0001", "labelPengenal", "NIM"));
         UUID id = Pelaku.sebagai(akun, () -> permintaan.terima(siakad,

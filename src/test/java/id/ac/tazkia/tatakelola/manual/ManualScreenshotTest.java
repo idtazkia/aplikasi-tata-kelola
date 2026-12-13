@@ -977,7 +977,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         akses.beriPeran(h.id("wati"), Peran.ADMIN_SISTEM, "Administrator sistem");
         masuk("wati@contoh.invalid");
         UUID app = aplikasi.daftarkan(new LayananAplikasi.Isian("siakad", "SIAKAD Contoh", h.id("lina"),
-            "http://localhost:1/callback", true));
+            "http://localhost:1/callback", true, false));
         aplikasi.beriIzin(app, "S", "WK1", "AK");
         aplikasi.beriIzin(app, "SK", "KET", "AK");
         String kunci = aplikasi.buatKunci(app, "Produksi", LocalDate.of(2027, 12, 31));

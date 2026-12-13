@@ -101,7 +101,7 @@ public final class InstalasiLokal {
         akses.beriPeran(h.id("wati"), Peran.ADMIN_SISTEM, "Instalasi lokal");
 
         LayananAplikasi aplikasi = app.getBean(LayananAplikasi.class);
-        UUID id = aplikasi.daftarkan(new LayananAplikasi.Isian(kode, "Aplikasi " + kode, h.id("wati"), callback, true));
+        UUID id = aplikasi.daftarkan(new LayananAplikasi.Isian(kode, "Aplikasi " + kode, h.id("wati"), callback, true, true));
         List<String> klas = app.getBean(JdbcClient.class).sql("select kode from klasifikasi").query(String.class).list();
         IZIN.forEach((jenis, penerbit) -> penerbit.forEach(p -> klas.forEach(k -> aplikasi.beriIzin(id, jenis, p, k))));
         Files.createDirectories(rahasia.getParent());

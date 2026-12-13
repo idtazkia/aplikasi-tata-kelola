@@ -179,7 +179,7 @@ class SkenarioIntegrasiTest {
     }
 
     UUID daftarkan(String kode, boolean bacaOrganisasi) {
-        return aplikasi.daftarkan(new LayananAplikasi.Isian(kode, "Aplikasi " + kode, h.id("lina"), penerima.url(), bacaOrganisasi));
+        return aplikasi.daftarkan(new LayananAplikasi.Isian(kode, "Aplikasi " + kode, h.id("lina"), penerima.url(), bacaOrganisasi, false));
     }
 
     static void ditolak(String aturan, ThrowingCallable aksi) {
@@ -287,7 +287,7 @@ class SkenarioIntegrasiTest {
     void ti01AlamatCallback() {
         for (String url : List.of("ftp://contoh.invalid/x", "contoh.invalid/x", "http://a:b@contoh.invalid/x", "http://", "bukan alamat")) {
             ditolak("url_callback_tidak_sah", () -> aplikasi.daftarkan(
-                new LayananAplikasi.Isian("lain", "Lain", h.id("lina"), url, false)));
+                new LayananAplikasi.Isian("lain", "Lain", h.id("lina"), url, false, false)));
         }
         ditolak("aplikasi_kode_sah", () -> daftarkan("Siakad Baru", false));
         ditolak("aplikasi_kode_unik", () -> daftarkan("siakad", false));
