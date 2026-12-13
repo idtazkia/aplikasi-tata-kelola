@@ -109,7 +109,7 @@ class DataRujukanUiTest extends SejarahUiTestBase {
         page.navigate(url("/akreditasi/pengajuan/" + pengajuan));
         tautan("Data rujukan untuk akreditasi ini");
         String keperluan = page.url();
-        page.getByLabel("Unit").selectOption(new SelectOption().setLabel("Laboratorium Komputer"));
+        page.getByLabel("Unit", new Page.GetByLabelOptions().setExact(true)).selectOption(new SelectOption().setLabel("Laboratorium Komputer"));
         page.getByLabel("Topik").fill("Laboratorium komputer");
         page.getByLabel("Tenggat").fill("2027-01-20");
         klik("Minta data");
@@ -190,5 +190,47 @@ class DataRujukanUiTest extends SejarahUiTestBase {
         page.navigate(url("/data-rujukan/unit"));
         assertThat(tabel("Topik data rujukan")).containsText("Draf");
         tanpaGulirMendatar();
+    }
+
+    /** Quality assurance composes staff material; an employee reads it from the home page (TB-70, TB-35). */
+    @Test
+    void bahanDisusunTerbitDibaca() {
+        masuk("fajar@contoh.invalid");
+        page.navigate(url("/bahan/keperluan/akreditasi/" + pengajuan));
+        page.getByText("Susun bahan baru").click();
+        page.getByLabel("Judul", new Page.GetByLabelOptions().setExact(true)).fill("Bahan wawancara tendik");
+        page.getByLabel("Kegiatan yang dibaca pembaca").fill("Asesmen lapangan");
+        page.getByLabel("Hari pertama").fill("2027-01-10");
+        page.getByLabel("Hari terakhir").fill("2027-01-31");
+        klik("Susun bahan");
+        assertThat(page.locator("main")).containsText("Bahan ini belum memiliki bagian.");
+        page.getByLabel("Judul bagian baru").fill("Jadwal");
+        klik("Tambah bagian");
+        page.getByText("Teks sendiri").click();
+        page.getByLabel("Teks", new Page.GetByLabelOptions().setExact(true)).fill("Asesor menemui tenaga kependidikan pada hari kedua.");
+        klik("Tambahkan");
+        status("Isi ditambahkan.");
+        tanpaGulirMendatar();
+        klik("Terbitkan");
+        status("Bahan diterbitkan.");
+        String bahan = page.url();
+        tanpaGulirMendatar();
+
+        masuk("eko@contoh.invalid");
+        page.navigate(url("/"));
+        tautan("Bahan wawancara tendik");
+        assertThat(page).hasURL(bahan);
+        assertThat(page.locator("main")).containsText("Asesor menemui tenaga kependidikan pada hari kedua.");
+        assertThat(page.getByText("Pengelolaan")).hasCount(0);
+        tanpaGulirMendatar();
+
+        masuk("fajar@contoh.invalid");
+        page.navigate(bahan);
+        page.getByText("Tarik bahan ini").click();
+        page.getByLabel("Alasan").fill("Jadwal berubah");
+        klik("Tarik bahan");
+        assertThat(page.locator("main")).containsText("Bahan ini ditarik: Jadwal berubah");
+        masuk("eko@contoh.invalid");
+        org.assertj.core.api.Assertions.assertThat(page.request().get(bahan).status()).isEqualTo(404);
     }
 }

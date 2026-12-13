@@ -164,12 +164,12 @@ class SkenarioPeranTest {
 
     @Test
     void tu20JumlahEntri() {
-        assertThat(entri("eko")).containsExactly(Izin.BERANDA, Izin.LIHAT_RINGKASAN, Izin.LIHAT_ORANG, Izin.LIHAT_STRUKTUR, Izin.LIHAT_NOMOR,
+        assertThat(entri("eko")).containsExactly(Izin.BERANDA, Izin.LIHAT_RINGKASAN, Izin.LIHAT_BAHAN, Izin.LIHAT_ORANG, Izin.LIHAT_STRUKTUR, Izin.LIHAT_NOMOR,
             Izin.LIHAT_DOKUMEN_TERKENDALI, Izin.LIHAT_KEPUTUSAN, Izin.LIHAT_KEGIATAN, Izin.LIHAT_VMTS, Izin.LIHAT_DATA_RUJUKAN, Izin.LIHAT_KALENDER);
-        assertThat(entri("dedi")).hasSize(29);
-        assertThat(entri("rina")).hasSize(33);
-        assertThat(entri("budi")).hasSize(34);
-        assertThat(entri("fajar")).hasSize(37);
+        assertThat(entri("dedi")).hasSize(30);
+        assertThat(entri("rina")).hasSize(34);
+        assertThat(entri("budi")).hasSize(35);
+        assertThat(entri("fajar")).hasSize(38);
     }
 
     @Test
