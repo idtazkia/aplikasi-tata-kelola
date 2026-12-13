@@ -91,7 +91,7 @@ Pemeriksaan harian mengirim pemberitahuan, masing-masing satu kali per jatuh tem
 
 ## Kewajiban saya
 
-Menu **Kewajiban saya** menampilkan jatuh tempo yang Anda miliki hari ini lewat jabatan, fungsi, atau kepemimpinan unit: yang belum selesai, dan yang selesai dalam 90 hari terakhir.
+Menu **Kewajiban saya** membuka daftar tugas di [beranda](15-beranda.md) yang dibatasi pada kewajiban: jatuh tempo yang belum selesai dan Anda miliki hari ini lewat jabatan, fungsi, atau kepemimpinan unit. Jatuh tempo yang sudah selesai ada di tautan **Semua jatuh tempo** di bawahnya.
 
 ![Kewajiban saya](screenshots/kewajiban/saya.png)
 

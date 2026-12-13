@@ -18,6 +18,11 @@
 <body>
 <header>
     <a class="merek" th:href="@{/}">Tata Kelola</a>
+    <form class="cari" th:if="${pengguna}" method="get" th:action="@{/cari}" role="search" aria-label="Seluruh aplikasi">
+        <input type="search" name="teks" required minlength="2" th:value="${teksCari}"
+               aria-label="Kata yang dicari" placeholder="Orang, keputusan, nomor, kegiatan">
+        <button type="submit" class="tautan">Telusuri</button>
+    </form>
     <form class="pengguna" th:if="${pengguna}" method="post" th:action="@{/keluar}">
         <a th:href="@{/pemberitahuan}">Pemberitahuan<span class="lencana" th:if="${jumlahPemberitahuan > 0}"
                 th:text="${jumlahPemberitahuan}"></span></a>

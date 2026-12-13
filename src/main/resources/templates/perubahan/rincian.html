@@ -81,25 +81,6 @@
         </form>
     </th:block>
 
-    <section th:if="${tugas}" class="keputusan" aria-label="Keputusan">
-        <h2 th:text="|${@label.peranLangkah(tugas.peran())}: ${tugas.jabatan()}|">Putusan</h2>
-        <p class="keterangan" th:if="${tugas.atasNama()}">Pemegang jabatan ini tidak masuk ke aplikasi. Catat putusannya
-            atas namanya, dengan rujukan dokumen yang memuat putusan tersebut.</p>
-        <form method="post" th:action="@{/perubahan/{id}/langkah(id=${id})}">
-            <label for="catatan">Catatan (wajib untuk mengembalikan atau menolak)</label>
-            <textarea id="catatan" name="catatan" rows="3"></textarea>
-            <th:block th:if="${tugas.atasNama() or tugas.peran() == 'pertimbangan'}">
-                <label for="rujukan" th:text="${tugas.peran() == 'pertimbangan'} ? 'Rujukan notulen rapat Senat' : 'Rujukan dokumen putusan'">Rujukan</label>
-                <input id="rujukan" name="rujukan" type="text" required>
-            </th:block>
-            <div class="aksi">
-                <button type="submit" class="tombol" name="keputusan" value="setuju">Setujui</button>
-                <button type="submit" class="tombol sekunder" name="keputusan" value="kembalikan">Kembalikan</button>
-                <button type="submit" class="tombol bahaya" name="keputusan" value="tolak">Tolak</button>
-            </div>
-        </form>
-    </section>
-
     <section th:unless="${langkah.isEmpty()}" aria-label="Persetujuan">
         <h2>Persetujuan</h2>
         <table class="langkah" aria-label="Langkah persetujuan">
@@ -122,6 +103,26 @@
             <div class="aksi"><button type="submit" class="tautan">Tarik pengajuan</button></div>
         </form>
     </section>
+
+    <section th:if="${tugas}" class="keputusan" aria-label="Keputusan">
+        <h2 th:text="|${@label.peranLangkah(tugas.peran())}: ${tugas.jabatan()}|">Putusan</h2>
+        <p class="keterangan" th:if="${tugas.atasNama()}">Pemegang jabatan ini tidak masuk ke aplikasi. Catat putusannya
+            atas namanya, dengan rujukan dokumen yang memuat putusan tersebut.</p>
+        <form method="post" th:action="@{/perubahan/{id}/langkah(id=${id})}">
+            <label for="catatan">Catatan (wajib untuk mengembalikan atau menolak)</label>
+            <textarea id="catatan" name="catatan" rows="3"></textarea>
+            <th:block th:if="${tugas.atasNama() or tugas.peran() == 'pertimbangan'}">
+                <label for="rujukan" th:text="${tugas.peran() == 'pertimbangan'} ? 'Rujukan notulen rapat Senat' : 'Rujukan dokumen putusan'">Rujukan</label>
+                <input id="rujukan" name="rujukan" type="text" required>
+            </th:block>
+            <div class="aksi">
+                <button type="submit" class="tombol" name="keputusan" value="setuju">Setujui</button>
+                <button type="submit" class="tombol sekunder" name="keputusan" value="kembalikan">Kembalikan</button>
+                <button type="submit" class="tombol bahaya" name="keputusan" value="tolak">Tolak</button>
+            </div>
+        </form>
+    </section>
+
 </div>
 </body>
 </html>

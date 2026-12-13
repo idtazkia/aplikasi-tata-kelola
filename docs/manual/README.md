@@ -5,9 +5,9 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | Bab | Isi | Pembaca |
 |---|---|---|
 | [Masuk dan Akses Saya](01-masuk.md) | Masuk dengan akun Google institusi, pesan penolakan, halaman Akses Saya, keluar | Semua pegawai |
-| [Beranda](15-beranda.md) | Daftar tugas menurut urutan mendesak, kalender institusi per bulan dan per tahun | Semua pegawai |
+| [Beranda](15-beranda.md) | Daftar tugas menurut urutan mendesak, pencarian, kalender institusi per bulan dan per tahun | Semua pegawai |
 | [Struktur Organisasi](02-struktur.md) | Struktur pada suatu tanggal, halaman unit dan orang, fakta tanpa SK | Semua pegawai |
-| [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, memblokir akses, jejak audit | Administrator sistem |
+| [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, izin setiap peran, memblokir akses, jejak audit | Administrator sistem |
 | [Perubahan Struktur](04-perubahan.md) | Menyusun perubahan dari SK, mengajukan, mencatat putusan yayasan, rute persetujuan | Administrator data organisasi |
 | [Persetujuan Perubahan](05-persetujuan.md) | Tugas persetujuan, menyetujui, mengembalikan, menolak, pemberitahuan | Pejabat pada rute persetujuan |
 | [Register Naskah](06-register.md) | Mencari nomor, mengalokasikan, melampirkan berkas, membatalkan, naskah masuk, dokumen terkendali, kode register | Semua pegawai (mencari); administrator data organisasi |

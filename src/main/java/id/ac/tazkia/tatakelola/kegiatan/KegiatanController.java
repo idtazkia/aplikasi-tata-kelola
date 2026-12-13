@@ -85,19 +85,27 @@ class KegiatanController {
 
     // --- Lists and the record
 
+    /** Own activities or all of them (Module 13, UI-14): who records for no unit starts with their own. */
+    enum Milik { saya, semua }
+
     @GetMapping("/kegiatan")
     String daftar(@RequestParam(required = false) UUID unit, @RequestParam(required = false) String jenis,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dari,
                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sampai,
-                  @RequestParam(required = false) String kelengkapan,
+                  @RequestParam(required = false) String kelengkapan, @RequestParam(required = false) Milik milik,
                   @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         String lengkap = kelengkapan == null || kelengkapan.isBlank() ? null : kelengkapan;
         String j = jenis == null || jenis.isBlank() ? null : jenis;
-        model.addAttribute("daftar", kueri.cari(new KueriKegiatan.Kriteria(j, unit, true, dari, sampai, lengkap, null)));
-        model.addAttribute("f", new KueriKegiatan.Kriteria(j, unit, true, dari, sampai, lengkap, null));
+        boolean perekam = !kueri.unitBolehCatat(pengguna.akunId()).isEmpty();
+        boolean tanpaSaringan = unit == null && j == null && dari == null && sampai == null && lengkap == null;
+        boolean saya = pengguna.orangId() != null && (milik == null ? tanpaSaringan && !perekam : milik == Milik.saya);
+        KueriKegiatan.Kriteria f = new KueriKegiatan.Kriteria(j, unit, true, dari, sampai, lengkap, null, saya ? pengguna.orangId() : null);
+        model.addAttribute("daftar", kueri.cari(f));
+        model.addAttribute("f", f);
+        model.addAttribute("milik", saya ? Milik.saya : Milik.semua);
         model.addAttribute("daftarUnit", kueri.unit(""));
         model.addAttribute("daftarJenis", kueri.jenisKegiatan(hariIni()));
-        model.addAttribute("bolehCatat", !kueri.unitBolehCatat(pengguna.akunId()).isEmpty());
+        model.addAttribute("bolehCatat", perekam);
         if (pengguna.boleh(Izin.CATAT_KEGIATAN_SEMUA)) {
             model.addAttribute("terlambat", kueri.terlambat(hariIni()));
         }
@@ -159,8 +167,15 @@ class KegiatanController {
     }
 
     @GetMapping("/kegiatan/{id}/ubah")
-    String ubah(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+    String ubah(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model,
+                RedirectAttributes redirect) {
         KueriKegiatan.Detail d = ada(() -> kueri.detail(id));
+        try {
+            layanan.periksaUbah(id);
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+            return "redirect:/kegiatan/" + id;
+        }
         KueriKegiatan.Dasar x = d.dasar().stream().filter(a -> a.jenis().equals("eksternal")).findFirst().orElse(null);
         UUID butir = d.dasar().stream().filter(a -> a.jenis().equals("renop")).map(KueriKegiatan.Dasar::pernyataanId).findFirst()
             .orElse(null);

@@ -23,7 +23,7 @@ class BerandaRegister implements SumberTugas {
         if (!p.boleh(Izin.KELOLA_NOMOR)) {
             return List.of();
         }
-        return kueri.cadanganTerlambat(p).stream().map(n -> new Tugas("Lampirkan berkas atau batalkan " + n.teks(),
+        return kueri.cadanganTerlambat(p).stream().map(n -> new Tugas(SumberTugas.Jenis.naskah, "Lampirkan berkas atau batalkan " + n.teks(),
             n.perihal(), null, "/register/nomor/" + n.id())).toList();
     }
 }

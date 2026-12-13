@@ -19,18 +19,31 @@ Tugas diurutkan dari yang paling mendesak:
 
 Jumlah hari pada urutan keempat diatur saat aplikasi dipasang. Akreditasi yang akan berakhir muncul lebih awal, yaitu sejak pengingat pertamanya.
 
+Daftar dapat dibatasi menurut jenisnya, misalnya **Persetujuan**, **Kewajiban**, atau **Tindak lanjut**. Angka di belakang nama jenis adalah jumlah tugasnya, dan jenis tanpa tugas tidak ditampilkan. Saat dibatasi, tugas yang jatuh tempo lebih lama lagi, sampai satu tahun ke depan, muncul di bawah **Sesudah itu, sampai satu tahun**. Pilih **Semua** untuk kembali ke daftar lengkap. Menu **Tugas persetujuan** dan **Kewajiban saya** membuka daftar yang sama dengan jenis yang sudah dipilih.
+
 | Penerima | Tugas yang muncul |
 |---|---|
 | Pejabat pada rute persetujuan | Perubahan struktur yang menunggu putusannya |
 | Penanda tangan | Naskah yang menunggu tanda tangan di Tawqi |
 | Penanggung jawab kegiatan | Bukti kegiatan yang belum lengkap |
 | Pemegang jabatan | Tindak lanjut milik jabatannya |
+| Kepala unit induk | Renop unit di bawahnya yang menunggu persetujuan |
+| Kepala unit | Renop unitnya yang dikembalikan dengan catatan |
+| Penanggung jawab indikator | Capaian yang belum dilaporkan setelah periodenya berakhir. Indikator yang dihitung aplikasi tidak muncul |
 | Pemilik kewajiban | Jatuh tempo yang belum terpenuhi |
 | Kepala unit yang diaudit, auditor, Ketua, dan pembawa fungsi penjaminan mutu | Langkah audit mutu internal yang menjadi bagiannya |
 | Kepala program studi dan pembawa fungsi penjaminan mutu | Bukti akreditasi yang perlu diperbaiki atau dinilai, akreditasi yang akan berakhir |
 | Administrator data organisasi | Keputusan yang ditolak atau belum terkirim ke Tawqi, keputusan yang akan berakhir, nomor tanpa berkas, permintaan dari aplikasi lain |
 
 Naskah dengan beberapa penanda tangan tetap tampil sampai semua penanda tangan selesai. Abaikan baris tersebut bila Anda sudah menandatanganinya.
+
+## Pencarian
+
+Isian di bagian atas setiap halaman mencari orang, keputusan, nomor naskah, dan kegiatan sekaligus. Ketik sekurang-kurangnya dua huruf, lalu pilih **Telusuri**. Orang dicari menurut nama, keputusan menurut perihal, nomor, atau penerbit, nomor naskah menurut nomor atau perihal, dan kegiatan menurut judul.
+
+![Hasil pencarian](screenshots/beranda/cari.png)
+
+Hasilnya hanya memuat catatan yang dapat Anda buka. Keputusan yang tidak boleh Anda baca dan perihal nomor yang tertutup tidak muncul. Setiap jenis menampilkan paling banyak sepuluh hasil; tambahkan kata untuk mempersempitnya.
 
 ## Kalender
 

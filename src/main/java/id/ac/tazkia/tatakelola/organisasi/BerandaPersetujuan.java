@@ -18,7 +18,7 @@ class BerandaPersetujuan implements SumberTugas {
 
     @Override
     public List<Tugas> tugas(Pengguna p, LocalDate t, LocalDate batas) {
-        return persetujuan.tugas(p).stream().map(x -> new Tugas("Putuskan perubahan: " + x.judul(),
+        return persetujuan.tugas(p).stream().map(x -> new Tugas(SumberTugas.Jenis.persetujuan, "Putuskan perubahan: " + x.judul(),
             "Sebagai " + x.jabatan() + (x.atasNama() ? ", dicatat atas nama" : ""), null, "/perubahan/" + x.perubahanId())).toList();
     }
 }

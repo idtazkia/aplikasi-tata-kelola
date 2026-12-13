@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Hasil pencarian</title>
+</head>
+<body>
+<div layout:fragment="isi" class="hasil-cari">
+    <h1>Hasil pencarian</h1>
+    <p th:if="${pendek}">Ketik sekurang-kurangnya dua huruf.</p>
+    <p th:if="${!pendek and kelompok.isEmpty()}" th:text="|Tidak ada yang memuat &quot;${teksCari}&quot; di antara catatan yang dapat Anda buka.|"></p>
+    <section th:each="k, n : ${kelompok}" th:attr="aria-labelledby=|kelompok-${n.count}|">
+        <h2 th:id="|kelompok-${n.count}|" th:text="${k.nama()}"></h2>
+        <ul>
+            <li th:each="h : ${k.hasil()}"><a th:href="@{${h.tautan()}}" th:text="${h.judul()}"></a>
+                <span class="rujukan" th:text="${h.keterangan()}"></span></li>
+        </ul>
+        <p class="keterangan" th:if="${k.lebih()}" th:text="|Hanya ${batas} yang pertama ditampilkan. Tambah kata untuk mempersempit.|"></p>
+    </section>
+</div>
+</body>
+</html>

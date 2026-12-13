@@ -34,14 +34,14 @@ class BerandaKegiatan implements SumberTugas, SumberAcara {
                 where k.penanggung_jawab = :orang and k.asal = 'dicatat' and k.selesai < :t and k.dibatalkan_pada is null
                   and kelengkapan_kegiatan(k.id, :t) in ('belum_lengkap', 'terlambat')""")
             .param("orang", p.orangId()).param("t", t)
-            .query((rs, i) -> new Tugas("Lengkapi bukti: " + rs.getString("judul"), rs.getString("unit"),
+            .query((rs, i) -> new Tugas(SumberTugas.Jenis.kegiatan, "Lengkapi bukti: " + rs.getString("judul"), rs.getString("unit"),
                 rs.getObject("tenggat", LocalDate.class), "/kegiatan/" + rs.getObject("id", UUID.class))).list());
         hasil.addAll(db.sql("""
                 select tl.id, tl.uraian, tl.tenggat, k.judul from tindak_lanjut tl join kegiatan k on k.id = tl.kegiatan_id
                 where tl.status = 'terbuka' and tl.tenggat <= :batas
                   and :orang in (select orang_id from pelaksana_jabatan(tl.jabatan_id, :t))""")
             .param("orang", p.orangId()).param("t", t).param("batas", batas)
-            .query((rs, i) -> new Tugas("Tindak lanjut: " + rs.getString("uraian"), "Dari " + rs.getString("judul"),
+            .query((rs, i) -> new Tugas(SumberTugas.Jenis.tindak_lanjut, "Tindak lanjut: " + rs.getString("uraian"), "Dari " + rs.getString("judul"),
                 rs.getObject("tenggat", LocalDate.class), "/tindak-lanjut/" + rs.getObject("id", UUID.class))).list());
         return hasil;
     }
@@ -53,7 +53,7 @@ class BerandaKegiatan implements SumberTugas, SumberAcara {
                 from kegiatan k
                 where k.mulai <= :sampai and k.selesai >= :dari and k.dibatalkan_pada is null
                 order by k.mulai, k.judul""").param("dari", dari).param("sampai", sampai)
-            .query((rs, i) -> new Acara(Jenis.kegiatan, rs.getObject("mulai", LocalDate.class), rs.getObject("selesai", LocalDate.class),
+            .query((rs, i) -> new Acara(SumberAcara.Jenis.kegiatan, rs.getObject("mulai", LocalDate.class), rs.getObject("selesai", LocalDate.class),
                 rs.getString("judul"), rs.getObject("unit_id", UUID.class), rs.getString("unit"), null,
                 "/kegiatan/" + rs.getObject("id", UUID.class))).list();
     }

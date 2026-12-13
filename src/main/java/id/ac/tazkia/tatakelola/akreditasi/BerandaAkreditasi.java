@@ -52,7 +52,7 @@ class BerandaAkreditasi implements SumberTugas, SumberAcara {
 
     private static void tambah(List<Tugas> hasil, String kerja, String judul, long butir, UUID pengajuan) {
         if (butir > 0) {
-            hasil.add(new Tugas(kerja + judul, butir + " butir", null, "/akreditasi/pengajuan/" + pengajuan));
+            hasil.add(new Tugas(SumberTugas.Jenis.mutu, kerja + judul, butir + " butir", null, "/akreditasi/pengajuan/" + pengajuan));
         }
     }
 
@@ -66,7 +66,7 @@ class BerandaAkreditasi implements SumberTugas, SumberAcara {
             .query((rs, i) -> {
                 LocalDate d = rs.getObject("tanggal", LocalDate.class);
                 String tahap = rs.getString("tahap").replace('_', ' ');
-                return new Acara(Jenis.akreditasi, d, d, Character.toUpperCase(tahap.charAt(0)) + tahap.substring(1) + " akreditasi",
+                return new Acara(SumberAcara.Jenis.akreditasi, d, d, Character.toUpperCase(tahap.charAt(0)) + tahap.substring(1) + " akreditasi",
                     rs.getObject("unit_id", UUID.class), rs.getString("unit"), null, "/akreditasi/pengajuan/" + rs.getObject("pengajuan_id", UUID.class));
             }).list();
     }

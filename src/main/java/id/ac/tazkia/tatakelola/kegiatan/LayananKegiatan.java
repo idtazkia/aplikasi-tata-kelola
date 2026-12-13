@@ -192,6 +192,13 @@ public class LayananKegiatan {
     }
 
     /** Edits a planned activity (ACT-05): every field, the participants and the sources. */
+    /** Refuses the form of {@link #ubah} to whoever could not save it (Module 13, UI-13). */
+    public void periksaUbah(UUID id) {
+        Baris k = baris(id);
+        wajibPerekam(k);
+        wajibDirencanakan(k);
+    }
+
     public void ubah(UUID id, Daftar d) {
         jalankan(() -> {
             Baris k = baris(id);

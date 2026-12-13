@@ -158,12 +158,6 @@ class KewajibanController {
         return "kewajiban/kalender";
     }
 
-    @GetMapping("/kewajiban/saya")
-    String saya(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
-        model.addAttribute("daftar", pengguna.orangId() == null ? List.of() : kueri.milik(pengguna.orangId()));
-        return "kewajiban/saya";
-    }
-
     @GetMapping("/kewajiban/jatuh-tempo/{id}")
     String jatuhTempo(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriKewajiban.JatuhTempo j;

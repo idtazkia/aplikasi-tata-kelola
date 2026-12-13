@@ -35,7 +35,7 @@ class BerandaKewajiban implements SumberTugas, SumberAcara {
         }
         return kueri.milik(p.orangId()).stream()
             .filter(j -> Set.of("menunggu", "berjalan", "terlewat").contains(j.status()) && !j.tanggal().isAfter(batas))
-            .map(j -> new Tugas(j.judul(), j.unit() + ", " + j.periode(), j.tanggal(),
+            .map(j -> new Tugas(SumberTugas.Jenis.kewajiban, j.judul(), j.unit() + ", " + j.periode(), j.tanggal(),
                 j.kegiatanId() == null ? "/kewajiban/jatuh-tempo/" + j.id() : "/kegiatan/" + j.kegiatanId())).toList();
     }
 
@@ -44,7 +44,7 @@ class BerandaKewajiban implements SumberTugas, SumberAcara {
         List<Acara> hasil = new ArrayList<>();
         for (KueriKewajiban.TahunLibur th : kueri.libur()) {
             for (KueriKewajiban.Libur l : th.hari()) {
-                tambah(hasil, dari, sampai, new Acara(Jenis.libur, l.tanggal(), l.tanggal(), l.keterangan(), null, null, null, null));
+                tambah(hasil, dari, sampai, new Acara(SumberAcara.Jenis.libur, l.tanggal(), l.tanggal(), l.keterangan(), null, null, null, null));
             }
         }
         // The first version listed of each academic year is the one in force.
@@ -55,16 +55,16 @@ class BerandaKewajiban implements SumberTugas, SumberAcara {
             }
             k.tanggal().forEach((semester, tanggal) -> tanggal.forEach((acuan, d) -> {
                 String a = label.acuanAkademik(acuan);
-                tambah(hasil, dari, sampai, new Acara(Jenis.akademik, d, d, Character.toUpperCase(a.charAt(0)) + a.substring(1)
+                tambah(hasil, dari, sampai, new Acara(SumberAcara.Jenis.akademik, d, d, Character.toUpperCase(a.charAt(0)) + a.substring(1)
                     + " " + semester + " " + k.tahunAkademik(), null, null, null, "/kegiatan/" + k.kegiatanId()));
             }));
         }
         for (KueriKewajiban.JatuhTempo j : kueri.kalender(dari, sampai, null, null, null)) {
-            hasil.add(new Acara(Jenis.kewajiban, j.tanggal(), j.tanggal(), j.judul(), j.unitId(), j.unit(), j.status(),
+            hasil.add(new Acara(SumberAcara.Jenis.kewajiban, j.tanggal(), j.tanggal(), j.judul(), j.unitId(), j.unit(), j.status(),
                 "/kewajiban/jatuh-tempo/" + j.id(), j.kegiatanId() == null ? null : "/kegiatan/" + j.kegiatanId()));
         }
         for (PemeriksaKewajiban.Rencana r : pemeriksa.rencana(sampai)) {
-            tambah(hasil, dari, sampai, new Acara(Jenis.kewajiban, r.tanggal(), r.tanggal(), r.judul(), r.unitId(),
+            tambah(hasil, dari, sampai, new Acara(SumberAcara.Jenis.kewajiban, r.tanggal(), r.tanggal(), r.judul(), r.unitId(),
                 organisasi.namaUnitPada(r.unitId(), r.tanggal()).orElseThrow().nama(), SumberAcara.DIRENCANAKAN, "/kewajiban/v/" + r.kode()));
         }
         return hasil;

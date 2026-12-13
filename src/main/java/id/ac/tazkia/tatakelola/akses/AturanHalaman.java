@@ -31,6 +31,8 @@ final class AturanHalaman {
 
     static {
         halaman(GET, izin(BERANDA), "/");
+        // The search asks for the permission of each list it looks in.
+        halaman(GET, izin(BERANDA), "/cari");
         halaman(null, izin(LIHAT_PEMBERITAHUAN), "/pemberitahuan", "/pemberitahuan/dibaca");
         halaman(null, izin(BUAT_TOKEN), "/akun/token", "/akun/token/*/cabut");
 

@@ -915,6 +915,11 @@ public class LayananStrategi {
             db.sql("update versi_rencana set " + Pelaku.UBAH + ", status = 'diajukan', diajukan_pada = ?, catatan_kembali = null where id = ?")
                 .params(hariIni(), versi).update();
             jejak.catat("ajukan_renop", "kepala_unit", "versi_rencana", versi, "Mengajukan " + v.rencanaKode());
+            for (UUID o : db.sql("select orang_id from pelaksana_jabatan(kepala_unit_pada(?, ?), ?)")
+                    .params(induk, hariIni(), hariIni()).query(UUID.class).list()) {
+                pemberitahuan.kirimRujukan(o, "Rencana operasional " + v.rencanaKode() + " dari " + kueri.namaUnit(v.unitId(), hariIni())
+                    + " menunggu persetujuan Anda.", "versi:" + versi);
+            }
             return null;
         });
     }

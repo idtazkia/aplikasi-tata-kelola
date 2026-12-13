@@ -27,12 +27,12 @@ class BerandaPermintaan implements SumberTugas {
         List<Tugas> hasil = new ArrayList<>();
         for (KueriPermintaan.Ringkas x : kueri.perluTindakan()) {
             boolean draf = x.status().equals("diperiksa");
-            hasil.add(new Tugas((draf ? "Periksa draf keputusan: " : "Naskah tertunda: ") + x.perihal(),
+            hasil.add(new Tugas(SumberTugas.Jenis.naskah, (draf ? "Periksa draf keputusan: " : "Naskah tertunda: ") + x.perihal(),
                 draf ? "Dari " + x.aplikasi() : x.tertundaKarena(), null, "/permintaan/" + x.id()));
         }
         int gagal = kueri.peristiwaGagal().size();
         if (gagal > 0) {
-            hasil.add(new Tugas(gagal + " pemberitahuan gagal dikirim ke aplikasi lain", "Hubungi penanggung jawab aplikasinya", null,
+            hasil.add(new Tugas(SumberTugas.Jenis.naskah, gagal + " pemberitahuan gagal dikirim ke aplikasi lain", "Hubungi penanggung jawab aplikasinya", null,
                 "/permintaan"));
         }
         return hasil;

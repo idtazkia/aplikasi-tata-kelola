@@ -71,3 +71,20 @@ document.addEventListener('htmx:configRequest', (event) => {
         event.detail.headers[header.content] = token.content;
     }
 });
+
+// On a phone a table becomes one block per row (css/app.css); each value then needs its column's
+// name. A table with merged cells, the calendar, and a table in its own scrolling box stay tables.
+function namaiKolom(akar) {
+    akar.querySelectorAll('main table:not(.bulan)').forEach(t => {
+        if (t.closest('.gulir') || t.querySelector('[colspan], [rowspan]') || t.tHead === null) {
+            return
+        }
+        const kolom = Array.from(t.tHead.rows[0].cells).map(c => c.textContent.trim())
+        Array.from(t.tBodies).forEach(b => Array.from(b.rows).forEach(r => Array.from(r.cells).forEach((c, i) => {
+            c.dataset.kolom = kolom[i]
+        })))
+        t.classList.add('susun')
+    })
+}
+document.addEventListener('DOMContentLoaded', () => namaiKolom(document))
+document.addEventListener('htmx:afterSettle', () => namaiKolom(document))

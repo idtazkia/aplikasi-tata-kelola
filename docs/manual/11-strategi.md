@@ -103,6 +103,8 @@ Menu **Temuan rantai rencana** menampilkan semua dugaan dan temuan setiap rencan
 | Renop unit | **Ajukan** oleh kepala unit; **Setujui** atau **Kembalikan** dengan catatan oleh kepala unit induk | Tanggal persetujuan |
 | Rencana dari arsip | **Catat dari arsip** dengan keputusan arsip atau keputusan pihak luar; temuan tidak menghalangi | Tanggal berlaku keputusan itu |
 
+Renop yang diajukan muncul di daftar tugas kepala unit induk, yang juga menerima pemberitahuan. Renop yang dikembalikan muncul di daftar tugas kepala unitnya.
+
 Bila unit induk tidak memiliki kepala, pengajuan Renop unit ditolak dan administrator diberi tahu satu kali.
 
 Versi yang digantikan tetap dapat dibaca beserta masa berlakunya.

@@ -36,12 +36,12 @@ class BerandaProdi implements SumberTugas, SumberAcara {
         List<Tugas> hasil = new ArrayList<>();
         for (KueriProdi.Pengingat a : kueri.berlaku(t)) {
             if (!a.sampai().isAfter(pengingat) && penanggung(p, a.unitId(), t)) {
-                hasil.add(new Tugas("Siapkan reakreditasi " + a.unit(), "Akreditasi " + a.nomor() + " berakhir", a.sampai(), tautan(a.unitId())));
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Siapkan reakreditasi " + a.unit(), "Akreditasi " + a.nomor() + " berakhir", a.sampai(), tautan(a.unitId())));
             }
         }
         for (KueriProdi.Pengingat a : kueri.kedaluwarsa(t)) {
             if (p.boleh(Izin.KELOLA_PRODI) || penanggung(p, a.unitId(), t)) {
-                hasil.add(new Tugas("Akreditasi " + a.unit() + " sudah berakhir", a.nomor() + ", belum ada keputusan yang baru", a.sampai(),
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Akreditasi " + a.unit() + " sudah berakhir", a.nomor() + ", belum ada keputusan yang baru", a.sampai(),
                     tautan(a.unitId())));
             }
         }
@@ -55,7 +55,7 @@ class BerandaProdi implements SumberTugas, SumberAcara {
                 from akreditasi a
                 where upper(a.berlaku) - 1 between ? and ? and not exists (select 1 from akreditasi g where g.menggantikan_id = a.id)
                 order by sampai""").params(dari, sampai)
-            .query((rs, i) -> new Acara(Jenis.akreditasi, rs.getObject("sampai", LocalDate.class), rs.getObject("sampai", LocalDate.class),
+            .query((rs, i) -> new Acara(SumberAcara.Jenis.akreditasi, rs.getObject("sampai", LocalDate.class), rs.getObject("sampai", LocalDate.class),
                 "Akreditasi berakhir", rs.getObject("unit_id", UUID.class), rs.getString("unit"), null,
                 tautan(rs.getObject("unit_id", UUID.class)))).list();
     }

@@ -8,14 +8,20 @@
 <div layout:fragment="isi" class="beranda">
     <section class="tugas" aria-labelledby="judul-tugas">
         <h1 id="judul-tugas">Tugas Anda<span class="lencana" th:unless="${tugas.isEmpty()}" th:text="${tugas.size()}"></span></h1>
-        <p class="keterangan" th:if="${tugas.isEmpty()}" th:text="|Tidak ada tugas sampai ${hariTugas} hari ke depan.|"></p>
-        <ol th:unless="${tugas.isEmpty()}" aria-label="Tugas">
-            <li th:each="x : ${tugas}" th:classappend="${x.desakan().name()}">
-                <a th:href="@{${x.tautan()}}" th:text="${x.judul()}"></a>
-                <span class="sisa"><strong th:text="${x.sisa()}"></strong><th:block th:if="${x.tenggat()}" th:text="|, ${@tgl.hari(x.tenggat())}|"></th:block></span>
-                <span class="rujukan" th:if="${x.keterangan()}" th:text="${x.keterangan()}"></span>
-            </li>
-        </ol>
+        <nav class="saring" aria-label="Saring tugas" th:if="${jenisTugas != null or saringan.size() > 1}">
+            <a th:href="@{/}" th:attr="aria-current=${jenisTugas == null} ? 'true'">Semua</a>
+            <a th:each="s : ${saringan}" th:href="@{/(tugas=${s.jenis().name()})}" th:attr="aria-current=${s.jenis() == jenisTugas} ? 'true'"
+               th:text="|${s.jenis().nama()} (${s.jumlah()})|"></a>
+        </nav>
+        <p class="keterangan" th:if="${tugas.isEmpty()}"
+           th:text="|Tidak ada tugas${jenisTugas == null ? '' : ' ' + #strings.toLowerCase(jenisTugas.nama())} sampai ${hariTugas} hari ke depan.|"></p>
+        <ol th:unless="${tugas.isEmpty()}" aria-label="Tugas"><th:block th:replace="~{:: butir-tugas(${tugas})}"></th:block></ol>
+        <th:block th:unless="${berikutnya.isEmpty()}">
+            <h2>Sesudah itu, sampai satu tahun</h2>
+            <ol aria-label="Tugas berikutnya"><th:block th:replace="~{:: butir-tugas(${berikutnya})}"></th:block></ol>
+        </th:block>
+        <p th:if="${jenisTugas != null and jenisTugas.name() == 'kewajiban' and pengguna.boleh('LIHAT_JATUH_TEMPO')}"><a
+                th:href="@{/kewajiban/jatuh-tempo}">Semua jatuh tempo, termasuk yang sudah selesai</a></p>
     </section>
 
     <section class="kalender" aria-labelledby="judul-kalender">
@@ -83,6 +89,14 @@
         </ul>
     </section>
 </div>
+
+<th:block th:fragment="butir-tugas(daftar)">
+    <li th:each="x : ${daftar}" th:classappend="${x.desakan().name()}">
+        <a th:href="@{${x.tautan()}}" th:text="${x.judul()}"></a>
+        <span class="sisa"><strong th:text="${x.sisa()}"></strong><th:block th:if="${x.tenggat()}" th:text="|, ${@tgl.hari(x.tenggat())}|"></th:block></span>
+        <span class="rujukan" th:if="${x.keterangan()}" th:text="${x.keterangan()}"></span>
+    </li>
+</th:block>
 
 <th:block th:fragment="baris(b)">
     <a class="acara" th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:classappend="|${b.jenis().name()} ${b.status() ?: ''}|"

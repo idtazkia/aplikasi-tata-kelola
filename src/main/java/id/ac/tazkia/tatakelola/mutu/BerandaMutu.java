@@ -43,7 +43,7 @@ class BerandaMutu implements SumberTugas, SumberAcara {
         if (kueri.pelaksanaKetua(t).contains(p.orangId())) {
             for (KueriMutu.Audit a : kueri.daftarAudit()) {
                 if (a.status().equals("diajukan") && !a.arsip()) {
-                    hasil.add(new Tugas("Setujui rencana audit " + a.kode(), a.tujuan(), null, "/mutu/audit/" + a.id()));
+                    hasil.add(new Tugas(SumberTugas.Jenis.persetujuan, "Setujui rencana audit " + a.kode(), a.tujuan(), null, "/mutu/audit/" + a.id()));
                 }
             }
         }
@@ -55,11 +55,11 @@ class BerandaMutu implements SumberTugas, SumberAcara {
             if (kueri.kepala(p.akunId(), x.unitId())) {
                 long kosong = kueri.jawaban(id).stream().filter(j -> j.terpenuhi() == null).count();
                 if (kosong > 0) {
-                    hasil.add(new Tugas("Jawab daftar periksa audit " + x.unit(), kosong + " butir belum dijawab", x.mulai(), "/mutu/auditi/" + id));
+                    hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Jawab daftar periksa audit " + x.unit(), kosong + " butir belum dijawab", x.mulai(), "/mutu/auditi/" + id));
                 }
             }
             if (kueri.tim(id).stream().anyMatch(o -> o.orangId().equals(p.orangId()))) {
-                hasil.add(new Tugas("Audit " + x.unit() + ": nilai butir dan selesaikan laporan", "Sebagai auditor", x.selesai(),
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Audit " + x.unit() + ": nilai butir dan selesaikan laporan", "Sebagai auditor", x.selesai(),
                     "/mutu/auditi/" + id));
             }
         }
@@ -67,17 +67,17 @@ class BerandaMutu implements SumberTugas, SumberAcara {
         for (Temuan x : temuan(p.orangId(), t)) {
             String tautan = "/mutu/temuan/" + x.id();
             if (x.kepala() && x.statusKonfirmasi().equals("diusulkan")) {
-                hasil.add(new Tugas("Tanggapi temuan " + x.kode(), x.unit(), null, tautan));
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Tanggapi temuan " + x.kode(), x.unit(), null, tautan));
             } else if (x.kepala() && x.tindakLanjutId() == null && x.laporanFinalPada() != null && !x.kategori().equals("praktik_baik")
                     && !x.statusKonfirmasi().equals("disanggah")) {
-                hasil.add(new Tugas("Susun RTL temuan " + x.kode(), x.unit(),
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Susun RTL temuan " + x.kode(), x.unit(),
                     hariKerja.tambah(x.laporanFinalPada(), pengaturan.hariRtl()).tanggal(), tautan));
             }
             if (mutu && x.statusKonfirmasi().equals("disanggah")) {
-                hasil.add(new Tugas("Putuskan sanggahan temuan " + x.kode(), x.unit(), null, tautan));
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Putuskan sanggahan temuan " + x.kode(), x.unit(), null, tautan));
             }
             if (x.ketuaAuditor() && "menunggu_verifikasi".equals(x.statusTindakLanjut())) {
-                hasil.add(new Tugas("Verifikasi penutupan temuan " + x.kode(), x.unit(), null, tautan));
+                hasil.add(new Tugas(SumberTugas.Jenis.mutu, "Verifikasi penutupan temuan " + x.kode(), x.unit(), null, tautan));
             }
         }
         return hasil;
@@ -103,7 +103,7 @@ class BerandaMutu implements SumberTugas, SumberAcara {
                 from auditi x join audit_mutu a on a.id = x.audit_id
                 where x.kegiatan_id is null and not a.arsip and a.status = 'disetujui' and x.mulai <= ? and x.selesai >= ?
                 order by x.mulai""").params(sampai, dari)
-            .query((rs, i) -> new Acara(Jenis.kegiatan, rs.getObject("mulai", LocalDate.class), rs.getObject("selesai", LocalDate.class),
+            .query((rs, i) -> new Acara(SumberAcara.Jenis.kegiatan, rs.getObject("mulai", LocalDate.class), rs.getObject("selesai", LocalDate.class),
                 "Audit mutu internal", rs.getObject("unit_id", UUID.class), rs.getString("unit"), null,
                 "/mutu/auditi/" + rs.getObject("id", UUID.class))).list();
     }

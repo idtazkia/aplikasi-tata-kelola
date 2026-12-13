@@ -9,11 +9,33 @@ import java.util.List;
  */
 public interface SumberTugas {
 
+    /** What the list on the home page can be filtered by (Module 13, UI-11). */
+    enum Jenis {
+        persetujuan("Persetujuan"),
+        tanda_tangan("Tanda tangan"),
+        kewajiban("Kewajiban"),
+        kegiatan("Kegiatan"),
+        tindak_lanjut("Tindak lanjut"),
+        rencana("Rencana dan capaian"),
+        mutu("Mutu dan akreditasi"),
+        naskah("Naskah dan register");
+
+        private final String nama;
+
+        Jenis(String nama) {
+            this.nama = nama;
+        }
+
+        public String nama() {
+            return nama;
+        }
+    }
+
     /**
      * One thing to do. {@code tenggat}: null when nothing sets a date, so someone simply waits;
      * {@code tautan}: the page where it is done.
      */
-    record Tugas(String judul, String keterangan, LocalDate tenggat, String tautan) {
+    record Tugas(Jenis jenis, String judul, String keterangan, LocalDate tenggat, String tautan) {
     }
 
     /**

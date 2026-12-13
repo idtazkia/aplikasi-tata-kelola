@@ -8,7 +8,12 @@
 <div layout:fragment="isi">
     <h1>Kegiatan</h1>
     <p th:if="${bolehCatat}" class="aksi"><a class="tombol" th:href="@{/kegiatan/baru}">Daftarkan kegiatan</a></p>
+    <nav class="saring" aria-label="Kegiatan yang ditampilkan">
+        <a th:href="@{/kegiatan(milik='saya')}" th:attr="aria-current=${milik.name() == 'saya'} ? 'true'">Kegiatan saya</a>
+        <a th:href="@{/kegiatan(milik='semua')}" th:attr="aria-current=${milik.name() == 'semua'} ? 'true'">Semua kegiatan</a>
+    </nav>
     <form method="get" th:action="@{/kegiatan}" role="search">
+        <input type="hidden" name="milik" th:value="${milik}">
         <label for="unit">Unit (termasuk unit di bawahnya)</label>
         <select id="unit" name="unit">
             <option value="">Semua unit</option>
@@ -46,7 +51,7 @@
         </table>
     </section>
 
-    <p th:if="${daftar.isEmpty()}">Tidak ada kegiatan yang cocok.</p>
+    <p th:if="${daftar.isEmpty()}" th:text="${milik.name() == 'saya'} ? 'Tidak ada kegiatan dengan Anda sebagai penanggung jawab atau peserta.' : 'Tidak ada kegiatan yang cocok.'"></p>
     <table th:unless="${daftar.isEmpty()}" aria-label="Daftar kegiatan">
         <thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th>Unit</th><th>Status</th><th>Kelengkapan</th></tr></thead>
         <tbody>

@@ -37,28 +37,6 @@
         <a th:if="${penyusun and k.status() == 'draf'}" class="tombol" th:href="@{/keputusan/{id}/ubah(id=${k.id()})}">Ubah draf</a>
         <a class="tombol sekunder" th:href="@{/keputusan/{id}/pratinjau(id=${k.id()})}" target="_blank">Pratinjau PDF</a></p>
 
-    <section th:each="g : ${giliran}" class="keputusan" th:attr="aria-labelledby=|giliran-${g.id()}|">
-        <h2 th:id="|giliran-${g.id()}|" th:text="|${@label.peranTelaah(g.peran())} Anda sebagai ${g.sebagai()}|"></h2>
-        <form method="post" th:action="@{/keputusan/{id}/telaah/{l}(id=${k.id()},l=${g.id()})}">
-            <th:block th:if="${g.peran() == 'pertimbangan'}">
-                <label th:for="|rujukan-${g.id()}|">Rujukan notulen rapat</label>
-                <input th:id="|rujukan-${g.id()}|" type="text" name="rujukan"></th:block>
-            <label th:for="|catatan-${g.id()}|">Catatan (wajib bila dikembalikan)</label>
-            <textarea th:id="|catatan-${g.id()}|" name="catatan" rows="4"></textarea>
-            <div class="aksi">
-                <button type="submit" name="hasil" value="setuju" class="tombol">Setujui</button>
-                <button type="submit" name="hasil" value="kembalikan" class="tombol sekunder">Kembalikan</button>
-            </div>
-        </form>
-    </section>
-
-    <section th:if="${admin and k.status() == 'disetujui'}" aria-labelledby="judul-ajukan">
-        <h2 id="judul-ajukan">Tetapkan</h2>
-        <p class="keterangan">Nomor dicadangkan, naskah disusun, lalu dikirim ke Tawqi untuk ditandatangani pejabat penerbit.</p>
-        <form method="post" th:action="@{/keputusan/{id}/ajukan(id=${k.id()})}">
-            <button type="submit" class="tombol">Tetapkan dan kirim ke Tawqi</button></form>
-    </section>
-
     <section th:if="${(admin or penyusun or k.disiapkan()) and !d.telaah().isEmpty()}" aria-labelledby="judul-telaah">
         <h2 id="judul-telaah">Telaah</h2>
         <table>
@@ -198,6 +176,29 @@
             </div>
         </section>
     </th:block>
+
+    <section th:each="g : ${giliran}" class="keputusan" th:attr="aria-labelledby=|giliran-${g.id()}|">
+        <h2 th:id="|giliran-${g.id()}|" th:text="|${@label.peranTelaah(g.peran())} Anda sebagai ${g.sebagai()}|"></h2>
+        <form method="post" th:action="@{/keputusan/{id}/telaah/{l}(id=${k.id()},l=${g.id()})}">
+            <th:block th:if="${g.peran() == 'pertimbangan'}">
+                <label th:for="|rujukan-${g.id()}|">Rujukan notulen rapat</label>
+                <input th:id="|rujukan-${g.id()}|" type="text" name="rujukan"></th:block>
+            <label th:for="|catatan-${g.id()}|">Catatan (wajib bila dikembalikan)</label>
+            <textarea th:id="|catatan-${g.id()}|" name="catatan" rows="4"></textarea>
+            <div class="aksi">
+                <button type="submit" name="hasil" value="setuju" class="tombol">Setujui</button>
+                <button type="submit" name="hasil" value="kembalikan" class="tombol sekunder">Kembalikan</button>
+            </div>
+        </form>
+    </section>
+
+    <section th:if="${admin and k.status() == 'disetujui'}" aria-labelledby="judul-ajukan">
+        <h2 id="judul-ajukan">Tetapkan</h2>
+        <p class="keterangan">Nomor dicadangkan, naskah disusun, lalu dikirim ke Tawqi untuk ditandatangani pejabat penerbit.</p>
+        <form method="post" th:action="@{/keputusan/{id}/ajukan(id=${k.id()})}">
+            <button type="submit" class="tombol">Tetapkan dan kirim ke Tawqi</button></form>
+    </section>
+
     <p><a th:href="@{/keputusan}">Kembali ke daftar keputusan</a></p>
 </div>
 </body>

@@ -43,7 +43,7 @@ class BerandaTandaTangan implements SumberTugas {
             .query((rs, i) -> {
                 PemilikPengajuan m = pemilik(rs.getString("pemilik"));
                 UUID id = rs.getObject("pemilik_id", UUID.class);
-                return new Tugas("Tanda tangani: " + m.label(id), rs.getInt("penanda") == 1 ? "Di Tawqi"
+                return new Tugas(SumberTugas.Jenis.tanda_tangan, "Tanda tangani: " + m.label(id), rs.getInt("penanda") == 1 ? "Di Tawqi"
                     : "Di Tawqi, bersama penanda tangan lain; abaikan bila sudah Anda tandatangani", null, Rujukan.halaman(m.rujukan(id)));
             }).list();
     }

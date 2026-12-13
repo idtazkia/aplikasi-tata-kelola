@@ -93,17 +93,17 @@ Each changed cell writes one entry in the audit trail: role, permission, value b
 
 Without the permission a page answers 403 with one sentence and the name of the permission as shown on the page; the log has the address, the account, and the constant. The API answers 403 `izin_kurang`. A record a person may not know of keeps answering 404 (ACC-24); the permission is checked first, so a 403 says nothing about the record.
 
-Forms that were refused only on saving (defect 5 of the matrix) check on opening: ACT-3, ACT-4, ACT-5, PRG-3, ACR-2, OBL-5.
+Forms that were refused only on saving (defect 5 of the matrix) check on opening: ACT-3, ACT-4, ACT-5, PRG-3, ACR-2, OBL-5. The address table refuses who lacks the permission; for ACT-4 and ACT-5, where the record decides, the person returns to the activity with the reason.
 
 ## 7. Step 2: to-do list, search, narrow screens
 
-**To-do list.** `SumberTugas` gains a kind for each task: approval, obligation, follow-up, activity, register, and so on. The home page filters by it. `/persetujuan` and `/kewajiban/saya` redirect to the filter, so old links work. Two sources are added: a unit's yearly plan waiting for the parent unit's head (who is also notified), and an indicator whose value is due.
+**To-do list.** `SumberTugas` gains a kind for each task: approval, obligation, follow-up, activity, register, and so on. The home page filters by it. `/persetujuan` and `/kewajiban/saya` redirect to the filter, so old links work. A filter also lists what is due later, up to a year ahead, since the list of obligations showed it before; finished obligations are in the list of occurrences. The list of follow-ups keeps its page, where the administrator sees those of every position. Two sources are added: a unit's yearly plan waiting for the parent unit's head (who is also notified), and an indicator whose value is due.
 
-**Search** (UI-16). `/cari` asks each module through `SumberCari` (text, person, at most ten results) and shows the results by kind. Each module applies the rule of its own list page, so the search returns nothing that the list would not.
+**Search** (UI-16). `/cari` asks each module through `SumberCari` (text, person, at most ten results) and shows the results by kind. Each module applies the rule of its own list page, so the search returns nothing that the list would not. People are found by name only, not by personal data. Text is taken literally (`Pola`).
 
 **Own activities** (UI-14). `/kegiatan?milik=saya` is where the menu entry leads for a person who records for no unit: person in charge or participant.
 
-**360 pixels** (UI-15). Change set, decree under review, audit plan, and yearly plan: tables become blocks per row, and the decision stands at the end of the page, after the content it decides on.
+**360 pixels** (UI-15). Change set, decree under review, audit plan, and yearly plan: tables become blocks per row, each value under the name of its column (`js/komponen.js` copies the names, so every table of the application gets this), and the decision stands at the end of the page, after the content it decides on.
 
 ## 8. Step 3: summary and closing
 

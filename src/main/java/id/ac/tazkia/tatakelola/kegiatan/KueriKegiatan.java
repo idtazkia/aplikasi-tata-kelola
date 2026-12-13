@@ -70,9 +70,9 @@ public class KueriKegiatan {
     public record Status(String rujukan, String jenis, String judul, String keadaan) {
     }
 
-    /** Filter of {@link #cari}; null fields do not filter. */
+    /** Filter of {@link #cari}; null fields do not filter. {@code orangId}: person in charge or participant. */
     public record Kriteria(String jenis, UUID unitId, boolean termasukBawahan, LocalDate dari, LocalDate sampai,
-                           String kelengkapan, Boolean tindakLanjutTerbuka) {
+                           String kelengkapan, Boolean tindakLanjutTerbuka, UUID orangId) {
     }
 
     /** ACT-50: one list per finding, for a unit and period. */
@@ -171,6 +171,10 @@ public class KueriKegiatan {
         if (c.tindakLanjutTerbuka() != null) {
             sql.append(c.tindakLanjutTerbuka() ? " and" : " and not")
                 .append(" exists (select 1 from tindak_lanjut tl where tl.kegiatan_id = k.id and tl.status <> 'selesai')");
+        }
+        if (c.orangId() != null) {
+            sql.append(" and (k.penanggung_jawab = :orang or exists (select 1 from peserta_kegiatan x where x.kegiatan_id = k.id and x.orang_id = :orang))");
+            q.put("orang", c.orangId());
         }
         sql.append(" order by k.mulai desc, k.judul");
         return db.sql(sql.toString()).params(q).query(Ringkas.class).list();

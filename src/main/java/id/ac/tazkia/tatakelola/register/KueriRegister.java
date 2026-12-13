@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.register;
 
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -73,8 +74,8 @@ public class KueriRegister {
         List<Object> p = pembaca(pengguna);
         if (f.teks() != null && !f.teks().isBlank()) {
             sql.append(" and (n.teks ilike ? or (b.terbaca and n.perihal ilike ?))");
-            p.add("%" + f.teks().strip() + "%");
-            p.add("%" + f.teks().strip() + "%");
+            p.add(Pola.memuat(f.teks()));
+            p.add(Pola.memuat(f.teks()));
         }
         tambah(sql, p, "r.jenis", f.jenis());
         tambah(sql, p, "r.penerbit", f.penerbit());
@@ -103,7 +104,7 @@ public class KueriRegister {
         if (teks == null || teks.isBlank()) {
             return List.of();
         }
-        String pola = "%" + teks.strip() + "%";
+        String pola = Pola.memuat(teks);
         return db.sql("""
                 select id, teks, tanggal, perihal, sumber, masalah, kelompok_konflik from nomor_arsip
                 where teks ilike ? or perihal ilike ? order by tanggal nulls last, teks""")

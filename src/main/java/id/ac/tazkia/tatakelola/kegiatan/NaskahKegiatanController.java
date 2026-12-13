@@ -89,8 +89,14 @@ class NaskahKegiatanController {
     }
 
     @GetMapping("/kegiatan/{id}/naskah/baru")
-    String baru(@PathVariable UUID id, @RequestParam String jenisArtefak, Model model) {
+    String baru(@PathVariable UUID id, @RequestParam String jenisArtefak, Model model, RedirectAttributes redirect) {
         model.addAttribute("kegiatan", ringkas(id));
+        try {
+            layanan.periksaSusun(id);
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
+            return "redirect:/kegiatan/" + id;
+        }
         model.addAttribute("form", new Form(jenisArtefak, null, null, null, null, null, null, List.of(), null, null, null,
             null, null, List.of()));
         model.addAttribute("naskah", naskahJenis(jenisArtefak));

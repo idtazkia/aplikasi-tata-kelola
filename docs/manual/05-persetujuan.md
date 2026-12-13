@@ -1,10 +1,10 @@
 # Persetujuan Perubahan
 
-Untuk pejabat yang mengusulkan, mempertimbangkan, atau memutuskan perubahan struktur menurut Statuta: Ketua, Ketua Senat, dan pejabat lain yang tercantum pada rute persetujuan. Kelompok **Persetujuan** di menu menampilkan jumlah tugas yang menunggu dan jumlah pemberitahuan yang belum dibaca.
+Untuk pejabat yang mengusulkan, mempertimbangkan, atau memutuskan perubahan struktur menurut Statuta: Ketua, Ketua Senat, dan pejabat lain yang tercantum pada rute persetujuan. Jumlah tugas yang menunggu tampil di menu **Tugas persetujuan**, dan jumlah pemberitahuan yang belum dibaca tampil di kanan atas.
 
 ## Tugas persetujuan
 
-Menu **Tugas persetujuan** mencantumkan perubahan yang menunggu keputusan dari jabatan yang dijalankan hari ini. Pejabat Plh menerima tugas jabatan yang ia jalankan selama pemegangnya tidak hadir.
+Menu **Tugas persetujuan** membuka daftar tugas di beranda yang dibatasi pada persetujuan: perubahan struktur, telaah keputusan, rencana audit, dan Renop unit yang menunggu keputusan dari jabatan yang dijalankan hari ini. Pejabat Plh menerima tugas jabatan yang ia jalankan selama pemegangnya tidak hadir.
 
 ![Tugas persetujuan](screenshots/persetujuan/tugas.png)
 

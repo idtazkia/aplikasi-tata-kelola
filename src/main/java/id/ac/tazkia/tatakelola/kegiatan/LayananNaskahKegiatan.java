@@ -107,6 +107,11 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
 
     // --- Drafting (ACT-71, ACT-72)
 
+    /** Refuses the form of {@link #buatDraf} to whoever could not save it (Module 13, UI-13). */
+    public void periksaSusun(UUID kegiatanId) {
+        kegiatan.wajibPerekam(kegiatan.baris(kegiatanId));
+    }
+
     public UUID buatDraf(UUID kegiatanId, Draf d) {
         return jalankan(() -> {
             LayananKegiatan.Baris k = kegiatan.baris(kegiatanId);

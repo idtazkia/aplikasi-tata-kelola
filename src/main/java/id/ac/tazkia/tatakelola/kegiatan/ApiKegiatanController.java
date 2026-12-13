@@ -96,7 +96,7 @@ class ApiKegiatanController {
     List<KueriKegiatan.Ringkas> cari(@RequestParam(required = false) UUID unit, @RequestParam(required = false) LocalDate dari,
                                      @RequestParam(required = false) LocalDate sampai,
                                      @RequestParam(required = false) String jenis) {
-        return kueri.cari(new KueriKegiatan.Kriteria(jenis, unit, false, dari, sampai, null, null));
+        return kueri.cari(new KueriKegiatan.Kriteria(jenis, unit, false, dari, sampai, null, null, null));
     }
 
     /** The record; its evidence only for those who may read it (R3), as on the page. */

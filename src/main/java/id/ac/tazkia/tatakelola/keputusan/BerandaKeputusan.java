@@ -33,7 +33,7 @@ class BerandaKeputusan implements SumberTugas {
     public List<Tugas> tugas(Pengguna p, LocalDate t, LocalDate batas) {
         boolean admin = p.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA);
         List<Tugas> hasil = new ArrayList<>(telaah.tugas(p).stream()
-            .map(x -> new Tugas((x.peran().equals("telaah") ? "Telaah keputusan: " : "Catat pertimbangan keputusan: ") + x.tentang(),
+            .map(x -> new Tugas(SumberTugas.Jenis.persetujuan, (x.peran().equals("telaah") ? "Telaah keputusan: " : "Catat pertimbangan keputusan: ") + x.tentang(),
                 "Sebagai " + x.sebagai(), null, "/keputusan/" + x.keputusanId())).toList());
         // A unit's draft goes back to whoever sent it and to the unit's head, not to everyone who may draft.
         hasil.addAll(db.sql("""
@@ -44,23 +44,23 @@ class BerandaKeputusan implements SumberTugas {
                                 or :orang in (select orang_id from pelaksana_jabatan(kepala_unit_pada(unit_penyusun_id, :t), :t)) end
                 order by dibuat_pada""").param("admin", admin).param("akun", p.akunId()).param("orang", p.orangId(), java.sql.Types.OTHER)
             .param("t", t)
-            .query((rs, i) -> new Tugas("Perbaiki keputusan: " + rs.getString("tentang"),
+            .query((rs, i) -> new Tugas(SumberTugas.Jenis.naskah, "Perbaiki keputusan: " + rs.getString("tentang"),
                 "Dikembalikan " + rs.getString("dikembalikan_oleh") + ": " + rs.getString("alasan_kembali"), null,
                 "/keputusan/" + rs.getObject("id", UUID.class))).list());
         if (!admin) {
             return hasil;
         }
         hasil.addAll(db.sql("select id, tentang from keputusan where status = 'disetujui' order by dibuat_pada")
-            .query((rs, i) -> new Tugas("Tetapkan keputusan: " + rs.getString("tentang"), "Telaahnya selesai", null,
+            .query((rs, i) -> new Tugas(SumberTugas.Jenis.naskah, "Tetapkan keputusan: " + rs.getString("tentang"), "Telaahnya selesai", null,
                 "/keputusan/" + rs.getObject("id", UUID.class))).list());
         hasil.addAll(db.sql("""
                 select k.id, k.nomor_teks from keputusan k
                 where k.status = 'menunggu_tanda_tangan'
                   and (select x.status from pengajuan_tawqi x where x.keputusan_id = k.id order by x.putaran desc limit 1) = 'gagal_kirim'
                 order by k.nomor_teks""")
-            .query((rs, i) -> new Tugas("Kirim ulang " + rs.getString("nomor_teks"), "Tawqi belum menerimanya", null,
+            .query((rs, i) -> new Tugas(SumberTugas.Jenis.naskah, "Kirim ulang " + rs.getString("nomor_teks"), "Tawqi belum menerimanya", null,
                 "/keputusan/" + rs.getObject("id", UUID.class))).list());
-        kueri.peringatan().stream().filter(x -> !x.tanggal().isAfter(batas)).forEach(x -> hasil.add(new Tugas(x.uraian(),
+        kueri.peringatan().stream().filter(x -> !x.tanggal().isAfter(batas)).forEach(x -> hasil.add(new Tugas(SumberTugas.Jenis.naskah, x.uraian(),
             x.nomor() + " tentang " + x.tentang(), x.tanggal(), "/keputusan/" + x.keputusanId())));
         return hasil;
     }

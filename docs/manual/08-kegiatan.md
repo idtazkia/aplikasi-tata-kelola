@@ -14,7 +14,7 @@ Modul ini mencatat kegiatan unit beserta buktinya: undangan, daftar hadir, notul
 
 ## Daftar kegiatan
 
-Menu **Daftar kegiatan** menampilkan kegiatan menurut unit (termasuk unit di bawahnya), jenis, rentang tanggal, dan kelengkapan.
+Menu **Daftar kegiatan** menampilkan kegiatan menurut unit (termasuk unit di bawahnya), jenis, rentang tanggal, dan kelengkapan. **Kegiatan saya** membatasinya pada kegiatan dengan Anda sebagai penanggung jawab atau peserta. Pegawai yang tidak mencatat kegiatan untuk unit mana pun memulai dari daftar itu; **Semua kegiatan** membuka daftar lengkap.
 
 | Status | Arti |
 |---|---|
