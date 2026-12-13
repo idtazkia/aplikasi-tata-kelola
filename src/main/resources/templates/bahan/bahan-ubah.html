@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Susun bahan wawancara</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Susun ${v.judul()}|"></h1>
+    <p th:text="|Untuk ${@label.kelompokBahan(b.kelompok())}${b.program() == null ? '' : ' ' + b.program()}${b.unit().isEmpty() ? '' : ', ' + #strings.listJoin(b.unit(), ', ')}.|"></p>
+    <p><a th:href="@{${halamanKeperluan}}" th:text="${b.keperluanJudul()}"></a></p>
+    <details>
+        <summary th:text="|${v.kegiatan()}, ${@tgl.hari(v.mulai())} sampai ${@tgl.hari(v.selesai())}|"></summary>
+        <form method="post" th:action="@{/bahan/{id}/kepala(id=${b.id()})}">
+                <label for="judul">Judul</label>
+                <input id="judul" type="text" name="judul" maxlength="150" th:value="${v.judul()}">
+                <label for="kegiatan">Kegiatan</label>
+                <input id="kegiatan" type="text" name="kegiatan" maxlength="150" th:value="${v.kegiatan()}">
+                <label for="mulai">Hari pertama</label>
+                <input id="mulai" type="date" name="mulai" th:value="${v.mulai()}">
+                <label for="selesai">Hari terakhir</label>
+                <input id="selesai" type="date" name="selesai" th:value="${v.selesai()}">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Simpan keterangan</button></div>
+        </form>
+    </details>
+
+    <section aria-labelledby="judul-susunan">
+        <h2 id="judul-susunan">Susunan</h2>
+        <p th:if="${bagianDraf.isEmpty()}">Belum ada bagian. Tambahkan bagian, lalu isi setiap bagian.</p>
+        <section th:each="g : ${bagianDraf}" class="susunan">
+            <h3 th:text="${g.judul()}"></h3>
+            <ul th:unless="${g.butir().isEmpty()}">
+                <li th:each="x : ${g.butir()}" th:with="sebutan=${@label.butirBahan(x.jenis()) + (x.nama() == '' ? '' : ': ' + x.nama())}">
+                    <span th:text="|${sebutan}${x.teks() == null ? '' : ' — ' + x.teks()}|"></span>
+                    <form method="post" class="sebaris" th:action="@{/bahan/{id}/butir/{x}/hapus(id=${b.id()},x=${x.id()})}">
+                        <button type="submit" class="tombol sekunder" th:attr="aria-label=|Hapus ${sebutan}|">Hapus</button></form>
+                </li>
+            </ul>
+            <form method="post" th:action="@{/bahan/{id}/bagian/{g}/hapus(id=${b.id()},g=${g.id()})}">
+                <button type="submit" class="tombol sekunder" th:text="|Hapus bagian ${g.judul()}|"></button></form>
+        </section>
+        <form method="post" th:action="@{/bahan/{id}/bagian(id=${b.id()})}">
+            <label for="judul-bagian">Judul bagian baru</label>
+            <input id="judul-bagian" type="text" name="judul" maxlength="150">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah bagian</button></div>
+        </form>
+    </section>
+
+    <section th:unless="${bagianDraf.isEmpty()}" aria-labelledby="judul-isi">
+        <h2 id="judul-isi">Tambah isi</h2>
+        <details>
+            <summary>Data rujukan</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="lembar">
+                <label for="bagian-lembar">Bagian</label>
+                <select id="bagian-lembar" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="rujukan-lembar">Data yang sudah terbit</label>
+                <select id="rujukan-lembar" name="rujukan">
+                    <option th:each="x : ${daftarLembar}" th:value="|lembar:${x.id()}|" th:text="|${x.topik()}, ${x.unit()}, per ${@tgl.hari(x.perTanggal())}|"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Visi dan misi</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="vmts">
+                <label for="bagian-vmts">Bagian</label>
+                <select id="bagian-vmts" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="unit-vmts">Unit</label>
+                <select id="unit-vmts" name="unitId">
+                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unitProgram}"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Indikator</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="indikator">
+                <label for="bagian-indikator">Bagian</label>
+                <select id="bagian-indikator" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="rujukan-indikator">Indikator</label>
+                <select id="rujukan-indikator" name="rujukan">
+                    <option th:each="x : ${daftarIndikator}" th:value="${x.kode()}" th:text="|${x.nama()} (${x.kode()})|"></option>
+                </select>
+                <label for="unit-indikator">Unit</label>
+                <select id="unit-indikator" name="unitId">
+                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}" th:selected="${u.unitId() == unitProgram}"></option>
+                </select>
+                <label for="periode-indikator">Periode</label>
+                <input id="periode-indikator" type="text" name="periode" maxlength="9" aria-describedby="contoh-periode">
+                <p id="contoh-periode" class="keterangan">Sesuai jenis periode indikator, misalnya 2027, 2026/2027, atau 20261.</p>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Survei</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="survei">
+                <label for="bagian-survei">Bagian</label>
+                <select id="bagian-survei" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="rujukan-survei">Survei dengan responden yang memadai</label>
+                <select id="rujukan-survei" name="rujukan">
+                    <option th:each="x : ${daftarSurvei}" th:value="|kegiatan:${x.kegiatanId()}|" th:text="|${x.judul()}, ${x.periode()}|"></option>
+                </select>
+                <label for="teks-survei">Tindak lanjut dari hasil survei (boleh kosong)</label>
+                <textarea id="teks-survei" name="teks" rows="4"></textarea>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Dokumen terkendali</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="dokumen">
+                <label for="bagian-dokumen">Bagian</label>
+                <select id="bagian-dokumen" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="rujukan-dokumen">Dokumen</label>
+                <select id="rujukan-dokumen" name="rujukan">
+                    <option th:each="x : ${daftarDokumen}" th:value="|dokumen:${x.id()}|" th:text="|${x.kode()} ${x.judul()}|"></option>
+                </select>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Temuan audit atau asesor</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="temuan">
+                <label for="bagian-temuan">Bagian</label>
+                <select id="bagian-temuan" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="rujukan-temuan">Temuan</label>
+                <select id="rujukan-temuan" name="rujukan">
+                    <option th:each="x : ${daftarTemuan}" th:value="${x.rujukan()}" th:text="${x.nama()}"></option>
+                </select>
+                <label for="teks-temuan">Kalimat untuk pembaca: temuan dan yang sudah dikerjakan</label>
+                <textarea id="teks-temuan" name="teks" rows="4"></textarea>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+        <details>
+            <summary>Teks sendiri</summary>
+            <form method="post" th:action="@{/bahan/{id}/butir(id=${b.id()})}">
+                <input type="hidden" name="jenis" value="teks">
+                <label for="bagian-teks">Bagian</label>
+                <select id="bagian-teks" name="bagian">
+                    <option th:each="g : ${bagianDraf}" th:value="${g.id()}" th:text="${g.judul()}" th:selected="${g.id() == bagianTerpilih}"></option>
+                </select>
+                <label for="teks-teks">Teks</label>
+                <textarea id="teks-teks" name="teks" rows="4"></textarea>
+                <div class="aksi"><button type="submit" class="tombol sekunder">Tambahkan</button></div>
+            </form>
+        </details>
+    </section>
+
+    <section aria-labelledby="judul-pratinjau">
+        <h2 id="judul-pratinjau">Pratinjau dan terbitkan</h2>
+        <p th:if="${halangan}" class="peringatan" th:text="|Belum dapat terbit. ${halangan}|"></p>
+        <th:block th:if="${pratinjau}">
+            <div class="pratinjau"><th:block th:replace="~{bahan/isi :: bagian(${pratinjau})}"></th:block></div>
+            <p class="keterangan">Isi yang terbit tidak berubah walaupun datanya berubah. Perubahan sesudahnya diterbitkan sebagai pengganti.</p>
+            <form method="post" th:action="@{/bahan/{id}/terbitkan(id=${b.id()})}">
+                <div class="aksi"><button type="submit" class="tombol">Terbitkan</button></div>
+            </form>
+        </th:block>
+    </section>
+</div>
+</body>
+</html>

@@ -111,7 +111,7 @@ public class KeadaanBukti {
                 yield jadi(s, x.akhir() ? "terbit" : "sumber_gugur", x.akhir(), x.berkas());
             }
             case "prodi" -> jadi(s, s.keadaan(), s.keadaan().equals("beroperasi"), List.of());
-            case "kewajiban", "akreditasi", "temuan_asesmen", "topik" -> throw new PerubahanDitolak("rujukan_bukan_bukti",
+            case "kewajiban", "akreditasi", "temuan_asesmen", "topik", "bahan" -> throw new PerubahanDitolak("rujukan_bukan_bukti",
                 "Rujukan " + b.jenis() + " bukan bukti akreditasi; kutip catatan yang dihasilkannya.");
             default -> throw new IllegalStateException("jenis rujukan belum memiliki aturan bukti akreditasi: " + b.jenis());
         };

@@ -6,7 +6,7 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <h1 th:text="|Data rujukan: ${judul}|"></h1>
+    <h1 th:text="|Data dan bahan wawancara: ${judul}|"></h1>
     <p><a th:href="@{${tautan}}">Kembali ke rencana audit atau pengajuan akreditasi</a></p>
     <section aria-labelledby="judul-permintaan">
         <h2 id="judul-permintaan">Permintaan data</h2>
@@ -63,6 +63,51 @@
             <input id="tenggat" type="date" name="tenggat">
             <div class="aksi"><button type="submit" class="tombol">Minta data</button></div>
         </form>
+    </section>
+    <section aria-labelledby="judul-bahan">
+        <h2 id="judul-bahan">Bahan wawancara</h2>
+        <p th:if="${bahan.isEmpty()}">Belum ada bahan wawancara.</p>
+        <table th:unless="${bahan.isEmpty()}" aria-label="Bahan wawancara">
+            <thead><tr><th>Bahan</th><th>Untuk</th><th>Periode</th><th>Keadaan</th></tr></thead>
+            <tbody>
+            <tr th:each="x : ${bahan}" th:with="v=${x.terbit() ?: x.draf()}">
+                <td><a th:href="@{/bahan/{id}(id=${x.bahan().id()})}" th:text="${v.judul()}"></a></td>
+                <td th:text="|${@label.kelompokBahan(x.bahan().kelompok())}${x.bahan().program() == null ? '' : ' ' + x.bahan().program()}|"></td>
+                <td th:text="|${@tgl.hari(v.mulai())} sampai ${@tgl.hari(v.selesai())}|"></td>
+                <td th:text="${x.bahan().ditarik() ? 'Ditarik' : (x.terbit() == null ? 'Draf' : 'Versi ' + x.terbit().nomor() + (x.draf() == null ? '' : ', pengganti disusun'))}"></td>
+            </tr>
+            </tbody>
+        </table>
+        <details>
+            <summary>Susun bahan baru</summary>
+            <form method="post" th:action="@{/bahan/keperluan/{jenis}/{id}/susun(jenis=${jenis},id=${id})}">
+                <label for="kelompok">Kelompok pembaca</label>
+                <select id="kelompok" name="kelompok">
+                    <option value="tendik">Tenaga kependidikan</option>
+                    <option value="dosen">Dosen</option>
+                    <option value="mahasiswa">Mahasiswa</option>
+                </select>
+                <label for="programId">Program studi (dosen dan mahasiswa)</label>
+                <select id="programId" name="programId">
+                    <option value="">Tanpa program studi</option>
+                    <option th:each="p : ${daftarProgram}" th:value="${p.id()}" th:text="${p.nama()}"></option>
+                </select>
+                <label for="unitBahan">Batasi pada unit (tenaga kependidikan)</label>
+                <select id="unitBahan" name="unitId" multiple size="5" aria-describedby="ket-unit">
+                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
+                </select>
+                <p id="ket-unit" class="keterangan">Tanpa pilihan, bahan tampil di beranda semua pegawai.</p>
+                <label for="judulBahan">Judul</label>
+                <input id="judulBahan" type="text" name="judul" maxlength="150">
+                <label for="kegiatanBahan">Kegiatan yang dibaca pembaca, misalnya Asesmen lapangan</label>
+                <input id="kegiatanBahan" type="text" name="kegiatan" maxlength="150">
+                <label for="mulai">Hari pertama</label>
+                <input id="mulai" type="date" name="mulai">
+                <label for="selesai">Hari terakhir</label>
+                <input id="selesai" type="date" name="selesai">
+                <div class="aksi"><button type="submit" class="tombol">Susun bahan</button></div>
+            </form>
+        </details>
     </section>
 </div>
 </body>

@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.beranda;
 
+import id.ac.tazkia.tatakelola.bahan.KueriBahan;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.SumberAcara;
 import id.ac.tazkia.tatakelola.bersama.SumberTugas;
@@ -26,12 +27,14 @@ class BerandaController {
     private final DaftarTugas tugas;
     private final KalenderInstitusi kalender;
     private final KueriOrganisasi organisasi;
+    private final KueriBahan bahan;
     private final Clock jam;
 
-    BerandaController(DaftarTugas tugas, KalenderInstitusi kalender, KueriOrganisasi organisasi, Clock jam) {
+    BerandaController(DaftarTugas tugas, KalenderInstitusi kalender, KueriOrganisasi organisasi, KueriBahan bahan, Clock jam) {
         this.tugas = tugas;
         this.kalender = kalender;
         this.organisasi = organisasi;
+        this.bahan = bahan;
         this.jam = jam;
     }
 
@@ -54,6 +57,8 @@ class BerandaController {
         LocalDate t = LocalDate.now(jam);
         model.addAttribute("tugas", jenisTugas == null ? tugas.untuk(pengguna) : tugas.untuk(pengguna, jenisTugas));
         model.addAttribute("jenisTugas", jenisTugas);
+        // An account without a person, such as the installation's, belongs to no unit.
+        model.addAttribute("bahan", pengguna.orangId() == null ? List.of() : bahan.beranda(pengguna.orangId()));
         model.addAttribute("saringan", tugas.saringan(pengguna));
         model.addAttribute("berikutnya", jenisTugas == null ? List.of() : tugas.berikutnya(pengguna, jenisTugas));
         model.addAttribute("hariTugas", tugas.hari());

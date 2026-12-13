@@ -45,10 +45,14 @@ class PenerbitLembar {
         return l;
     }
 
+    static boolean memuatDataPribadi(String s) {
+        return NOMOR_16.matcher(s).find() || EMAIL.matcher(s).find();
+    }
+
     /** Personal data the application can recognize; the rest is the signer's to check (E5). */
     static void tanpaDataPribadi(KueriLembar.Baris b) {
         for (String s : java.util.Arrays.asList(b.label(), b.nilai(), b.satuan(), b.keterangan())) {
-            if (s != null && (NOMOR_16.matcher(s).find() || EMAIL.matcher(s).find())) {
+            if (s != null && memuatDataPribadi(s)) {
                 throw new PerubahanDitolak("lembar_data_pribadi",
                     "Baris " + b.label() + " memuat nomor 16 angka atau alamat email. Data rujukan tidak memuat data pribadi.");
             }

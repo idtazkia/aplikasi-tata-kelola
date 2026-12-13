@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="bagian(daftar)">
+    <section th:each="g : ${daftar}" class="bahan">
+        <h2 th:text="${g.judul()}"></h2>
+        <th:block th:replace="~{:: kelompok(${g.kelompok()})}"></th:block>
+    </section>
+</th:block>
+<th:block th:fragment="kelompok(daftar)">
+    <div th:each="k : ${daftar}" class="kelompok">
+        <th:block th:each="x : ${k.blok()}" th:switch="${x.jenis()}">
+            <p th:case="'paragraf'" th:text="${x.teks()}"></p>
+            <ol th:case="'daftar'"><li th:each="i : ${x.butir()}" th:text="${i}"></li></ol>
+            <p th:case="'fakta'" class="fakta"><span th:text="${x.label()}"></span>
+                <strong th:text="${x.nilai() + (x.satuan() == null ? '' : ' ' + x.satuan())}"></strong></p>
+            <table th:case="'tabel'" th:attr="aria-label=${k.sumber() == null ? 'Tabel' : k.sumber().judul()}">
+                <thead><tr><th th:each="c : ${x.kolom()}" th:text="${c}"></th></tr></thead>
+                <tbody><tr th:each="r : ${x.baris()}"><td th:each="c : ${r}" th:text="${c}"></td></tr></tbody>
+            </table>
+        </th:block>
+        <p th:if="${k.sumber()}" class="keterangan"
+           th:text="|Per ${@tgl.hari(k.perTanggal())}. Sumber: ${k.sumber().judul()}${k.sumber().nomor() == null ? '' : ', ' + k.sumber().nomor()}|"></p>
+    </div>
+</th:block>
+</body>
+</html>

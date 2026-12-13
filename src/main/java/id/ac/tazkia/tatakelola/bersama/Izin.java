@@ -91,6 +91,7 @@ public enum Izin {
     KUTIP_BUKTI(Kelompok.AKREDITASI, "Mengutip bukti pada butir akreditasi"),
     KELOLA_AKREDITASI(Kelompok.AKREDITASI, "Mengelola gelombang, instrumen, pengajuan, dan paket"),
 
+    LIHAT_BAHAN(Kelompok.BAHAN, "Bahan wawancara", "/bahan", GrupMenu.ATAS),
     LIHAT_DATA_RUJUKAN(Kelompok.BAHAN, "Data rujukan", "/data-rujukan", GrupMenu.CARI),
     ISI_DATA_RUJUKAN(Kelompok.BAHAN, "Isi data rujukan", "/data-rujukan/unit", GrupMenu.KERJA),
     KELOLA_BAHAN(Kelompok.BAHAN, "Meminta data rujukan dan menyusun bahan wawancara"),

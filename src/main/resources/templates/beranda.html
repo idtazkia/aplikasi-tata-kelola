@@ -6,6 +6,14 @@
 </head>
 <body>
 <div layout:fragment="isi" class="beranda">
+    <section th:unless="${bahan.isEmpty()}" class="bahan-beranda" aria-labelledby="judul-bahan">
+        <h1 id="judul-bahan">Bahan wawancara</h1>
+        <ul>
+            <li th:each="b : ${bahan}"><a th:href="@{/bahan/{id}(id=${b.bahanId()})}" th:text="${b.judul()}"></a>
+                <span class="keterangan" th:text="|${b.kegiatan()}, sampai ${@tgl.hari(b.selesai())}|"></span></li>
+        </ul>
+    </section>
+
     <section class="tugas" aria-labelledby="judul-tugas">
         <h1 id="judul-tugas">Tugas Anda<span class="lencana" th:unless="${tugas.isEmpty()}" th:text="${tugas.size()}"></span></h1>
         <nav class="saring" aria-label="Saring tugas" th:if="${jenisTugas != null or saringan.size() > 1}">

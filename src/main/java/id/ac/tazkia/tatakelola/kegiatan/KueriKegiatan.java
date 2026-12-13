@@ -333,6 +333,7 @@ public class KueriKegiatan {
                 .query(String.class).single();
             case "tindak_lanjut" -> "Tindak lanjut";
             case "lembar" -> "Draf data rujukan";
+            case "bahan" -> "Bahan wawancara";
             default -> throw new IllegalStateException("rekaman tertutup tanpa sebutan: " + b.jenis());
         };
         return new Status(rujukan, b.jenis(), judul, null);
@@ -417,6 +418,10 @@ public class KueriKegiatan {
                                || coalesce(' (versi ' || l.nomor || ')', ''),
                            case when l.terbit_pada is null then 'draf' else 'terbit' end
                     from lembar l join topik_rujukan p on p.id = l.topik_id where l.id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "bahan" -> db.sql("""
+                    select v.judul, case when b.ditarik_pada is not null then 'ditarik' when v.nomor is null then 'draf' else 'terbit' end
+                    from bahan b join versi_bahan v on v.bahan_id = b.id where b.id = ? order by v.nomor desc nulls last limit 1""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };

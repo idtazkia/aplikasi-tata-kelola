@@ -7,6 +7,7 @@ import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
+import id.ac.tazkia.tatakelola.prodi.KueriProdi;
 import id.ac.tazkia.tatakelola.register.KueriRegister;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -43,6 +44,11 @@ class DataRujukanController {
     record BarisForm(String label, String nilai, String satuan, String keterangan, String nilaiSebelumnya) {
     }
 
+    record BarisBahan(KueriBahan.Bahan bahan, KueriBahan.Versi terbit, KueriBahan.Versi draf) {
+    }
+
+    private final KueriBahan bahan;
+    private final KueriProdi prodi;
     private final KueriLembar kueri;
     private final LayananLembar layanan;
     private final LayananPermintaanData permintaan;
@@ -55,9 +61,11 @@ class DataRujukanController {
     private final PenjelasPenolakan penjelas;
     private final Clock jam;
 
-    DataRujukanController(KueriLembar kueri, LayananLembar layanan, LayananPermintaanData permintaan, AksesLembar akses,
+    DataRujukanController(KueriBahan bahan, KueriProdi prodi, KueriLembar kueri, LayananLembar layanan, LayananPermintaanData permintaan, AksesLembar akses,
                           KeadaanBukti keadaan, KueriKegiatan kegiatan, KueriOrganisasi organisasi, KueriRegister register,
                           PengaturanBahan pengaturan, PenjelasPenolakan penjelas, Clock jam) {
+        this.bahan = bahan;
+        this.prodi = prodi;
         this.kueri = kueri;
         this.layanan = layanan;
         this.permintaan = permintaan;
@@ -219,6 +227,9 @@ class DataRujukanController {
         model.addAttribute("permintaan", semua.stream().filter(r -> r.alasanBatal() == null).toList());
         model.addAttribute("batal", semua.stream().filter(r -> r.alasanBatal() != null).toList());
         model.addAttribute("pilihan", pilihan);
+        model.addAttribute("bahan", bahan.keperluan(k).stream().map(b -> new BarisBahan(b, bahan.terbit(b.id()).orElse(null),
+            bahan.draf(b.id()).orElse(null))).toList());
+        model.addAttribute("daftarProgram", prodi.daftar(LocalDate.now(jam)));
         model.addAttribute("daftarUnit", organisasi.struktur(LocalDate.now(jam)));
         model.addAttribute("daftarTopik", kueri.namaTopik());
         return "bahan/keperluan";

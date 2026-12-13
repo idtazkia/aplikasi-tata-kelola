@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Bahan wawancara</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Bahan wawancara</h1>
+    <p class="keterangan">Data dan sumbernya untuk pegawai, dosen, dan mahasiswa yang akan ditemui asesor atau auditor.</p>
+    <p th:if="${daftar.isEmpty()}">Tidak ada bahan yang sedang terbit.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Bahan wawancara">
+        <thead><tr><th>Bahan</th><th>Kegiatan</th><th>Untuk</th><th>Periode</th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${daftar}">
+            <td><a th:href="@{/bahan/{id}(id=${x.bahan().id()})}" th:text="${x.versi().judul()}"></a></td>
+            <td th:text="${x.versi().kegiatan()}"></td>
+            <td th:text="|${@label.kelompokBahan(x.bahan().kelompok())}${x.bahan().program() == null ? '' : ' ' + x.bahan().program()}${x.bahan().unit().isEmpty() ? '' : ', ' + #strings.listJoin(x.bahan().unit(), ', ')}|"></td>
+            <td th:text="|${@tgl.hari(x.versi().mulai())} sampai ${@tgl.hari(x.versi().selesai())}|"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

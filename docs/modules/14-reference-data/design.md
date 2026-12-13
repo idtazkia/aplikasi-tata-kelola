@@ -55,7 +55,7 @@ The yearly request before the internal audit is an obligation with the activity 
 | `unit_bahan` | `bahan_id`, `unit_id`: only for `tendik`; none means every unit |
 | `versi_bahan` | `id`, `bahan_id`, `nomor` (null until published), `judul`, `kegiatan` (what the reader sees as the occasion, such as *Asesmen lapangan*), `mulai`, `selesai`, `terbit_pada`, `terbit_oleh`, `isi` (jsonb, null until published), `berubah_diberitahukan` |
 | `bagian_bahan` | `id`, `versi_id`, `urutan`, `judul` |
-| `butir_bahan` | `id`, `bagian_id`, `urutan`, `jenis`, `rujukan`, `periode`, `teks` |
+| `butir_bahan` | `id`, `bagian_id`, `urutan`, `jenis`, `rujukan` (a record, or the code of an indicator), `unit_id` (whose vision or figure), `periode`, `teks` |
 
 **E8. The draft holds references; the published version holds text.** An item names a record. Publication turns every item into blocks and stores them in `isi`, which the pages and the API show as stored (RUJ-25). Kinds of item:
 
@@ -64,14 +64,14 @@ The yearly request before the internal audit is an obligation with the activity 
 | `lembar` | A published sheet | One `fakta` per line; date and source of the sheet |
 | `vmts` | The vision and mission in force of the institution or the program | `paragraf`, `daftar`; source is its decree |
 | `indikator` | Indicator, period | `tabel`: target, result, unit of measure |
-| `survei` | A survey | `fakta`: number of respondents and response rate. The index is an `indikator` |
+| `survei` | A survey, with the follow-up it led to in `teks` when there was one | `fakta`: number of respondents and response rate, then that text. The index is an `indikator` |
 | `dokumen` | A controlled document | `fakta`: title, code and revision in force |
 | `temuan` | An audit finding or an assessor's finding, with the wording for this material in `teks` | `paragraf` of that wording |
 | `teks` | Nothing | `paragraf` |
 
-**E9. What cannot be published**, each item named in one refusal: a sheet not in state `terbit`; a plan, document, or indicator value that is absent; a survey below the minimum response of its group, or an indicator that cites one (the rule of the summary page); a finding without its own wording; a decree meant for named readers, which the whole group would see cited; a table with more than four columns (RUJ-48).
+**E9. What cannot be published**, each item named in one refusal: a sheet not in state `terbit`; a plan, document, indicator value, or indicator target that is absent; a survey below the minimum response of its group, or an indicator that cites one (the rule of the summary page); a finding without its own wording; a decree meant for named readers, which the whole group would see cited; a table with more than four columns (RUJ-48).
 
-**E10. Changes are found by comparing.** The items of a published version are turned into blocks again and compared with `isi`, on the page when it is opened and once a day by a job. A difference, or an item that could no longer be published, notifies quality assurance once per version, and the page shows both values. Nothing in the other modules has to report a change. The material itself stays until quality assurance publishes a replacement.
+**E10. Changes are found by comparing.** The items of a published version are turned into blocks again and compared with `isi`, on the page when it is opened and once a day by a job. A difference, or an item that could no longer be published, notifies quality assurance once per version, and the page shows both values. A later version of a cited sheet counts as a change; the date of an indicator alone does not, since it moves every day until the period ends. Nothing in the other modules has to report a change. The material itself stays until quality assurance publishes a replacement.
 
 **E11. A replacement is a new version of the same material** (RUJ-43). Its draft starts with the items of the one before. `nomor` is given at publication, so a discarded draft leaves no gap. Withdrawn material cannot be published again; a new one is composed.
 
@@ -89,7 +89,7 @@ The yearly request before the internal audit is an obligation with the activity 
 
 **E13. Material for lecturers and students is not open to every employee here.** A finding becomes readable by that group (RUJ-27), not by others. Employees who teach read theirs in SILINCAH.
 
-New permissions: `LIHAT_DATA_RUJUKAN` (employee; menu *Cari*), `ISI_DATA_RUJUKAN` (recorder, head of unit; menu *Kerja*), `LIHAT_BAHAN` (employee), `KELOLA_BAHAN` (quality assurance, administrator; menu *Mutu*).
+New permissions: `LIHAT_DATA_RUJUKAN` (employee; menu *Cari*), `ISI_DATA_RUJUKAN` (recorder, head of unit; menu *Kerja*), `LIHAT_BAHAN` (employee; on top of the menu), `KELOLA_BAHAN` (quality assurance, administrator; reached from the audit or the accreditation round).
 
 **Home page** (RUJ-26): above the to-do list, the published staff material whose period includes today. Material limited to units shows to those who hold a position in, or record for, one of those units or a unit below; the list page shows all of it.
 

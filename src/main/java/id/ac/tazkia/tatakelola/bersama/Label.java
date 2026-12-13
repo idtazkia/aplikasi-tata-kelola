@@ -404,6 +404,28 @@ public class Label {
         "terbit", "Terbit",
         "sumber_gugur", "Sumber tidak berlaku lagi");
 
+    static final Map<String, String> KELOMPOK_BAHAN = Map.of(
+        "tendik", "Tenaga kependidikan",
+        "dosen", "Dosen",
+        "mahasiswa", "Mahasiswa");
+
+    static final Map<String, String> BUTIR_BAHAN = Map.of(
+        "lembar", "Data rujukan",
+        "vmts", "Visi dan misi",
+        "indikator", "Indikator",
+        "survei", "Survei",
+        "dokumen", "Dokumen terkendali",
+        "temuan", "Temuan",
+        "teks", "Teks");
+
+    public String kelompokBahan(String kode) {
+        return dari(KELOMPOK_BAHAN, kode, "kelompok bahan");
+    }
+
+    public String butirBahan(String kode) {
+        return dari(BUTIR_BAHAN, kode, "butir bahan");
+    }
+
     public String lembar(String kode) {
         return dari(LEMBAR, kode, "keadaan data rujukan");
     }

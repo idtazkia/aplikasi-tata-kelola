@@ -134,7 +134,10 @@ final class AturanHalaman {
         halaman(GET, izin(LIHAT_DATA_RUJUKAN), "/data-rujukan", "/data-rujukan/topik/*", "/data-rujukan/lembar/*");
         halaman(POST, izin(ISI_DATA_RUJUKAN), "/data-rujukan/**");
         halaman(null, izin(KELOLA_BAHAN), "/bahan/keperluan/*/*", "/bahan/keperluan/*/*/permintaan", "/bahan/permintaan/*/jawab",
-            "/bahan/permintaan/*/batal");
+            "/bahan/permintaan/*/batal", "/bahan/keperluan/*/*/susun", "/bahan/*/ubah");
+        // Material the reader may not open answers 404.
+        halaman(GET, izin(LIHAT_BAHAN), "/bahan", "/bahan/*");
+        halaman(POST, izin(KELOLA_BAHAN), "/bahan/**");
 
         halaman(GET, izin(LIHAT_KEWAJIBAN_SAYA), "/kewajiban/saya");
         halaman(GET, izin(LIHAT_JATUH_TEMPO), "/kewajiban/kalender", "/kewajiban/jatuh-tempo/*");

@@ -83,6 +83,7 @@ tatakelola:
     hari-tugas: 30
   bahan:
     jenis-kegiatan: penyusunan_data_rujukan
+    jadwal-periksa: "0 0 8 * * *"
   integrasi:
     kunci-induk: kunci-induk-pengembangan-32-karakter-lebih
     skema-callback: http
