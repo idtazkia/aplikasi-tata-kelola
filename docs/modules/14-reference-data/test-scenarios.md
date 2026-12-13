@@ -53,7 +53,7 @@ Module 1's fabricated history with the clock at 10 January 2027 09:00, Module 10
 
 | ID | Scenario | Expected |
 |---|---|---|
-| TB-50 | An application without the permission reads the list | 403 `izin_aplikasi_kurang`; it receives no event |
+| TB-50 | An application without the permission reads the list | 422 `izin_aplikasi_kurang`; it receives no event |
 | TB-51 | The list on 24 January, on 5 February, on 6 February | Material starting later is included; included; not included |
 | TB-52 | One material is read | Fields of design section 5, matching the OpenAPI description |
 | TB-53 | Withdrawn material; staff material; an unknown id | 200 `ditarik` without `bagian`; 404; 404 |
