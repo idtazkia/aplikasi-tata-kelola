@@ -111,13 +111,24 @@ class SkenarioBahanTest extends DasarSusunan {
         pemeriksa.periksa();
         assertThat(pesan()).isEqualTo(1);
         assertThat(blok(b)).isEqualTo(semula);
-        assertThat(kueriBahan.perubahan(kueriBahan.terbit(b).orElseThrow().id()).getFirst().pesan().getFirst()).endsWith("memiliki versi 2.");
+        KueriBahan.Perubahan p = kueriBahan.perubahan(kueriBahan.terbit(b).orElseThrow().id()).getFirst();
+        assertThat(p.pesan().getFirst()).endsWith("memiliki versi 2.");
+        assertThat(nilai(p.kelompokLama())).startsWith("40");
+        assertThat(nilai(p.kelompokBaru())).startsWith("45");
 
         sebagai("fajar");
         bahan.mulaiPengganti(b);
         ditolak("versi_bahan_draf_tunggal", () -> bahan.mulaiPengganti(b));
         assertThat(bahan.terbitkan(b)).isEqualTo(2);
         assertThat(kueriBahan.versi(b)).extracting(KueriBahan.Versi::nomor).containsExactly(2, 1);
+        assertThat(((IsiBahan.Fakta) blok(b).getFirst()).nilai()).isEqualTo("45");
+        assertThat(kueriBahan.perubahan(kueriBahan.terbit(b).orElseThrow().id())).isEmpty();
+        pemeriksa.periksa();
+        assertThat(pesan()).isEqualTo(1);
+    }
+
+    private static List<String> nilai(List<IsiBahan.Kelompok> kelompok) {
+        return kelompok.stream().flatMap(k -> k.blok().stream()).map(x -> ((IsiBahan.Fakta) x).nilai()).toList();
     }
 
     @Test

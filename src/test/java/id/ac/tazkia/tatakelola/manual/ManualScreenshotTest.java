@@ -8,6 +8,10 @@ import id.ac.tazkia.tatakelola.akreditasi.KueriAkreditasi;
 import id.ac.tazkia.tatakelola.akreditasi.LayananAkreditasi;
 import id.ac.tazkia.tatakelola.akreditasi.LayananInstrumen;
 import id.ac.tazkia.tatakelola.akreditasi.LayananPaket;
+import id.ac.tazkia.tatakelola.bahan.KueriLembar;
+import id.ac.tazkia.tatakelola.bahan.LayananBahan;
+import id.ac.tazkia.tatakelola.bahan.LayananLembar;
+import id.ac.tazkia.tatakelola.bahan.LayananPermintaanData;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
@@ -136,6 +140,12 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     LayananAplikasi aplikasi;
     @Autowired
     PemrosesIntegrasi pemrosesIntegrasi;
+    @Autowired
+    LayananLembar lembar;
+    @Autowired
+    LayananPermintaanData permintaanData;
+    @Autowired
+    LayananBahan bahan;
 
     ImporSejarah.Hasil h;
 
@@ -999,5 +1009,107 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         page.navigate(url("/permintaan/" + sk));
         manualScreenshot("integrasi/draf-keputusan");
         TawqiUji.kosongkan();
+    }
+
+    @Test
+    void bahan() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/register/register-contoh.yaml")) {
+            imporRegister.impor(in);
+        }
+        for (String berkas : List.of("/kegiatan/jenis-kegiatan.yaml", "/bahan/jenis-kegiatan-bahan.yaml")) {
+            try (InputStream in = getClass().getResourceAsStream(berkas)) {
+                jenisKegiatan.impor(in.readAllBytes());
+            }
+        }
+        prodi.tambahLembaga("lam_contoh", "LAM Informatika Contoh", LocalDate.of(2003, 1, 1));
+        strategi.tambahIndikator(new LayananStrategi.IsianIndikator("IND-SERTIFIKASI", "Persentase dosen bersertifikat kompetensi",
+            "Dosen tetap bersertifikat kompetensi dibagi dosen tetap", "persen", null, "naik", "lapor", null, null, null, null, "tahun",
+            h.id("kabag_sdm"), null, "jumlah", null, false), LocalDate.of(2027, 1, 1));
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        kegiatan.beriPerekam(h.id("tono"), h.id("lab"), "Staf administrasi laboratorium");
+        JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
+        for (String orang : List.of("wati", "joko", "tono", "eko", "fajar")) {
+            masuk(orang + "@contoh.invalid");
+        }
+        PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
+        UUID fajar = uji.akun(h.id("fajar"));
+        UUID joko = uji.akun(h.id("joko"));
+        UUID tono = uji.akun(h.id("tono"));
+        byte[] naskah;
+        try (InputStream in = getClass().getResourceAsStream("/akreditasi/instrumen-contoh.yaml")) {
+            naskah = in.readAllBytes();
+        }
+        UUID pengajuan = Pelaku.sebagai(fajar, () -> akreditasi.tambahPengajuan(akreditasi.bukaGelombang("CONTOH-2027-1", instrumen.muat(naskah),
+            LocalDate.of(2026, 9, 1), LocalDate.of(2027, 8, 31), Map.of("2.a", "2027")), h.id("ti")));
+        String sk = "keputusan:" + Pelaku.sebagai(uji.akun(h.id("wati")), () -> keputusan.catatEksternal(new LayananKeputusan.Eksternal(
+            "Yayasan Contoh", "41/YC/2026", LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 1), null,
+            "Penetapan Sarana Laboratorium", null, List.of(new LayananKeputusan.Pembaca("semua_pegawai", null)), "sk.pdf",
+            "%PDF-1.4\n% contoh\n".getBytes(StandardCharsets.US_ASCII))));
+        Pelaku.sebagai(fajar, () -> {
+            permintaanData.minta("akreditasi:" + pengajuan, h.id("lab"), "Laboratorium komputer", LocalDate.of(2027, 1, 20));
+            permintaanData.minta("akreditasi:" + pengajuan, h.id("lab"), "Ruang server", LocalDate.of(2027, 1, 20));
+            return null;
+        });
+        UUID topik = db.sql("select id from topik_rujukan where nama = 'Laboratorium komputer'").query(UUID.class).single();
+        UUID pertama = Pelaku.sebagai(tono, () -> isiLab(topik, LocalDate.of(2027, 1, 8), "40"));
+        Pelaku.sebagai(joko, () -> {
+            lembar.terbitkan(pertama, sk);
+            return null;
+        });
+        UUID b = Pelaku.sebagai(fajar, () -> {
+            UUID x = bahan.buat("akreditasi:" + pengajuan, "tendik", null, List.of(), new LayananBahan.Kepala("Bahan wawancara tenaga kependidikan",
+                "Asesmen lapangan Teknik Informatika", LocalDate.of(2027, 1, 11), LocalDate.of(2027, 1, 31)));
+            UUID jadwal = bahan.tambahBagian(x, "Jadwal");
+            bahan.tambahButir(x, jadwal, "teks", null, null, null, "Asesor menemui tenaga kependidikan pada hari kedua asesmen.");
+            bahan.tambahButir(x, bahan.tambahBagian(x, "Sarana"), "lembar", "lembar:" + pertama, null, null, null);
+            return x;
+        });
+
+        masuk("fajar@contoh.invalid");
+        page.navigate(url("/bahan/" + b + "/ubah"));
+        manualScreenshot("bahan/bahan-ubah");
+        Pelaku.sebagai(fajar, () -> bahan.terbitkan(b));
+        page.navigate(url("/bahan/keperluan/akreditasi/" + pengajuan));
+        manualScreenshot("bahan/keperluan");
+
+        Page eko = halamanLain();
+        eko.setViewportSize(1280, 360);
+        masuk(eko, "eko@contoh.invalid");
+        eko.navigate(url("/bahan/" + b));
+        manualScreenshot(eko, "bahan/bahan-baca");
+        eko.navigate(url("/data-rujukan"));
+        manualScreenshot(eko, "bahan/data-daftar");
+
+        JamUji.pada(LocalDateTime.of(2027, 1, 18, 9, 0));
+        UUID kedua = Pelaku.sebagai(tono, () -> lembar.mulaiVersi(topik, LocalDate.of(2027, 1, 18)));
+        masuk("joko@contoh.invalid");
+        page.navigate(url("/data-rujukan/lembar/" + kedua + "/ubah"));
+        manualScreenshot("bahan/data-ubah");
+        Pelaku.sebagai(tono, () -> {
+            lembar.simpan(kedua, LocalDate.of(2027, 1, 18), barisLab("42"));
+            return null;
+        });
+        page.navigate(url("/data-rujukan/lembar/" + kedua));
+        manualScreenshot("bahan/data-lembar");
+        Pelaku.sebagai(joko, () -> {
+            lembar.terbitkan(kedua, sk);
+            return null;
+        });
+        masuk("fajar@contoh.invalid");
+        page.navigate(url("/bahan/" + b));
+        assertThat(page.getByText("Ada data yang berubah sejak bahan ini terbit.")).isVisible();
+        manualScreenshot("bahan/bahan-berubah");
+    }
+
+    private UUID isiLab(UUID topik, LocalDate tanggal, String komputer) {
+        UUID l = lembar.mulaiVersi(topik, tanggal);
+        lembar.simpan(l, tanggal, barisLab(komputer));
+        return l;
+    }
+
+    private static List<KueriLembar.Baris> barisLab(String komputer) {
+        return List.of(new KueriLembar.Baris("Jumlah komputer", komputer, "unit", null),
+            new KueriLembar.Baris("Kapasitas ruang", "30", "orang", null),
+            new KueriLembar.Baris("Jam layanan", "08.00 sampai 16.00", null, "Senin sampai Jumat"));
     }
 }
