@@ -44,6 +44,7 @@ import java.util.Collections;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -886,6 +887,214 @@ class SkenarioIntegrasiTest {
         }
         ada.remove("GET /openapi.json");
         assertThat(tertulis).isEqualTo(ada);
+    }
+
+    // --- Found by the first consumer (INT-50 to INT-58)
+
+    Jawab pratinjau(Object badan) {
+        return panggil(kunci, "POST", "/api/v1/integrasi/naskah/pratinjau", badan);
+    }
+
+    /** Everything a preview must leave as it was: rows of the tables a request writes, and files. */
+    List<Long> jejakTulis() {
+        return Stream.of("permintaan_naskah", "keputusan", "nomor", "jejak", "pengajuan_tawqi")
+            .map(t -> db.sql("select count(*) from " + t).query(Long.class).single()).toList();
+    }
+
+    @Test
+    void ti80Dan82Pratinjau() {
+        TawqiUji.kosongkan();
+        List<Long> sebelum = jejakTulis();
+        Map<String, Object> memo = surat("r-memo");
+        memo.put("jenis", "MEMO");
+        memo.put("penerbit", "SI");
+        memo.remove("subjenis");
+        Map<Map<String, Object>, List<String>> isi = new LinkedHashMap<>();
+        isi.put(keterangan("r-1"), List.of("SURAT KETERANGAN AKTIF KULIAH", "Putri Contoh", "NOMOR …"));
+        isi.put(surat("r-2"), List.of("Permohonan izin kunjungan", "PT Mitra Contoh"));
+        isi.put(memo, List.of("MEMO", "Kami memohon izin kunjungan mahasiswa."));
+        isi.put(kalender("r-3"), List.of("KALENDER AKADEMIK 2027/2028", "Statuta STMIK Contoh", "Wakil Ketua I",
+            "Awal kuliah", "Lampiran Keputusan Ketua Institut Contoh Nomor …"));
+        isi.forEach((badan, teks) -> {
+            Jawab j = pratinjau(badan);
+            assertThat(j.status()).as(String.valueOf(j.isi())).isEqualTo(200);
+            assertThat(teksPdf(j.mentah())).contains(teks).contains("NIP …");
+            // The mark is turned, so its letters are read in pieces.
+            assertThat(teksPdf(j.mentah()).replaceAll("\\s", "")).startsWith("DRAF");
+        });
+        assertThat(jejakTulis()).isEqualTo(sebelum);
+        assertThat(kirim(surat("r-2")).status()).isEqualTo(201);
+        assertThat(pratinjau(surat("r-2")).status()).isEqualTo(200);
+    }
+
+    @Test
+    void ti80PratinjauTanpaPemegang() {
+        db.sql("delete from ketidakhadiran where pemegang_jabatan_id in (select id from pemegang_jabatan where jabatan_id = ?)")
+            .param(h.id("wk1")).update();
+        db.sql("delete from pemegang_jabatan where jabatan_id = ?").param(h.id("wk1")).update();
+        assertThat(pratinjau(keterangan("r-1")).status()).isEqualTo(200);
+        UUID id = minta(keterangan("r-1"));
+        proses();
+        assertThat(permintaan.baris(id).tertundaKarena()).contains("Tidak ada yang menjalankan jabatan");
+    }
+
+    @Test
+    void ti81PratinjauDitolakSepertiPermintaan() {
+        Map<String, Object> asing = surat("r-1");
+        asing.put("bentuk", "surat");
+        Map<String, Object> tanpaIzin = surat("r-1");
+        tanpaIzin.put("klas", "KP");
+        Map<String, Object> terbalik = kalender("k-1");
+        bagianKeputusan(terbalik).put("berlakuSampai", "2027-01-10");
+        Map<String, Object> banyak = kalender("k-1");
+        bagianKeputusan(banyak).put("diktum", Collections.nCopies(60, "Menetapkan."));
+        Map<Map<String, Object>, String> salah = new LinkedHashMap<>();
+        salah.put(asing, null);
+        salah.put(tanpaIzin, "izin_aplikasi_kurang");
+        salah.put(terbalik, "keputusan_masa_berlaku");
+        salah.put(banyak, "diktum_terlalu_banyak");
+        salah.forEach((badan, aturan) -> {
+            Jawab p = pratinjau(badan);
+            Jawab m = kirim(badan);
+            assertThat(p.status()).isEqualTo(m.status()).isEqualTo(aturan == null ? 400 : 422);
+            assertThat(p.teks("aturan")).isEqualTo(m.teks("aturan"));
+            if (aturan != null) {
+                assertThat(p.teks("aturan")).isEqualTo(aturan);
+            }
+        });
+        assertThat(panggil("ak_salah", "POST", "/api/v1/integrasi/naskah/pratinjau", surat("r-1")).status()).isEqualTo(401);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> bagianKeputusan(Map<String, Object> badan) {
+        return (Map<String, Object>) badan.get("keputusan");
+    }
+
+    @Test
+    void ti83Subjek() {
+        Map<String, Object> p = keterangan("r-1");
+        p.put("subjek", peta("nama", "Putri Contoh", "pengenal", "M-0001", "labelPengenal", "NIM"));
+        minta(p);
+        proses();
+        JsonNode m = TawqiUji.dokumen().getLast().metadata;
+        assertThat(m.get("title").asString()).isEqualTo("001/S-WK1/AK/STMIK-TZK/2027");
+        assertThat(m.get("subject").get("name").asString()).isEqualTo("Putri Contoh");
+        assertThat(m.get("subject").get("identifier").asString()).isEqualTo("M-0001");
+        assertThat(m.get("subject").get("identifierLabel").asString()).isEqualTo("NIM");
+
+        Map<String, Object> nama = surat("r-2");
+        nama.put("subjek", peta("nama", "Putri Contoh"));
+        minta(nama);
+        minta(surat("r-3"));
+        proses();
+        assertThat(TawqiUji.dokumen()).extracting(d -> d.metadata.get("subject").toString()).containsExactly(
+            m.get("subject").toString(), "{\"name\":\"Putri Contoh\"}", "{\"name\":\"003/S-WK1/AK/STMIK-TZK/2027\"}");
+
+        Map<String, Object> tanpaLabel = surat("r-4");
+        tanpaLabel.put("subjek", peta("nama", "Putri Contoh", "pengenal", "M-0001"));
+        ditolakHttp(422, "isi_tidak_lengkap", "subjek.labelPengenal", tanpaLabel);
+        Map<String, Object> panjang = surat("r-4");
+        panjang.put("subjek", peta("nama", "x".repeat(256)));
+        ditolakHttp(422, "isi_tidak_sesuai", "subjek.nama", panjang);
+        Map<String, Object> sk = kalender("k-1");
+        sk.put("subjek", peta("nama", "Putri Contoh"));
+        ditolakHttp(422, "isi_tidak_sesuai", "subjek", sk);
+    }
+
+    @Test
+    void ti84PerihalTerlaluPanjang() {
+        Map<String, Object> p = surat("r-1");
+        p.put("perihal", "x".repeat(401));
+        ditolakHttp(422, "perihal_terlalu_panjang", "401", p);
+        ditolak("perihal_terlalu_panjang", () -> keputusan.buatDraf(new LayananKeputusan.Draf("KET", "AK", "x".repeat(401),
+            "Kota Contoh", LocalDate.of(2027, 1, 11), null)));
+        p.put("perihal", "x".repeat(400));
+        minta(p);
+        proses();
+        assertThat(TawqiUji.satuDokumen().metadata.get("title").asString()).endsWith("x".repeat(400)).hasSizeLessThanOrEqualTo(500);
+    }
+
+    /** The effective date and the date printed, as stored. */
+    List<LocalDate> tanggalKeputusan(UUID sk) {
+        return db.sql("select tanggal_berlaku, tanggal_ditetapkan from keputusan where id = ?").param(sk)
+            .query((rs, i) -> java.util.Arrays.asList(rs.getObject(1, LocalDate.class), rs.getObject(2, LocalDate.class))).single();
+    }
+
+    @Test
+    void ti85BerlakuSejakDitetapkan() {
+        Map<String, Object> p = kalender("k-1");
+        bagianKeputusan(p).remove("tanggalBerlaku");
+        bagianKeputusan(p).put("berlakuSejakDitetapkan", true);
+        assertThat(pratinjau(p).status()).isEqualTo(200);
+        UUID id = minta(p);
+        UUID sk = permintaan.baris(id).keputusanId();
+        keputusan.tambahPembaca(sk, new LayananKeputusan.Pembaca("semua_pegawai", null));
+        assertThat(tanggalKeputusan(sk)).containsExactly(null, null);
+
+        JamUji.pada(LocalDateTime.of(2027, 1, 13, 9, 0));
+        assertThat(keputusan.ajukan(sk, "Uji tanpa telaah").terkirim()).isTrue();
+        assertThat(tanggalKeputusan(sk)).containsOnly(LocalDate.of(2027, 1, 13));
+        webhook(TawqiUji.tolak(TawqiUji.dokumen().getLast(), "SIGNER_REJECTED", "Perbaiki jadwal"));
+        assertThat(tanggalKeputusan(sk)).containsExactly(null, null);
+
+        JamUji.pada(LocalDateTime.of(2027, 1, 14, 9, 0));
+        keputusan.ajukan(sk, "Uji tanpa telaah");
+        JamUji.pada(LocalDateTime.of(2027, 1, 18, 9, 0));
+        webhook(TawqiUji.tandatangani(TawqiUji.dokumen().getLast()));
+        assertThat(tanggalKeputusan(sk)).containsOnly(LocalDate.of(2027, 1, 14));
+        assertThat(baca("/naskah/" + id).teks("tanggal")).isEqualTo("2027-01-14");
+    }
+
+    @Test
+    void ti86SalahSatuTanggalBerlaku() {
+        Map<String, Object> p = kalender("k-1");
+        bagianKeputusan(p).put("berlakuSejakDitetapkan", true);
+        ditolakHttp(422, "isi_tidak_sesuai", "keputusan.tanggalBerlaku", p);
+        bagianKeputusan(p).remove("tanggalBerlaku");
+        bagianKeputusan(p).put("berlakuSejakDitetapkan", false);
+        ditolakHttp(422, "isi_tidak_lengkap", "keputusan.berlakuSejakDitetapkan", p);
+        ditolak("tanggal_berlaku_ganda", () -> keputusan.buatDraf(new LayananKeputusan.Draf("KET", "AK", "Kalender",
+            "Kota Contoh", LocalDate.of(2027, 1, 11), true, null)));
+        ditolak("tanggal_berlaku_wajib", () -> keputusan.buatDraf(new LayananKeputusan.Draf("KET", "AK", "Kalender",
+            "Kota Contoh", null, false, null)));
+    }
+
+    @Test
+    void ti87Verifikasi() {
+        UUID id = minta(surat("r-1"));
+        proses();
+        assertThat(baca("/naskah/" + id).isi().get("verifikasi").isNull()).isTrue();
+        TawqiUji.Dokumen d = TawqiUji.satuDokumen();
+        webhook(TawqiUji.tandatangani(d));
+        String url = "https://verifikasi.contoh.invalid/d/" + d.kode;
+        JsonNode v = baca("/naskah/" + id).isi().get("verifikasi");
+        assertThat(v.get("kode").asString()).isEqualTo(d.kode);
+        assertThat(v.get("url").asString()).isEqualTo(url);
+        proses();
+        assertThat(JSON.readTree(penerima.diterima().getFirst().badan()).get("naskah").get("verifikasi")).isEqualTo(v);
+        akhiri(id, "cabut", "Salah data");
+        assertThat(baca("/naskah/" + id).isi().get("verifikasi")).isEqualTo(v);
+
+        UUID sk = minta(kalender("k-1"));
+        UUID k = permintaan.baris(sk).keputusanId();
+        keputusan.tambahPembaca(k, new LayananKeputusan.Pembaca("semua_pegawai", null));
+        keputusan.ajukan(k, "Uji tanpa telaah");
+        assertThat(baca("/naskah/" + sk).isi().get("verifikasi").isNull()).isTrue();
+        webhook(TawqiUji.tandatangani(TawqiUji.dokumen().getLast()));
+        assertThat(baca("/naskah/" + sk).isi().get("verifikasi").get("kode").asString()).isEqualTo(TawqiUji.dokumen().getLast().kode);
+    }
+
+    @Test
+    void ti88SelTabelKosong() {
+        Map<String, Object> p = surat("r-1");
+        java.util.function.Function<String, List<Map<String, Object>>> tabel = sel -> List.of(peta("tipe", "tabel",
+            "kolom", List.of(peta("judul", "Kegiatan", "lebar", 1, "rata", "kiri"), peta("judul", "Catatan", "lebar", 1, "rata", "kiri")),
+            "baris", List.of(java.util.Arrays.asList("Kunjungan", sel))));
+        p.put("blok", tabel.apply(null));
+        ditolakHttp(422, "isi_tidak_sesuai", "sel", p);
+        p.put("blok", tabel.apply(""));
+        assertThat(teksPdf(pratinjau(p).mentah())).contains("Kunjungan", "Catatan");
+        minta(p);
     }
 
     // --- Closed documents

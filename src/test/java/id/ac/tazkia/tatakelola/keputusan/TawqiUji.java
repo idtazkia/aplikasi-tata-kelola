@@ -492,7 +492,7 @@ public final class TawqiUji {
         String referensi = metadata.get("externalReference").asString();
         for (Dokumen d : DOKUMEN.values()) {
             if (d.referensi.equals(referensi)) {
-                if (!java.util.Arrays.equals(d.pdf, pdf)) {
+                if (!java.util.Arrays.equals(d.pdf, pdf) || !d.metadata.equals(metadata)) {
                     masalah(x, 409, "externalReference exists with different content");
                     return;
                 }
@@ -508,6 +508,10 @@ public final class TawqiUji {
         }
         if (!metadata.hasNonNull("documentType")) {
             masalah(x, 400, "documentType is required");
+            return;
+        }
+        if (metadata.get("title").asString().length() > 500 || metadata.get("subject").get("name").asString().length() > 255) {
+            masalah(x, 400, "title takes 500 characters, subject.name 255");
             return;
         }
         for (JsonNode s : penanda) {
@@ -571,6 +575,7 @@ public final class TawqiUji {
         m.put("documentCode", d.kode);
         m.put("externalReference", d.referensi);
         m.put("status", d.status);
+        m.put("verificationUrl", "https://verifikasi.contoh.invalid/d/" + d.kode);
         m.put("signers", daftar);
         return m;
     }

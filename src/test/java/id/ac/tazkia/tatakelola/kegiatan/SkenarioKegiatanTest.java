@@ -693,6 +693,16 @@ class SkenarioKegiatanTest {
         assertThat(terpenuhi(k)).contains("berita_acara");
     }
 
+    /** TI-84 for activity documents: refused before a number is given. */
+    @Test
+    void judulTerlaluPanjangUntukTawqi() {
+        UUID k = rtm();
+        db.sql("update kegiatan set judul = ? where id = ?").params("x".repeat(401), k).update();
+        UUID n = naskah.buatDraf(k, baDraf("kepala_lpm", "kps_si", "ketua"));
+        ditolak("perihal_terlalu_panjang", () -> naskah.ajukan(n));
+        assertThat(naskah.baris(n).nomorId()).isNull();
+    }
+
     @Test
     void tg44Ditolak() {
         UUID k = rtm();

@@ -9,6 +9,10 @@ import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.integrasi.LayananAplikasi;
+import id.ac.tazkia.tatakelola.integrasi.LayananPermintaan;
+import id.ac.tazkia.tatakelola.integrasi.PemrosesIntegrasi;
+import id.ac.tazkia.tatakelola.integrasi.PermintaanUji;
 import id.ac.tazkia.tatakelola.keputusan.LayananKeputusan;
 import id.ac.tazkia.tatakelola.keputusan.PdfUji;
 import id.ac.tazkia.tatakelola.organisasi.ImporSejarah;
@@ -140,6 +144,13 @@ class TawqiTerpasangIT {
     id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan;
     @Autowired
     id.ac.tazkia.tatakelola.naskah.LayananPemegang pemegang;
+
+    @Autowired
+    LayananAplikasi aplikasi;
+    @Autowired
+    LayananPermintaan permintaan;
+    @Autowired
+    PemrosesIntegrasi pemroses;
 
     static PortalTawqi portal;
     ImporSejarah.Hasil h;
@@ -278,6 +289,46 @@ class TawqiTerpasangIT {
     }
 
     // --- Scenarios
+
+    /** The public page of a document, as whoever scans its code reads it: status and text. */
+    static HttpResponse<String> halamanVerifikasi(String url) {
+        try {
+            return HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(url)).build(), HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** TI-83 and TI-87: a closed letter another application asked for, up to Tawqi's public page. */
+    @Test
+    @Order(0)
+    void permintaanAplikasiSampaiHalamanVerifikasi() {
+        UUID a = aplikasi.daftarkan(new LayananAplikasi.Isian("siakad", "Aplikasi siakad", h.id("lina"), "http://localhost:1/callback", false));
+        aplikasi.beriIzin(a, "S", "WK1", "AK");
+        UUID akun = db.sql("select akun_id from aplikasi where id = ?").param(a).query(UUID.class).single();
+        LayananAplikasi.Pemakai siakad = new LayananAplikasi.Pemakai(a, "siakad", akun, "uji", false);
+        Map<String, Object> isi = PermintaanUji.keterangan("terpasang-" + UUID.randomUUID());
+        isi.put("subjek", Map.of("nama", "Putri Contoh", "pengenal", "M-0001", "labelPengenal", "NIM"));
+        UUID id = Pelaku.sebagai(akun, () -> permintaan.terima(siakad,
+            tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsBytes(isi)).id());
+        pemroses.proses();
+        assertThat(permintaan.baris(id)).satisfies(p -> {
+            assertThat(p.tertundaKarena()).isNull();
+            assertThat(p.status()).isEqualTo("menunggu_tanda_tangan");
+        });
+        String url = db.sql("select url_verifikasi from pengajuan_tawqi where permintaan_id = ?").param(id).query(String.class).single();
+        assertThat(halamanVerifikasi(url).statusCode()).isEqualTo(404);
+
+        portal.tandatangani(dokumenTawqi("permintaan", id), "budi@contoh.invalid");
+        tunggu("permintaan ditandatangani", () -> permintaan.baris(id).status(), "ditandatangani"::equals);
+        HttpResponse<String> halaman = halamanVerifikasi(url);
+        assertThat(halaman.statusCode()).isEqualTo(200);
+        assertThat(halaman.body()).contains("Putri Contoh", "M-0001", "NIM", permintaan.baris(id).nomorTeks())
+            .doesNotContain("Keterangan aktif kuliah");
+    }
 
     /** TG-41 to TG-43: three signers in ANY_ORDER, signed in reverse order through the portal. */
     @Test

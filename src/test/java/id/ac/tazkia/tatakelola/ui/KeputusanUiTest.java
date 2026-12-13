@@ -156,6 +156,31 @@ class KeputusanUiTest extends SejarahUiTestBase {
             .containsText("Penunjukan Koordinator Laboratorium Komputer");
     }
 
+    /** TI-72: no effective date while it is a draft, then the date it was set. */
+    @Test
+    void berlakuSejakTanggalDitetapkan() {
+        masukSebagaiAdmin();
+        page.navigate(url("/keputusan/baru"));
+        isiKepala("Penetapan jadwal praktikum");
+        page.getByLabel("Berlaku sejak tanggal ditetapkan").check();
+        klik("Buat draf");
+        assertThat(page.getByRole(AriaRole.ALERT)).containsText("tidak memakai tanggal mulai berlaku");
+        page.getByLabel("Mulai berlaku").fill("");
+        klik("Buat draf");
+        assertThat(status()).hasText("Draf keputusan dibuat.");
+        assertThat(page.getByLabel("Berlaku sejak tanggal ditetapkan")).isChecked();
+        page.locator("#teksDiktum").fill("Menetapkan jadwal praktikum.");
+        klik("Simpan diktum");
+        tambahPembacaDraf("semua_pegawai");
+        String ubah = page.url();
+        page.navigate(ubah.replace("/ubah", ""));
+        assertThat(page.locator("dl.data").first()).containsText("Sejak tanggal ditetapkan");
+        page.navigate(ubah);
+        tetapkanTanpaTelaah();
+        assertThat(page.locator("dl.data").first()).containsText("11 Januari 2027");
+        assertThat(page.locator("dl.data").first()).not().containsText("Sejak tanggal ditetapkan");
+    }
+
     @Test
     void penolakanDalamKataKata() {
         masukSebagaiAdmin();
