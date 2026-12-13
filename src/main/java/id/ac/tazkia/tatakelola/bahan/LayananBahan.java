@@ -168,7 +168,7 @@ public class LayananBahan {
         });
     }
 
-    /** Starts a replacement with the items of the version before it (E11). */
+    /** Starts a replacement with the items of the version before it, each sheet at its latest valid version (E11). */
     public UUID mulaiPengganti(UUID bahan) {
         return jalankan(() -> {
             kunci(bahan);
@@ -184,7 +184,7 @@ public class LayananBahan {
                 int j = 0;
                 for (KueriBahan.Butir x : b.butir()) {
                     db.sql("insert into butir_bahan (id, bagian_id, urutan, jenis, rujukan, unit_id, periode, teks) values (?, ?, ?, ?, ?, ?, ?, ?)")
-                        .params(Uuid7.baru(), bagian, ++j, x.jenis(), x.rujukan(), x.unitId(), x.periode(), x.teks()).update();
+                        .params(Uuid7.baru(), bagian, ++j, x.jenis(), penyusun.terbaru(x.isi()).rujukan(), x.unitId(), x.periode(), x.teks()).update();
                 }
             }
             return v;

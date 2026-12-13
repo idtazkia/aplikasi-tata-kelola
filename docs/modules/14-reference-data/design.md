@@ -1,6 +1,6 @@
 # Module 14: Reference data and interview material — design
 
-Status: **written 13 Dec 2026**, on the requirements as reviewed (R1, R2). The endpoint of section 5 is with the SILINCAH side for a check before it is built.
+Status: **written 13 Dec 2026**, on the requirements as reviewed (R1, R2). Built 13 Dec 2026. The SILINCAH side read the contract of section 5 as built and needs no change; its client is not built yet.
 
 Package `id.ac.tazkia.tatakelola.bahan`; one migration per build step, the first `V2026.12.13.4__data_rujukan.sql`. No trigger, view, or stored procedure: rules are checked in Java inside the transaction, with plain constraints behind them.
 
@@ -71,9 +71,9 @@ The yearly request before the internal audit is an obligation with the activity 
 
 **E9. What cannot be published**, each item named in one refusal: a sheet not in state `terbit`; a plan, document, indicator value, or indicator target that is absent; a survey below the minimum response of its group, or an indicator that cites one (the rule of the summary page); a finding without its own wording; a decree meant for named readers, which the whole group would see cited; a table with more than four columns (RUJ-48).
 
-**E10. Changes are found by comparing.** The items of a published version are turned into blocks again and compared with `isi`, on the page when it is opened and once a day by a job. A difference, or an item that could no longer be published, notifies quality assurance once per version, and the page shows both values. A later version of a cited sheet counts as a change; the date of an indicator alone does not, since it moves every day until the period ends. Nothing in the other modules has to report a change. The material itself stays until quality assurance publishes a replacement.
+**E10. Changes are found by comparing.** The items of a published version are turned into blocks again and compared with `isi`, on the page when it is opened and once a day by a job. A difference, or an item that could no longer be published, notifies quality assurance once per version, and the page shows both values. A later valid version of a cited sheet counts as a change, and its values are the ones shown as current; the date of an indicator alone does not, since it moves every day until the period ends. Nothing in the other modules has to report a change. The material itself stays until quality assurance publishes a replacement.
 
-**E11. A replacement is a new version of the same material** (RUJ-43). Its draft starts with the items of the one before. `nomor` is given at publication, so a discarded draft leaves no gap. Withdrawn material cannot be published again; a new one is composed.
+**E11. A replacement is a new version of the same material** (RUJ-43). Its draft starts with the items of the one before, each sheet at its latest valid version, so that publishing it does not repeat the old figures. `nomor` is given at publication, so a discarded draft leaves no gap. Withdrawn material cannot be published again; a new one is composed.
 
 **E12. Leaving view** (RUJ-24) is a comparison of dates when reading. No job ends a period, and no event is sent for it: the consumer has `selesai`.
 

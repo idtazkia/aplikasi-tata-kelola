@@ -1,6 +1,6 @@
 # Module 14: Reference data and interview material — test scenarios
 
-IDs are prefixed `TB`. Service tests are `SkenarioDataRujukanTest` (TB-01 to TB-25) and `SkenarioBahanTest`; the agent API is `ApiDataRujukanTest` and `ApiBahanTest`; the endpoint `ApiBahanWawancaraTest`; the pages `DataRujukanUiTest`.
+IDs are prefixed `TB`. Service tests are `SkenarioDataRujukanTest` (TB-01 to TB-25) and `SkenarioBahanTest`; the agent API is `ApiDataRujukanTest` and `ApiBahanTest`; the endpoint `SkenarioBahanAplikasiTest`; the pages `DataRujukanUiTest`.
 
 ## Starting point
 
@@ -42,7 +42,7 @@ Module 1's fabricated history with the clock at 10 January 2027 09:00, Module 10
 | TB-31 | Publication with a draft sheet, an indicator without a value, a survey under its minimum, a finding without wording, and a decree for named readers | Refused in one answer naming all five; nothing published |
 | TB-32 | Material for students of a program without a PDDikti code; for lecturers without a program; for staff with a program | Refused each |
 | TB-33 | The indicator's value is corrected after publication | Material unchanged; the daily job notifies Fajar once, also when it runs twice; the page shows both values |
-| TB-34 | The replacement is published | Same `id`, version 2; version 1 kept |
+| TB-34 | A cited sheet gets a new version; the replacement is published | The page shows the new values beside the published ones; same `id`, version 2 with the new values; version 1 kept; no further notice |
 | TB-35 | The day after the period | Not on the home page, not in the list; still with the occasion |
 | TB-36 | Withdrawal without a reason; with one; publishing again | Refused; withdrawn; refused |
 | TB-37 | Eko opens staff material, then that of TI's students; Dedi opens the latter | Shown; not found; shown |

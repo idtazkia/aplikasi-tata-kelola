@@ -198,7 +198,7 @@ public class KueriBahan {
             List<String> pesan = new ArrayList<>();
             for (Butir b : butir.get(i).butir()) {
                 try {
-                    baru.addAll(penyusun.susun(b.isi()));
+                    baru.addAll(penyusun.susun(penyusun.terbaru(b.isi())));
                     penyusun.versiBaru(b.isi()).ifPresent(pesan::add);
                 } catch (PerubahanDitolak e) {
                     pesan.add(e.getMessage());

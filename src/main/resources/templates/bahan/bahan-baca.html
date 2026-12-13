@@ -15,7 +15,7 @@
         <p><a th:href="@{${keperluan}}" th:text="${b.keperluanJudul()}"></a></p>
         <th:block th:unless="${perubahan.isEmpty()}">
             <p class="peringatan">Ada data yang berubah sejak bahan ini terbit. Pembaca tetap melihat isi yang terbit sampai penggantinya diterbitkan.</p>
-            <details th:each="p : ${perubahan}" open>
+            <details th:each="p : ${perubahan}" class="bahan" open>
                 <summary th:text="${p.bagian()}"></summary>
                 <ul th:unless="${p.pesan().isEmpty()}"><li th:each="m : ${p.pesan()}" th:text="${m}"></li></ul>
                 <h3>Saat terbit</h3>

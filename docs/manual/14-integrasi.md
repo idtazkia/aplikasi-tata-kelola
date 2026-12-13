@@ -1,6 +1,6 @@
 # Aplikasi Lain dan Permintaan Naskah
 
-Aplikasi kampus lain, misalnya aplikasi akademik, dapat meminta aplikasi ini menerbitkan naskah. Aplikasi itu mengirim isinya; kop, tata letak, nomor, tanggal, dan tanda tangan diberikan di sini. Aplikasi lain juga dapat membaca data unit, jabatan, dan program studi. Petunjuk teknis untuk pengembangnya ada di `docs/api/integrasi.md`.
+Aplikasi kampus lain, misalnya aplikasi akademik, dapat meminta aplikasi ini menerbitkan naskah. Aplikasi itu mengirim isinya; kop, tata letak, nomor, tanggal, dan tanda tangan diberikan di sini. Aplikasi lain juga dapat membaca data unit, jabatan, dan program studi, serta bahan wawancara dosen dan mahasiswa. Petunjuk teknis untuk pengembangnya ada di `docs/api/integrasi.md`.
 
 ## Istilah
 
@@ -8,14 +8,14 @@ Aplikasi kampus lain, misalnya aplikasi akademik, dapat meminta aplikasi ini men
 |---|---|
 | Permintaan naskah | Naskah yang diminta aplikasi lain untuk diterbitkan di sini |
 | Callback | Alamat di aplikasi pengirim yang menerima pemberitahuan hasil |
-| Peristiwa | Satu pemberitahuan ke callback: naskah ditandatangani, ditolak, atau dicabut, atau data organisasi berubah |
+| Peristiwa | Satu pemberitahuan ke callback: naskah ditandatangani, ditolak, atau dicabut, data organisasi berubah, atau bahan wawancara terbit, diganti, atau ditarik |
 | Tertutup | Perihal dan berkas naskah hanya terbaca oleh administrator data organisasi dan penanda tangannya |
 
 ## Mendaftarkan aplikasi
 
 Pekerjaan administrator sistem, lewat menu **Aplikasi lain**.
 
-1. Isi nama, kode, penanggung jawab, dan alamat callback. Kode tidak dapat diubah. Centang pilihan membaca unit, jabatan, dan program studi bila aplikasi itu memerlukannya.
+1. Isi nama, kode, penanggung jawab, dan alamat callback. Kode tidak dapat diubah. Centang pilihan membaca unit, jabatan, dan program studi bila aplikasi itu memerlukannya. Centang pilihan membaca bahan wawancara hanya setelah pengembangnya menyatakan aplikasi itu siap menampilkannya.
 2. Klik **Daftarkan**, lalu salin **rahasia callback** yang tampil. Nilainya hanya tampil sekali.
 3. Beri izin untuk setiap gabungan jenis naskah, penerbit, dan klasifikasi yang boleh diminta. Permintaan di luar izin ditolak.
 4. Buat kunci dengan tanggal berakhir, lalu salin. Kunci juga hanya tampil sekali.

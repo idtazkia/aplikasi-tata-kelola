@@ -72,14 +72,22 @@ class PenyusunIsi {
         };
     }
 
-    /** A sheet published after the one cited, which the comparison of text alone does not show (E10). */
+    /** A valid sheet published after the one cited, which the comparison of text alone does not show (E10). */
     Optional<String> versiBaru(Butir b) {
+        return lembarBaru(b).map(x -> "Data " + x.topik() + " " + x.unit() + " memiliki versi " + x.nomor() + ".");
+    }
+
+    /** The item citing the latest valid version of its sheet; any other item as it is. */
+    Butir terbaru(Butir b) {
+        return lembarBaru(b).map(x -> new Butir(b.jenis(), "lembar:" + x.id(), b.unitId(), b.periode(), b.teks())).orElse(b);
+    }
+
+    private Optional<KueriLembar.Lembar> lembarBaru(Butir b) {
         if (!b.jenis().equals("lembar")) {
             return Optional.empty();
         }
         KueriLembar.Lembar l = lembar.lembar(id(b, "lembar"));
-        return lembar.versi(l.topikId()).stream().filter(x -> x.nomor() != null && x.nomor() > l.nomor()).findFirst()
-            .map(x -> "Data " + l.topik() + " " + l.unit() + " memiliki versi " + x.nomor() + ".");
+        return lembar.versi(l.topikId()).stream().filter(x -> x.status().equals("terbit") && x.nomor() > l.nomor()).findFirst();
     }
 
     private List<IsiBahan.Blok> lembar(UUID id) {

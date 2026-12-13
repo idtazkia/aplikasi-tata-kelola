@@ -68,7 +68,7 @@ This application does not become the inventory of rooms, assets, or books. Weeks
 
 ### Contract of the endpoint
 
-Draft, revised after a technical review from the SILINCAH side on 12 Dec 2026. Nothing is built or scheduled there yet.
+Draft, revised after a technical review from the SILINCAH side on 12 Dec 2026. Built here 13 Dec 2026; no client exists there yet.
 
 ```http
 GET /api/v1/integrasi/bahan-wawancara?tanggal=2027-01-25

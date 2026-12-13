@@ -19,6 +19,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Strategi dan Indikator](11-strategi.md) | VMTS, RIP, Renstra, dan Renop beserta tautannya, indikator dan target, capaian, temuan dan dugaan, penetapan, jejak sampai kegiatan, laporan capaian | Semua pegawai (membaca); pengelola rencana institusi dan unit; pembawa fungsi penjaminan mutu |
 | [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca, kecuali rincian audit dan RTM); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
 | [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca tahap dan keputusan); pembawa fungsi penjaminan mutu; kepala program studi |
+| [Data Rujukan dan Bahan Wawancara](17-data-rujukan.md) | Data unit dengan tanggal dan sumbernya, permintaan data, memo, bahan yang dibaca sebelum audit atau asesmen, pengganti dan penarikan | Semua pegawai (membaca); kepala unit dan perekam kegiatan; penjaminan mutu |
 | [Aplikasi Lain dan Permintaan Naskah](14-integrasi.md) | Mendaftarkan aplikasi kampus lain, kunci, izin, dan rahasia callback; naskah yang diminta aplikasi lain; draf keputusan kiriman; peristiwa yang gagal dikirim | Administrator sistem; administrator data organisasi; penanda tangan |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
@@ -28,9 +29,9 @@ Bab impor sejarah dan koreksi salah input untuk administrator data organisasi be
 | Peran | Wewenang |
 |---|---|
 | Pegawai | Melihat struktur, unit, orang, dan fakta tanpa SK. Mencari nomor naskah dan dokumen terkendali. Membaca SK yang pembacanya mencakup dirinya. Membaca catatan kegiatan. Membuat token API pribadi. Melihat data pribadinya sendiri |
-| Pejabat unit | Mencatat kegiatan unitnya dan unit di bawahnya. Menutup tindak lanjut milik jabatannya |
+| Pejabat unit | Mencatat kegiatan unitnya dan unit di bawahnya. Menutup tindak lanjut milik jabatannya. Mengisi data rujukan; kepala unit menerbitkannya |
 | Pemilik kewajiban | Menerima pengingat jatuh tempo dan menjadi penanggung jawab kegiatan yang didaftarkan aplikasi; mencatat kegiatan itu. Wewenang ini mengikuti jabatan atau fungsi, tanpa pemberian peran |
-| Pembawa fungsi penjaminan mutu institusi | Menambah, mengubah, dan menutup kewajiban; menutup jatuh tempo. Mengelola buku standar, rencana audit, daftar periksa, batas tenggat temuan, penilaian monev, survei, dan RTM; memutus sanggahan. Memuat instrumen akreditasi, membuka gelombang, menilai bukti, dan membuat paket |
+| Pembawa fungsi penjaminan mutu institusi | Menambah, mengubah, dan menutup kewajiban; menutup jatuh tempo. Mengelola buku standar, rencana audit, daftar periksa, batas tenggat temuan, penilaian monev, survei, dan RTM; memutus sanggahan. Memuat instrumen akreditasi, membuka gelombang, menilai bukti, dan membuat paket. Meminta data rujukan dan menyusun bahan wawancara |
 | Kepala program studi | Mengutip bukti butir program studi pada pengajuan akreditasi prodinya |
 | Auditor | Menilai butir periksa, mencatat temuan, dan (ketua auditor) memfinalkan laporan dan memverifikasi penutupan KTS unit yang diauditnya |
 | Perekam kegiatan | Mencatat kegiatan unit yang haknya diberikan administrator sistem |
