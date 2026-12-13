@@ -1,6 +1,6 @@
 # Module 15: Letters and memos — requirements
 
-Status: **draft, 13 Dec 2026, waiting for the product owner's review.**
+Status: **reviewed 13 Dec 2026.** The product owner accepted every proposal (Q1 to Q4, at the end).
 
 ## Problem
 
@@ -21,10 +21,10 @@ The letters and memos of SILINCAH, a trial with no real document issued, are bei
 
 ### Writing
 
-- **SUR-01** A letter (`S`, with a subtype) or a memo (`MEMO`) is drafted from a form: issuer, classification, subject, addressees, body, attachments. Letterhead, layout, date, number, and the signer's name and title are never typed.
-- **SUR-02** The writer chooses only among the issuers of their own unit. A letter drafted by a unit but signed by the Ketua is numbered under the Ketua; whether a unit may draft for an official above it is question Q1.
+- **SUR-01** A letter (`S`, with a subtype), a memo (`MEMO`), a note between units (`ND`), or a circular (`SE`) is drafted from a form: issuer, classification, subject, addressees, body, attachments. Letterhead, layout, date, number, and the signer's name and title are never typed.
+- **SUR-02** The writer chooses among the issuers of their own unit and of the units above it in the structure (Q1). A letter drafted by a unit but signed by the Ketua is numbered under the Ketua.
 - **SUR-03** The body has paragraphs, numbered lists, tables, and particulars (label and value): the blocks of Module 11, so that a document looks the same whoever sent it.
-- **SUR-04** Addressees of a memo are employees, chosen as units, positions, or all employees. Addressees of a letter are such a choice or a typed external name and address.
+- **SUR-04** Addressees of a memo, a note or a circular are employees, chosen as units, positions, persons, or all employees. Addressees of a letter are such a choice or a typed external name and address.
 - **SUR-05** A draft is previewed as the PDF marked as a draft, at any time, without a number.
 - **SUR-06** A new draft can start from an earlier document of the same issuer. The number, date and signature are not copied.
 - **SUR-07** A draft is changed or deleted freely. It holds no number (REG-10).
@@ -39,6 +39,7 @@ The letters and memos of SILINCAH, a trial with no real document issued, are bei
 
 - **SUR-20** Once signed, the document is readable by its addressees who are employees, and each gets a notification. Addressees chosen as a unit or a position are resolved to people on the day of the signature.
 - **SUR-21** A signed document for an external party is downloaded by the writer and sent outside this application.
+- **SUR-21a** An employee who is not an addressee does not read the document: only the addressees, the writer's unit, the signer, and the administrator do (Q4). Its number, type and subject are visible in the register.
 - **SUR-22** A revoked document tells its addressees so, and stays readable, marked as revoked.
 - **SUR-23** A document can be closed: its number and type stay visible in the register, its subject and file only to the writer's unit, the signer, the addressees and the administrator.
 
@@ -55,11 +56,11 @@ The letters and memos of SILINCAH, a trial with no real document issued, are bei
 | Announcing a memo to students | SILINCAH's announcements |
 | Incoming letters | The agenda of Module 3 (REG-30) |
 | Sending by email | Later, if asked for |
-| `ND`, `SE` and `PER` | Question Q3 |
+| `PER` | A regulation, not correspondence (Q3) |
 
-## Questions for the product owner
+## Questions, answered 13 Dec 2026: all as proposed
 
-| # | Question | Proposal |
+| # | Question | Accepted |
 |---|---|---|
 | Q1 | May a unit draft a letter that an official above it signs, for example HR for the Ketua? | Yes, for officials above the unit in the structure. The numbering rules already describe it. The signer still sees and can reject every one |
 | Q2 | Which officials sign digitally? Only seven positions exist in Tawqi: Ketua, Ketua Senat, both vice chairs, both program heads, the head of academic administration. The heads of finance, HR, quality assurance, research, library, laboratory and admissions cannot sign anything here | Add those who sign letters or memos, at least finance, HR and quality assurance. It is configuration on both sides |
