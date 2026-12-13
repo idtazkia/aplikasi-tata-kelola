@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,6 +73,33 @@ class RegisterUiTest extends SejarahUiTestBase {
         assertThat(page.locator("dl.data")).containsText("Ditetapkan");
         assertThat(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("sk-kurikulum.pdf"))).isVisible();
         assertThat(page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Batalkan nomor"))).hasCount(0);
+    }
+
+    /** TR-14: the limit of the test settings is 3 MB; a scan of 2 MB is an ordinary one. */
+    @Test
+    void ukuranUnggahan() {
+        masukSebagaiAdmin();
+        isiAlokasi("SK", "KET", "AK", "Keputusan dengan pindaian besar");
+        klik("Alokasikan");
+        String alamat = page.url();
+
+        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("pindaian.pdf", "application/pdf", pindaian(4)));
+        klik("Simpan dan tetapkan");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText("Berkas terlalu besar");
+        assertThat(page.locator("main")).containsText("Ukuran paling besar yang diterima adalah 3 MB.");
+        // The browser reports the refusal itself on its console; nothing else may be there.
+        org.assertj.core.api.Assertions.assertThat(galatHalaman).singleElement().asString().contains("413");
+        galatHalaman.clear();
+
+        page.navigate(alamat);
+        assertThat(page.locator("dl.data")).containsText("Dicadangkan");
+        page.getByLabel("Berkas PDF").setInputFiles(new FilePayload("pindaian.pdf", "application/pdf", pindaian(2)));
+        klik("Simpan dan tetapkan");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Berkas tersimpan; nomor ditetapkan.");
+    }
+
+    private static byte[] pindaian(int megabyte) {
+        return Arrays.copyOf(PDF, megabyte * 1024 * 1024);
     }
 
     @Test

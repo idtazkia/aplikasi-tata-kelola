@@ -33,7 +33,7 @@ public class TestcontainersConfig {
     @Bean
     @ServiceConnection
     PostgreSQLContainer<?> postgres() {
-        return new PostgreSQLContainer<>("postgres:17");
+        return new PostgreSQLContainer<>("postgres:18");
     }
 
     /** Replaces the system clock (KonfigurasiWaktu): see {@link JamUji}. */

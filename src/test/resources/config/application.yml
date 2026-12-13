@@ -16,6 +16,7 @@ tatakelola:
     batas-cadangan-hari: 14
   berkas:
     direktori: ${java.io.tmpdir}/tatakelola-uji/berkas
+    ukuran-maks: 3MB
   akses:
     domain: contoh.invalid
     # Not a person in the fabricated history (Access test scenarios, starting point).
