@@ -39,7 +39,7 @@ This application does not become the inventory of rooms, assets, or books. Weeks
 - **RUJ-04** A published sheet is not edited. A change is a new version with its own date and source; earlier versions stay readable with the occasion that used them.
 - **RUJ-05** A new sheet may start from the labels of an earlier one. The earlier values are shown beside the empty fields and are not filled in, so that every value is entered for the new date.
 - **RUJ-06** A sheet holds no personal data. HR declares numbers of people, not names.
-- **RUJ-07** Published sheets are read by every employee all year (R2), and can be cited as evidence by an audit checklist item and an accreditation item (`rujukan:<id>`).
+- **RUJ-07** Published sheets are read by every employee all year (R2), and can be cited as evidence by an audit checklist item and an accreditation item (`lembar:<id>`).
 
 ### Asking for data
 
