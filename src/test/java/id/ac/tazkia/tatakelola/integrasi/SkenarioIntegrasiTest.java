@@ -138,7 +138,7 @@ class SkenarioIntegrasiTest {
         Pelaku.tetapkan(wati);
         TawqiUji.kosongkan();
         TawqiUji.posisi("ketua", "Ketua", "Rina Contoh, M.Kom.", "rina@contoh.invalid", true);
-        TawqiUji.posisi("wk1", "Wakil Ketua I", "Budi Contoh", "budi@contoh.invalid", true);
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Dr. Budi Contoh, M.Kom.", "budi@contoh.invalid", true);
         penerima = new PenerimaUji();
         siakad = daftarkan("siakad", true);
         for (String[] i : new String[][] {{"S", "WK1"}, {"S", "SI"}, {"ST", "WK1"}, {"MEMO", "SI"}, {"SK", "KET"}}) {
@@ -550,7 +550,7 @@ class SkenarioIntegrasiTest {
         webhook(TawqiUji.tandatangani(TawqiUji.dokumen().getLast()));
         Jawab j = baca("/naskah/" + id);
         assertThat(j.teks("nomor")).isEqualTo(nomor);
-        assertThat(j.isi().get("penandatangan").get("nama").asString()).isEqualTo("Eko Contoh, M.T.");
+        assertThat(j.isi().get("penandatangan").get("nama").asString()).isEqualTo("Eko Contoh");
     }
 
     @Test
@@ -620,6 +620,35 @@ class SkenarioIntegrasiTest {
         assertThat(teksPdf(d.pdf)).contains("MEMO", "Pimpinan PT Mitra Contoh", "Permohonan izin kunjungan", "butir angka",
             "Dasar", "butir huruf", "MENGUMUMKAN", "Kelas", "SI-1", "Arsip prodi", "Lampiran: Jadwal", "isi lampiran");
         assertThat(d.kotak().get("page").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void ti29aNamaDanNipPenandatanganDariTawqi() {
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Budi Contoh, M.Kom.", "budi@contoh.invalid", true);
+        Map<String, Object> p = surat("r-1");
+        p.put("lampiran", List.of(peta("judul", "Daftar peserta", "blok",
+            List.of(peta("tipe", "paragraf", "teks", "isi lampiran")))));
+        UUID id = minta(p);
+        minta(surat("r-2"));
+        proses();
+        assertThat(permintaan.baris(id).penandatanganNama()).isEqualTo("Budi Contoh, M.Kom.");
+        List<String> teks = TawqiUji.dokumen().stream().map(d -> teksPdf(d.pdf)).toList();
+        assertThat(teks).hasSize(2).allSatisfy(t -> assertThat(t).contains("Budi Contoh, M.Kom.", "NIP T-BUDI"));
+        assertThat(teks.getFirst()).containsPattern("Lampiran\\s*:\\s*1 berkas");
+        assertThat(teks.getLast()).doesNotContain("Lampiran");
+    }
+
+    @Test
+    void ti29bTanpaNipDiTawqiMenunggu() {
+        TawqiUji.tanpaNip = "budi@contoh.invalid";
+        UUID id = minta(surat("r-1"));
+        proses();
+        assertThat(permintaan.baris(id)).satisfies(b -> {
+            assertThat(b.status()).isEqualTo("diterima");
+            assertThat(b.nomorTeks()).isNull();
+            assertThat(b.tertundaKarena()).contains("tidak memberikan NIP");
+        });
+        assertThat(TawqiUji.dokumen()).isEmpty();
     }
 
     // --- Decrees

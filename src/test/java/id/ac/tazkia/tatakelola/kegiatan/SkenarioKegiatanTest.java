@@ -810,7 +810,7 @@ class SkenarioKegiatanTest {
         assertThat(naskah.ajukan(n2).terkirim()).isTrue();
         assertThat(TawqiUji.dokumen()).hasSize(2).allSatisfy(d -> {
             assertThat(d.metadata.get("signers").get(0).get("acting").asBoolean()).isTrue();
-            assertThat(teksPdf(d.pdf)).contains("Plh. Ketua", "Budi Contoh, M.Kom.").doesNotContain("Rina Contoh");
+            assertThat(teksPdf(d.pdf)).contains("Plh. Ketua", "Budi Contoh, M.Kom.", "NIP T-BUDI").doesNotContain("Rina Contoh");
         });
         assertThat(TawqiUji.dokumen().getLast().metadata.get("signers").get(1).get("acting").asBoolean()).isFalse();
     }

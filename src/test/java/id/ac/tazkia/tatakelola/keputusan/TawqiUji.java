@@ -146,6 +146,8 @@ public final class TawqiUji {
     private static final Map<String, Plh> PLH = new ConcurrentHashMap<>();
     private static final List<Pemegang> PEMEGANG = java.util.Collections.synchronizedList(new ArrayList<>());
     private static final List<Map<String, Object>> DARURAT = java.util.Collections.synchronizedList(new ArrayList<>());
+    /** The email of a holder Tawqi answers without an NIP; null for none. */
+    public static volatile String tanpaNip;
     private static volatile int gagalAdmin;
     private static final Map<String, Dokumen> DOKUMEN = new ConcurrentHashMap<>();
     private static final List<String> PANGGILAN = java.util.Collections.synchronizedList(new ArrayList<>());
@@ -176,6 +178,7 @@ public final class TawqiUji {
         PEMEGANG.clear();
         DARURAT.clear();
         gagalAdmin = 0;
+        tanpaNip = null;
         DOKUMEN.clear();
         PANGGILAN.clear();
         gagalAjukan = 0;
@@ -522,6 +525,11 @@ public final class TawqiUji {
         json(x, 201, dokumenJson(d));
     }
 
+    /** An invented NIP, different for each holder; {@link #tanpaNip} takes one away. */
+    public static String nip(String email) {
+        return email.equals(tanpaNip) ? null : "T-" + email.substring(0, email.indexOf('@')).toUpperCase(java.util.Locale.ROOT);
+    }
+
     private static Map<String, Object> posisiJson(Posisi p) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("code", p.kode());
@@ -532,6 +540,7 @@ public final class TawqiUji {
             Map<String, Object> h = new LinkedHashMap<>();
             h.put("name", p.nama());
             h.put("email", p.email());
+            h.put("nip", nip(p.email()));
             h.put("activated", p.aktif());
             m.put("holder", h);
         }
@@ -539,7 +548,7 @@ public final class TawqiUji {
         if (plh == null) {
             m.put("actingHolder", null);
         } else {
-            m.put("actingHolder", Map.of("name", plh.nama(), "email", plh.email(), "activated", plh.aktif()));
+            m.put("actingHolder", Map.of("name", plh.nama(), "email", plh.email(), "nip", nip(plh.email()), "activated", plh.aktif()));
         }
         return m;
     }

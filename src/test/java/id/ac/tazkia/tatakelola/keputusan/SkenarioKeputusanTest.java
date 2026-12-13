@@ -365,7 +365,7 @@ class SkenarioKeputusanTest {
         assertThat(d.kodeJabatan()).isEqualTo("ketua");
         assertThat(d.referensi).isEqualTo("tatakelola:keputusan:" + id + ":1");
         assertThat(d.metadata.get("workflow").asString()).isEqualTo("SINGLE");
-        assertThat(teksPdf(d.pdf)).contains("001/SK-KET/KP/STMIK-TZK/2027");
+        assertThat(teksPdf(d.pdf)).contains("001/SK-KET/KP/STMIK-TZK/2027", "NIP T-RINA");
         assertThat(teksPdf(d.pdf).replaceAll("\\s", "")).doesNotContain("DRAF");
         int halaman;
         try (PDDocument pdf = Loader.loadPDF(d.pdf)) {
