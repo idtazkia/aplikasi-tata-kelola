@@ -52,7 +52,9 @@ class TanpaPemicuTest {
         // A row of its body, written with it and never changed.
         "larangan_peran_badan",
         // One row per reminder sent by the daily job.
-        "pengingat_akreditasi");
+        "pengingat_akreditasi",
+        // Changed on one page, which writes role, permission and both values to the audit trail (UI-08).
+        "peran_izin");
 
     @Autowired
     JdbcClient db;

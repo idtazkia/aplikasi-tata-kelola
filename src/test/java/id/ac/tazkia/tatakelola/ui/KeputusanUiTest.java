@@ -187,7 +187,7 @@ class KeputusanUiTest extends SejarahUiTestBase {
         akses.beriPeran(h.id("wati"), id.ac.tazkia.tatakelola.bersama.Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
         masuk("lina@contoh.invalid");
         page.navigate(url("/keputusan"));
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Susun keputusan")).click();
+        page.locator("main").getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Susun keputusan")).click();
         isiKepala("Pedoman Praktikum");
         klik("Buat draf");
         assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
@@ -213,7 +213,9 @@ class KeputusanUiTest extends SejarahUiTestBase {
         org.assertj.core.api.Assertions.assertThat(page.request().post(halaman + "/ajukan").status()).isEqualTo(403);
 
         masuk("eko@contoh.invalid");
-        for (String jalur : List.of("", "/ubah", "/pratinjau")) {
+        // Eko drafts for no unit: refused before the record is looked at, which says nothing about it.
+        org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + "/ubah").status()).isEqualTo(403);
+        for (String jalur : List.of("", "/pratinjau")) {
             org.assertj.core.api.Assertions.assertThat(page.request().get(halaman + jalur).status()).as(jalur).isEqualTo(404);
         }
 

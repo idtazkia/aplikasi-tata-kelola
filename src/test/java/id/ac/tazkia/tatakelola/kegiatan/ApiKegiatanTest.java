@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.kegiatan;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -88,7 +89,7 @@ class ApiKegiatanTest {
         h = imporSejarah.impor(SkenarioKegiatanTest.sumber("/organisasi/sejarah-contoh.yaml"));
         imporRegister.impor(SkenarioKegiatanTest.sumber("/register/register-contoh.yaml"));
         jenis.impor(SkenarioKegiatanTest.sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
         uji = new PersetujuanUji(db, perubahan, persetujuan);
     }

@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.mutu;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -100,7 +101,7 @@ class ApiMutuTest {
         imporRegister.impor(SkenarioMutuTest.sumber("/register/register-contoh.yaml"));
         jenis.impor(SkenarioMutuTest.sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
         jenis.impor(SkenarioMutuTest.sumber("/mutu/jenis-kegiatan-mutu.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         perubahan.berlakukanLangsung(new Perubahan(null, "Kepala TI", LocalDate.parse("2024-01-01"), "hari", "sk", "SOTK", "impor"),
             List.of(new ItemPerubahan.TetapkanKepalaUnit(h.id("ti"), h.id("kps_ti"))));
@@ -231,9 +232,9 @@ class ApiMutuTest {
     @Test
     void tq111BukanPengelola() {
         String eko = tokenUntuk("eko");
-        JsonNode j = ok(422, kirim("/audit", eko, peta("kode", "AMI-2027", "tahunAkademik", "2026/2027", "tujuan", "Tujuan",
+        JsonNode j = ok(403, kirim("/audit", eko, peta("kode", "AMI-2027", "tahunAkademik", "2026/2027", "tujuan", "Tujuan",
             "rencanaStandarKode", "STANDAR-2024", "tinjauanMulai", "2026-09-01", "tinjauanSampai", "2027-08-31", "arsip", false))).isi();
-        assertThat(j.path("aturan").asString()).isEqualTo("bukan_pengelola_mutu");
+        assertThat(j.path("aturan").asString()).isEqualTo("izin_kurang");
         assertThat(ok(404, kirim("/audit/" + UUID.randomUUID(), eko, null)).isi().path("aturan").asString()).isEqualTo("audit_tidak_ada");
     }
 

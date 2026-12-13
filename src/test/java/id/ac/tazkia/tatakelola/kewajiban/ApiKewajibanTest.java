@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.kewajiban;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -92,7 +93,7 @@ class ApiKewajibanTest {
         imporRegister.impor(SkenarioKewajibanTest.sumber("/register/register-contoh.yaml"));
         jenis.impor(SkenarioKewajibanTest.sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
         jenis.impor(SkenarioKewajibanTest.sumber("/kewajiban/jenis-kegiatan-kewajiban.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         Pelaku.tetapkan(uji.akun(h.id("wati")));
@@ -201,8 +202,8 @@ class ApiKewajibanTest {
         assertThat(daftar.status()).isEqualTo(200);
         assertThat(daftar.isi()).hasSize(9);
         Jawab x = kirim("/kewajiban/jatuh-tempo/arsip", eko, arsip("ami", "2025", "2025-06-30", UUID.randomUUID()));
-        assertThat(x.status()).isEqualTo(422);
-        assertThat(x.isi().get("aturan").asString()).isEqualTo("bukan_admin_organisasi");
+        assertThat(x.status()).isEqualTo(403);
+        assertThat(x.isi().get("aturan").asString()).isEqualTo("izin_kurang");
 
         Map<String, Object> isian = new LinkedHashMap<>();
         isian.put("kode", "lewat_api");
@@ -224,7 +225,7 @@ class ApiKewajibanTest {
         Map<String, Object> badan = new LinkedHashMap<>();
         badan.put("mulai", "2027-01-11");
         badan.put("isian", isian);
-        assertThat(kirim("/kewajiban", eko, badan).status()).isEqualTo(422);
+        assertThat(kirim("/kewajiban", eko, badan).status()).isEqualTo(403);
         Jawab ok = kirim("/kewajiban", tokenUntuk("wati"), badan);
         assertThat(ok.status()).as(String.valueOf(ok.isi())).isEqualTo(201);
     }

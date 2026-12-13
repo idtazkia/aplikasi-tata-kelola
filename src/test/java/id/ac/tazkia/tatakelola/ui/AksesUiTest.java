@@ -123,7 +123,7 @@ class AksesUiTest extends SejarahUiTestBase {
         masukSebagaiPemasang();
         page.navigate(url("/akses"));
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Sari Contoh")).click();
-        page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_SISTEM);
+        page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_SISTEM.kode());
         page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Administrator sistem institusi");
         klik("Beri peran");
         String berakhir = "Akun instalasi berakhir karena institusi sudah memiliki administrator sistem";
@@ -155,7 +155,7 @@ class AksesUiTest extends SejarahUiTestBase {
 
         masukSebagaiAdminSistem(page);
         page.navigate(url("/akses/orang/" + h.id("eko")));
-        page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_ORGANISASI);
+        page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_ORGANISASI.kode());
         page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Membantu impor data");
         klik("Beri peran");
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Riwayat peran")))

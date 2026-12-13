@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.organisasi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -34,6 +35,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import(TestcontainersConfig.class)
 class SkenarioPersetujuanTest {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    HakAkses hak;
+
     /** Module 12, TB-20. */
     @Autowired
     BerandaPersetujuan beranda;
@@ -64,16 +68,17 @@ class SkenarioPersetujuanTest {
     }
 
     /** A signed-in person, with the roles given. */
-    Pengguna pengguna(String ref, String... peran) {
+    Pengguna pengguna(String ref, Peran... peran) {
         UUID orang = h.id(ref);
         record Orang(String nama, String email) {}
         Orang o = db.sql("select nama, email from orang where id = ?").param(orang).query(Orang.class).single();
-        return new Pengguna(uji.akun(orang), orang, o.nama(), o.email(), Set.of(peran));
+        return new Pengguna(uji.akun(orang), orang, o.nama(), o.email(), Set.of(peran), hak.izin(Set.of(peran)));
     }
 
     /** The installation account as organization data administrator, the usual submitter here. */
     Pengguna pemasang() {
-        return new Pengguna(pemasang, null, "Administrator instalasi", null, Set.of(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM));
+        Set<Peran> peran = Set.of(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM);
+        return new Pengguna(pemasang, null, "Administrator instalasi", null, peran, hak.izin(peran));
     }
 
     void sebagai(Pengguna p, Runnable kerja) {

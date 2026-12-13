@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.akreditasi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -100,7 +101,7 @@ abstract class DasarAkreditasi {
         for (String f : List.of("/kegiatan/jenis-kegiatan.yaml", "/strategi/jenis-kegiatan-strategi.yaml")) {
             jenis.impor(sumber(f).readAllBytes());
         }
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         perubahan.berlakukanLangsung(new Perubahan(null, "Fungsi perencanaan dan kepala unit", t("2027-01-01"), "hari", "sk", "SOTK", "impor"),
             List.of(new ItemPerubahan.TugaskanFungsi("perencanaan", h.id("stmik"), null, h.id("wk1"), null),
@@ -127,7 +128,7 @@ abstract class DasarAkreditasi {
     id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
 
     /** What the person's home page lists (Module 12, TB-20 to TB-25). */
-    List<String> tugasBeranda(String ref, String... peran) {
+    List<String> tugasBeranda(String ref, Peran... peran) {
         return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 

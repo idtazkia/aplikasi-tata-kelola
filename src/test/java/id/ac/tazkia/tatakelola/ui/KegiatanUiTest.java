@@ -152,8 +152,10 @@ class KegiatanUiTest extends SejarahUiTestBase {
         assertThat(eko.getByText("Bukti kegiatan ini hanya dapat dibaca")).isVisible();
         assertThat(eko.getByText("Catat", new Page.GetByTextOptions().setExact(true))).hasCount(0);
         org.assertj.core.api.Assertions.assertThat(eko.navigate(url(tautan)).status()).isEqualTo(404);
+        // Refused on opening, not on saving (UI-13).
         eko.navigate(url("/kegiatan/baru"));
-        assertThat(eko.getByText("Anda tidak berhak mencatat kegiatan unit mana pun.")).isVisible();
+        assertThat(eko.locator("main")).containsText("Peran Anda tidak memiliki izin: Daftarkan kegiatan.");
+        galatHalaman.removeIf(g -> g.contains("status of 403"));
     }
 
     /** TG-68: the text of an internal document has the readers of evidence, draft included. */

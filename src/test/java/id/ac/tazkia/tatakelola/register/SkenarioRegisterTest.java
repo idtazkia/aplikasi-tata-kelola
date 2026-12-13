@@ -3,6 +3,9 @@ package id.ac.tazkia.tatakelola.register;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -45,8 +48,13 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import(TestcontainersConfig.class)
 class SkenarioRegisterTest {
 
-    static final id.ac.tazkia.tatakelola.bersama.Pengguna ADMIN = new id.ac.tazkia.tatakelola.bersama.Pengguna(null, null,
-        "Administrator", null, java.util.Set.of(id.ac.tazkia.tatakelola.bersama.Peran.ADMIN_ORGANISASI));
+    Pengguna ADMIN;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void admin(HakAkses hak) {
+        ADMIN = new Pengguna(null, null, "Administrator", null, java.util.Set.of(Peran.ADMIN_ORGANISASI),
+            hak.izin(java.util.Set.of(Peran.ADMIN_ORGANISASI)));
+    }
 
     static final byte[] PDF = "%PDF-1.4\n% contoh berkas bertanda tangan\n".getBytes(StandardCharsets.US_ASCII);
 
@@ -275,7 +283,7 @@ class SkenarioRegisterTest {
         LocalDate t = LocalDate.of(2027, 1, 25);
         assertThat(beranda.tugas(ADMIN, t, t)).singleElement()
             .satisfies(x -> assertThat(x.tautan()).isEqualTo("/register/nomor/" + dua));
-        assertThat(beranda.tugas(new id.ac.tazkia.tatakelola.bersama.Pengguna(null, null, "Pegawai", null, java.util.Set.of()), t, t)).isEmpty();
+        assertThat(beranda.tugas(new id.ac.tazkia.tatakelola.bersama.Pengguna(null, null, "Pegawai", null, java.util.Set.of(), java.util.Set.of()), t, t)).isEmpty();
     }
 
     @Test

@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
@@ -69,13 +70,13 @@ public final class PersetujuanUji {
             .query(Pelaksana.class).single();
         String rujukan = l.peran().equals("pertimbangan") || x.jenis().equals("eksternal") ? "Dokumen uji" : null;
         if (x.jenis().equals("eksternal")) {
-            Pengguna admin = new Pengguna(pengaju, null, "Administrator instalasi", null,
-                Set.of(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM));
+            Set<Peran> peran = Set.of(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM);
+            Pengguna admin = new Pengguna(pengaju, null, "Administrator instalasi", null, peran, izin(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM));
             persetujuan.putuskan(id, "setuju", null, rujukan, admin);
             return;
         }
         UUID akun = akun(x.orangId());
-        Pengguna p = new Pengguna(akun, x.orangId(), x.nama(), x.email(), Set.of());
+        Pengguna p = new Pengguna(akun, x.orangId(), x.nama(), x.email(), Set.of(), Set.of());
         Pelaku.sebagai(akun, () -> {
             persetujuan.putuskan(id, "setuju", null, rujukan, p);
             return null;
@@ -94,9 +95,19 @@ public final class PersetujuanUji {
         return id;
     }
 
+    /** What the roles may do, from the table the application reads. */
+    private Set<Izin> izin(Peran... peran) {
+        if (peran.length == 0) {
+            return Set.of();
+        }
+        return db.sql("select distinct izin from peran_izin where peran in (:p)")
+            .param("p", java.util.Arrays.stream(peran).map(Peran::kode).toList())
+            .query(String.class).list().stream().map(Izin::valueOf).collect(java.util.stream.Collectors.toSet());
+    }
+
     /** The person as signed in, with the roles given. */
-    public Pengguna pengguna(UUID orang, String... peran) {
-        return new Pengguna(akun(orang), orang, "Pengguna uji", null, Set.of(peran));
+    public Pengguna pengguna(UUID orang, Peran... peran) {
+        return new Pengguna(akun(orang), orang, "Pengguna uji", null, Set.of(peran), izin(peran));
     }
 
     /**

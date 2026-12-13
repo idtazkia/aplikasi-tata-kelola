@@ -77,7 +77,7 @@ class SkenarioBerandaTest extends DasarKewajiban {
         assertThat(tugas("fajar")).anyMatch(x -> x.judul().endsWith("Susun jadwal audit"));
         assertThat(tugas("eko")).isEmpty();
         assertThat(tugas.untuk(new Pengguna(db.sql("select id from akun where instalasi").query(UUID.class).single(), null,
-            "Akun instalasi", null, java.util.Set.of()))).isEmpty();
+            "Akun instalasi", null, java.util.Set.of(), java.util.Set.of()))).isEmpty();
     }
 
     @Test

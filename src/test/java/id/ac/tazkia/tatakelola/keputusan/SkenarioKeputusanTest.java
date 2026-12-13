@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.keputusan;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -61,6 +62,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfig.class)
 class SkenarioKeputusanTest {
+
+    @org.springframework.beans.factory.annotation.Autowired
+    HakAkses hak;
 
     static final byte[] PDF = "%PDF-1.4\n% pindaian contoh\n".getBytes(StandardCharsets.US_ASCII);
 
@@ -126,7 +130,7 @@ class SkenarioKeputusanTest {
     id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
 
     /** What the person's home page lists (Module 12, TB-20 to TB-25). */
-    List<String> tugasBeranda(String ref, String... peran) {
+    List<String> tugasBeranda(String ref, Peran... peran) {
         return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 
@@ -217,11 +221,12 @@ class SkenarioKeputusanTest {
 
     Pengguna pengguna(String ref) {
         UUID orang = h.id(ref);
-        return new Pengguna(uji.akun(orang), orang, ref, ref + "@contoh.invalid", Set.of());
+        return new Pengguna(uji.akun(orang), orang, ref, ref + "@contoh.invalid", Set.of(), Set.of());
     }
 
     Pengguna admin() {
-        return new Pengguna(wati, h.id("wati"), "Wati Contoh", "wati@contoh.invalid", Set.of(Peran.ADMIN_ORGANISASI));
+        return new Pengguna(wati, h.id("wati"), "Wati Contoh", "wati@contoh.invalid", Set.of(Peran.ADMIN_ORGANISASI),
+            hak.izin(Set.of(Peran.ADMIN_ORGANISASI)));
     }
 
     static String teksPdf(byte[] pdf) {

@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.mutu;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -115,7 +116,7 @@ class SkenarioMutuTest {
         jenis.impor(sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
         jenis.impor(sumber("/strategi/jenis-kegiatan-strategi.yaml").readAllBytes());
         jenis.impor(sumber("/mutu/jenis-kegiatan-mutu.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         ubahOrganisasi("Fungsi perencanaan dan kepala unit", "2027-01-01",
             new ItemPerubahan.TugaskanFungsi("perencanaan", h.id("stmik"), null, h.id("wk1"), null),
@@ -139,7 +140,7 @@ class SkenarioMutuTest {
     id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
 
     /** What the person's home page lists (Module 12, TB-20 to TB-25). */
-    List<String> tugasBeranda(String ref, String... peran) {
+    List<String> tugasBeranda(String ref, Peran... peran) {
         return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 

@@ -214,11 +214,17 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         manualScreenshot("admin-sistem/daftar-akses");
 
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Wati Contoh")).click();
-        page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_ORGANISASI);
+        page.getByLabel("Peran", new Page.GetByLabelOptions().setExact(true)).selectOption(Peran.ADMIN_ORGANISASI.kode());
         page.getByLabel("Alasan", new Page.GetByLabelOptions().setExact(true)).fill("Pengelola data organisasi");
         klik("Beri peran");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Peran diberikan");
         manualScreenshot("admin-sistem/akses-orang");
+
+        page.navigate(url("/akses/peran"));
+        manualScreenshot("admin-sistem/peran-izin");
+        page.getByLabel("Ubah izin peran").selectOption("wakil_ketua");
+        klik("Tampilkan");
+        manualScreenshot("admin-sistem/ubah-izin");
 
         page.navigate(url("/akses/jejak"));
         manualScreenshot("admin-sistem/jejak");
@@ -574,7 +580,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     private void setujuiSebagai(String ref, UUID id) {
         PersetujuanUji uji = new PersetujuanUji(db, perubahan, persetujuan);
         UUID akun = uji.akun(h.id(ref));
-        Pengguna p = new Pengguna(akun, h.id(ref), ref, ref + "@contoh.invalid", Set.of());
+        Pengguna p = new Pengguna(akun, h.id(ref), ref, ref + "@contoh.invalid", Set.of(), Set.of());
         Pelaku.sebagai(akun, () -> {
             persetujuan.putuskan(id, "setuju", null, null, p);
             return null;

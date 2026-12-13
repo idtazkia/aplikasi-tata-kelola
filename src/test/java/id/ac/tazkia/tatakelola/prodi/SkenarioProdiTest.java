@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.prodi;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -95,7 +96,7 @@ class SkenarioProdiTest {
         h = imporSejarah.impor(sumber("/organisasi/sejarah-contoh.yaml"));
         imporRegister.impor(sumber("/register/register-contoh.yaml"));
         jenis.impor(sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         sebagai("wati");
@@ -130,7 +131,7 @@ class SkenarioProdiTest {
     id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
 
     /** What the person's home page lists (Module 12, TB-20 to TB-25). */
-    List<String> tugasBeranda(String ref, String... peran) {
+    List<String> tugasBeranda(String ref, Peran... peran) {
         return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 
@@ -383,7 +384,7 @@ class SkenarioProdiTest {
             .hasSize(1);
         assertThat(kueri.akreditasiUnit(h.id("stmik"), t("2027-04-15"))).noneMatch(KueriProdi.Akreditasi::berlaku);
         assertThat(institusiLama).isNotNull();
-        assertThat(tugasBeranda("wati", "admin_organisasi")).contains("Akreditasi STMIK Tazkia sudah berakhir | Terlambat 1 hari");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).contains("Akreditasi STMIK Tazkia sudah berakhir | Terlambat 1 hari");
         assertThat(tugasBeranda("rina")).contains("Akreditasi STMIK Tazkia sudah berakhir | Terlambat 1 hari");
         assertThat(tugasBeranda("eko")).isEmpty();
         assertThat(kalender.tahun(2027, null, id.ac.tazkia.tatakelola.bersama.SumberAcara.Jenis.akreditasi).get(3).baris()).singleElement()

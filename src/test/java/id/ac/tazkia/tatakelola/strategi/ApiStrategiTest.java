@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.strategi;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -96,7 +97,7 @@ class ApiStrategiTest {
         imporRegister.impor(SkenarioStrategiTest.sumber("/register/register-contoh.yaml"));
         jenis.impor(SkenarioStrategiTest.sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
         jenis.impor(SkenarioStrategiTest.sumber("/strategi/jenis-kegiatan-strategi.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         perubahan.berlakukanLangsung(new Perubahan(null, "Fungsi perencanaan dan kepala TI", LocalDate.parse("2027-01-01"), "hari",
             "sk", "SOTK", "impor"), List.of(
@@ -195,7 +196,7 @@ class ApiStrategiTest {
         assertThat(x.sumber()).isEqualTo("agen");
         assertThat(x.alasan()).isEqualTo("S1 bertentangan dengan T1");
         assertThat(x.status()).isEqualTo("terbuka");
-        assertThat(ok(422, kirim("/dugaan", tokenUntuk("eko"), d)).isi().path("aturan").asString()).isEqualTo("bukan_penilai_dugaan");
+        assertThat(ok(403, kirim("/dugaan", tokenUntuk("eko"), d)).isi().path("aturan").asString()).isEqualTo("izin_kurang");
         d.put("subjek", List.of("pernyataan:" + UUID.randomUUID()));
         assertThat(ok(422, kirim("/dugaan", tokenUntuk("fajar"), d)).isi().path("aturan").asString()).isEqualTo("dugaan_subjek_sah");
     }

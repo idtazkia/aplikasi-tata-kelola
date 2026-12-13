@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.prodi;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -81,7 +82,7 @@ class ApiProdiTest {
         DataUji.kosongkan(db);
         DataUji.pasangPelaku(db);
         h = imporSejarah.impor(SkenarioProdiTest.sumber("/organisasi/sejarah-contoh.yaml"));
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         Pelaku.tetapkan(uji.akun(h.id("wati")));
@@ -165,8 +166,8 @@ class ApiProdiTest {
         // TP-51
         String dewi = tokenUntuk("dewi");
         Jawab x = kirim("/prodi/terpasang", dewi, si(izin));
-        assertThat(x.status()).isEqualTo(422);
-        assertThat(x.isi().get("aturan").asString()).isEqualTo("bukan_admin_organisasi");
+        assertThat(x.status()).isEqualTo(403);
+        assertThat(x.isi().get("aturan").asString()).isEqualTo("izin_kurang");
     }
 
     /** TP-52: every endpoint of ApiProdiController is in the agent guide. */

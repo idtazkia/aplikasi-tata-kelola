@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.kewajiban;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -92,7 +93,7 @@ abstract class DasarKewajiban {
         imporRegister.impor(sumber("/register/register-contoh.yaml"));
         jenis.impor(sumber("/kegiatan/jenis-kegiatan.yaml").readAllBytes());
         jenis.impor(sumber("/kewajiban/jenis-kegiatan-kewajiban.yaml").readAllBytes());
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         uji = new PersetujuanUji(db, perubahan, persetujuan);
         ubahOrganisasi("Fungsi kalender akademik dan kepala TI", "2027-01-01",
             new ItemPerubahan.TugaskanFungsi("kalender_akademik", h.id("stmik"), null, h.id("kabag_aak"), null),

@@ -125,7 +125,7 @@ class ApiAkreditasiTest extends DasarAkreditasi {
         assertThat(kirim("GET", "/pengajuan/" + p + "/paket", eko, null).kode(200).json()).hasSize(2);
         assertThat(kirim("GET", "/paket/" + paketPertama, eko, null).kode(200).json().path("kriteria")).hasSize(2);
         assertThat(kirim("GET", "/paket/" + paketKedua + "/selisih", eko, null).kode(200).json().path("ditambah")).isEmpty();
-        kirim("GET", "/paket/" + paketPertama + "/berkas", eko, null).kode(422);
+        kirim("GET", "/paket/" + paketPertama + "/berkas", eko, null).kode(403);
         assertThat(kirim("GET", "/paket/" + paketPertama + "/berkas", f, null).kode(200).isi()).startsWith('P', 'K');
     }
 
@@ -134,8 +134,8 @@ class ApiAkreditasiTest extends DasarAkreditasi {
         UUID k = sk("32/YC/2026", "Keputusan", null);
         UUID i = isian(ti, 3);
         String eko = tokenUntuk("eko");
-        assertThat(kirim("POST", "/isian/" + i + "/bukti", eko, Map.of("rujukan", "keputusan:" + k)).kode(422).json().path("aturan").asString())
-            .isEqualTo("bukan_pengisi_butir");
+        assertThat(kirim("POST", "/isian/" + i + "/bukti", eko, Map.of("rujukan", "keputusan:" + k)).kode(403).json().path("aturan").asString())
+            .isEqualTo("izin_kurang");
         kirim("GET", "/pengajuan/" + UUID.randomUUID(), eko, null).kode(404);
     }
 

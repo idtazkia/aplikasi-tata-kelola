@@ -7,6 +7,7 @@ import static id.ac.tazkia.tatakelola.integrasi.PermintaanUji.surat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -72,6 +73,9 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfig.class)
 class SkenarioIntegrasiTest {
+
+    @org.springframework.beans.factory.annotation.Autowired
+    HakAkses hak;
 
     static final ObjectMapper JSON = JsonMapper.builder().build();
 
@@ -159,7 +163,7 @@ class SkenarioIntegrasiTest {
     id.ac.tazkia.tatakelola.beranda.DaftarTugas beranda;
 
     /** What the person's home page lists (Module 12, TB-20 to TB-25). */
-    List<String> tugasBeranda(String ref, String... peran) {
+    List<String> tugasBeranda(String ref, Peran... peran) {
         return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 
@@ -268,11 +272,12 @@ class SkenarioIntegrasiTest {
     }
 
     Pengguna pegawai(String ref) {
-        return new Pengguna(uji.akun(h.id(ref)), h.id(ref), ref, ref + "@contoh.invalid", Set.of());
+        return new Pengguna(uji.akun(h.id(ref)), h.id(ref), ref, ref + "@contoh.invalid", Set.of(), Set.of());
     }
 
     Pengguna admin() {
-        return new Pengguna(wati, h.id("wati"), "Wati Contoh", "wati@contoh.invalid", Set.of(Peran.ADMIN_ORGANISASI));
+        return new Pengguna(wati, h.id("wati"), "Wati Contoh", "wati@contoh.invalid", Set.of(Peran.ADMIN_ORGANISASI),
+            hak.izin(Set.of(Peran.ADMIN_ORGANISASI)));
     }
 
     // --- Applications and keys
@@ -501,7 +506,7 @@ class SkenarioIntegrasiTest {
         assertThat(j.teks("status")).isEqualTo("diterima");
         assertThat(j.teks("tertundaKarena")).contains("belum mengaktifkan");
         assertThat(kueri.perluTindakan()).extracting(KueriPermintaan.Ringkas::id).containsExactly(id);
-        assertThat(tugasBeranda("wati", "admin_organisasi")).singleElement().asString().startsWith("Naskah tertunda: ");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).singleElement().asString().startsWith("Naskah tertunda: ");
         assertThat(tugasBeranda("wati")).isEmpty();
         assertThat(db.sql("select count(*) from nomor").query(Integer.class).single()).isZero();
         TawqiUji.posisi("wk1", "Wakil Ketua I", "Budi Contoh", "budi@contoh.invalid", true);
@@ -658,7 +663,7 @@ class SkenarioIntegrasiTest {
         UUID id = minta(kalender("k-1"));
         LayananPermintaan.Baris p = permintaan.baris(id);
         assertThat(p.status()).isEqualTo("diperiksa");
-        assertThat(tugasBeranda("wati", "admin_organisasi")).singleElement().asString().startsWith("Periksa draf keputusan: ");
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI)).singleElement().asString().startsWith("Periksa draf keputusan: ");
         assertThat(teksPdf(keputusan.pratinjau(p.keputusanId()))).contains("Kalender Akademik 2027/2028", "Statuta STMIK Contoh", "Wakil Ketua I");
         UUID lampiran = db.sql("select id from lampiran_keputusan where keputusan_id = ?").param(p.keputusanId()).query(UUID.class).single();
         assertThat(teksPdf(keputusan.berkasLampiran(p.keputusanId(), lampiran))).contains("Awal kuliah", "13 September 2027");
@@ -765,7 +770,7 @@ class SkenarioIntegrasiTest {
         assertThat(p.percobaan()).isEqualTo(7);
         assertThat(p.galat()).contains("302");
         assertThat(kueri.jumlahPerluTindakan()).isEqualTo(1);
-        assertThat(tugasBeranda("wati", "admin_organisasi"))
+        assertThat(tugasBeranda("wati", Peran.ADMIN_ORGANISASI))
             .containsExactly("1 pemberitahuan gagal dikirim ke aplikasi lain | Menunggu Anda");
         assertThat(db.sql("select teks from pemberitahuan where orang_id = ?").param(h.id("wati")).query(String.class).list())
             .anyMatch(t -> t.contains("gagal dikirim sesudah 7 percobaan"));

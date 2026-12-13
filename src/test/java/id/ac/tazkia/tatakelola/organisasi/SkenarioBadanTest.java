@@ -4,6 +4,7 @@ import static id.ac.tazkia.tatakelola.organisasi.SejarahContoh.t;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
 import id.ac.tazkia.tatakelola.akses.LayananAkses;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
@@ -261,7 +262,7 @@ class SkenarioBadanTest {
 
     @Test
     void ts60TanpaPembawa() {
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         berlakukan("Penjaminan mutu berakhir", "2027-07-01", new ItemPerubahan.AkhiriFungsi("penjaminan_mutu", h.id("stmik")));
         assertThatThrownBy(() -> pembawa.pembawa("penjaminan_mutu", h.id("ti"), t("2027-07-01")))
             .isInstanceOf(PembawaFungsi.TanpaPembawa.class).hasMessageContaining("Teknik Informatika");

@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.keputusan;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.DataUji;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.TestcontainersConfig;
@@ -73,7 +74,7 @@ class SkenarioPemegangTest {
         DataUji.pasangPelaku(db);
         h = imporSejarah.impor(SkenarioKeputusanTest.sumber("/organisasi/sejarah-contoh.yaml"));
         imporRegister.impor(SkenarioKeputusanTest.sumber("/register/register-contoh.yaml"));
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Administrator data organisasi uji");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Administrator data organisasi uji");
         JamUji.pada(LocalDateTime.of(2027, 1, 11, 9, 0));
         Pelaku.tetapkan(new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("wati")));
         TawqiUji.kosongkan();
@@ -215,7 +216,7 @@ class SkenarioPemegangTest {
         UUID sari = new PersetujuanUji(db, perubahan, persetujuan).akun(h.id("sari"));
         Pelaku.sebagai(sari, () -> {
             persetujuan.putuskan(p, "setuju", null, null, new id.ac.tazkia.tatakelola.bersama.Pengguna(sari, h.id("sari"),
-                "Sari Contoh", "sari@contoh.invalid", java.util.Set.of()));
+                "Sari Contoh", "sari@contoh.invalid", java.util.Set.of(), java.util.Set.of()));
             return null;
         });
         assertThat(keputusan.ajukan(k, "Uji tanpa telaah").terkirim()).isTrue();

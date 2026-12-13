@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.ui;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.JamUji;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.kegiatan.LayananJenisKegiatan;
@@ -51,7 +52,7 @@ abstract class KewajibanUiTestBase extends SejarahUiTestBase {
         }
         perubahan.berlakukanLangsung(new Perubahan(null, "Kepala TI", LocalDate.of(2027, 1, 1), "hari", "sk", "SOTK", "impor"),
             List.of(new ItemPerubahan.TetapkanKepalaUnit(h.id("ti"), h.id("kps_ti"))));
-        akses.beriPeran(h.id("wati"), "admin_organisasi", "Pengelola data organisasi");
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
         JamUji.pada(LocalDateTime.of(2027, 2, 1, 9, 0));
     }
 
