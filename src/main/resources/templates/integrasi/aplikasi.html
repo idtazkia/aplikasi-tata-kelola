@@ -15,6 +15,7 @@
         <dt>Penanggung jawab</dt><dd th:text="${a.penanggungJawab()}"></dd>
         <dt>Alamat callback</dt><dd th:text="${a.urlCallback()}"></dd>
         <dt>Data organisasi</dt><dd th:text="${a.bacaOrganisasi()} ? 'Boleh dibaca' : 'Tidak boleh dibaca'"></dd>
+        <dt>Bahan wawancara dosen dan mahasiswa</dt><dd th:text="${a.bacaBahan()} ? 'Boleh dibaca' : 'Tidak boleh dibaca'"></dd>
     </dl>
 
     <section aria-label="Izin naskah">
@@ -87,6 +88,7 @@
                 <label for="urlCallback">Alamat callback</label>
                 <input id="urlCallback" type="text" name="urlCallback" th:value="${a.urlCallback()}">
                 <label class="centang"><input type="checkbox" name="bacaOrganisasi" value="true" th:checked="${a.bacaOrganisasi()}"> Boleh membaca unit, jabatan, dan program studi</label>
+                <label class="centang"><input type="checkbox" name="bacaBahan" value="true" th:checked="${a.bacaBahan()}"> Boleh membaca bahan wawancara dosen dan mahasiswa</label>
                 <div class="aksi"><button type="submit" class="tombol">Simpan</button></div>
             </form>
         </section>

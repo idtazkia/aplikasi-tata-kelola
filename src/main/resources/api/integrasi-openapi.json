@@ -980,6 +980,138 @@
      }
     }
    }
+  },
+  "/bahan-wawancara": {
+   "get": {
+    "operationId": "daftarBahanWawancara",
+    "summary": "Bahan wawancara dosen dan mahasiswa yang terbit",
+    "parameters": [
+     {
+      "name": "tanggal",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date"
+      },
+      "description": "Memuat bahan yang hari terakhirnya pada atau sesudah tanggal ini, termasuk yang belum mulai"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Bahan tanpa isinya",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BahanRingkas"
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bahan-wawancara/{id}": {
+   "get": {
+    "operationId": "bahanWawancara",
+    "summary": "Satu bahan wawancara",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Bahan dengan isinya; bagian null bila sudah ditarik",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Bahan"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Badan atau parameter tidak terbaca; medannya disebut",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Kunci tidak sah",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Tidak ada, atau milik aplikasi lain",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Ditolak aturan",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Galat"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "webhooks": {
@@ -1026,6 +1158,9 @@
          },
          {
           "$ref": "#/components/schemas/PeristiwaOrganisasi"
+         },
+         {
+          "$ref": "#/components/schemas/PeristiwaBahan"
          }
         ]
        }
@@ -1719,6 +1854,418 @@
      ]
     },
     "additionalProperties": false
+   },
+   "BahanRingkas": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "versi": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "terbit",
+       "ditarik"
+      ]
+     },
+     "kelompok": {
+      "type": "string",
+      "enum": [
+       "dosen",
+       "mahasiswa"
+      ]
+     },
+     "prodiId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "kodePddikti": {
+      "type": "string"
+     },
+     "judul": {
+      "type": "string"
+     },
+     "kegiatan": {
+      "type": "string"
+     },
+     "mulai": {
+      "type": "string",
+      "format": "date"
+     },
+     "selesai": {
+      "type": "string",
+      "format": "date"
+     },
+     "diterbitkanPada": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "required": [
+     "id",
+     "versi",
+     "status",
+     "kelompok",
+     "prodiId",
+     "kodePddikti",
+     "judul",
+     "kegiatan",
+     "mulai",
+     "selesai",
+     "diterbitkanPada"
+    ]
+   },
+   "Bahan": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "versi": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "terbit",
+       "ditarik"
+      ]
+     },
+     "kelompok": {
+      "type": "string",
+      "enum": [
+       "dosen",
+       "mahasiswa"
+      ]
+     },
+     "prodiId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "kodePddikti": {
+      "type": "string"
+     },
+     "judul": {
+      "type": "string"
+     },
+     "kegiatan": {
+      "type": "string"
+     },
+     "mulai": {
+      "type": "string",
+      "format": "date"
+     },
+     "selesai": {
+      "type": "string",
+      "format": "date"
+     },
+     "diterbitkanPada": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "bagian": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "description": "null bila status ditarik",
+      "items": {
+       "type": "object",
+       "properties": {
+        "judul": {
+         "type": "string"
+        },
+        "blok": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/BlokBahan"
+         }
+        }
+       },
+       "required": [
+        "judul",
+        "blok"
+       ]
+      }
+     }
+    },
+    "required": [
+     "id",
+     "versi",
+     "status",
+     "kelompok",
+     "prodiId",
+     "kodePddikti",
+     "judul",
+     "kegiatan",
+     "mulai",
+     "selesai",
+     "diterbitkanPada",
+     "bagian"
+    ]
+   },
+   "SumberBahan": {
+    "oneOf": [
+     {
+      "type": "null"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "judul": {
+        "type": "string"
+       },
+       "nomor": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "tautan": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "uri",
+        "description": "Hanya untuk dokumen yang terbuka di situs akreditasi"
+       }
+      },
+      "required": [
+       "judul",
+       "nomor",
+       "tautan"
+      ]
+     }
+    ]
+   },
+   "BlokBahan": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "paragraf"
+       },
+       "teks": {
+        "type": "string"
+       },
+       "perTanggal": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "sumber": {
+        "$ref": "#/components/schemas/SumberBahan"
+       }
+      },
+      "required": [
+       "tipe",
+       "teks",
+       "perTanggal",
+       "sumber"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "daftar"
+       },
+       "penomoran": {
+        "type": "string",
+        "enum": [
+         "angka",
+         "huruf",
+         "tanpa"
+        ]
+       },
+       "butir": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "tipe",
+       "penomoran",
+       "butir"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "tabel"
+       },
+       "kolom": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+         "type": "object",
+         "properties": {
+          "judul": {
+           "type": "string"
+          },
+          "lebar": {
+           "type": "integer"
+          },
+          "rata": {
+           "type": "string",
+           "enum": [
+            "kiri",
+            "tengah",
+            "kanan"
+           ]
+          }
+         },
+         "required": [
+          "judul",
+          "lebar",
+          "rata"
+         ]
+        }
+       },
+       "baris": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "perTanggal": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "sumber": {
+        "$ref": "#/components/schemas/SumberBahan"
+       }
+      },
+      "required": [
+       "tipe",
+       "kolom",
+       "baris",
+       "perTanggal",
+       "sumber"
+      ]
+     },
+     {
+      "type": "object",
+      "properties": {
+       "tipe": {
+        "const": "fakta"
+       },
+       "label": {
+        "type": "string"
+       },
+       "nilai": {
+        "type": "string",
+        "description": "Teks dalam penulisan Indonesia; tampilkan apa adanya"
+       },
+       "satuan": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "perTanggal": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "format": "date"
+       },
+       "sumber": {
+        "$ref": "#/components/schemas/SumberBahan"
+       }
+      },
+      "required": [
+       "tipe",
+       "label",
+       "nilai",
+       "satuan",
+       "perTanggal",
+       "sumber"
+      ]
+     }
+    ]
+   },
+   "PeristiwaBahan": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "peristiwa": {
+      "type": "string",
+      "enum": [
+       "bahan-wawancara.terbit",
+       "bahan-wawancara.diganti",
+       "bahan-wawancara.ditarik"
+      ]
+     },
+     "waktu": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "bahan": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "versi": {
+        "type": "integer"
+       },
+       "status": {
+        "type": "string",
+        "enum": [
+         "terbit",
+         "ditarik"
+        ]
+       },
+       "kodePddikti": {
+        "type": "string"
+       },
+       "kelompok": {
+        "type": "string",
+        "enum": [
+         "dosen",
+         "mahasiswa"
+        ]
+       }
+      },
+      "required": [
+       "id",
+       "versi",
+       "status",
+       "kodePddikti",
+       "kelompok"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "peristiwa",
+     "waktu",
+     "bahan"
+    ]
    }
   }
  }

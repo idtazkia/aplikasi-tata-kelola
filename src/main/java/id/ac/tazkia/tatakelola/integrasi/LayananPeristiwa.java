@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import id.ac.tazkia.tatakelola.bahan.PengamatBahan;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
@@ -37,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
  * attempt sends.
  */
 @Service
-public class LayananPeristiwa implements PengamatOrganisasi {
+public class LayananPeristiwa implements PengamatOrganisasi, PengamatBahan {
 
     private static final Logger LOG = LoggerFactory.getLogger(LayananPeristiwa.class);
 
@@ -87,6 +88,14 @@ public class LayananPeristiwa implements PengamatOrganisasi {
             isi.put("berlaku", berlaku);
             isi.put("jenis", jenis);
             tulis(a, null, "organisasi.berubah", isi);
+        }
+    }
+
+    @Override
+    public void berubah(PengamatBahan.Berubah b) {
+        String peristiwa = "bahan-wawancara." + (b.status().equals("ditarik") ? "ditarik" : b.versi() == 1 ? "terbit" : "diganti");
+        for (UUID a : db.sql("select id from aplikasi where baca_bahan and dinonaktifkan_pada is null").query(UUID.class).list()) {
+            tulis(a, null, peristiwa, Map.of("bahan", b));
         }
     }
 

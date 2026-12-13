@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import id.ac.tazkia.tatakelola.bahan.BahanAplikasi;
 import id.ac.tazkia.tatakelola.organisasi.KueriOrganisasi;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import id.ac.tazkia.tatakelola.prodi.KueriProdi;
@@ -40,14 +41,16 @@ public class ApiIntegrasiController {
     private final KueriPermintaan kueri;
     private final KueriOrganisasi organisasi;
     private final KueriProdi prodi;
+    private final BahanAplikasi bahan;
 
     ApiIntegrasiController(LayananPermintaan layanan, LayananAplikasi aplikasi, KueriPermintaan kueri,
-                           KueriOrganisasi organisasi, KueriProdi prodi) {
+                           KueriOrganisasi organisasi, KueriProdi prodi, BahanAplikasi bahan) {
         this.layanan = layanan;
         this.aplikasi = aplikasi;
         this.kueri = kueri;
         this.organisasi = organisasi;
         this.prodi = prodi;
+        this.bahan = bahan;
     }
 
     // --- Documents
@@ -134,6 +137,27 @@ public class ApiIntegrasiController {
     private static void wajibBaca(LayananAplikasi.Pemakai a) {
         if (!a.bacaOrganisasi()) {
             throw new PerubahanDitolak("izin_aplikasi_kurang", "Aplikasi " + a.kode() + " tidak diizinkan membaca data organisasi.");
+        }
+    }
+
+    // --- Interview material, for applications permitted to read it (RUJ-30 to RUJ-49)
+
+    @GetMapping("/bahan-wawancara")
+    List<BahanAplikasi.Ringkas> bahan(@RequestAttribute(LayananAplikasi.Pemakai.ATRIBUT) LayananAplikasi.Pemakai a,
+                                      @RequestParam LocalDate tanggal) {
+        wajibBacaBahan(a);
+        return bahan.daftar(tanggal);
+    }
+
+    @GetMapping("/bahan-wawancara/{id}")
+    BahanAplikasi.Rinci bahan(@RequestAttribute(LayananAplikasi.Pemakai.ATRIBUT) LayananAplikasi.Pemakai a, @PathVariable UUID id) {
+        wajibBacaBahan(a);
+        return bahan.satu(id);
+    }
+
+    private static void wajibBacaBahan(LayananAplikasi.Pemakai a) {
+        if (!a.bacaBahan()) {
+            throw new PerubahanDitolak("izin_aplikasi_kurang", "Aplikasi " + a.kode() + " tidak diizinkan membaca bahan wawancara.");
         }
     }
 

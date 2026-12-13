@@ -26,6 +26,7 @@ import tools.jackson.core.JacksonException;
     id.ac.tazkia.tatakelola.kewajiban.ApiKewajibanController.class, id.ac.tazkia.tatakelola.strategi.ApiStrategiController.class,
     id.ac.tazkia.tatakelola.mutu.ApiMutuController.class,
     id.ac.tazkia.tatakelola.akreditasi.ApiAkreditasiController.class, id.ac.tazkia.tatakelola.bahan.ApiDataRujukanController.class,
+    id.ac.tazkia.tatakelola.bahan.ApiBahanController.class,
     id.ac.tazkia.tatakelola.integrasi.ApiIntegrasiController.class})
 class GalatApi {
 

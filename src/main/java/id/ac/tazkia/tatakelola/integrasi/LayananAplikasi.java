@@ -38,11 +38,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class LayananAplikasi {
 
     /** What the administrator enters; {@code kode} only at registration. */
-    public record Isian(String kode, String nama, UUID penanggungJawab, String urlCallback, boolean bacaOrganisasi) {
+    public record Isian(String kode, String nama, UUID penanggungJawab, String urlCallback, boolean bacaOrganisasi,
+                        boolean bacaBahan) {
     }
 
     public record Aplikasi(UUID id, String kode, String nama, UUID penanggungJawabId, String penanggungJawab,
-                           String urlCallback, int versiRahasia, boolean bacaOrganisasi,
+                           String urlCallback, int versiRahasia, boolean bacaOrganisasi, boolean bacaBahan,
                            OffsetDateTime dinonaktifkanPada, UUID akunId) {
     }
 
@@ -54,7 +55,7 @@ public class LayananAplikasi {
     }
 
     /** The application a request came from. */
-    public record Pemakai(UUID aplikasiId, String kode, UUID akunId, String namaKunci, boolean bacaOrganisasi) {
+    public record Pemakai(UUID aplikasiId, String kode, UUID akunId, String namaKunci, boolean bacaOrganisasi, boolean bacaBahan) {
 
         static final String ATRIBUT = "aplikasi";
     }
@@ -92,9 +93,9 @@ public class LayananAplikasi {
         return jalankan(() -> {
             UUID id = Uuid7.baru();
             db.sql("""
-                    insert into aplikasi (id, kode, nama, penanggung_jawab_id, url_callback, versi_rahasia, baca_organisasi, akun_id)
-                    values (?, ?, ?, ?, ?, 1, ?, ?)""")
-                .params(id, a.kode(), a.nama().strip(), a.penanggungJawab(), a.urlCallback().strip(), a.bacaOrganisasi(),
+                    insert into aplikasi (id, kode, nama, penanggung_jawab_id, url_callback, versi_rahasia, baca_organisasi, baca_bahan, akun_id)
+                    values (?, ?, ?, ?, ?, 1, ?, ?, ?)""")
+                .params(id, a.kode(), a.nama().strip(), a.penanggungJawab(), a.urlCallback().strip(), a.bacaOrganisasi(), a.bacaBahan(),
                     akun.aplikasi(a.kode())).update();
             jejak.catat("daftarkan_aplikasi", Peran.ADMIN_SISTEM, "aplikasi", id, "Mendaftarkan aplikasi " + uraian(id));
             return id;
@@ -106,8 +107,8 @@ public class LayananAplikasi {
         jalankan(() -> {
             wajibAktif(id);
             db.sql("update aplikasi set " + Pelaku.UBAH + """
-                    , nama = ?, penanggung_jawab_id = ?, url_callback = ?, baca_organisasi = ? where id = ?""")
-                .params(a.nama().strip(), a.penanggungJawab(), a.urlCallback().strip(), a.bacaOrganisasi(), id).update();
+                    , nama = ?, penanggung_jawab_id = ?, url_callback = ?, baca_organisasi = ?, baca_bahan = ? where id = ?""")
+                .params(a.nama().strip(), a.penanggungJawab(), a.urlCallback().strip(), a.bacaOrganisasi(), a.bacaBahan(), id).update();
             jejak.catat("ubah_aplikasi", Peran.ADMIN_SISTEM, "aplikasi", id, "Mengubah aplikasi " + uraian(id));
             return null;
         });
@@ -207,7 +208,7 @@ public class LayananAplikasi {
             return Optional.empty();
         }
         return db.sql("""
-                select a.id as aplikasi_id, a.kode, a.akun_id, k.nama as nama_kunci, a.baca_organisasi
+                select a.id as aplikasi_id, a.kode, a.akun_id, k.nama as nama_kunci, a.baca_organisasi, a.baca_bahan
                 from kunci_aplikasi k join aplikasi a on a.id = k.aplikasi_id
                 where k.hash = ? and k.dicabut_pada is null and k.berakhir >= ? and a.dinonaktifkan_pada is null""")
             .params(sha256(rahasia), LocalDate.now(jam)).query(Pemakai.class).optional();
@@ -285,7 +286,7 @@ public class LayananAplikasi {
 
     private static final String SELECT = """
         select a.id, a.kode, a.nama, a.penanggung_jawab_id, o.nama as penanggung_jawab, a.url_callback, a.versi_rahasia,
-               a.baca_organisasi, a.dinonaktifkan_pada, a.akun_id
+               a.baca_organisasi, a.baca_bahan, a.dinonaktifkan_pada, a.akun_id
         from aplikasi a join orang o on o.id = a.penanggung_jawab_id""";
 
     public List<Aplikasi> daftar() {
@@ -318,8 +319,8 @@ public class LayananAplikasi {
 
     private String uraian(UUID id) {
         Aplikasi a = aplikasi(id);
-        return "%s (%s), penanggung jawab %s, callback %s, %s membaca data organisasi".formatted(a.nama(), a.kode(),
-            a.penanggungJawab(), a.urlCallback(), a.bacaOrganisasi() ? "boleh" : "tidak boleh");
+        return "%s (%s), penanggung jawab %s, callback %s, %s membaca data organisasi, %s membaca bahan wawancara".formatted(a.nama(), a.kode(),
+            a.penanggungJawab(), a.urlCallback(), a.bacaOrganisasi() ? "boleh" : "tidak boleh", a.bacaBahan() ? "boleh" : "tidak boleh");
     }
 
     private <T> T jalankan(Supplier<T> kerja) {

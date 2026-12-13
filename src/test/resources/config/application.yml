@@ -73,6 +73,7 @@ tatakelola:
   bahan:
     jenis-kegiatan: penyusunan_data_rujukan
     jadwal-periksa: "-"
+    situs-bukti: https://akreditasi.contoh.invalid
   integrasi:
     kunci-induk: kunci-induk-untuk-pengujian-32-karakter
     skema-callback: http

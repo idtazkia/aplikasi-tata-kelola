@@ -132,7 +132,7 @@ Each outcome is posted to the registered address:
 {"id": "…", "peristiwa": "naskah.ditandatangani", "waktu": "…", "naskah": { … as GET /naskah/{id} … }}
 ```
 
-Events: `naskah.ditandatangani`, `naskah.ditolak`, `naskah.dicabut`, and, for applications that may read organization data, `organisasi.berubah` with `berlaku` (date from which it holds) and `jenis` (kinds of change). Withdrawing is your own action and sends no event.
+Events: `naskah.ditandatangani`, `naskah.ditolak`, `naskah.dicabut`, and, for applications that may read organization data, `organisasi.berubah` with `berlaku` (date from which it holds) and `jenis` (kinds of change). Withdrawing is your own action and sends no event. Applications that may read interview material also receive `bahan-wawancara.terbit`, `.diganti` and `.ditarik`, described below.
 
 On receipt:
 
@@ -155,3 +155,38 @@ Follow `berikut` as `kursor`, with the same `sejak`, until it is null. Start `se
 ## Organization data
 
 With permission to read it: `GET /unit`, `GET /jabatan` and `GET /prodi`, each with a required `tanggal`. `jabatan` lists who exercises each position on that date (`definitif`, `plt`, `plh`) with name, title and institutional email. Keep the `id` of a unit or position, not its code: codes and names change.
+
+## Interview material
+
+With permission to read it, an application gets the material quality assurance publishes for lecturers and students before an audit or accreditation visit. Material for staff is not offered and answers 404.
+
+```http
+GET /api/v1/integrasi/bahan-wawancara?tanggal=2027-01-25
+GET /api/v1/integrasi/bahan-wawancara/{id}
+```
+
+The list holds everything published whose last day is on or after `tanggal`, including what starts later, without the text. **Delete whatever you hold that is not in the list.** The second address gives one material with its text:
+
+```json
+{
+  "id": "…", "versi": 2, "status": "terbit", "kelompok": "mahasiswa", "prodiId": "…", "kodePddikti": "00000",
+  "judul": "Bahan wawancara mahasiswa", "kegiatan": "Asesmen lapangan", "mulai": "2027-01-25", "selesai": "2027-02-05",
+  "diterbitkanPada": "2027-01-24T09:00:00+07:00",
+  "bagian": [{"judul": "Sarana", "blok": [
+    {"tipe": "fakta", "label": "Ruang kuliah", "nilai": "12", "satuan": "ruang", "perTanggal": "2027-01-10",
+     "sumber": {"judul": "Memo data rujukan", "nomor": "…", "tautan": null}}]}]
+}
+```
+
+- `mulai` and `selesai` are dates in Asia/Jakarta, both included. Nothing is sent when the period ends; stop showing the material after `selesai`.
+- `kelompok` is `dosen` or `mahasiswa`, for one study program. Who belongs to it is yours to decide. One program and group may have several materials at once.
+- Blocks are `paragraf`, `daftar`, `tabel` (at most four columns) and `fakta`. `nilai` is text in Indonesian notation; print it as it is. `satuan`, `perTanggal`, `sumber`, and in it `nomor` and `tautan`, may be null.
+- Show the date and source with each fact. `tautan` is an address on the accreditation site that needs no account.
+
+The event carries no text: `{"id": "…", "peristiwa": "bahan-wawancara.diganti", "waktu": "…", "bahan": {"id": "…", "versi": 2, "status": "terbit", "kodePddikti": "00000", "kelompok": "mahasiswa"}}`. The outer `id` is the event's, the one in `bahan` the material's. Read the material by that id.
+
+Events may arrive out of order:
+
+- A replacement keeps `id` and raises `versi`. Ignore a lower `versi` than the one you hold.
+- A withdrawal carries the `versi` of the last publication. At an equal `versi`, `status: ditarik` always applies, and withdrawn material never returns.
+- Withdrawn material answers 200 with `status: ditarik` and `bagian: null`. 404 `bahan_tidak_ada` means the id is unknown or not offered.

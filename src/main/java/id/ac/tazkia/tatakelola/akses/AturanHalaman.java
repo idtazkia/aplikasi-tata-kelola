@@ -198,6 +198,9 @@ final class AturanHalaman {
 
         api(GET, izin(LIHAT_DATA_RUJUKAN), "/data-rujukan", "/data-rujukan/lembar/*");
         api(null, izin(ISI_DATA_RUJUKAN), "/data-rujukan/**");
+        api(GET, izin(KELOLA_BAHAN), "/bahan/*/draf");
+        api(GET, izin(LIHAT_BAHAN), "/bahan/terbit", "/bahan/*");
+        api(null, izin(KELOLA_BAHAN), "/bahan/**");
 
         api(GET, izin(LIHAT_KEWAJIBAN), "/kewajiban");
         api(GET, izin(LIHAT_JATUH_TEMPO), "/kewajiban/jatuh-tempo", "/kewajiban/jatuh-tempo/*");

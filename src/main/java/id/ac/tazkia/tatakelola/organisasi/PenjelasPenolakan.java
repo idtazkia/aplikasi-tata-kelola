@@ -791,6 +791,8 @@ public class PenjelasPenolakan {
         Map.entry("topik_unik", "Unit ini sudah memiliki topik dengan nama itu."),
         Map.entry("topik_nama_isi", "Nama topik wajib diisi, paling panjang 150 karakter."),
         Map.entry("lembar_tidak_ada", "Data rujukan tidak ada."),
+        Map.entry("draf_bahan_tidak_ada", "Bahan ini tidak memiliki draf."),
+        Map.entry("susunan_bahan_wajib", "Daftar bagian dan butirnya wajib diisi."),
         Map.entry("bahan_tidak_ada", "Bahan wawancara tidak ada."),
         Map.entry("bahan_kelompok_sah", "Pilih kelompok pembaca: tendik, dosen, atau mahasiswa."),
         Map.entry("bahan_program_kelompok", "Bahan dosen dan mahasiswa disusun untuk satu program studi; bahan tendik tanpa program studi."),

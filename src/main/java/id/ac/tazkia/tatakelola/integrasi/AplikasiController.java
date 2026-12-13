@@ -25,11 +25,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/akses/aplikasi")
 class AplikasiController {
 
-    /** {@code bacaOrganisasi}: null when the box is not ticked, which a browser does not send. */
-    record Form(String kode, String nama, UUID penanggungJawab, String urlCallback, Boolean bacaOrganisasi) {
+    /** {@code bacaOrganisasi}, {@code bacaBahan}: null when the box is not ticked, which a browser does not send. */
+    record Form(String kode, String nama, UUID penanggungJawab, String urlCallback, Boolean bacaOrganisasi, Boolean bacaBahan) {
 
         LayananAplikasi.Isian isian() {
-            return new LayananAplikasi.Isian(kode, nama, penanggungJawab, urlCallback, bacaOrganisasi != null && bacaOrganisasi);
+            return new LayananAplikasi.Isian(kode, nama, penanggungJawab, urlCallback, bacaOrganisasi != null && bacaOrganisasi,
+                bacaBahan != null && bacaBahan);
         }
     }
 
@@ -53,7 +54,7 @@ class AplikasiController {
     @GetMapping
     String daftar(Model model) {
         if (!model.containsAttribute("form")) {
-            model.addAttribute("form", new Form(null, null, null, null, false));
+            model.addAttribute("form", new Form(null, null, null, null, false, false));
         }
         model.addAttribute("daftar", layanan.daftar());
         model.addAttribute("pegawai", pegawai());

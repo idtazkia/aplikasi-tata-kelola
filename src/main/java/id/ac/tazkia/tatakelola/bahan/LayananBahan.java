@@ -30,6 +30,13 @@ public class LayananBahan {
     public record Kepala(String judul, String kegiatan, LocalDate mulai, LocalDate selesai) {
     }
 
+    /** A part as an agent sends it. */
+    public record BagianDraf(String judul, List<ButirDraf> butir) {
+    }
+
+    public record ButirDraf(String jenis, String rujukan, UUID unitId, String periode, String teks) {
+    }
+
     private final JdbcClient db;
     private final TransactionTemplate transaksi;
     private final Clock jam;
@@ -39,9 +46,10 @@ public class LayananBahan {
     private final PenyusunIsi penyusun;
     private final AksesLembar akses;
     private final LayananPermintaanData permintaan;
+    private final PengamatBahan pengamat;
 
     LayananBahan(JdbcClient db, PlatformTransactionManager tm, Clock jam, ObjectMapper json, Jejak jejak, KueriBahan kueri, PenyusunIsi penyusun,
-                 AksesLembar akses, LayananPermintaanData permintaan) {
+                 AksesLembar akses, LayananPermintaanData permintaan, PengamatBahan pengamat) {
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -51,6 +59,7 @@ public class LayananBahan {
         this.penyusun = penyusun;
         this.akses = akses;
         this.permintaan = permintaan;
+        this.pengamat = pengamat;
     }
 
     /** Starts material for a group, with an empty draft. {@code unit}: staff only; empty means every unit. */
@@ -142,6 +151,23 @@ public class LayananBahan {
         });
     }
 
+    /** Replaces every part and item of the draft at once, as an agent sends them. */
+    public void gantiSusunan(UUID bahan, List<BagianDraf> bagian) {
+        jalankan(() -> {
+            UUID v = kunciDraf(bahan).id();
+            db.sql("delete from butir_bahan where bagian_id in (select id from bagian_bahan where versi_id = ?)").param(v).update();
+            db.sql("delete from bagian_bahan where versi_id = ?").param(v).update();
+            for (BagianDraf g : bagian) {
+                UUID id = tambahBagian(bahan, g.judul());
+                if (g.butir() == null) {
+                    throw new PerubahanDitolak("susunan_bahan_wajib", "Daftar butir bagian " + g.judul() + " wajib diisi.");
+                }
+                g.butir().forEach(x -> tambahButir(bahan, id, x.jenis(), x.rujukan(), x.unitId(), x.periode(), x.teks()));
+            }
+            return null;
+        });
+    }
+
     /** Starts a replacement with the items of the version before it (E11). */
     public UUID mulaiPengganti(UUID bahan) {
         return jalankan(() -> {
@@ -182,6 +208,7 @@ public class LayananBahan {
                 .params(nomor, json.writeValueAsString(isi), OffsetDateTime.now(jam), Pelaku.wajib(), v.id()).update();
             jejak.catat("terbitkan_bahan_wawancara", "penjaminan_mutu", "bahan", bahan,
                 "Menerbitkan %s versi %d, %s sampai %s".formatted(v.judul(), nomor, v.mulai(), v.selesai()));
+            beritahu(b, nomor, "terbit");
             return nomor;
         });
     }
@@ -199,6 +226,7 @@ public class LayananBahan {
                 .params(OffsetDateTime.now(jam), Pelaku.wajib(), alasan.strip(), bahan).update();
             jejak.catat("tarik_bahan_wawancara", "penjaminan_mutu", "bahan", bahan,
                 "Menarik %s versi %d: %s".formatted(v.judul(), v.nomor(), alasan.strip()));
+            beritahu(kueri.bahan(bahan), v.nomor(), "ditarik");
             return null;
         });
     }
@@ -228,6 +256,12 @@ public class LayananBahan {
             throw new PerubahanDitolak("bahan_belum_dapat_terbit", String.join(" ", galat));
         }
         return new IsiBahan(hasil);
+    }
+
+    private void beritahu(KueriBahan.Bahan b, int versi, String status) {
+        if (!b.kelompok().equals("tendik")) {
+            pengamat.berubah(new PengamatBahan.Berubah(b.id(), versi, status, b.kodePddikti(), b.kelompok()));
+        }
     }
 
     private UUID tulisVersi(UUID bahan, Kepala k) {

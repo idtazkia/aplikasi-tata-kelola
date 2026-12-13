@@ -124,9 +124,14 @@ The list gives each material without `bagian`; the second gives it whole:
 - `paragraf` carries `perTanggal` and `sumber`, as `fakta` and `tabel` do, null when it states no fact. A quoted vision needs its source too (RUJ-22).
 - `daftar` is that of the document API: `penomoran`, `butir`.
 
-**E14. `tautan` is given only for a file that is on the site**: a reference in the public zone that is in an exported package (Module 10, C9). A zone alone does not put a file there. The address of the site is a setting.
+**E14. `tautan` is given only for a file that is on the site**: a reference in the public zone that is in an exported package (Module 10, C9). A zone alone does not put a file there. It is worked out when the material is read, from the latest package of each round and the zone as it is then: the address of the site, a setting, followed by the address in the package.
 
-**E15. Events go through the existing outbox.** `bahan` calls an interface `PengamatBahan` in the transaction that publishes or withdraws; `integrasi` implements it, as it does `PengamatOrganisasi`. The check on `peristiwa_aplikasi` that ties an event to a request is replaced, since these events have none.
+**E15. Events go through the existing outbox.** `bahan` calls an interface `PengamatBahan` in the transaction that publishes or withdraws; `integrasi` implements it, as it does `PengamatOrganisasi`. The check on `peristiwa_aplikasi` that ties an event to a request is replaced, since these events have none. The body names the material under `bahan`, because the event has an `id` of its own, as `naskah` does for documents:
+
+```json
+{"id": "01a4...", "peristiwa": "bahan-wawancara.diganti", "waktu": "2027-01-26T09:00:00+07:00",
+ "bahan": {"id": "01a3...", "versi": 2, "status": "terbit", "kodePddikti": "00000", "kelompok": "mahasiswa"}}
+```
 
 ## 6. Settings
 
