@@ -419,6 +419,29 @@ class SkenarioIntegrasiTest {
         ditolakHttp(422, "izin_aplikasi_kurang", "S-WK1/AK", surat("r-3"));
     }
 
+    @Test
+    void ti16BentukDipilihAplikasiIni() {
+        Map<String, Object> tugas = keterangan("r-st");
+        tugas.remove("subjenis");
+        tugas.put("jenis", "ST");
+        tugas.put("judul", "Surat Tugas");
+        Map<String, Object> memo = surat("r-memo");
+        memo.remove("subjenis");
+        memo.put("jenis", "MEMO");
+        memo.put("penerbit", "SI");
+        assertThat(permintaan.baris(minta(keterangan("r-ket"))).bentuk()).isEqualTo("keterangan");
+        assertThat(permintaan.baris(minta(surat("r-s"))).bentuk()).isEqualTo("surat");
+        assertThat(permintaan.baris(minta(tugas)).bentuk()).isEqualTo("keterangan");
+        assertThat(permintaan.baris(minta(memo)).bentuk()).isEqualTo("memo");
+        assertThat(permintaan.baris(minta(kalender("r-sk"))).bentuk()).isEqualTo("keputusan");
+        Map<String, Object> memilih = keterangan("r-pilih");
+        memilih.put("bentuk", "surat");
+        ditolakHttp(400, "permintaan_tidak_sah", "bentuk", memilih);
+        Map<String, Object> tanpaSubjenis = surat("r-tanpa");
+        tanpaSubjenis.remove("subjenis");
+        ditolakHttp(422, "isi_tidak_lengkap", "subjenis", tanpaSubjenis);
+    }
+
     // --- Issuing
 
     @Test
@@ -581,7 +604,6 @@ class SkenarioIntegrasiTest {
         Map<String, Object> p = surat("r-1");
         p.remove("subjenis");
         p.put("jenis", "MEMO");
-        p.put("bentuk", "memo");
         p.put("penerbit", "SI");
         p.put("tembusan", List.of("Arsip prodi"));
         p.put("blok", List.of(peta("tipe", "daftar", "penomoran", "angka", "butir", List.of("butir angka")),
