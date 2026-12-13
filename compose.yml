@@ -3,7 +3,7 @@
 # claims as JSON, e.g. {"email":"admin@contoh.invalid","email_verified":true,"hd":"contoh.invalid"}.
 services:
   postgres:
-    image: postgres:17
+    image: postgres:18
     ports:
       - "5433:5432"
     environment:
@@ -11,7 +11,9 @@ services:
       POSTGRES_USER: tatakelola
       POSTGRES_PASSWORD: tatakelola
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # The 18 image keeps its data in a versioned directory below this one. A new volume name, so
+      # the files of a PostgreSQL 17 volume (pgdata) are neither read nor changed.
+      - pgdata18:/var/lib/postgresql
 
   oidc:
     image: ghcr.io/navikt/mock-oauth2-server:2.1.10
@@ -21,4 +23,4 @@ services:
       JSON_CONFIG: '{"interactiveLogin":true}'
 
 volumes:
-  pgdata:
+  pgdata18:

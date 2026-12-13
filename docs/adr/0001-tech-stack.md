@@ -1,6 +1,6 @@
 # ADR-0001: Tech stack
 
-Status: Accepted, 10 Dec 2026
+Status: Accepted, 10 Dec 2026; PostgreSQL 17 replaced by 18 on 13 Dec 2026, before the first installation, to match the server that will host it
 
 ## Context
 
@@ -20,7 +20,7 @@ Excluded before comparison (constraint, `docs/04-quality-attributes.md`): Node.j
 
 ## Decision
 
-Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 17, Flyway migrations, Thymeleaf with the layout dialect for server-rendered pages, JUnit 5 with Testcontainers for integration tests, Playwright for browser tests. Build with Maven.
+Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 18, Flyway migrations, Thymeleaf with the layout dialect for server-rendered pages, JUnit 5 with Testcontainers for integration tests, Playwright for browser tests. Build with Maven.
 
 PostgreSQL specifically, not "any SQL database": range types and exclusion constraints let the database itself refuse overlapping validity periods (see ADR-0003).
 

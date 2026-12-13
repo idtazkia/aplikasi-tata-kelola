@@ -6,7 +6,7 @@ This repository is also a teaching example, and its history is meant to be repla
 
 ## Stack
 
-Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 17, Flyway, Thymeleaf with the layout dialect, Maven. Tests: JUnit 5, Testcontainers (PostgreSQL), Playwright (Chromium) (ADR-0001). Pages: HTMX and the CSP build of Alpine, vendored; one plain stylesheet; strict Content Security Policy (ADR-0006).
+Java 25, Spring Boot 4.1 (WebMVC, virtual threads), PostgreSQL 18, Flyway, Thymeleaf with the layout dialect, Maven. Tests: JUnit 5, Testcontainers (PostgreSQL), Playwright (Chromium) (ADR-0001). Pages: HTMX and the CSP build of Alpine, vendored; one plain stylesheet; strict Content Security Policy (ADR-0006).
 
 ## Commands
 
