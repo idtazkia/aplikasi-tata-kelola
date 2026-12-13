@@ -84,6 +84,15 @@ class ProdiUiTest extends SejarahUiTestBase {
         assertThat(tabel).containsText("Beroperasi");
         assertThat(tabel).containsText("Baik");
 
+        // TP-53
+        page.getByLabel("Kode", new Page.GetByLabelOptions().setExact(true)).fill("ban_contoh");
+        page.getByLabel("Nama", new Page.GetByLabelOptions().setExact(true)).fill("Badan Akreditasi Contoh");
+        page.getByLabel("Digunakan mulai").fill("2003-01-01");
+        klik("Tambah lembaga");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Lembaga akreditasi Badan Akreditasi Contoh dicatat.");
+        assertThat(page.getByRole(AriaRole.LISTITEM).filter(new com.microsoft.playwright.Locator.FilterOptions()
+            .setHasText("Badan Akreditasi Contoh"))).isVisible();
+
         page.navigate(url("/prodi/baru"));
         page.getByLabel("Nama program studi").fill("Kecerdasan Buatan");
         page.getByLabel("Gelar lulusan").fill("S.Kom.");

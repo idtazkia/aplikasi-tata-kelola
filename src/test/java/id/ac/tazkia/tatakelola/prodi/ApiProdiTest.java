@@ -170,6 +170,19 @@ class ApiProdiTest {
         assertThat(x.isi().get("aturan").asString()).isEqualTo("izin_kurang");
     }
 
+    /** TP-53: the administrator adds an accreditor; others may not, and a code is used once. */
+    @Test
+    void tp53LembagaAkreditasi() {
+        Map<String, Object> ban = Map.of("kode", "ban_contoh", "nama", "Badan Akreditasi Contoh", "mulai", "2003-01-01");
+        assertThat(kirim("/lembaga-akreditasi", tokenUntuk("dewi"), ban).status()).isEqualTo(403);
+        String wati = tokenUntuk("wati");
+        assertThat(kirim("/lembaga-akreditasi", wati, ban).status()).isEqualTo(204);
+        assertThat(kirim("/lembaga-akreditasi", wati, null).isi().toString()).contains("ban_contoh", "lam_contoh");
+        assertThat(kirim("/lembaga-akreditasi", wati, ban).isi().get("aturan").asString()).isEqualTo("lembaga_akreditasi_pkey");
+        assertThat(kirim("/lembaga-akreditasi", wati, Map.of("kode", "x", "nama", "X")).isi().get("aturan").asString())
+            .isEqualTo("lembaga_wajib");
+    }
+
     /** TP-52: every endpoint of ApiProdiController is in the agent guide. */
     @Test
     void tp52PanduanLengkap() throws IOException {
