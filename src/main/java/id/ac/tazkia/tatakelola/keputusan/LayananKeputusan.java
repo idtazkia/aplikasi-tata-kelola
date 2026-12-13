@@ -365,9 +365,9 @@ public class LayananKeputusan implements PemilikPengajuan {
         Baris k = baris(id);
         LocalDate t = hariIni();
         Optional<Pelaksana> p = pelaksana(k.penerbit(), t).stream().findFirst();
-        return susun(data(k, t, "…", "…",
+        return susun(data(k, t, "…", "…", LayananPengajuan.Penandatangan.blok(
             p.map(Pelaksana::sebutan).orElse(namaJabatanPenerbit(k.penerbit(), t)),
-            p.map(Pelaksana::namaLengkap).orElse("…")), k.id(), true).pdf();
+            p.map(Pelaksana::namaLengkap).orElse("…"), "…")), k.id(), true).pdf();
     }
 
     // --- Setting and signing (DEC-10 to DEC-16)
@@ -494,7 +494,7 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     /** The decree as it goes to its signer: number, date set, signer's name. */
     private PenyusunNaskah.Hasil susun(Baris k, String nomor, LocalDate ditetapkan, LayananPengajuan.Penandatangan ttd) {
-        PenyusunNaskah.Hasil h = susun(data(k, ditetapkan, nomor, tgl.hari(ditetapkan), ttd.sebutan(), ttd.namaLengkap()),
+        PenyusunNaskah.Hasil h = susun(data(k, ditetapkan, nomor, tgl.hari(ditetapkan), ttd.cetak()),
             k.id(), false);
         if (h.pdf().length > ukuranMaks.toBytes()) {
             throw new PerubahanDitolak("naskah_terlalu_besar", ("Naskah beserta lampirannya berukuran %.1f MB; Tawqi menerima "
@@ -805,8 +805,8 @@ public class LayananKeputusan implements PemilikPengajuan {
 
     // --- Rendering data (design section 3)
 
-    private Map<String, Object> data(Baris k, LocalDate pada, String nomor, String tanggal, String sebutan,
-                                     String penandatangan) {
+    private Map<String, Object> data(Baris k, LocalDate pada, String nomor, String tanggal,
+                                     Map<String, Object> penanda) {
         Map<String, Object> d = new LinkedHashMap<>();
         d.put("jabatan", namaJabatanPenerbit(k.penerbit(), pada));
         d.put("nomor", nomor);
@@ -826,8 +826,7 @@ public class LayananKeputusan implements PemilikPengajuan {
             .param(k.id()).query(String.class).list());
         d.put("tempat", k.tempat());
         d.put("tanggal", tanggal);
-        d.put("sebutan", sebutan);
-        d.put("penandatangan", penandatangan);
+        d.put("penanda", penanda);
         return d;
     }
 

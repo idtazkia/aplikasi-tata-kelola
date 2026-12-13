@@ -2,11 +2,10 @@
 // letterhead from `kop/`. Each signer's box reports its position as metadata `<ttd>`, in signer
 // order, large enough for Tawqi's QR code.
 #import "kop/kop.typ": kop, institusi
+#import "tanda.typ": ttd
 
 #let d = json(sys.inputs.data)
 #let draf = sys.inputs.draf == "ya"
-#let lebar-ttd = 160
-#let tinggi-ttd = 70
 
 #set page(
   paper: "a4",
@@ -17,18 +16,6 @@
 #set par(justify: true, leading: 0.6em)
 
 #show: kop
-
-#let ttd(p) = block(breakable: false, width: 100%, {
-  [#p.sebutan,]
-  v(0.2em)
-  box(width: lebar-ttd * 1pt, height: tinggi-ttd * 1pt, context {
-    let q = here().position()
-    [#metadata((page: q.page, x: q.x / 1pt, y: q.y / 1pt, tinggi-halaman: page.height / 1pt,
-                lebar: lebar-ttd, tinggi: tinggi-ttd))<ttd>]
-  })
-  v(0.2em)
-  text(weight: "bold", p.nama)
-})
 
 #align(center)[
   #text(weight: "bold")[KALENDER AKADEMIK] \

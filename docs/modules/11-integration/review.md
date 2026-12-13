@@ -38,3 +38,13 @@ Originals are stored by this application (`PenyimpananBerkas`); Google Drive rec
 > Silincah does not manage templates anymore. It just send letter content here, and then this app will select and apply the suitable template and layout. The final format will then be sent to tawqi for signing
 
 **Changed.** The field `bentuk` is removed from the request and refused when sent. It let the sender choose the layout, and it could contradict the type. INT-11 allows no removal within `v1` once an application uses it; none is registered yet, so the field leaves `v1` instead of starting a `v2`.
+
+## R8. Name and NIP are part of the signature (Q8)
+
+> NIP and Name of signer will be printed as part of the signature. Check silincah's existing implementation for signing to tawqi. The mechanism will be the same. Once this app can sign to tawqi, that implementation in silincah will not be used anymore
+
+**Compared.** Both applications do the same: read the holder from `GET /positions/{code}` for each document, print the block around an empty box, submit the PDF with the box's place, act on the webhook, fetch the signed file. SILINCAH printed name and NIP from that answer. This application printed its own copy of the name and no NIP.
+
+**Changed.** INT-56 and INT-57 added. Every template uses one signature block, `naskah/tanda.typ`, with the name and NIP Tawqi gives. Where Tawqi gives no NIP the document is not submitted, and the reason is shown.
+
+**Lesson.** The proposal to leave the NIP out was wrong on this repository's own record: Module 1 stores the NIP for the signature block (its review, R15). Search the earlier reviews before proposing an answer.

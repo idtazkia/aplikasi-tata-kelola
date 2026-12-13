@@ -246,7 +246,7 @@ public class LayananPermintaan implements PemilikPengajuan {
             UUID nomor = register.alokasi(new LayananRegister.Permintaan(p.jenis(), p.penerbit(), p.klas(), p.subjenis(), t,
                 p.perihal(), "permintaan:" + id, null, p.tertutup()));
             String teks = register.nomor(nomor).teks();
-            PenyusunNaskah.Hasil h = susun(p, teks, t, ttd.sebutan(), ttd.namaLengkap(), false);
+            PenyusunNaskah.Hasil h = susun(p, teks, t, ttd.cetak(), false);
             OffsetDateTime kini = OffsetDateTime.now(jam);
             db.sql("update permintaan_naskah set " + Pelaku.UBAH + """
                     , status = 'menunggu_tanda_tangan', tanggal = ?, nomor_id = ?, nomor_teks = ?,
@@ -295,7 +295,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         return pengajuan.periksaPenanda(jabatan, t);
     }
 
-    private PenyusunNaskah.Hasil susun(Baris p, String nomor, LocalDate tanggal, String sebutan, String nama, boolean draf) {
+    private PenyusunNaskah.Hasil susun(Baris p, String nomor, LocalDate tanggal, Map<String, Object> penanda, boolean draf) {
         Map<String, Object> d = peta(p.isi());
         d.put("bentuk", p.bentuk());
         // Fields the shape does not use are absent in what was sent; the template reads every one.
@@ -303,7 +303,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         d.putIfAbsent("kepada", List.of());
         d.put("nomor", nomor);
         d.put("tanggal", tgl.hari(tanggal));
-        d.put("penanda", Map.of("sebutan", sebutan, "nama", nama));
+        d.put("penanda", penanda);
         return penyusun.susun("permintaan", d, draf);
     }
 
@@ -328,7 +328,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         String sebutan = db.sql("""
                 select n.nama from penerbit x cross join lateral nama_jabatan_pada(x.jabatan_id, ?) n where x.kode = ?""")
             .params(t, p.penerbit()).query(String.class).single();
-        return susun(p, "…", t, sebutan, "…", true).pdf();
+        return susun(p, "…", t, LayananPengajuan.Penandatangan.blok(sebutan, "…", "…"), true).pdf();
     }
 
     /** The signed file, for the sender. */
@@ -495,7 +495,7 @@ public class LayananPermintaan implements PemilikPengajuan {
         UUID round = jalankan(() -> {
             Baris p = wajibMenunggu(id);
             LayananPengajuan.Penandatangan ttd = penanda(p, hariIni());
-            PenyusunNaskah.Hasil h = susun(p, p.nomorTeks(), p.tanggal(), ttd.sebutan(), ttd.namaLengkap(), false);
+            PenyusunNaskah.Hasil h = susun(p, p.nomorTeks(), p.tanggal(), ttd.cetak(), false);
             OffsetDateTime kini = OffsetDateTime.now(jam);
             db.sql("update permintaan_naskah set " + Pelaku.UBAH + """
                     , penandatangan_orang_id = ?, penandatangan_nama = ?, penandatangan_sebutan = ?, draf_sha256 = ?,

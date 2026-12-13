@@ -16,7 +16,7 @@ The parts of a decree are ordered rows, one table per kind of part, so each can 
 
 The clause label (KESATU, KEDUA, …) is derived from `urutan` when rendering, so reordering cannot leave two clauses labelled KEDUA.
 
-**Names come from Module 1 (DEC-02).** The signer's name, title, and position, and the names of units and positions in a decision, are looked up as of `tanggal_ditetapkan` when the PDF is rendered and stored with the decree (`penandatangan_nama`, `penandatangan_sebutan`), as the Register stores a number's signer. A later rename changes neither the PDF nor the stored names.
+**Names come from Module 1 (DEC-02).** The signer's name, title, and position, and the names of units and positions in a decision, are looked up as of `tanggal_ditetapkan` when the PDF is rendered and stored with the decree (`penandatangan_nama`, `penandatangan_sebutan`), as the Register stores a number's signer. A later rename changes neither the PDF nor the stored names. The name printed under the signature, with the NIP, is the one Tawqi holds for the signer that day (Module 11, R8), so it names whom Tawqi binds the decree to.
 
 **Status.**
 
@@ -94,7 +94,7 @@ All required, no defaults; the application does not start without them. The API 
 
 The template is `naskah/keputusan.typ` in this repository's resources, with a generic letterhead `naskah/kop/` (invented institution, placeholder logo). At startup both are copied to a working directory; `tatakelola.naskah.kop` names the letterhead directory to use, required, no default. Development and tests point it at the generic one; the installation repository supplies the institution's own `kop/` (`kop.typ` and its images) with the same entry function `kop(isi)`. A missing directory or a missing `kop.typ` stops the startup.
 
-Rendering writes the decree as JSON (`data.json`) next to the template and runs `typst compile --root <dir> --input data=data.json keputusan.typ out.pdf`, then `typst eval` for the signature box. The template places the box with `metadata` labelled `<ttd>` carrying `here().page()` and `here().position()`; the application converts the top-left position to Tawqi's bottom-left `signaturePlacement`. The box therefore follows the text wherever the signature block lands, rather than sitting at fixed coordinates the text could overrun.
+Rendering writes the decree as JSON (`data.json`) next to the template and runs `typst compile --root <dir> --input data=data.json keputusan.typ out.pdf`, then `typst eval` for the signature box. The template places the box with `metadata` labelled `<ttd>` carrying `here().page()` and `here().position()`; the application converts the top-left position to Tawqi's bottom-left `signaturePlacement`. The box therefore follows the text wherever the signature block lands, rather than sitting at fixed coordinates the text could overrun. The block around the box (position, name, NIP) is `naskah/tanda.typ`, shared by every signed document.
 
 **Attachments (DEC-18).** `PenggabungLampiran` appends them with PDFBox after Typst has rendered the decree, so the signature box keeps its page number. Typst could place an attachment as an image, but then comments and the original page sizes are lost. Each attachment page is made 20 points taller at the edge shown on top, and a strip rendered by `identitas_lampiran.typ` goes there: attachment number, decree number and date, page of pages. Nothing on the page is covered or scaled. Links inside an attachment are dropped, since they lead to pages of its own file. The preview is joined the same way.
 

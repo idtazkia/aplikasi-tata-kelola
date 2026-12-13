@@ -38,6 +38,8 @@ Written after the design and before the code. IDs are prefixed `TI`. The startin
 | TI-27 | A signed letter is revoked with a reason | Status `dicabut`, Tawqi's document revoked, the number stays `ditetapkan` |
 | TI-28 | Text with Typst markup in a paragraph | Printed as written |
 | TI-29 | Each shape and each block, with an attachment | The PDF holds every text; the signature box is inside a page |
+| TI-29a | A letter with an attachment and one without; Tawqi holds the signer's name with a title | Name and NIP printed as in Tawqi; "Lampiran: 1 berkas" on the first letter only |
+| TI-29b | Tawqi gives no NIP for the signer | The request waits with the reason; no number, nothing submitted |
 
 ## Decrees
 

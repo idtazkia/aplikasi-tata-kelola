@@ -157,7 +157,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
                     from pelaksana_jabatan(?, ?) x join orang o on o.id = x.orang_id
                     left join orang_gelar g on g.orang_id = o.id and g.berlaku @> ?::date limit 1""")
                 .params(j, t, t).query(String.class).optional().orElse("…");
-            penanda.add(Map.of("sebutan", sebutan, "nama", nama));
+            penanda.add(LayananPengajuan.Penandatangan.blok(sebutan, nama, "…"));
         }
         return penyusun.susun(jenis(n.jenisArtefak()).naskah(), data(n, nomorTampil(n, "…"), "…", penanda, t), true).pdf();
     }
@@ -407,8 +407,7 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
     }
 
     private PenyusunNaskah.Hasil susun(Baris n, String nomor, LocalDate tanggal, List<LayananPengajuan.Penandatangan> ttd) {
-        List<Map<String, Object>> penanda = ttd.stream()
-            .map(x -> Map.<String, Object>of("sebutan", x.sebutan(), "nama", x.namaLengkap())).toList();
+        List<Map<String, Object>> penanda = ttd.stream().map(LayananPengajuan.Penandatangan::cetak).toList();
         return penyusun.susun(jenis(n.jenisArtefak()).naskah(), data(n, nomor, tgl.hari(tanggal), penanda, tanggal), false);
     }
 

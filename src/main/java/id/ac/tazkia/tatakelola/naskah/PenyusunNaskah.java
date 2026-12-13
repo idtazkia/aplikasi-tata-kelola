@@ -32,7 +32,7 @@ public class PenyusunNaskah {
     public static final List<String> TEMPLAT = List.of("keputusan", "undangan", "surat_tugas", "berita_acara", "notulen",
         "kalender_akademik", "permintaan", "lampiran", "identitas_lampiran");
     /** Imported by templates, not rendered itself. */
-    private static final String PUSTAKA = "blok";
+    private static final List<String> PUSTAKA = List.of("blok", "tanda");
     private static final long BATAS_DETIK = 60;
 
     private final Path kop;
@@ -47,7 +47,7 @@ public class PenyusunNaskah {
         if (!Files.isRegularFile(kop.resolve("kop.typ"))) {
             throw new IllegalStateException("tatakelola.naskah.kop: tidak ada kop.typ di " + kop.toAbsolutePath());
         }
-        for (String t : Stream.concat(TEMPLAT.stream(), Stream.of(PUSTAKA)).toList()) {
+        for (String t : Stream.concat(TEMPLAT.stream(), PUSTAKA.stream()).toList()) {
             try (InputStream in = getClass().getResourceAsStream("/naskah/" + t + ".typ")) {
                 if (in == null) {
                     throw new IllegalStateException("templat /naskah/" + t + ".typ tidak ada");
@@ -90,7 +90,9 @@ public class PenyusunNaskah {
         try {
             dir = Files.createTempDirectory("naskah-");
             Files.write(dir.resolve(berkasTemplat), isiTemplat);
-            Files.write(dir.resolve(PUSTAKA + ".typ"), templat.get(PUSTAKA));
+            for (String p : PUSTAKA) {
+                Files.write(dir.resolve(p + ".typ"), templat.get(p));
+            }
             salin(kop, dir.resolve("kop"));
             Files.writeString(dir.resolve("data.json"), json.writeValueAsString(data), StandardCharsets.UTF_8);
             List<String> masukan = List.of("--root", dir.toString(), "--input", "data=data.json",

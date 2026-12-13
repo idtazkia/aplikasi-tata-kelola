@@ -2,11 +2,10 @@
 // letterhead from `kop/`. The signature box reports its position as metadata `<ttd>`, which the
 // application reads with `typst eval` and sends to Tawqi as the signature placement.
 #import "kop/kop.typ": kop, institusi
+#import "tanda.typ": ttd
 
 #let d = json(sys.inputs.data)
 #let draf = sys.inputs.draf == "ya"
-#let lebar-ttd = 160
-#let tinggi-ttd = 70
 
 #set page(
   paper: "a4",
@@ -58,16 +57,8 @@
 #align(right, block(width: 7cm, breakable: false, {
   set align(left)
   [Ditetapkan di #d.tempat \
-  pada tanggal #d.tanggal \
-  #upper(d.sebutan),]
-  v(0.2em)
-  box(width: lebar-ttd * 1pt, height: tinggi-ttd * 1pt, context {
-    let p = here().position()
-    [#metadata((page: p.page, x: p.x / 1pt, y: p.y / 1pt, tinggi-halaman: page.height / 1pt,
-                lebar: lebar-ttd, tinggi: tinggi-ttd))<ttd>]
-  })
-  v(0.2em)
-  text(weight: "bold", d.penandatangan)
+  pada tanggal #d.tanggal]
+  ttd((..d.penanda, sebutan: upper(d.penanda.sebutan)))
 }))
 
 #if d.tembusan.len() > 0 [

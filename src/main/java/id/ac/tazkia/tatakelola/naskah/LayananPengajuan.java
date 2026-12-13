@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -42,8 +43,17 @@ public class LayananPengajuan {
     }
 
     /** The person who will sign for a position today, as printed (DEC-11, ACT-72). */
-    public record Penandatangan(UUID jabatanId, UUID orangId, String sebutan, String namaLengkap, String kodeTawqi,
-                                boolean plh) {
+    public record Penandatangan(UUID jabatanId, UUID orangId, String sebutan, String namaLengkap, String nip,
+                                String kodeTawqi, boolean plh) {
+
+        /** The signature block's fields ({@code naskah/tanda.typ}). */
+        public Map<String, Object> cetak() {
+            return blok(sebutan, namaLengkap, nip);
+        }
+
+        public static Map<String, Object> blok(String sebutan, String nama, String nip) {
+            return Map.of("sebutan", sebutan, "nama", nama, "nip", nip);
+        }
     }
 
     /** The outcome of a send: sent, or the failure Tawqi or the network gave. */
@@ -151,7 +161,12 @@ public class LayananPengajuan {
             throw new PerubahanDitolak("tawqi_belum_aktivasi",
                 x.namaLengkap() + " belum mengaktifkan tanda tangan di Tawqi.");
         }
-        return new Penandatangan(jabatan, x.orangId(), x.sebutan(), x.namaLengkap(), kode, plh);
+        if (diTawqi.nip() == null || diTawqi.nip().isBlank()) {
+            throw new PerubahanDitolak("tawqi_tanpa_nip", "Tawqi tidak memberikan NIP " + diTawqi.name()
+                + "; NIP dicetak di bawah tanda tangan.");
+        }
+        // Printed as Tawqi holds them, read for each document, so the block names whom Tawqi binds it to.
+        return new Penandatangan(jabatan, x.orangId(), x.sebutan(), diTawqi.name(), diTawqi.nip(), kode, plh);
     }
 
     // --- Rounds
