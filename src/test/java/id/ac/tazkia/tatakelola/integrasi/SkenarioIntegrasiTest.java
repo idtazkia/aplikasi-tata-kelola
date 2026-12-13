@@ -101,6 +101,8 @@ class SkenarioIntegrasiTest {
     @Autowired
     KueriPermintaan kueri;
     @Autowired
+    id.ac.tazkia.tatakelola.naskah.LayananPengajuan pengajuan;
+    @Autowired
     PemrosesIntegrasi pemroses;
     @Autowired
     LayananKeputusan keputusan;
@@ -557,6 +559,41 @@ class SkenarioIntegrasiTest {
         Jawab j = baca("/naskah/" + id);
         assertThat(j.teks("nomor")).isEqualTo(nomor);
         assertThat(j.isi().get("penandatangan").get("nama").asString()).isEqualTo("Eko Contoh");
+    }
+
+    @Test
+    void ti25aPenggantiBelumAda() {
+        UUID id = minta(keterangan("r-1"));
+        proses();
+        String nomor = permintaan.baris(id).nomorTeks();
+        TawqiUji.Dokumen lama = TawqiUji.satuDokumen();
+        perubahan.berlakukanLangsung(new Perubahan(null, "Wakil Ketua I berhenti", LocalDate.of(2027, 1, 15), "hari", "sk", "SK uji", "impor"),
+            List.of(new ItemPerubahan.Akhiri(h.id("wk1"), h.id("budi"))));
+        JamUji.pada(LocalDateTime.of(2027, 1, 15, 9, 0));
+        webhook(TawqiUji.tolak(lama, "HOLDER_ENDED", "Masa jabatan berakhir"));
+
+        Jawab j = baca("/naskah/" + id);
+        assertThat(j.teks("status")).isEqualTo("menunggu_tanda_tangan");
+        assertThat(j.teks("tertundaKarena")).isNotBlank();
+        assertThat(j.teks("nomor")).isEqualTo(nomor);
+        assertThat(kueri.perluTindakan()).extracting(KueriPermintaan.Ringkas::id).containsExactly(id);
+        assertThat(kueri.jumlahPerluTindakan()).isEqualTo(1);
+
+        // Checked again with the same answer: nothing changed for the sender.
+        JamUji.pada(LocalDateTime.of(2027, 1, 16, 9, 0));
+        pengajuan.cobaSemua();
+        assertThat(baca("/naskah/" + id).teks("berubahPada")).isEqualTo(j.teks("berubahPada"));
+
+        perubahan.berlakukanLangsung(new Perubahan(null, "Wakil Ketua I baru", LocalDate.of(2027, 1, 16), "hari", "sk", "SK uji 2", "impor"),
+            List.of(new ItemPerubahan.Angkat(h.id("wk1"), h.id("eko"), "definitif", null)));
+        TawqiUji.posisi("wk1", "Wakil Ketua I", "Eko Contoh", "eko@contoh.invalid", true);
+        pengajuan.cobaSemua();
+        Jawab k = baca("/naskah/" + id);
+        assertThat(k.isi().get("tertundaKarena").isNull()).isTrue();
+        assertThat(k.teks("nomor")).isEqualTo(nomor);
+        assertThat(k.isi().get("penandatangan").get("nama").asString()).isEqualTo("Eko Contoh");
+        assertThat(kueri.perluTindakan()).isEmpty();
+        assertThat(TawqiUji.dokumen()).hasSize(2);
     }
 
     @Test
