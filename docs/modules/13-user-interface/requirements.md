@@ -80,3 +80,4 @@ The third question stays in code. A head of unit with the permission to answer f
 | R2 | Accreditation rounds | Readiness, estimated score, and assessors' findings close as well (UI-36); the summary shows the stage only |
 | R3 | Wakil Ketua | 13 Dec 2026: an eleventh role, held through the position, with what the Ketua and a head of unit read |
 | R4 | Mockup | 13 Dec 2026: accepted, with its seven groups, the single to-do list, and the search field (UI-16) |
+| R5 | Positions attached to the institution's unit | 13 Dec 2026: their holders, such as the PDDikti operator and the chair of the Senate, read every unit's audit details. The institution's unit stands above all others, so UI-30 includes them |

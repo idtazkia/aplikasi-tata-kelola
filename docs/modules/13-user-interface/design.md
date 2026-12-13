@@ -107,7 +107,7 @@ Forms that were refused only on saving (defect 5 of the matrix) check on opening
 
 ## 8. Step 3: summary and closing
 
-**The reading rule** (UI-30) is one class, `AksesMutu`. `boleh(akun, unit)` is permission `BACA_MUTU_SEMUA` (Ketua, Wakil Ketua, quality assurance, administrator), or `BACA_MUTU` with a unit the person may record for: `boleh_catat_kegiatan` already answers "officials and recorders of the unit and the units above". A member of the audit team reads its auditee, and the owner of a follow-up the one finding behind it. Before a report is final the narrower rule of QC-71 stays. A list filters in SQL by the set of units.
+**The reading rule** (UI-30) is one class, `AksesMutu`. `boleh(akun, unit)` is permission `BACA_MUTU_SEMUA` (Ketua, Wakil Ketua, quality assurance, administrator), or `BACA_MUTU` with a unit the person may record for: `boleh_catat_kegiatan` already answers "officials and recorders of the unit and the units above". A position attached to the institution's unit therefore reads every unit (R5). A member of the audit team reads its auditee, and the owner of a follow-up the one finding behind it. Before a report is final the narrower rule of QC-71 stays. A list filters in SQL by the set of units.
 
 | Place | What others see |
 |---|---|
