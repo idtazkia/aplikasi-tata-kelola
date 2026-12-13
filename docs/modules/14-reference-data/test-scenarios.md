@@ -1,6 +1,6 @@
 # Module 14: Reference data and interview material — test scenarios
 
-IDs are prefixed `TB`. Service tests are `SkenarioBahanTest`; the endpoint `ApiBahanWawancaraTest`; the pages `BahanUiTest`.
+IDs are prefixed `TB`. Service tests are `SkenarioDataRujukanTest` (TB-01 to TB-25) and `SkenarioBahanTest`; the agent API of sheets is `ApiDataRujukanTest`; the endpoint `ApiBahanWawancaraTest`; the pages `DataRujukanUiTest` (TB-70) and `BahanUiTest`.
 
 ## Starting point
 

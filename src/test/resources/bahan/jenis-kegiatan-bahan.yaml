@@ -1,0 +1,10 @@
+# The activity type that holds the memo of a sheet of reference data (Module 14, design section 6).
+jenis_artefak:
+  - {kode: memo_data, nama: Memo Data, berkas: dokumen, naskah: memo_data, jenis_naskah: MEMO, internal: true, mulai: 2024-01-01}
+jenis_kegiatan:
+  - kode: penyusunan_data_rujukan
+    nama: Penyusunan Data Rujukan
+    hari_lengkap: 14
+    butuh_tindak_lanjut: false
+    mulai: 2024-01-01
+    artefak: [{kode: memo_data, wajib: true}]
