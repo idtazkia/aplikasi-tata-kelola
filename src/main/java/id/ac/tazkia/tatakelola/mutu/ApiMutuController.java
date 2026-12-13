@@ -82,11 +82,13 @@ public class ApiMutuController {
     private final KueriSiklus siklus;
     private final MasukanRtm masukan;
     private final KueriKegiatan kegiatan;
+    private final AksesMutu akses;
     private final tools.jackson.databind.ObjectMapper json;
 
     ApiMutuController(LayananAudit audit, LayananMutu mutu, LayananStrategi strategi, KueriMutu kueri, KueriSiklus siklus,
-                      MasukanRtm masukan, KueriKegiatan kegiatan, tools.jackson.databind.ObjectMapper json) {
+                      MasukanRtm masukan, KueriKegiatan kegiatan, AksesMutu akses, tools.jackson.databind.ObjectMapper json) {
         this.json = json;
+        this.akses = akses;
         this.audit = audit;
         this.mutu = mutu;
         this.strategi = strategi;
@@ -140,13 +142,13 @@ public class ApiMutuController {
 
     @GetMapping("/audit/{id}")
     Audit audit(@PathVariable UUID id) {
-        return new Audit(kueri.audit(id), kueri.daftarAuditi(id), kueri.daftarButir(id), kueri.konsolidasi(id));
+        return new Audit(kueri.audit(id), kueri.daftarAuditi(id), kueri.daftarButir(id), kueri.konsolidasiUntuk(Pelaku.wajib(), id));
     }
 
-    /** Answers before the report is final: the auditee, the team, quality assurance (QC-71). */
+    /** As on the page: who works on it before the report is final, then the readers of UI-30. */
     @GetMapping("/auditi/{id}")
     Auditi auditi(@PathVariable UUID id) {
-        if (!kueri.bolehBacaJawaban(Pelaku.wajib(), id)) {
+        if (!akses.bolehAuditi(Pelaku.wajib(), id)) {
             throw new PerubahanDitolak("auditi_tidak_ada", "Unit yang diaudit " + id + " tidak ada.");
         }
         return new Auditi(kueri.auditi(id), kueri.tim(id), kueri.jawaban(id), kueri.temuanAuditi(id));
@@ -155,7 +157,7 @@ public class ApiMutuController {
     @GetMapping("/temuan")
     List<KueriMutu.Temuan> temuan(@RequestParam(required = false) UUID audit, @RequestParam(required = false) UUID unit,
                                   @RequestParam(required = false) String kategori) {
-        return kueri.daftarTemuan(audit, unit, kategori);
+        return kueri.daftarTemuan(Pelaku.wajib(), audit, unit, kategori);
     }
 
     @PostMapping("/audit")
@@ -236,12 +238,16 @@ public class ApiMutuController {
 
     @GetMapping("/rtm")
     List<MasukanRtm.Rtm> daftarRtm() {
-        return masukan.daftar();
+        return masukan.daftar().stream().filter(r -> akses.boleh(Pelaku.wajib(), r.unitId())).toList();
     }
 
     @GetMapping("/rtm/{id}")
     RtmLengkap rtm(@PathVariable UUID id) {
-        return new RtmLengkap(masukan.rtm(id), masukan.masukan(id), kegiatan.tindakLanjutKegiatan(id), mutu.putusanTemuan(id));
+        MasukanRtm.Rtm r = masukan.rtm(id);
+        if (!akses.boleh(Pelaku.wajib(), r.unitId())) {
+            throw new PerubahanDitolak("rtm_tidak_ada", "RTM " + id + " tidak ada.");
+        }
+        return new RtmLengkap(r, masukan.masukan(id), kegiatan.tindakLanjutKegiatan(id), mutu.putusanTemuan(id));
     }
 
     @PostMapping("/rtm")

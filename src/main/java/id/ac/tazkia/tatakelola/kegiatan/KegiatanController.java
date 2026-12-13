@@ -116,6 +116,7 @@ class KegiatanController {
     String detail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriKegiatan.Detail d = ada(() -> kueri.detail(id));
         model.addAttribute("d", d);
+        model.addAttribute("tindakLanjut", kueri.untuk(pengguna.akunId(), d.tindakLanjut()));
         model.addAttribute("bacaBukti", kueri.bolehBacaBukti(id, pengguna.akunId(), hariIni()));
         model.addAttribute("perekam", kueri.bolehCatatKegiatan(d.ringkas().id(), pengguna.akunId(), hariIni()));
         model.addAttribute("naskah", kueri.naskahKegiatan(id));
@@ -268,8 +269,12 @@ class KegiatanController {
     }
 
     @GetMapping("/tindak-lanjut/{id}")
-    String tindakLanjutDetail(@PathVariable UUID id, Model model) {
-        model.addAttribute("t", ada(() -> kueri.tindakLanjut(id)));
+    String tindakLanjutDetail(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
+        KueriKegiatan.TindakLanjut t = ada(() -> kueri.tindakLanjut(id));
+        if (!kueri.bolehBaca(pengguna.akunId(), "tindak_lanjut:" + id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        model.addAttribute("t", t);
         model.addAttribute("riwayat", kueri.riwayatTindakLanjut(id));
         return "kegiatan/tindak-lanjut-detail";
     }
@@ -291,13 +296,15 @@ class KegiatanController {
     String laporan(@RequestParam(required = false) UUID unit,
                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dari,
                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sampai,
-                   Model model) {
+                   @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         model.addAttribute("daftarUnit", kueri.unit(""));
         model.addAttribute("unit", unit);
         model.addAttribute("dari", dari);
         model.addAttribute("sampai", sampai);
         if (unit != null && dari != null && sampai != null) {
-            model.addAttribute("l", kueri.laporan(unit, dari, sampai));
+            KueriKegiatan.Laporan l = kueri.laporan(unit, dari, sampai);
+            model.addAttribute("l", l);
+            model.addAttribute("lewat", kueri.untuk(pengguna.akunId(), l.lewatTenggat()));
         }
         return "kegiatan/laporan";
     }

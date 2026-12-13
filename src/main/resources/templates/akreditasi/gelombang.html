@@ -23,7 +23,8 @@
     </form>
     <h2>Butir institusi</h2>
     <p class="keterangan">Bukti butir institusi diisi sekali dan dipakai semua pengajuan pada gelombang ini.</p>
-    <table th:replace="~{akreditasi/butir :: tabel(${isian}, 'Butir institusi')}"></table>
+    <p th:if="${isian == null}">Keadaan butir dibaca penjaminan mutu, kepala program studi yang diajukan, pimpinan, dan pemilik bukti yang dikutip.</p>
+    <th:block th:if="${isian != null}"><table th:replace="~{akreditasi/butir :: tabel(${isian}, 'Butir institusi')}"></table></th:block>
 </div>
 </body>
 </html>

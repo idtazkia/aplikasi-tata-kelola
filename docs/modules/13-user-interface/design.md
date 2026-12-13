@@ -107,13 +107,22 @@ Forms that were refused only on saving (defect 5 of the matrix) check on opening
 
 ## 8. Step 3: summary and closing
 
-**The reading rule** (UI-30) is one method, `AksesMutu.boleh(akun, unit)`: permission `BACA_MUTU_SEMUA` (Ketua, Wakil Ketua, quality assurance, administrator), or `BACA_MUTU` with the unit concerned in the person's line of units, or a member of its audit team. The owner of a follow-up reads the one finding or decision behind it. Pages, lists, search, calendar, follow-up list, notifications, and API call this method; a list filters in SQL by the set of units it returns.
+**The reading rule** (UI-30) is one class, `AksesMutu`. `boleh(akun, unit)` is permission `BACA_MUTU_SEMUA` (Ketua, Wakil Ketua, quality assurance, administrator), or `BACA_MUTU` with a unit the person may record for: `boleh_catat_kegiatan` already answers "officials and recorders of the unit and the units above". A member of the audit team reads its auditee, and the owner of a follow-up the one finding behind it. Before a report is final the narrower rule of QC-71 stays. A list filters in SQL by the set of units.
 
-**References** to a record the reader may not read show kind and number, without a link (UI-32).
+| Place | What others see |
+|---|---|
+| Auditee, finding, RTM, follow-up from one of them | Not found |
+| Audit plan | Everything but the good practices and the links to the auditees |
+| Monitoring | Target, result, and outcome; not the judgement, analysis, and follow-up |
+| List of findings, list of RTMs | Only what the reader may open |
+| An activity with such a follow-up | Its owner, due date, and status |
+| Calendar | The visit, linked to the audit plan |
 
-**Accreditation** (UI-35, UI-36): `BACA_PAKET` with the program's head, and `BACA_KESIAPAN`.
+**References** (UI-31, UI-32). A module that closes records implements `bersama/BatasBaca`; `bersama/HakBaca` asks all of them, the same arrangement as `SumberTugas`. Whatever shows a reference goes through `KueriKegiatan.statusUntuk`, which gives kind and number for a closed record. `status`, without a reader, is left for the checks of the services.
 
-***Ringkasan kinerja*** (`/ringkasan/{tahun}`) reads figures only. Survey results with fewer respondents than the survey's own limit are left out, with that reason.
+**Accreditation** (UI-35, UI-36) is `AksesAkreditasi`: a package needs `BACA_PAKET` or the head position of the program; readiness needs one of those, `BACA_KESIAPAN`, or cited evidence of one's own. Evidence belongs to the person in charge and the recorders of the activity behind it, and a cited follow-up to the holder of its position. A cited decree or controlled document has no owner in this sense.
+
+***Ringkasan kinerja*** (`/ringkasan/{tahun}`) reads figures only, from the reports that hold them. A year covers the periods that end in it: 2027 is the year 2027, the academic year 2026/2027, and its two semesters. A survey below its group's minimum response rate shows the rate only, and an indicator whose value cites that survey is left out with the reason.
 
 ## 9. Decisions
 
@@ -123,3 +132,4 @@ Forms that were refused only on saving (defect 5 of the matrix) check on opening
 | U2 | Cache roles and permissions? | No | One query per request; a withdrawn right has to end at once (ACC-10) |
 | U3 | Move the record rules from SQL into Java now? | No | They are right and tested; changing both layers at once would hide an error in either |
 | U4 | Let the page switch a permission off for everyone? | No, out of the menu only | UI-09a treats it as an error, and the two must agree |
+| U5 | Which year does an academic year belong to in the summary? | The one it ends in | Audits, surveys, and results of 2026/2027 become known in 2027 |

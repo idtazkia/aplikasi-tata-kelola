@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title th:text="|Ringkasan kinerja ${r.tahun()}|"></title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1 th:text="|Ringkasan kinerja ${r.tahun()}|"></h1>
+    <p class="keterangan">Dapat dibaca semua pegawai. Uraian temuan audit dan putusan rapat tinjauan hanya dibaca unit yang bersangkutan,
+        pimpinan, dan penjaminan mutu.</p>
+    <nav class="aksi" aria-label="Tahun">
+        <a class="tombol sekunder" th:href="@{/ringkasan/{t}(t=${r.tahun() - 1})}" th:text="${r.tahun() - 1}"></a>
+        <a class="tombol sekunder" th:href="@{/ringkasan/{t}(t=${r.tahun() + 1})}" th:text="${r.tahun() + 1}"></a>
+    </nav>
+
+    <h2>Indikator</h2>
+    <p class="keterangan" th:text="|Target tahun ${r.tahun()}, tahun akademik ${tahunAkademik}, dan kedua semesternya.|"></p>
+    <p th:if="${r.indikator().isEmpty()}">Tidak ada target untuk tahun ini.</p>
+    <table th:unless="${r.indikator().isEmpty()}" aria-label="Indikator">
+        <thead><tr><th>Indikator</th><th>Rencana</th><th>Unit</th><th>Periode</th><th>Target</th><th>Capaian</th><th>Hasil</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${r.indikator()}" th:with="b=${i.baris()}">
+            <td><a th:href="@{/strategi/indikator/{kode}(kode=${b.indikatorKode()})}" th:text="${b.indikatorNama()}"></a></td>
+            <td th:text="${b.rencanaKode()}"></td>
+            <td th:text="${b.unit()}"></td>
+            <td th:text="${b.periode()}"></td>
+            <td th:replace="~{strategi/simpul :: target(${b})}"></td>
+            <td th:text="${i.ditahan() ? 'Tidak ditampilkan: responden survei di bawah batas' : (b.nilai() == null or !b.nilai().ada() ? 'Belum ada' : (b.nilai().nilai() != null ? b.nilai().nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkat(b.skalaKode(), b.nilai().peringkat())))}"></td>
+            <td th:text="${i.ditahan() or b.tercapai() == null ? '–' : (b.tercapai() ? 'Mencapai target' : 'Belum mencapai target')}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Audit mutu internal</h2>
+    <p th:if="${r.audit().isEmpty()}" th:text="|Belum ada laporan audit final untuk tahun akademik ${tahunAkademik}.|"></p>
+    <th:block th:unless="${r.audit().isEmpty()}">
+        <p th:text="|${r.audit().size()} laporan unit final untuk tahun akademik ${tahunAkademik}. Selesai ${totalAudit.ditutup()} dari ${totalAudit.perluTindakan()} temuan yang perlu tindakan.|"></p>
+        <table aria-label="Temuan audit">
+            <thead><tr><th>Unit</th><th>KTS mayor</th><th>KTS minor</th><th>Observasi</th><th>Selesai</th><th>Praktik baik</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${r.audit()}">
+                <td th:text="${a.unit()}"></td><td th:text="${a.mayor()}"></td><td th:text="${a.minor()}"></td><td th:text="${a.observasi()}"></td>
+                <td th:text="|${a.ditutup()} dari ${a.perluTindakan()}|"></td><td th:text="${a.praktikBaik()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+
+    <h2>Survei kepuasan</h2>
+    <p th:if="${r.survei().isEmpty()}">Belum ada survei untuk tahun ini.</p>
+    <table th:unless="${r.survei().isEmpty()}" aria-label="Survei kepuasan">
+        <thead><tr><th>Kelompok</th><th>Periode</th><th>Tingkat respons</th><th>Indeks per aspek</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${r.survei()}">
+            <td th:text="${@label.mutu(s.survei().kelompok())}"></td>
+            <td th:text="${s.survei().periode()}"></td>
+            <td th:text="|${s.survei().tingkat()}%|"></td>
+            <td th:if="${s.survei().kurang()}" th:text="|Tidak ditampilkan: tingkat respons di bawah batas ${s.survei().minimum()}%|"></td>
+            <td th:unless="${s.survei().kurang()}">
+                <span th:if="${s.aspek().isEmpty()}">Belum ada indikator yang memakai hasil survei ini</span>
+                <ul th:unless="${s.aspek().isEmpty()}">
+                    <li th:each="b : ${s.aspek()}" th:text="|${b.indikatorNama()}, ${b.unit()}: ${b.nilai().nilai() != null ? b.nilai().nilai().stripTrailingZeros().toPlainString() : @kueriStrategi.namaPeringkat(b.skalaKode(), b.nilai().peringkat())}|"></li>
+                </ul></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Akreditasi</h2>
+    <p th:if="${r.akreditasi().isEmpty()}">Tidak ada pengajuan akreditasi pada tahun ini.</p>
+    <table th:unless="${r.akreditasi().isEmpty()}" aria-label="Akreditasi">
+        <thead><tr><th>Unit</th><th>Instrumen</th><th>Tahap terakhir</th><th>Keputusan</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${r.akreditasi()}">
+            <td th:text="${a.unit()}"></td><td th:text="${a.instrumen()}"></td>
+            <td th:text="${a.tahap() == null ? 'Persiapan' : @label.akreditasi(a.tahap()) + ', ' + @tgl.hari(a.tanggal())}"></td>
+            <td th:text="${a.keputusan() ?: 'Belum ada'}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Kewajiban</h2>
+    <p th:if="${r.kewajiban().isEmpty()}">Tidak ada kewajiban yang jatuh tempo pada tahun ini.</p>
+    <th:block th:unless="${r.kewajiban().isEmpty()}">
+        <p th:text="|Jatuh tempo 1 Januari s.d. 31 Desember ${r.tahun()}: ${totalKewajiban.terpenuhi()} tepat waktu, ${totalKewajiban.terlambat()} terlambat, ${totalKewajiban.terlewat()} terlewat, ${totalKewajiban.berjalan()} masih berjalan.|"></p>
+        <table aria-label="Kewajiban">
+            <thead><tr><th>Unit</th><th>Tepat waktu</th><th>Terlambat</th><th>Terlewat</th><th>Berjalan</th></tr></thead>
+            <tbody>
+            <tr th:each="k : ${r.kewajiban()}">
+                <td th:text="${k.unit()}"></td><td th:text="${k.terpenuhi()}"></td><td th:text="${k.terlambat()}"></td><td th:text="${k.terlewat()}"></td>
+                <td th:text="${k.berjalan()}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+</div>
+</body>
+</html>

@@ -25,7 +25,8 @@
             <thead><tr><th>Unit</th><th>Tanggal</th><th>Standar</th><th>Tim</th><th>Laporan</th></tr></thead>
             <tbody>
             <tr th:each="x : ${auditi}">
-                <td><a th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="${x.unit()}"></a></td>
+                <td><a th:if="${terbaca.contains(x.id())}" th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="${x.unit()}"></a>
+                    <span th:unless="${terbaca.contains(x.id())}" th:text="${x.unit()}"></span></td>
                 <td th:text="|${@tgl.hari(x.mulai())} – ${@tgl.hari(x.selesai())}, ${x.tempat()} (${@label.mutu(x.moda())})|"></td>
                 <td th:text="${#strings.listJoin(x.standar(), ', ')}"></td>
                 <td>

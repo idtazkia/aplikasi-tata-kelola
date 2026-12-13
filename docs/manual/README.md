@@ -6,6 +6,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 |---|---|---|
 | [Masuk dan Akses Saya](01-masuk.md) | Masuk dengan akun Google institusi, pesan penolakan, halaman Akses Saya, keluar | Semua pegawai |
 | [Beranda](15-beranda.md) | Daftar tugas menurut urutan mendesak, pencarian, kalender institusi per bulan dan per tahun | Semua pegawai |
+| [Ringkasan Kinerja](16-ringkasan-kinerja.md) | Angka satu tahun: indikator, audit, survei, akreditasi, kewajiban | Semua pegawai |
 | [Struktur Organisasi](02-struktur.md) | Struktur pada suatu tanggal, halaman unit dan orang, fakta tanpa SK | Semua pegawai |
 | [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, izin setiap peran, memblokir akses, jejak audit | Administrator sistem |
 | [Perubahan Struktur](04-perubahan.md) | Menyusun perubahan dari SK, mengajukan, mencatat putusan yayasan, rute persetujuan | Administrator data organisasi |
@@ -16,8 +17,8 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Program Studi](09-program-studi.md) | Usulan dan dosirnya, pengajuan dan revisi, izin, akreditasi program studi dan institusi, penutupan, laporan | Semua pegawai (membaca); administrator data organisasi |
 | [Kewajiban](10-kewajiban.md) | Tugas berulang dari dokumen mutu, jadwal dan kalender akademik, hari libur, jatuh tempo dan kegiatannya, pengingat, laporan | Semua pegawai (membaca); pemilik kewajiban; administrator data organisasi dan pembawa fungsi penjaminan mutu |
 | [Strategi dan Indikator](11-strategi.md) | VMTS, RIP, Renstra, dan Renop beserta tautannya, indikator dan target, capaian, temuan dan dugaan, penetapan, jejak sampai kegiatan, laporan capaian | Semua pegawai (membaca); pengelola rencana institusi dan unit; pembawa fungsi penjaminan mutu |
-| [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
-| [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca); pembawa fungsi penjaminan mutu; kepala program studi |
+| [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca, kecuali rincian audit dan RTM); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
+| [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca tahap dan keputusan); pembawa fungsi penjaminan mutu; kepala program studi |
 | [Aplikasi Lain dan Permintaan Naskah](14-integrasi.md) | Mendaftarkan aplikasi kampus lain, kunci, izin, dan rahasia callback; naskah yang diminta aplikasi lain; draf keputusan kiriman; peristiwa yang gagal dikirim | Administrator sistem; administrator data organisasi; penanda tangan |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.

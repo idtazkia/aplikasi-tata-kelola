@@ -8,7 +8,8 @@
 <div layout:fragment="isi">
     <h1>Monitoring dan evaluasi</h1>
     <p class="keterangan">Capaian indikator standar mutu per unit dan periode. Baris yang belum mencapai target atau dinilai
-        menyimpang perlu analisis dan tindak lanjut sebelum laporan monev periode itu final.</p>
+        menyimpang perlu analisis dan tindak lanjut sebelum laporan monev periode itu final. Penilaian, analisis, dan tindak
+        lanjut tampil hanya untuk unit yang Anda baca.</p>
     <h2>Laporan monev</h2>
     <p th:if="${laporan.isEmpty()}">Belum ada laporan monev.</p>
     <table th:unless="${laporan.isEmpty()}" aria-label="Laporan monev">

@@ -7,7 +7,8 @@
 <body>
 <div layout:fragment="isi">
     <h1 th:text="|Temuan ${t.kode()}|"></h1>
-    <p><a th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="|${t.auditKode()}: ${t.unit()}|"></a></p>
+    <p><a th:if="${bacaLaporan}" th:href="@{/mutu/auditi/{id}(id=${x.id()})}" th:text="|${t.auditKode()}: ${t.unit()}|"></a>
+        <span th:unless="${bacaLaporan}" th:text="|${t.auditKode()}: ${t.unit()}|"></span></p>
     <dl>
         <dt>Kategori</dt><dd th:text="${@label.mutu(t.kategori())}"></dd>
         <dt>Kriteria</dt><dd th:text="${t.pernyataanKode()}"></dd>

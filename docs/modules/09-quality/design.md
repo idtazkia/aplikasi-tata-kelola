@@ -84,7 +84,7 @@ Decisions are follow-ups of the RTM activity (ACT-40) with `tindak_lanjut.menjaw
 | The Ketua (whoever exercises the position) | Approve the audit plan |
 | Auditors of an auditee | Read its answers before the report; mark items; record outcomes and findings; verify closures (lead) |
 | Head of an auditee | Answer the checklist; accept or dispute findings; enter RTLs; close follow-ups |
-| Employees | Read standards, final audit reports, RTM decisions, the cycle report (QC-71) |
+| Employees | Read standards, audit plans, counts, the cycle report (QC-71); who reads the rest is in Module 13, design section 8 |
 
 ## 7. Configuration
 

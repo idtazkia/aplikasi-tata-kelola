@@ -23,7 +23,7 @@
         <thead><tr><th>Catatan</th><th>Final</th><th>Berkas</th><th th:if="${kutip}">Aksi</th></tr></thead>
         <tbody>
         <tr th:each="b : ${i.bukti()}">
-            <td><a th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a></td>
+            <td><a th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a><span th:unless="${b.tautan()}" th:text="${b.judul()}"></span></td>
             <td th:text="${b.akhir()} ? 'Ya' : 'Belum'"></td>
             <td><ul th:unless="${b.berkas().isEmpty()}">
                 <li th:each="f, n : ${b.berkas()}"><a th:if="${bacaBerkas}" th:href="@{/akreditasi/isian/{id}/berkas/{a}(id=${i.id()},a=${f.alamat()})}" th:text="|Berkas ${n.count}|"></a>
@@ -41,7 +41,7 @@
             <p>Catatan yang cocok dengan pencarian butir ini:</p>
             <form th:each="b : ${saran}" method="post" th:action="@{/akreditasi/isian/{id}/kutip(id=${i.id()})}">
                 <input type="hidden" name="rujukan" th:value="${b.rujukan()}">
-                <a th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a>
+                <a th:if="${b.tautan()}" th:href="@{${b.tautan()}}" th:text="${b.judul()}"></a><span th:unless="${b.tautan()}" th:text="${b.judul()}"></span>
                 <button type="submit" class="tombol sekunder">Kutip</button>
             </form>
         </th:block>

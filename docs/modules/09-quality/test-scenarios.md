@@ -81,7 +81,7 @@ The clock stands at 1 March 2027 09:00, Jakarta. Rina Contoh is the Ketua; Gita 
 | TQ-61 | Complete KTS minor, an observation with condition and recommendation, and good practice with condition only | Stored; codes `2027-AMI-TI-01`, `-02`, `-03` |
 | TQ-62 | Tono (not on TI's team) records a finding on TI | Refused |
 | TQ-63 | Dedi disputes `-02` with a reason; Fajar decides to keep it | The dispute and decision are kept; `-02` stands |
-| TQ-64 | TI's report is made final on 15 Apr 2027 | Final; findings are read by every employee |
+| TQ-64 | TI's report is made final on 15 Apr 2027 | Final; findings are read as TU-50 states |
 | TQ-65 | Dedi enters the RTL for `-01` due 1 Aug 2027 | Refused: beyond 90 days for a minor (14 Jul 2027) |
 | TQ-66 | Dedi enters the RTL for `-01` due 30 Jun 2027 | A follow-up of TI's AMI activity owned by the KPS TI position, due 30 Jun |
 | TQ-67 | Good practice `-03` | No RTL asked; no follow-up |

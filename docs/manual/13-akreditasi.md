@@ -2,7 +2,16 @@
 
 Modul ini mengelola persiapan dan pelaksanaan akreditasi: instrumen lembaga akreditasi, bukti untuk setiap butirnya, kesiapan dan perkiraan skor, tahap asesmen beserta temuannya, dan paket dokumen untuk situs akreditasi. Keputusan lembaga akreditasi dicatat di bab [Program Studi](09-program-studi.md). Dokumennya sendiri berada di bab [Keputusan](07-keputusan.md), [Kegiatan dan Bukti](08-kegiatan.md), dan register dokumen terkendali; di sini dokumen itu dikutip, tidak diunggah ulang.
 
-Semua pegawai membaca halaman akreditasi. Instrumen, gelombang, penilaian bukti, skor, temuan, dan paket dikelola administrator data organisasi dan pembawa fungsi penjaminan mutu institusi (pada contoh ini Kepala LPM). Kepala program studi mengisi bukti butir program studi pada pengajuan prodinya.
+Semua pegawai membaca instrumen, gelombang, tahap, dan keputusan setiap pengajuan. Bagian lain halaman pengajuan dibatasi:
+
+| Bagian | Pembaca |
+|---|---|
+| Isi paket, termasuk judul dokumennya | Kepala program studi yang diajukan, pembawa fungsi penjaminan mutu, administrator data organisasi |
+| Kesiapan bukti, perkiraan skor, temuan asesor | Pembaca di atas, Ketua, Wakil Ketua, dan pemilik bukti yang dikutip pada pengajuan itu |
+
+Pemilik bukti adalah penanggung jawab kegiatan yang dikutip, pejabat dan perekam unitnya, serta pemegang jabatan yang memiliki tindak lanjut yang dikutip.
+
+Instrumen, gelombang, penilaian bukti, skor, temuan, dan paket dikelola administrator data organisasi dan pembawa fungsi penjaminan mutu institusi (pada contoh ini Kepala LPM). Kepala program studi mengisi bukti butir program studi pada pengajuan prodinya.
 
 ## Istilah
 

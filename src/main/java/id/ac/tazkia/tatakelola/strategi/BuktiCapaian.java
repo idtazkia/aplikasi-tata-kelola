@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.strategi;
 
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import java.util.List;
@@ -33,6 +34,7 @@ public class BuktiCapaian {
         if (r.startsWith("pernyataan:")) {
             return new Tautan(r, kueri.teksSubjek(r), Rujukan.halaman(r));
         }
-        return new Tautan(r, kegiatan.status(r).judul(), Rujukan.halaman(r));
+        UUID akun = Pelaku.wajib();
+        return new Tautan(r, kegiatan.statusUntuk(akun, r).judul(), kegiatan.bolehBaca(akun, r) ? Rujukan.halaman(r) : null);
     }
 }

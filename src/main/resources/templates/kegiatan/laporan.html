@@ -28,9 +28,9 @@
                     <span th:text="${@tgl.hari(k.mulai())}"></span></li>
             </ul>
         </th:block>
-        <h2 th:text="|Tindak lanjut lewat tenggat (${l.lewatTenggat().size()})|"></h2>
-        <ul th:unless="${l.lewatTenggat().isEmpty()}">
-            <li th:each="t : ${l.lewatTenggat()}"><a th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a>,
+        <h2 th:text="|Tindak lanjut lewat tenggat (${lewat.size()})|"></h2>
+        <ul th:unless="${lewat.isEmpty()}">
+            <li th:each="t : ${lewat}"><a th:if="${t.uraian()}" th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a><span th:unless="${t.uraian()}">Tindak lanjut</span>,
                 <span th:text="|${t.jabatan()}, tenggat ${@tgl.hari(t.tenggat())}|"></span></li>
         </ul>
     </th:block>

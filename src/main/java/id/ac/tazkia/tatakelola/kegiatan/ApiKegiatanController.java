@@ -99,21 +99,20 @@ class ApiKegiatanController {
         return kueri.cari(new KueriKegiatan.Kriteria(jenis, unit, false, dari, sampai, null, null, null));
     }
 
-    /** The record; its evidence only for those who may read it (R3), as on the page. */
+    /** The record; its evidence and closed follow-ups only for those who may read them (R3, UI-32), as on the page. */
     @GetMapping("/kegiatan/{id}")
     KueriKegiatan.Detail kegiatan(@PathVariable UUID id) {
         KueriKegiatan.Detail d = kueri.detail(id);
-        if (kueri.bolehBacaBukti(id, Pelaku.wajib(), LocalDate.now(jam))) {
-            return d;
-        }
+        List<KueriKegiatan.Bukti> bukti = kueri.bolehBacaBukti(id, Pelaku.wajib(), LocalDate.now(jam)) ? d.bukti() : List.of();
         return new KueriKegiatan.Detail(d.ringkas(), d.tempat(), d.moda(), d.uraian(), d.penanggungJawabId(),
             d.penanggungJawab(), d.didaftarkan(), d.alasanTerlambat(), d.alasanBatal(), d.asal(), d.rekonstruksi(),
-            d.peserta(), d.pesertaId(), d.dasar(), d.artefak(), List.of(), d.tindakLanjut(), d.koreksi());
+            d.peserta(), d.pesertaId(), d.dasar(), d.artefak(), bukti,
+            kueri.untuk(Pelaku.wajib(), d.tindakLanjut()), d.koreksi());
     }
 
     @GetMapping("/status")
     KueriKegiatan.Status status(@RequestParam String rujukan) {
-        return kueri.status(rujukan);
+        return kueri.statusUntuk(Pelaku.wajib(), rujukan);
     }
 
     // --- The activity

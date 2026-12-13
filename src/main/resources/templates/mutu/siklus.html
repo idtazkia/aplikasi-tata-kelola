@@ -35,7 +35,8 @@
 
         <h2>Pengendalian</h2>
         <p th:if="${s.rtm().isEmpty()}">Tidak ada RTM.</p>
-        <ul><li th:each="x : ${s.rtm()}"><a th:href="@{/mutu/rtm/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
+        <ul><li th:each="x : ${s.rtm()}"><a th:if="${rtmTerbaca.contains(x.kegiatanId())}" th:href="@{/mutu/rtm/{id}(id=${x.kegiatanId()})}" th:text="${x.judul()}"></a>
+            <span th:unless="${rtmTerbaca.contains(x.kegiatanId())}" th:text="${x.judul()}"></span>
             <span th:text="|: ${x.putusan()} putusan, ${x.terbuka()} belum selesai|"></span></li></ul>
 
         <h2>Peningkatan</h2>

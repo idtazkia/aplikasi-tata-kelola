@@ -51,7 +51,7 @@ A document that still holds placeholders, or one whose signatures are missing, i
 | `POST /kegiatan/{id}/tindak-lanjut` | Record a follow-up: description, owner position, due date |
 | `POST /tindak-lanjut/{id}/tutup` | Close a follow-up with a note and the reference that carried it out (`kegiatan:<id>`, `keputusan:<id>`, `dokumen:<id>`) |
 | `POST /tindak-lanjut/{id}/buka` | Reopen a follow-up closed in error, with a reason |
-| `GET /status?rujukan=` | Current state of any reference (`kegiatan:`, `bukti:`, `tindak_lanjut:`, `keputusan:`, `nomor:`, `dokumen:`) |
+| `GET /status?rujukan=` | Current state of any reference; of a record the token's person may not read, its kind and number, with `keadaan` null (`kegiatan:`, `bukti:`, `tindak_lanjut:`, `keputusan:`, `nomor:`, `dokumen:`) |
 | `GET /openapi.json` | This API's description |
 
 `Daftar.asal` is `dicatat` for an activity recorded now, `arsip` for one entered from the archive (administrator only); `rekonstruksi` is `true` only for an archive activity whose existence is inferred from a stand-alone file. An activity registered after its start date needs `alasanTerlambat`.

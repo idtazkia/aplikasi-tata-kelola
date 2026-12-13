@@ -99,12 +99,12 @@ class BerandaMutu implements SumberTugas, SumberAcara {
     @Override
     public List<Acara> acara(LocalDate dari, LocalDate sampai) {
         return db.sql("""
-                select x.id, x.mulai, x.selesai, x.unit_id, (select nama from nama_unit_pada(x.unit_id, x.mulai)) as unit
+                select x.audit_id, x.mulai, x.selesai, x.unit_id, (select nama from nama_unit_pada(x.unit_id, x.mulai)) as unit
                 from auditi x join audit_mutu a on a.id = x.audit_id
                 where x.kegiatan_id is null and not a.arsip and a.status = 'disetujui' and x.mulai <= ? and x.selesai >= ?
                 order by x.mulai""").params(sampai, dari)
             .query((rs, i) -> new Acara(SumberAcara.Jenis.kegiatan, rs.getObject("mulai", LocalDate.class), rs.getObject("selesai", LocalDate.class),
                 "Audit mutu internal", rs.getObject("unit_id", UUID.class), rs.getString("unit"), null,
-                "/mutu/auditi/" + rs.getObject("id", UUID.class))).list();
+                "/mutu/audit/" + rs.getObject("audit_id", UUID.class))).list();
     }
 }

@@ -2,6 +2,7 @@ package id.ac.tazkia.tatakelola.kegiatan;
 
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
+import id.ac.tazkia.tatakelola.bersama.HakBaca;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import java.time.Clock;
@@ -82,9 +83,11 @@ public class KueriKegiatan {
 
     private final JdbcClient db;
     private final HakAkses hak;
+    private final HakBaca baca;
     private final Clock jam;
 
-    KueriKegiatan(JdbcClient db, Clock jam, HakAkses hak) {
+    KueriKegiatan(JdbcClient db, Clock jam, HakAkses hak, HakBaca baca) {
+        this.baca = baca;
         this.hak = hak;
         this.db = db;
         this.jam = jam;
@@ -296,6 +299,17 @@ public class KueriKegiatan {
                  order by tl.tenggat""").param("t", hariIni()).param("akun", akun).query(TindakLanjut.class).list();
     }
 
+    public boolean bolehBaca(UUID akun, String rujukan) {
+        return baca.boleh(akun, rujukan);
+    }
+
+    /** The follow-ups as the account may read them: a closed one keeps its owner, due date, and status (UI-32). */
+    public List<TindakLanjut> untuk(UUID akun, List<TindakLanjut> daftar) {
+        return daftar.stream().map(x -> baca.boleh(akun, new Rujukan.Bagian("tindak_lanjut", x.id())) ? x
+            : new TindakLanjut(x.id(), x.kegiatanId(), x.kegiatan(), null, x.jabatanId(), x.jabatan(), x.tenggat(), x.status(), null, null,
+                x.ditutupPada(), null)).toList();
+    }
+
     public List<Riwayat> riwayatTindakLanjut(UUID id) {
         return db.sql("""
                 select r.aksi, r.catatan, r.rujukan, r.waktu, %s as oleh
@@ -305,6 +319,23 @@ public class KueriKegiatan {
     }
 
     // --- References (ACT-53, design A7)
+
+    /** {@link #status} as the account may read it: of a closed record its kind and number, without a state (UI-32). */
+    public Status statusUntuk(UUID akun, String rujukan) {
+        Status s = status(rujukan);
+        Rujukan.Bagian b = Rujukan.urai(rujukan);
+        if (baca.boleh(akun, b)) {
+            return s;
+        }
+        String judul = switch (b.jenis()) {
+            case "temuan" -> "Temuan " + db.sql("select kode from temuan_audit where id = ?").param(b.id()).query(String.class).single();
+            case "temuan_asesmen" -> "Temuan asesmen " + db.sql("select kriteria_kode from temuan_asesmen where id = ?").param(b.id())
+                .query(String.class).single();
+            case "tindak_lanjut" -> "Tindak lanjut";
+            default -> throw new IllegalStateException("rekaman tertutup tanpa sebutan: " + b.jenis());
+        };
+        return new Status(rujukan, b.jenis(), judul, null);
+    }
 
     /**
      * The current state of a referenced record, read when asked. An unknown or malformed reference

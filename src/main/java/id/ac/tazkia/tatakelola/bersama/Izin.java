@@ -9,6 +9,7 @@ package id.ac.tazkia.tatakelola.bersama;
  */
 public enum Izin {
     BERANDA(Kelompok.UMUM, "Beranda", "/", GrupMenu.ATAS),
+    LIHAT_RINGKASAN(Kelompok.UMUM, "Ringkasan kinerja", "/ringkasan", GrupMenu.ATAS),
     LIHAT_PEMBERITAHUAN(Kelompok.UMUM, "Pemberitahuan"),
     BUAT_TOKEN(Kelompok.UMUM, "Token API", "/akun/token", GrupMenu.PENGATURAN),
 
@@ -76,6 +77,8 @@ public enum Izin {
     LIHAT_SURVEI(Kelompok.MUTU, "Survei kepuasan", "/mutu/survei", GrupMenu.MUTU),
     LIHAT_RTM(Kelompok.MUTU, "Rapat tinjauan manajemen", "/mutu/rtm", GrupMenu.MUTU),
     LIHAT_SIKLUS(Kelompok.MUTU, "Laporan siklus", "/mutu/siklus", GrupMenu.LAPORAN),
+    BACA_MUTU(Kelompok.MUTU, "Membaca rincian audit, monev, dan RTM unitnya"),
+    BACA_MUTU_SEMUA(Kelompok.MUTU, "Membaca rincian audit, monev, dan RTM semua unit"),
     KELOLA_MUTU(Kelompok.MUTU, "Mengelola standar, monev, audit, survei, dan RTM"),
     SETUJUI_RENCANA_AUDIT(Kelompok.MUTU, "Menyetujui rencana audit"),
     JAWAB_AUDIT(Kelompok.MUTU, "Menjawab audit dan temuan unitnya"),
@@ -83,6 +86,8 @@ public enum Izin {
 
     LIHAT_AKREDITASI(Kelompok.AKREDITASI, "Pengajuan akreditasi", "/akreditasi", GrupMenu.MUTU),
     LIHAT_INSTRUMEN(Kelompok.AKREDITASI, "Instrumen", "/akreditasi/instrumen", GrupMenu.MUTU),
+    BACA_KESIAPAN(Kelompok.AKREDITASI, "Membaca kesiapan, perkiraan skor, dan temuan asesor"),
+    BACA_PAKET(Kelompok.AKREDITASI, "Membaca isi paket semua pengajuan"),
     KUTIP_BUKTI(Kelompok.AKREDITASI, "Mengutip bukti pada butir akreditasi"),
     KELOLA_AKREDITASI(Kelompok.AKREDITASI, "Mengelola gelombang, instrumen, pengajuan, dan paket"),
 

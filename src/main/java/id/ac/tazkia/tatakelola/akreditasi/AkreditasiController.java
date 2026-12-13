@@ -35,8 +35,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Accreditation pages (design section 5). Every employee reads them (AKR-40); a cited file opens
- * here only for whoever judges or fills the item, and a package only for quality assurance.
+ * Accreditation pages (design section 5). Every employee reads rounds, stages, and decisions; who
+ * reads readiness, findings, and packages is in {@link AksesAkreditasi}. A cited file opens here
+ * only for whoever judges or fills the item, and a package file only for quality assurance.
  */
 @Controller
 class AkreditasiController {
@@ -45,6 +46,7 @@ class AkreditasiController {
     private final LayananAkreditasi layanan;
     private final LayananPaket paket;
     private final KueriAkreditasi kueri;
+    private final AksesAkreditasi akses;
     private final KueriProdi prodi;
     private final KueriOrganisasi organisasi;
     private final PenyimpananBerkas penyimpanan;
@@ -53,7 +55,8 @@ class AkreditasiController {
 
     AkreditasiController(LayananInstrumen instrumen, LayananAkreditasi layanan, LayananPaket paket, KueriAkreditasi kueri,
                          KueriProdi prodi, KueriOrganisasi organisasi, PenyimpananBerkas penyimpanan,
-                         PenjelasPenolakan penjelas, Clock jam) {
+                         PenjelasPenolakan penjelas, AksesAkreditasi akses, Clock jam) {
+        this.akses = akses;
         this.instrumen = instrumen;
         this.layanan = layanan;
         this.paket = paket;
@@ -75,7 +78,7 @@ class AkreditasiController {
         for (KueriAkreditasi.Gelombang g : gelombang) {
             List<KueriAkreditasi.Pengajuan> p = kueri.daftarPengajuan(g.id());
             pengajuan.put(g.id(), p);
-            p.forEach(x -> hitung.put(x.id(), hitung(kueri.kesiapan(x.id()))));
+            p.stream().filter(x -> akses.kesiapan(pengguna.akunId(), x.id())).forEach(x -> hitung.put(x.id(), hitung(kueri.kesiapan(x.id()))));
         }
         model.addAttribute("gelombang", gelombang);
         model.addAttribute("pengajuan", pengajuan);
@@ -128,7 +131,9 @@ class AkreditasiController {
         boolean pengelola = kueri.pengelola(pengguna.akunId());
         model.addAttribute("g", g);
         model.addAttribute("pengajuan", kueri.daftarPengajuan(id));
-        model.addAttribute("isian", kueri.kesiapanInstitusi(id));
+        if (akses.kesiapanInstitusi(pengguna.akunId(), id)) {
+            model.addAttribute("isian", kueri.kesiapanInstitusi(id).stream().map(i -> kueri.untuk(pengguna.akunId(), i)).toList());
+        }
         model.addAttribute("periodeFigur", kueri.periodeFigur(id));
         model.addAttribute("pengelola", pengelola);
         if (pengelola) {
@@ -188,16 +193,22 @@ class AkreditasiController {
     @GetMapping("/akreditasi/pengajuan/{id}")
     String pengajuan(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriAkreditasi.Pengajuan p = ada(() -> kueri.pengajuan(id));
-        List<KueriAkreditasi.Isian> isian = kueri.kesiapan(id);
-        boolean pengelola = kueri.pengelola(pengguna.akunId());
+        UUID akun = pengguna.akunId();
+        boolean pengelola = kueri.pengelola(akun);
+        boolean kesiapan = akses.kesiapan(akun, id);
         model.addAttribute("p", p);
         model.addAttribute("i", kueri.instrumen(p.instrumenId()));
         model.addAttribute("kriteria", kueri.kriteria(p.instrumenId()));
-        model.addAttribute("perKriteria", isian.stream().collect(Collectors.groupingBy(x -> x.butir().kriteriaKode())));
-        model.addAttribute("hitung", hitung(isian));
-        model.addAttribute("perkiraan", kueri.perkiraan(id));
         model.addAttribute("tahap", kueri.tahap(id));
-        model.addAttribute("temuan", kueri.temuan(id));
+        model.addAttribute("kesiapan", kesiapan);
+        List<KueriAkreditasi.Isian> isian = kesiapan ? kueri.kesiapan(id) : List.of();
+        if (kesiapan) {
+            model.addAttribute("perKriteria", isian.stream().map(x -> kueri.untuk(akun, x))
+                .collect(Collectors.groupingBy(x -> x.butir().kriteriaKode())));
+            model.addAttribute("hitung", hitung(isian));
+            model.addAttribute("perkiraan", kueri.perkiraan(id));
+            model.addAttribute("temuan", kueri.temuan(id));
+        }
         model.addAttribute("pengelola", pengelola);
         if (pengelola) {
             model.addAttribute("semuaTahap", LayananAkreditasi.TAHAP);
@@ -207,7 +218,11 @@ class AkreditasiController {
             model.addAttribute("berkasDikutip", isian.stream().flatMap(x -> x.bukti().stream()).filter(b -> !b.berkas().isEmpty())
                 .distinct().toList());
         }
-        model.addAttribute("paket", paket.daftar(id));
+        boolean bacaPaket = akses.paket(akun, id);
+        model.addAttribute("bacaPaket", bacaPaket);
+        if (bacaPaket) {
+            model.addAttribute("paket", paket.daftar(id));
+        }
         return "akreditasi/pengajuan";
     }
 
@@ -241,8 +256,10 @@ class AkreditasiController {
     }
 
     @GetMapping("/akreditasi/temuan/{id}")
-    String halamanTemuan(@PathVariable UUID id) {
-        return "redirect:" + keP(ada(() -> kueri.satuTemuan(id)).pengajuanId()) + "#temuan";
+    String halamanTemuan(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
+        UUID pengajuan = ada(() -> kueri.satuTemuan(id)).pengajuanId();
+        terbaca(akses.kesiapan(pengguna.akunId(), pengajuan));
+        return "redirect:" + keP(pengajuan) + "#temuan";
     }
 
     @PostMapping("/akreditasi/temuan/{id}/tindak-lanjut")
@@ -280,6 +297,7 @@ class AkreditasiController {
     @GetMapping("/akreditasi/paket/{id}")
     String paket(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         LayananPaket.Paket k = ada(() -> paket.paket(id));
+        terbaca(akses.paket(pengguna.akunId(), k.pengajuanId()));
         model.addAttribute("k", k);
         model.addAttribute("p", kueri.pengajuan(k.pengajuanId()));
         model.addAttribute("indeks", paket.indeks(id));
@@ -298,20 +316,28 @@ class AkreditasiController {
             .contentType(MediaType.parseMediaType("application/zip")).body(isi);
     }
 
+    /** A record closed to the reader is a page that does not exist for them (UI-32). */
+    private static void terbaca(boolean boleh) {
+        if (!boleh) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
     // --- One item
 
     @GetMapping("/akreditasi/isian/{id}")
     String isian(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriAkreditasi.Isian i = ada(() -> kueri.isian(id));
+        terbaca(akses.isian(pengguna.akunId(), i));
         boolean terbuka = !kueri.tertutup(i);
         boolean kutip = terbuka && kueri.bolehKutip(pengguna.akunId(), i);
-        model.addAttribute("i", i);
+        model.addAttribute("i", kueri.untuk(pengguna.akunId(), i));
         model.addAttribute("g", kueri.gelombang(i.gelombangId()));
         model.addAttribute("p", i.institusi() ? null : kueri.pengajuan(i.pengajuanId()));
         model.addAttribute("kutip", kutip);
         model.addAttribute("bacaBerkas", kueri.bolehKutip(pengguna.akunId(), i));
         model.addAttribute("menilai", terbuka && kueri.pengelola(pengguna.akunId()));
-        model.addAttribute("saran", kutip ? kueri.saran(i) : List.of());
+        model.addAttribute("saran", kutip ? kueri.saranUntuk(pengguna.akunId(), i) : List.of());
         return "akreditasi/isian";
     }
 

@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.akreditasi;
 
+import id.ac.tazkia.tatakelola.bersama.Pelaku;
+import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +58,7 @@ public class ApiAkreditasiController {
                            List<KueriAkreditasi.Indikator> indikator, List<KueriAkreditasi.Butir> butir) {
     }
 
+    /** {@code butirInstitusi}, {@code butir}, {@code perkiraan}, {@code temuan}: null for whoever does not read them (UI-36). */
     record DetailGelombang(KueriAkreditasi.Gelombang gelombang, Map<String, String> periodeFigur, List<KueriAkreditasi.Pengajuan> pengajuan,
                            List<KueriAkreditasi.Isian> butirInstitusi) {
     }
@@ -71,8 +74,11 @@ public class ApiAkreditasiController {
     private final LayananAkreditasi layanan;
     private final LayananPaket paket;
     private final KueriAkreditasi kueri;
+    private final AksesAkreditasi akses;
 
-    ApiAkreditasiController(LayananInstrumen instrumen, LayananAkreditasi layanan, LayananPaket paket, KueriAkreditasi kueri) {
+    ApiAkreditasiController(LayananInstrumen instrumen, LayananAkreditasi layanan, LayananPaket paket, KueriAkreditasi kueri,
+                            AksesAkreditasi akses) {
+        this.akses = akses;
         this.instrumen = instrumen;
         this.layanan = layanan;
         this.paket = paket;
@@ -107,7 +113,8 @@ public class ApiAkreditasiController {
 
     @GetMapping("/gelombang/{id}")
     DetailGelombang gelombang(@PathVariable UUID id) {
-        return new DetailGelombang(kueri.gelombang(id), kueri.periodeFigur(id), kueri.daftarPengajuan(id), kueri.kesiapanInstitusi(id));
+        return new DetailGelombang(kueri.gelombang(id), kueri.periodeFigur(id), kueri.daftarPengajuan(id),
+            akses.kesiapanInstitusi(Pelaku.wajib(), id) ? untukPembaca(kueri.kesiapanInstitusi(id)) : null);
     }
 
     @PostMapping("/gelombang")
@@ -122,7 +129,21 @@ public class ApiAkreditasiController {
 
     @GetMapping("/pengajuan/{id}")
     DetailPengajuan pengajuan(@PathVariable UUID id) {
-        return new DetailPengajuan(kueri.pengajuan(id), kueri.tahap(id), kueri.kesiapan(id), kueri.perkiraan(id), kueri.temuan(id));
+        KueriAkreditasi.Pengajuan p = kueri.pengajuan(id);
+        boolean baca = akses.kesiapan(Pelaku.wajib(), id);
+        return new DetailPengajuan(p, kueri.tahap(id), baca ? untukPembaca(kueri.kesiapan(id)) : null, baca ? kueri.perkiraan(id) : null,
+            baca ? kueri.temuan(id) : null);
+    }
+
+    private List<KueriAkreditasi.Isian> untukPembaca(List<KueriAkreditasi.Isian> isian) {
+        return isian.stream().map(i -> kueri.untuk(Pelaku.wajib(), i)).toList();
+    }
+
+    /** As for a record that does not exist (UI-32). */
+    private void periksaPaket(UUID id) {
+        if (!akses.paket(Pelaku.wajib(), paket.paket(id).pengajuanId())) {
+            throw new PerubahanDitolak("paket_tidak_ada", "Paket " + id + " tidak ada.");
+        }
     }
 
     @PutMapping("/pengajuan/{id}/tahap/{tahap}")
@@ -150,7 +171,10 @@ public class ApiAkreditasiController {
     @GetMapping("/isian/{id}")
     DetailIsian isian(@PathVariable UUID id) {
         KueriAkreditasi.Isian i = kueri.isian(id);
-        return new DetailIsian(i, kueri.saran(i));
+        if (!akses.isian(Pelaku.wajib(), i)) {
+            throw new PerubahanDitolak("isian_tidak_ada", "Butir akreditasi " + id + " tidak ada.");
+        }
+        return new DetailIsian(kueri.untuk(Pelaku.wajib(), i), kueri.saranUntuk(Pelaku.wajib(), i));
     }
 
     @PostMapping("/isian/{id}/bukti")
@@ -173,6 +197,9 @@ public class ApiAkreditasiController {
 
     @GetMapping("/pengajuan/{id}/paket")
     List<LayananPaket.Paket> daftarPaket(@PathVariable UUID id) {
+        if (!akses.paket(Pelaku.wajib(), kueri.pengajuan(id).id())) {
+            throw new PerubahanDitolak("pengajuan_akreditasi_tidak_ada", "Pengajuan akreditasi " + id + " tidak ada.");
+        }
         return paket.daftar(id);
     }
 
@@ -183,11 +210,13 @@ public class ApiAkreditasiController {
 
     @GetMapping("/paket/{id}")
     LayananPaket.Indeks indeks(@PathVariable UUID id) {
+        periksaPaket(id);
         return paket.indeks(id);
     }
 
     @GetMapping("/paket/{id}/selisih")
     LayananPaket.Selisih selisih(@PathVariable UUID id) {
+        periksaPaket(id);
         return paket.selisih(id);
     }
 

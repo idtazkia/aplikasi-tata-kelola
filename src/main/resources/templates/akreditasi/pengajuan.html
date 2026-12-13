@@ -11,7 +11,9 @@
         <dt>Keputusan</dt><dd th:text="${p.keputusan() ?: 'Belum ada'}"></dd>
     </dl>
 
-    <section aria-labelledby="kesiapan">
+    <p th:unless="${kesiapan}" class="keterangan">Kesiapan bukti, perkiraan skor, dan temuan asesor dibaca penjaminan mutu, kepala program studi,
+        pimpinan, dan pemilik bukti yang dikutip.</p>
+    <section th:if="${kesiapan}" aria-labelledby="kesiapan">
         <h2 id="kesiapan">Kesiapan bukti</h2>
         <ul><li th:each="h : ${hitung}" th:if="${h.value > 0}" th:text="|${@label.akreditasi(h.key)}: ${h.value} butir|"></li></ul>
         <th:block th:each="k : ${kriteria}">
@@ -20,7 +22,7 @@
         </th:block>
     </section>
 
-    <section aria-labelledby="skor">
+    <section th:if="${kesiapan}" aria-labelledby="skor">
         <h2 id="skor">Perkiraan skor</h2>
         <p class="keterangan">Perkiraan penjaminan mutu, bukan penilaian lembaga akreditasi.</p>
         <p th:if="${perkiraan.total()}"><strong th:text="${perkiraan.totalTeks()}"></strong>
@@ -93,7 +95,7 @@
         </form>
     </section>
 
-    <section aria-labelledby="temuan">
+    <section th:if="${kesiapan}" aria-labelledby="temuan">
         <h2 id="temuan">Temuan asesmen</h2>
         <p th:if="${temuan.isEmpty()}">Belum ada temuan.</p>
         <table th:unless="${temuan.isEmpty()}" aria-label="Temuan asesmen">
@@ -139,7 +141,7 @@
         </details>
     </section>
 
-    <section aria-labelledby="paket">
+    <section th:if="${bacaPaket}" aria-labelledby="paket">
         <h2 id="paket">Paket</h2>
         <p class="keterangan">Paket memuat bukti yang diterima sebagai berkas beserta indeksnya, untuk situs akreditasi.</p>
         <th:block th:if="${pengelola and !berkasDikutip.isEmpty()}">

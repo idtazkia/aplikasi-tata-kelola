@@ -7,7 +7,7 @@
 <body>
 <div layout:fragment="isi">
     <h1>Rapat tinjauan manajemen</h1>
-    <p th:if="${daftar.isEmpty()}">Belum ada RTM.</p>
+    <p th:if="${daftar.isEmpty()}">Tidak ada RTM yang dapat Anda baca.</p>
     <table th:unless="${daftar.isEmpty()}" aria-label="Rapat tinjauan manajemen">
         <thead><tr><th>RTM</th><th>Tanggal</th><th>Periode yang ditinjau</th><th>Masukan</th></tr></thead>
         <tbody>

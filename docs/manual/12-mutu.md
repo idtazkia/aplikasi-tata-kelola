@@ -2,7 +2,20 @@
 
 Modul ini mencatat siklus SPMI (PPEPP: penetapan, pelaksanaan, evaluasi, pengendalian, peningkatan): buku standar mutu, audit mutu internal (AMI) beserta temuan dan rencana tindak lanjutnya (RTL), monitoring dan evaluasi (monev) capaian standar, rekapitulasi survei kepuasan, rapat tinjauan manajemen (RTM), dan laporan siklus per tahun akademik. Indikator, target, dan capaian dicatat di bab [Strategi dan Indikator](11-strategi.md); modul ini membaca angka yang sama. Kegiatan AMI, monev, survei, dan RTM tercatat sebagai kegiatan di bab [Kegiatan dan Bukti](08-kegiatan.md), sehingga bukti dan tindak lanjutnya ikut aturan bab itu.
 
-Semua pegawai membaca standar yang berlaku, rencana audit, temuan dari laporan yang sudah final, laporan monev, survei, dan RTM. Standar, rencana audit, daftar periksa, survei, penilaian monev, dan catatan RTM dikelola administrator data organisasi dan pembawa fungsi penjaminan mutu institusi (pada contoh ini Kepala LPM). Temuan dicatat auditor unit yang diaudit. RTL dicatat kepala unit yang diaudit.
+Semua pegawai membaca standar yang berlaku, rencana audit, jumlah temuan, capaian indikator, rekapitulasi survei, dan laporan siklus. Angka satu tahun terkumpul di [Ringkasan kinerja](16-ringkasan-kinerja.md).
+
+Laporan audit, uraian temuan, RTL, penilaian monev, dan RTM hanya dibaca orang berikut:
+
+| Pembaca | Yang dibaca |
+|---|---|
+| Pejabat dan perekam unit yang bersangkutan, serta pejabat unit di atasnya | Catatan unit itu dan unit di bawahnya |
+| Tim auditor | Unit yang diauditnya |
+| Ketua, Wakil Ketua, pembawa fungsi penjaminan mutu, administrator data organisasi | Semua unit |
+| Pemilik tindak lanjut | Temuan yang menjadi dasar tindak lanjutnya |
+
+Bagi pegawai lain, halaman tersebut tidak ditemukan. Halaman lain yang merujuk catatan itu hanya menyebut jenis dan nomornya, misalnya "Temuan 2027-AMI-TI-01", tanpa tautan. Hak baca mengikuti jabatan yang dijalankan hari ini: kepala unit yang baru membaca audit terdahulu unitnya.
+
+Standar, rencana audit, daftar periksa, survei, penilaian monev, dan catatan RTM dikelola administrator data organisasi dan pembawa fungsi penjaminan mutu institusi (pada contoh ini Kepala LPM). Temuan dicatat auditor unit yang diaudit. RTL dicatat kepala unit yang diaudit.
 
 ## Buku standar
 
@@ -73,7 +86,7 @@ Penutupan KTS menunggu verifikasi: setelah kepala unit menutup tindak lanjut, st
 
 ![Temuan dan RTL](screenshots/mutu/temuan.png)
 
-Menu **Temuan audit** menampilkan temuan dari laporan yang sudah final, dengan saringan audit, unit, dan kategori, serta tabel batas hari per kategori. Pembawa fungsi penjaminan mutu mengubah batas hari dengan tanggal mulai berlaku; temuan yang laporannya sudah final tetap mengikuti batas lama.
+Menu **Temuan audit** menampilkan temuan dari laporan yang sudah final untuk unit yang Anda baca, dengan saringan audit, unit, dan kategori, serta tabel batas hari per kategori. Pembawa fungsi penjaminan mutu mengubah batas hari dengan tanggal mulai berlaku; temuan yang laporannya sudah final tetap mengikuti batas lama.
 
 ![Daftar temuan](screenshots/mutu/temuan-daftar.png)
 
@@ -81,7 +94,7 @@ Pemeriksaan harian mengirim satu pemberitahuan kepada kepala unit dan pembawa fu
 
 ## Monev
 
-Menu **Monev** menampilkan capaian setiap indikator buku standar yang berlaku pada periode yang dipilih, per unit, dibandingkan dengan targetnya. Hasil **Belum mencapai** perlu tindakan. Indikator tanpa target angka dinilai pembawa fungsi penjaminan mutu: **Menyimpang** dengan alasan, atau sesuai.
+Menu **Monev** menampilkan capaian setiap indikator buku standar yang berlaku pada periode yang dipilih, per unit, dibandingkan dengan targetnya. Hasil **Belum mencapai** perlu tindakan. Indikator tanpa target angka dinilai pembawa fungsi penjaminan mutu: **Menyimpang** dengan alasan, atau sesuai. Angka capaian terbuka bagi semua pegawai; penilaian, analisis, dan tindak lanjutnya tampil hanya untuk unit yang Anda baca.
 
 Laporan monev didaftarkan sebagai kegiatan monev untuk satu periode. Setiap baris yang perlu tindakan diberi analisis dan tindak lanjut (tindakan, jabatan, tenggat). Laporan monev tidak dapat dilampirkan sebagai final selama ada baris yang perlu tindakan tanpa analisis.
 

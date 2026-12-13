@@ -33,9 +33,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Quality cycle pages (design, pages). Every employee reads final audit reports, findings, RTM
- * decisions and the cycle report (QC-71); answers before the report is final only the auditee, the
- * team and quality assurance (404 otherwise). Writing is checked by the services.
+ * Quality cycle pages (design, pages). Every employee reads audit plans, figures, and the cycle
+ * report; who reads reports, findings, and management reviews is in {@link AksesMutu} (404
+ * otherwise). Writing is checked by the services.
  */
 @Controller
 class MutuController {
@@ -48,13 +48,15 @@ class MutuController {
     private final MasukanRtm masukan;
     private final KueriKegiatan kegiatan;
     private final KueriOrganisasi organisasi;
+    private final AksesMutu akses;
     private final PenyimpananBerkas penyimpanan;
     private final PenjelasPenolakan penjelas;
     private final Clock jam;
 
     MutuController(LayananAudit audit, LayananMutu mutu, LayananStrategi strategi, KueriMutu kueri, KueriSiklus siklus,
                    MasukanRtm masukan, KueriKegiatan kegiatan, KueriOrganisasi organisasi, PenyimpananBerkas penyimpanan,
-                   PenjelasPenolakan penjelas, Clock jam) {
+                   PenjelasPenolakan penjelas, AksesMutu akses, Clock jam) {
+        this.akses = akses;
         this.audit = audit;
         this.mutu = mutu;
         this.strategi = strategi;
@@ -144,8 +146,9 @@ class MutuController {
         model.addAttribute("a", a);
         model.addAttribute("auditi", auditi);
         model.addAttribute("tim", auditi.stream().collect(java.util.stream.Collectors.toMap(KueriMutu.Auditi::id, x -> kueri.tim(x.id()))));
+        model.addAttribute("terbaca", auditi.stream().map(KueriMutu.Auditi::id).filter(x -> akses.bolehAuditi(pengguna.akunId(), x)).toList());
         model.addAttribute("butir", kueri.daftarButir(id));
-        model.addAttribute("konsolidasi", kueri.konsolidasi(id));
+        model.addAttribute("konsolidasi", kueri.konsolidasiUntuk(pengguna.akunId(), id));
         boolean pengelola = kueri.pengelola(pengguna.akunId());
         model.addAttribute("pengelola", pengelola);
         model.addAttribute("ketua", a.status().equals("diajukan") && kueri.pelaksanaKetua(hariIni()).contains(pengguna.orangId()));
@@ -223,7 +226,7 @@ class MutuController {
     @GetMapping("/mutu/auditi/{id}")
     String auditi(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriMutu.Auditi x = ada(() -> kueri.auditi(id));
-        if (!kueri.bolehBacaJawaban(pengguna.akunId(), id)) {
+        if (!akses.bolehAuditi(pengguna.akunId(), id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         KueriMutu.Audit a = kueri.audit(x.auditId());
@@ -259,7 +262,7 @@ class MutuController {
 
     @GetMapping("/mutu/auditi/{id}/butir/{butir}/berkas")
     ResponseEntity<byte[]> berkas(@PathVariable UUID id, @PathVariable UUID butir, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
-        if (!kueri.bolehBacaJawaban(pengguna.akunId(), id)) {
+        if (!akses.bolehAuditi(pengguna.akunId(), id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         KueriMutu.Jawaban j = kueri.jawaban(id).stream().filter(x -> x.butirId().equals(butir) && x.berkasSha256() != null).findFirst()
@@ -312,7 +315,7 @@ class MutuController {
     String daftarTemuan(@RequestParam(required = false) UUID audit, @RequestParam(required = false) UUID unit,
                         @RequestParam(required = false) String kategori, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna,
                         Model model) {
-        model.addAttribute("daftar", kueri.daftarTemuan(audit, unit, kategori == null || kategori.isBlank() ? null : kategori));
+        model.addAttribute("daftar", kueri.daftarTemuan(pengguna.akunId(), audit, unit, kategori == null || kategori.isBlank() ? null : kategori));
         model.addAttribute("daftarAudit", kueri.daftarAudit());
         model.addAttribute("daftarUnit", organisasi.struktur(hariIni()));
         model.addAttribute("audit", audit);
@@ -327,10 +330,11 @@ class MutuController {
     String temuan(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriMutu.Temuan t = ada(() -> kueri.temuan(id));
         KueriMutu.Auditi x = kueri.auditi(t.auditiId());
-        if (x.laporanFinalPada() == null && !kueri.bolehBacaJawaban(pengguna.akunId(), x.id())) {
+        if (!akses.bolehTemuan(pengguna.akunId(), id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("t", t);
+        model.addAttribute("bacaLaporan", akses.bolehAuditi(pengguna.akunId(), x.id()));
         model.addAttribute("x", x);
         model.addAttribute("riwayat", t.tindakLanjutId() == null ? List.of() : kegiatan.riwayatTindakLanjut(t.tindakLanjutId()));
         model.addAttribute("batas", x.laporanFinalPada() == null || t.kategori().equals("praktik_baik") ? null : audit.batasTenggat(id));
@@ -397,7 +401,7 @@ class MutuController {
             model.addAttribute("kegiatanMonev", kueri.daftarMonev().stream().filter(l -> l.periode().equals(periode.strip()))
                 .map(KueriMutu.LaporanMonev::kegiatanId).findFirst().orElse(null));
             try {
-                model.addAttribute("baris", kueri.monev(periode.strip()));
+                model.addAttribute("baris", kueri.monevUntuk(pengguna.akunId(), periode.strip()));
             } catch (PerubahanDitolak e) {
                 model.addAttribute("galat", jelaskan(e));
             }
@@ -469,7 +473,7 @@ class MutuController {
     @GetMapping("/mutu/rtm")
     String daftarRtm(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         boolean pengelola = kueri.pengelola(pengguna.akunId());
-        model.addAttribute("daftar", masukan.daftar());
+        model.addAttribute("daftar", masukan.daftar().stream().filter(r -> akses.boleh(pengguna.akunId(), r.unitId())).toList());
         model.addAttribute("pengelola", pengelola);
         if (pengelola) {
             model.addAttribute("daftarUnit", organisasi.struktur(hariIni()));
@@ -501,6 +505,9 @@ class MutuController {
     @GetMapping("/mutu/rtm/{id}")
     String rtm(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         MasukanRtm.Rtm r = ada(() -> masukan.rtm(id));
+        if (!akses.boleh(pengguna.akunId(), r.unitId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         boolean pengelola = kueri.pengelola(pengguna.akunId());
         model.addAttribute("r", r);
         model.addAttribute("m", masukan.masukan(id));
@@ -536,11 +543,14 @@ class MutuController {
     // --- Cycle report (QC-70)
 
     @GetMapping("/mutu/siklus")
-    String siklus(@RequestParam(required = false) String tahun, Model model) {
+    String siklus(@RequestParam(required = false) String tahun, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         model.addAttribute("tahun", tahun);
         if (tahun != null && !tahun.isBlank()) {
             try {
-                model.addAttribute("s", siklus.siklus(tahun.strip()));
+                KueriSiklus.Siklus s = siklus.siklus(tahun.strip());
+                model.addAttribute("s", s);
+                model.addAttribute("rtmTerbaca", s.rtm().stream().map(KueriSiklus.Rtm::kegiatanId)
+                    .filter(x -> akses.boleh(pengguna.akunId(), masukan.rtm(x).unitId())).toList());
             } catch (PerubahanDitolak e) {
                 model.addAttribute("galat", jelaskan(e));
             }

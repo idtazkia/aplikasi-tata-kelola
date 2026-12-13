@@ -69,8 +69,10 @@ public class KueriMutu {
     private final Clock jam;
     private final KueriStrategi strategi;
     private final List<PencariBukti> pencari;
+    private final AksesMutu akses;
 
-    KueriMutu(JdbcClient db, Clock jam, KueriStrategi strategi, List<PencariBukti> pencari, HakAkses hak) {
+    KueriMutu(JdbcClient db, Clock jam, KueriStrategi strategi, List<PencariBukti> pencari, HakAkses hak, AksesMutu akses) {
+        this.akses = akses;
         this.hak = hak;
         this.db = db;
         this.jam = jam;
@@ -237,16 +239,6 @@ public class KueriMutu {
             .list();
     }
 
-    /** Before the report is final, answers are read by the auditee, the team, and quality assurance (QC-71). */
-    public boolean bolehBacaJawaban(UUID akun, UUID auditi) {
-        Auditi x = auditi(auditi);
-        if (x.laporanFinalPada() != null || pengelola(akun) || kepala(akun, x.unitId())) {
-            return true;
-        }
-        return db.sql("select exists (select 1 from akun a join auditor_auditi t on t.orang_id = a.orang_id where a.id = ? and t.auditi_id = ?)")
-            .params(akun, auditi).query(Boolean.class).single();
-    }
-
     // --- Findings
 
     private static final String TEMUAN = """
@@ -280,10 +272,19 @@ public class KueriMutu {
         return db.sql(TEMUAN + " where x.audit_id = ? order by t.kode").param(audit).query((rs, i) -> temuan(rs)).list();
     }
 
-    /** Findings of final reports, every employee reads (QC-71); filtered by audit, unit, category. */
-    public List<Temuan> daftarTemuan(UUID audit, UUID unit, String kategori) {
+    /** Findings of final reports that the account reads (QC-71, UI-30); filtered by audit, unit, category. */
+    public List<Temuan> daftarTemuan(UUID akun, UUID audit, UUID unit, String kategori) {
         StringBuilder sql = new StringBuilder(TEMUAN + " where x.laporan_final_pada is not null");
         Map<String, Object> q = new LinkedHashMap<>();
+        if (!akses.semua(akun)) {
+            sql.append("""
+                \sand (x.unit_id = any(:unitSaya)
+                      or exists (select 1 from auditor_auditi o join akun a2 on a2.orang_id = o.orang_id where o.auditi_id = x.id and a2.id = :akun)
+                      or\s""").append(AksesMutu.PEMILIK).append(')');
+            q.put("unitSaya", akses.unit(akun).toArray(UUID[]::new));
+            q.put("akun", akun);
+            q.put("t", hariIni());
+        }
         if (audit != null) {
             sql.append(" and x.audit_id = :audit");
             q.put("audit", audit);
@@ -353,6 +354,13 @@ public class KueriMutu {
             (int) ditindak.stream().filter(t -> !t.terbuka()).count());
     }
 
+    /** The consolidated report as the account may read it: its counts are open, the good practices told in words are not. */
+    public Konsolidasi konsolidasiUntuk(UUID akun, UUID audit) {
+        Konsolidasi k = konsolidasi(audit);
+        return new Konsolidasi(k.perKategori(), k.perUnit(), k.perStandar(), k.perHasil(), k.standarTanpaButir(),
+            k.praktikBaik().stream().filter(t -> akses.bolehAuditi(akun, t.auditiId())).toList(), k.temuan(), k.ditutup());
+    }
+
     private String standarDari(UUID rencana, String kode) {
         return db.sql("""
                 select coalesce(p.induk_kode, p.kode) from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id
@@ -397,6 +405,18 @@ public class KueriMutu {
                 p.map(x -> (UUID) x[3]).orElse(null), p.map(x -> (String) x[4]).orElse(null)));
         }
         return hasil;
+    }
+
+    /** The rows with the judgement, analysis, and follow-up of units the account does not read left out (UI-30); figures stay. */
+    public List<BarisMonev> monevUntuk(UUID akun, String periode) {
+        List<BarisMonev> semua = monev(periode);
+        if (akses.semua(akun)) {
+            return semua;
+        }
+        List<UUID> unit = akses.unit(akun);
+        return semua.stream().map(b -> unit.contains(b.unitId()) ? b : new BarisMonev(b.indikatorKode(), b.indikatorNama(), b.rencanaKode(),
+            b.unitId(), b.unit(), b.periode(), b.target(), b.targetPeringkat(), b.nilai(), b.peringkat(), b.hasil(), false, null, null, null,
+            null)).toList();
     }
 
     /** melampaui / mencapai / belum_mencapai from target and realization (QC-10); null while nothing is realized. */

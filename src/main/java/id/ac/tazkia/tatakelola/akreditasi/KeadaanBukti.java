@@ -107,6 +107,14 @@ public class KeadaanBukti {
         };
     }
 
+    /** The state as the account may read it; {@code tautan} null for a closed record (UI-32). */
+    Keadaan untuk(UUID akun, Keadaan k) {
+        if (k.rujukan().startsWith(INDIKATOR) || kegiatan.bolehBaca(akun, k.rujukan())) {
+            return k;
+        }
+        return new Keadaan(k.rujukan(), kegiatan.statusUntuk(akun, k.rujukan()).judul(), k.keadaan(), k.akhir(), k.berkas(), null);
+    }
+
     /** {@code indikator:<kode>:<periode>}: the figure of the unit; final when there is one. */
     private Keadaan indikator(String rujukan, UUID unit) {
         String[] b = rujukan.split(":", 3);

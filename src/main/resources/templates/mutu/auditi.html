@@ -30,7 +30,7 @@
                     <span th:if="${j.terpenuhi() != null}" th:text="${j.terpenuhi() ? 'Terpenuhi' : 'Belum terpenuhi'}"></span>
                     <span th:if="${j.catatan()}" class="keterangan" th:text="${j.catatan()}"></span>
                     <ul th:unless="${j.bukti().isEmpty()}">
-                        <li th:each="r : ${j.bukti()}"><a th:href="@{${@rujukan.tautan(r)}}" th:text="${@rujukan.judul(r)}"></a></li>
+                        <li th:each="r : ${j.bukti()}"><a th:if="${@rujukan.terbaca(r)}" th:href="@{${@rujukan.tautan(r)}}" th:text="${@rujukan.judul(r)}"></a><span th:unless="${@rujukan.terbaca(r)}" th:text="${@rujukan.judul(r)}"></span></li>
                     </ul>
                     <a th:if="${j.berkasSha256()}" th:href="@{/mutu/auditi/{id}/butir/{b}/berkas(id=${x.id()},b=${j.butirId()})}"
                        th:text="${j.berkasNama()}"></a>

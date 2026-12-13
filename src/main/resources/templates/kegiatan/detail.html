@@ -116,12 +116,13 @@
 
     <section aria-labelledby="judul-tl">
         <h2 id="judul-tl">Tindak lanjut</h2>
-        <p th:if="${d.tindakLanjut().isEmpty()}">Belum ada tindak lanjut.</p>
-        <table th:unless="${d.tindakLanjut().isEmpty()}">
+        <p th:if="${tindakLanjut.isEmpty()}">Belum ada tindak lanjut.</p>
+        <table th:unless="${tindakLanjut.isEmpty()}">
             <thead><tr><th>Uraian</th><th>Pemilik</th><th>Tenggat</th><th>Status</th></tr></thead>
             <tbody>
-            <tr th:each="t : ${d.tindakLanjut()}">
-                <td><a th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a></td>
+            <tr th:each="t : ${tindakLanjut}">
+                <td><a th:if="${t.uraian()}" th:href="@{/tindak-lanjut/{id}(id=${t.id()})}" th:text="${t.uraian()}"></a>
+                    <span th:unless="${t.uraian()}">Tindak lanjut</span></td>
                 <td th:text="${t.jabatan()}"></td>
                 <td th:text="${@tgl.hari(t.tenggat())}"></td>
                 <td><span class="status" th:classappend="${t.status()}" th:text="${@label.statusTindakLanjut(t.status())}"></span></td>

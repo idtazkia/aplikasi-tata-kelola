@@ -347,6 +347,10 @@ public class KueriAkreditasi {
             .filter(r -> !dikutip.contains(r)).map(r -> keadaan.baca(r, i.unitId(), g.tinjauanSampai())).toList();
     }
 
+    List<KeadaanBukti.Keadaan> saranUntuk(UUID akun, Isian i) {
+        return saran(i).stream().map(k -> keadaan.untuk(akun, k)).toList();
+    }
+
     // --- The estimated score (C7)
 
     private record SkorTersimpan(UUID indikatorId, int skor, String catatan, String oleh) {
@@ -408,6 +412,13 @@ public class KueriAkreditasi {
             .map(b -> new Skor(i, b.skor(), n.nilai(), periode, n.asal(), b.teks(), null, null, null))
             .orElseGet(() -> new Skor(i, null, n.nilai(), periode, n.asal(), null, null, null,
                 "angka " + Pita.angka(n.nilai()) + " tidak masuk pita mana pun"));
+    }
+
+    /** The item as the account may read it: a closed record it cites keeps kind and number, without a link (UI-32). */
+    public Isian untuk(UUID akun, Isian i) {
+        return new Isian(i.id(), i.butir(), i.gelombangId(), i.pengajuanId(), i.unitId(), i.status(),
+            i.bukti().stream().map(b -> keadaan.untuk(akun, b)).toList(), i.absenAlasan(), i.catatanKembali(), i.putusanOleh(), i.putusanPada(),
+            i.hash());
     }
 
     // --- Rights (design section 4)

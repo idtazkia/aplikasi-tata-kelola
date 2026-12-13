@@ -85,7 +85,7 @@ Naskah untuk pemerintah atau pihak luar (laporan ke kementerian, berita acara be
 
 ## Tindak lanjut
 
-**Catat tindak lanjut** pada halaman kegiatan mencatat uraian, jabatan pemilik, dan tenggat. Tindak lanjut melekat pada jabatan: bila pemegang jabatan berganti, pemegang baru yang menutupnya.
+**Catat tindak lanjut** pada halaman kegiatan mencatat uraian, jabatan pemilik, dan tenggat. Tindak lanjut melekat pada jabatan: bila pemegang jabatan berganti, pemegang baru yang menutupnya. Tindak lanjut dari temuan audit, monev, RTM, dan asesmen akreditasi hanya dibaca uraiannya oleh orang yang disebut di bab [Siklus Mutu](12-mutu.md) dan [Akreditasi](13-akreditasi.md); pegawai lain melihat pemilik, tenggat, dan statusnya.
 
 Menu **Tindak lanjut** menampilkan tindak lanjut terbuka milik jabatan yang Anda jalankan hari ini. **Tutup** memerlukan catatan dan rujukan yang menjalankannya: `kegiatan:<id>`, `keputusan:<id>`, atau `dokumen:<id>`. Tindak lanjut yang salah ditutup dibuka kembali dengan alasan; riwayat tutup dan buka tetap tampil.
 

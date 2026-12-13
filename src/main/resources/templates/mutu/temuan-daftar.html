@@ -7,7 +7,7 @@
 <body>
 <div layout:fragment="isi">
     <h1>Temuan audit</h1>
-    <p class="keterangan">Temuan dari laporan audit yang sudah final.</p>
+    <p class="keterangan">Temuan dari laporan audit yang sudah final, untuk unit yang Anda baca. Jumlah temuan seluruh institusi ada di <a th:href="@{/ringkasan}">Ringkasan kinerja</a>.</p>
     <form method="get" th:action="@{/mutu/temuan}">
         <label for="audit">Audit</label>
         <select id="audit" name="audit">
