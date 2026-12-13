@@ -20,6 +20,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca, kecuali rincian audit dan RTM); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
 | [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca tahap dan keputusan); pembawa fungsi penjaminan mutu; kepala program studi |
 | [Data Rujukan dan Bahan Wawancara](17-data-rujukan.md) | Data unit dengan tanggal dan sumbernya, permintaan data, memo, bahan yang dibaca sebelum audit atau asesmen, pengganti dan penarikan | Semua pegawai (membaca); kepala unit dan perekam kegiatan; penjaminan mutu |
+| [Surat dan Memo](18-surat.md) | Menyusun surat, memo, nota dinas, dan surat edaran; penerima, nomor, tanda tangan, pencabutan; surat masuk | Semua pegawai (membaca surat masuk); kepala unit dan perekam kegiatan |
 | [Aplikasi Lain dan Permintaan Naskah](14-integrasi.md) | Mendaftarkan aplikasi kampus lain, kunci, izin, dan rahasia callback; naskah yang diminta aplikasi lain; draf keputusan kiriman; peristiwa yang gagal dikirim | Administrator sistem; administrator data organisasi; penanda tangan |
 
 Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.

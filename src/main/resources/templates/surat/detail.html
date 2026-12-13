@@ -17,7 +17,7 @@
 
     <p th:if="${s.nomorTeks()}" class="aksi"><a class="tombol" th:href="@{/surat/{id}/berkas(id=${s.id()})}">Buka naskah (PDF)</a></p>
     <dl class="data">
-        <dt>Unit penyusun</dt><dd th:text="${unit}"></dd>
+        <th:block th:if="${form == null}"><dt>Unit penyusun</dt><dd th:text="${unit}"></dd></th:block>
         <th:block th:if="${s.penandatanganNama()}"><dt>Penanda tangan</dt>
             <dd th:text="|${s.penandatanganNama()}, ${s.penandatanganSebutan()}|"></dd></th:block>
         <th:block th:if="${s.tanggal()}"><dt>Tanggal</dt><dd th:text="${@tgl.hari(s.tanggal())}"></dd></th:block>

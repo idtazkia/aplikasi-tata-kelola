@@ -136,9 +136,9 @@ form.saring { margin-bottom: 1.5rem; }
 .status.diterima, .status.disetujui { background: #edf7f0; color: var(--hijau); }
 .status.ditinjau, .status.ditelaah { background: #e8eefb; color: var(--biru); }
 .status.absen { background: var(--abu); color: #6b6f7a; }
-.status.terkirim, .status.terbit { background: #edf7f0; color: var(--hijau); }
+.status.terkirim, .status.terbit, .status.ditandatangani { background: #edf7f0; color: var(--hijau); }
 .status.siap, .status.menunggu, .status.menunggu_tanda_tangan, .status.akan_diakhiri, .status.koreksi { background: #e8eefb; color: var(--biru); }
-.status.dikembalikan, .status.ditolak, .status.gagal, .status.sumber_gugur { background: #fdecea; color: var(--merah); }
+.status.dikembalikan, .status.ditolak, .status.gagal, .status.sumber_gugur, .status.dicabut { background: #fdecea; color: var(--merah); }
 section.keputusan { margin-top: 1.5rem; padding: 0.5rem 1rem 1rem; border: 1px solid var(--biru); border-radius: 4px; }
 form label + input + table { margin-top: 1rem; }
 form textarea { width: 100%; max-width: 30rem; padding: 0.4rem 0.5rem; border: 1px solid var(--garis); border-radius: 4px; font: inherit; }
