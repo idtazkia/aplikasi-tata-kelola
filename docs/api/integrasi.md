@@ -2,6 +2,8 @@
 
 How a campus application (an academic system, HRIS, admissions) has documents issued by this application and reads organization data. Field-level description: `GET /api/v1/integrasi/openapi.json` (source `src/main/resources/api/integrasi-openapi.json`). The API for AI agents acting as a person is a different one: `docs/api/kegiatan.md`.
 
+To try it on your own machine with invented data: `docs/api/uji-lokal.md`.
+
 ## Access
 
 The system administrator registers the application and hands over two secrets, each shown once:

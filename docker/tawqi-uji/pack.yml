@@ -71,6 +71,15 @@ seed:
         - {display-name: "Lina Contoh, S.Kom.", nip: "T-0006", email: lina@contoh.invalid,
            appointment-sk-number: 007/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
            term-start: 2025-02-01, term-end: 2029-01-31, activated: true, totp-secret: 5HWQHR7FA4J26EMGYHI2M45SOGQH7Y5F}  # gitleaks:allow (sandbox-only seed)
+    # Lina again, one authenticator; used by a local installation (docs/api/uji-lokal.md).
+    - username: kabag.aak
+      type: PERSONAL
+      position: Kepala Bagian Administrasi Akademik dan Kemahasiswaan
+      document-types: [SURAT_TATA_KELOLA, MEMO_TATA_KELOLA]
+      holders:
+        - {display-name: "Lina Contoh, S.Kom.", nip: "T-0006", email: lina@contoh.invalid,
+           appointment-sk-number: 008/SK/UJI/II/2025, appointment-sk-date: 2025-02-01,
+           term-start: 2025-02-01, term-end: 2029-01-31, activated: true, totp-secret: 5HWQHR7FA4J26EMGYHI2M45SOGQH7Y5F}  # gitleaks:allow (sandbox-only seed)
 
   admins: [admin@contoh.invalid]
   admin-tokens:
@@ -81,7 +90,7 @@ seed:
   api-clients:
     - name: tata-kelola-uji
       document-types: [SK_TATA_KELOLA, UNDANGAN_TATA_KELOLA, ST_TATA_KELOLA, BA_TATA_KELOLA, NOTULEN_TATA_KELOLA, SURAT_TATA_KELOLA, MEMO_TATA_KELOLA]
-      signers: [ketua, wk1, wk2, kaprodi.si, kaprodi.ti, lpm, sekprodi.si]
+      signers: [ketua, wk1, wk2, kaprodi.si, kaprodi.ti, lpm, sekprodi.si, kabag.aak]
       api-key: tq_2_FcC_glNH78PADIJRTqoY9aZWvdwTxBjGNOTegZ7so  # gitleaks:allow (sandbox-only, public by design)
       webhook-secret: UPlGJsnvhR3xs1BdxO8I8PEWAt4V_2iqczqGlO4ynx4  # gitleaks:allow (sandbox-only, public by design)
 

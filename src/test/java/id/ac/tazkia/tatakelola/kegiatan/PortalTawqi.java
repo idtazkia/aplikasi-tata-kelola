@@ -25,13 +25,13 @@ import tools.jackson.databind.json.JsonMapper;
  * seed in docker/tawqi-uji/pack.yml, and ends a holding through the admin API. Each official
  * signs in a browser context of their own.
  */
-final class PortalTawqi implements AutoCloseable {
+public final class PortalTawqi implements AutoCloseable {
 
     static final String PORTAL = "http://sign.localhost:8080";
-    static final String API = PORTAL + "/api/v1";
-    static final String KUNCI_API = "tq_2_FcC_glNH78PADIJRTqoY9aZWvdwTxBjGNOTegZ7so";  // gitleaks:allow (sandbox-only, public by design)
-    static final String RAHASIA_WEBHOOK = "UPlGJsnvhR3xs1BdxO8I8PEWAt4V_2iqczqGlO4ynx4";  // gitleaks:allow (sandbox-only, public by design)
-    static final String TOKEN_ADMIN = "tqa_py_xV2TI-kmdVMfL_L0VXC-VIjRwekSeVyBrv2-cBt0";  // gitleaks:allow (sandbox-only, public by design)
+    public static final String API = PORTAL + "/api/v1";
+    public static final String KUNCI_API = "tq_2_FcC_glNH78PADIJRTqoY9aZWvdwTxBjGNOTegZ7so";  // gitleaks:allow (sandbox-only, public by design)
+    public static final String RAHASIA_WEBHOOK = "UPlGJsnvhR3xs1BdxO8I8PEWAt4V_2iqczqGlO4ynx4";  // gitleaks:allow (sandbox-only, public by design)
+    public static final String TOKEN_ADMIN = "tqa_py_xV2TI-kmdVMfL_L0VXC-VIjRwekSeVyBrv2-cBt0";  // gitleaks:allow (sandbox-only, public by design)
 
     /** The officials of the pack: email to TOTP seed (base32); a successor's is added when activated. */
     static final Map<String, String> BENIH = new ConcurrentHashMap<>(Map.of(
