@@ -44,6 +44,9 @@ public class ApiProdiController {
     record Penanggung(String lembaga, LocalDate mulai) {
     }
 
+    record Lembaga(String kode, String nama, LocalDate mulai) {
+    }
+
     record Dibuat(UUID id) {
     }
 
@@ -70,6 +73,12 @@ public class ApiProdiController {
     @GetMapping("/lembaga-akreditasi")
     List<KueriProdi.KueriPilihan> lembaga() {
         return kueri.lembaga();
+    }
+
+    @PostMapping("/lembaga-akreditasi")
+    ResponseEntity<Void> lembagaBaru(@RequestBody Lembaga l) {
+        layanan.tambahLembaga(l.kode(), l.nama(), l.mulai());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/prodi/usulan")

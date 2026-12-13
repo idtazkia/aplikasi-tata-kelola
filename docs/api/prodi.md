@@ -19,6 +19,7 @@ The stage of a program is a history of changes, each resting on its document, so
 | `GET /prodi?tanggal=` | Programs recorded by that date: name then, stage, head, accreditation in force and its end |
 | `GET /prodi/{id}` | The record: stage timeline with documents, names, submissions and revisions, accreditation history, closure |
 | `GET /lembaga-akreditasi` | Accreditor codes |
+| `POST /lembaga-akreditasi` | `{kode, nama, mulai}`: an accreditor, before the first decision that names it. `kode` in lower case with underscores, e.g. `ban_pt` |
 | `POST /prodi/usulan` | A proposal: level, name, degree, cluster, planned parent, holding unit, person in charge, team. Creates its dossier activity; stage `usulan` |
 | `POST /prodi/terpasang` | A program operating at installation: level, name, degree, cluster, its unit, its permit decree, the permit's effective date; stage `beroperasi` |
 | `POST /prodi/{id}/nama` | A name, degree title, and cluster from a date, with the decree that set them |

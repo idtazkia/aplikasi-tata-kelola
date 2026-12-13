@@ -27,6 +27,21 @@
         </tr>
         </tbody>
     </table>
+    <section th:if="${admin}">
+        <h2>Lembaga akreditasi</h2>
+        <p th:if="${daftarLembaga.isEmpty()}">Belum ada lembaga akreditasi. Tambahkan lebih dahulu agar keputusan akreditasi dapat dicatat.</p>
+        <ul th:unless="${daftarLembaga.isEmpty()}"><li th:each="l : ${daftarLembaga}" th:text="${l.nama()}"></li></ul>
+        <form method="post" th:action="@{/prodi/lembaga-akreditasi}">
+            <label for="kodeLembaga">Kode</label>
+            <input id="kodeLembaga" type="text" name="kode" aria-describedby="petunjukKodeLembaga">
+            <p id="petunjukKodeLembaga" class="keterangan">Huruf kecil dan garis bawah, misalnya ban_pt.</p>
+            <label for="namaLembaga">Nama</label>
+            <input id="namaLembaga" type="text" name="nama">
+            <label for="mulaiLembaga">Digunakan mulai</label>
+            <input id="mulaiLembaga" type="date" name="mulai">
+            <div class="aksi"><button type="submit" class="tombol sekunder">Tambah lembaga</button></div>
+        </form>
+    </section>
 </div>
 </body>
 </html>

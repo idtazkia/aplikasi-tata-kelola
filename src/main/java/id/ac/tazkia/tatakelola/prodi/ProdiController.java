@@ -61,6 +61,7 @@ class ProdiController {
         model.addAttribute("tanggal", t);
         model.addAttribute("daftar", kueri.daftar(t));
         model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_PRODI));
+        model.addAttribute("daftarLembaga", kueri.lembaga());
         return "prodi/daftar";
     }
 
@@ -188,6 +189,19 @@ class ProdiController {
     }
 
     // --- The institution's accreditation (PRG-34)
+
+    @PostMapping("/prodi/lembaga-akreditasi")
+    String lembagaBaru(@RequestParam String kode, @RequestParam String nama,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate mulai,
+                       RedirectAttributes redirect) {
+        try {
+            layanan.tambahLembaga(kode, nama, mulai);
+            redirect.addFlashAttribute("pesan", "Lembaga akreditasi " + nama.strip() + " dicatat.");
+        } catch (PerubahanDitolak e) {
+            redirect.addFlashAttribute("galat", jelaskan(e));
+        }
+        return "redirect:/prodi";
+    }
 
     @GetMapping("/akreditasi-institusi")
     String institusi(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {

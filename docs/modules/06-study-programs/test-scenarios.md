@@ -72,3 +72,4 @@ The clock stands at 11 January 2027 09:00, Jakarta. Wati Contoh is the administr
 | TP-50 | With Wati's token: register SI as operating at installation with its permit, its name history, and its accreditation decisions in order | Each answers as the pages would; the timeline and accreditation history match the decrees; the audit trail shows Wati and the token's name |
 | TP-51 | The same with Dewi's token | `422` with the rule code: only the administrator records programs |
 | TP-52 | Every endpoint of the module is compared with the agent guide | Each endpoint appears in `docs/api/prodi.md`; the test fails otherwise |
+| TP-53 | Wati adds an accreditor through the API and on the program page; the same code again; one without a date; Dewi tries | Listed and offered for decisions; refused as used; refused with `lembaga_wajib`; Dewi gets `403` |

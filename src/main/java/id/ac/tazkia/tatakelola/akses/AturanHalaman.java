@@ -176,7 +176,7 @@ final class AturanHalaman {
 
         api(GET, izin(LIHAT_PRODI), "/prodi", "/prodi/*");
         api(POST, izin(CATAT_USULAN_PRODI), "/prodi/usulan");
-        api(POST, izin(KELOLA_PRODI), "/prodi/**", "/akreditasi");
+        api(POST, izin(KELOLA_PRODI), "/prodi/**", "/akreditasi", "/lembaga-akreditasi");
 
         api(GET, izin(LIHAT_INDIKATOR), "/strategi/indikator");
         api(GET, izin(LIHAT_CAPAIAN), "/strategi/capaian", "/strategi/capaian/laporan");

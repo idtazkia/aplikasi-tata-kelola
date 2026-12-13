@@ -41,7 +41,7 @@ public class AkunSistem {
     private UUID akun(String nama) {
         db.sql("""
                 insert into akun (id, subjek, orang_id, instalasi, sistem, dibuat_pada)
-                values (?, ?, null, false, ?, ?) on conflict (subjek) do nothing""")
+                values (?, ?, null, false, ?, ?) on conflict do nothing""")
             .params(Uuid7.baru(), "sistem:" + nama, nama, OffsetDateTime.now(jam)).update();
         return db.sql("select id from akun where sistem = ?").param(nama).query(UUID.class).single();
     }

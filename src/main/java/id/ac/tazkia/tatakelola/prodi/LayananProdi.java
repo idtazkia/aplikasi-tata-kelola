@@ -307,6 +307,11 @@ public class LayananProdi {
     public void tambahLembaga(String kode, String nama, LocalDate mulai) {
         jalankan(() -> {
             wajibAdmin();
+            wajib(kode, "lembaga_wajib", "Kode lembaga akreditasi wajib diisi.");
+            wajib(nama, "lembaga_wajib", "Nama lembaga akreditasi wajib diisi.");
+            if (mulai == null) {
+                throw new PerubahanDitolak("lembaga_wajib", "Tanggal mulai lembaga akreditasi wajib diisi.");
+            }
             db.sql("insert into lembaga_akreditasi (kode, nama, berlaku) values (?, ?, daterange(?::date, null))")
                 .params(kode.strip(), nama.strip(), mulai).update();
             jejak.catat("lembaga_akreditasi", "admin_organisasi", null, null, "Lembaga akreditasi " + kode + " " + nama);
