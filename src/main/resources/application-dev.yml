@@ -53,6 +53,8 @@ tatakelola:
       kalender_akademik: KALENDER_TATA_KELOLA
       surat: SURAT_TATA_KELOLA
       memo: MEMO_TATA_KELOLA
+      nota_dinas: ND_TATA_KELOLA
+      surat_edaran: SE_TATA_KELOLA
       memo_data: MEMO_TATA_KELOLA
     periksa-setelah: 30m
     ukuran-maks: 20MB

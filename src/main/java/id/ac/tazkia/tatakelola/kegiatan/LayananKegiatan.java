@@ -6,6 +6,7 @@ import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
+import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
@@ -358,6 +359,10 @@ public class LayananKegiatan {
             Baris k = baris(kegiatan);
             wajibPerekam(k);
             artefak(jenisArtefak);
+            // Evidence opens the file to whoever judges the activity, so only a reader of it may attach it (Module 15 L9).
+            if (sumber.equals("nomor") && !kueri.bolehBaca(Pelaku.wajib(), Rujukan.dari(sumber, rujukan))) {
+                throw new PerubahanDitolak("bukti_tertutup", "Naskah bernomor ini hanya dibaca penerimanya; Anda tidak dapat melampirkannya.");
+            }
             UUID id = Uuid7.baru();
             db.sql("insert into bukti (id, kegiatan_id, jenis_artefak, sumber, " + kolom + ", status, menggantikan_id, final_tanggal)"
                     + " values (?, ?, ?, ?, ?, 'final', ?, ?)")

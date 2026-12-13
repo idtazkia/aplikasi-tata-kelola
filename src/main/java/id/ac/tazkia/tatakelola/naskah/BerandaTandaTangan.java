@@ -31,8 +31,9 @@ class BerandaTandaTangan implements SumberTugas {
             return List.of();
         }
         return db.sql("""
-                select case when x.keputusan_id is not null then 'keputusan' when x.naskah_id is not null then 'naskah' else 'permintaan' end as pemilik,
-                       coalesce(x.keputusan_id, x.naskah_id, x.permintaan_id) as pemilik_id,
+                select case when x.keputusan_id is not null then 'keputusan' when x.naskah_id is not null then 'naskah'
+                            when x.permintaan_id is not null then 'permintaan' else 'surat' end as pemilik,
+                       coalesce(x.keputusan_id, x.naskah_id, x.permintaan_id, x.surat_id) as pemilik_id,
                        (select count(*) from penanda_pengajuan s where s.pengajuan_id = x.id) as penanda
                 from pengajuan_tawqi x
                 where x.status = 'menunggu'

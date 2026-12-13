@@ -14,6 +14,7 @@ public final class Rujukan {
         Map.entry("kegiatan", "/kegiatan/"),
         Map.entry("naskah", "/kegiatan/naskah/"),
         Map.entry("permintaan", "/permintaan/"),
+        Map.entry("surat", "/surat/"),
         Map.entry("prodi", "/prodi/"),
         Map.entry("kewajiban", "/kewajiban/jatuh-tempo/"),
         Map.entry("bukti", "/kegiatan/bukti/"),

@@ -193,6 +193,26 @@ public class LayananRegister {
         });
     }
 
+    /**
+     * The document of a set number was revoked (Module 15 L8). The number stays set: it was used, and the
+     * register shows since when the document no longer counts.
+     */
+    public void cabut(UUID id, String alasan) {
+        wajibIsi(alasan, "alasan_wajib", "Isi alasan.");
+        jalankan(() -> {
+            Nomor n = nomor(id);
+            if (db.sql("update nomor set " + Pelaku.UBAH + """
+                    , dicabut_pada = ?, alasan_cabut = ? where id = ? and status = 'ditetapkan' and dicabut_pada is null""")
+                    .params(OffsetDateTime.now(jam), alasan.strip(), id).update() == 0) {
+                throw new PerubahanDitolak("nomor_status_final", "Nomor %s tidak dapat dicabut: %s.".formatted(n.teks(),
+                    n.dicabutPada() == null ? n.status() : "sudah dicabut"));
+            }
+            jejak.catat("cabut_nomor", Peran.ADMIN_ORGANISASI, "nomor", id,
+                n.teks() + (n.perihalTertutup() ? "" : ". Alasan: " + alasan.strip()));
+            return null;
+        });
+    }
+
     /** Corrects the classification; the sequence and date stay (REG-16). */
     public void koreksiKlas(UUID id, String klas, String alasan) {
         wajibIsi(alasan, "koreksi_alasan_isi", "Isi alasan koreksi.");

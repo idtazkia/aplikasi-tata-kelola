@@ -346,6 +346,8 @@ public class LayananPermintaan implements PemilikPengajuan {
         // Fields the shape does not use are absent in what was sent; the template reads every one.
         d.putIfAbsent("judul", "");
         d.putIfAbsent("kepada", List.of());
+        d.put("kepala", "MEMO");
+        d.put("jumlah-lampiran", ((List<?>) d.get("lampiran")).size());
         d.put("nomor", nomor);
         d.put("tanggal", tgl.hari(tanggal));
         d.put("penanda", penanda);
@@ -441,6 +443,7 @@ public class LayananPermintaan implements PemilikPengajuan {
                 throw sudahBerakhir(p);
             }
             akhiri(id, "dicabut", sebab);
+            register.cabut(p.nomorId(), sebab);
             jejak.catat("cabut_permintaan", "aplikasi", "permintaan", id, "Mencabut " + p.nomorTeks() + ". Alasan: " + sebab);
             peristiwa.naskah(id, "dicabut");
             return null;

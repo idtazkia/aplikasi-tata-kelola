@@ -90,6 +90,12 @@ public class KeadaanBukti {
                     where id = ? and berkas_sha256 is not null and not perihal_tertutup""", b.id());
                 yield jadi(s, s.keadaan(), s.keadaan().equals("ditetapkan") && !f.isEmpty(), f);
             }
+            case "surat" -> {
+                List<Berkas> f = berkas("""
+                    select 'surat-' || id || '.pdf', berkas_sha256, 'application/pdf' from surat
+                    where id = ? and berkas_sha256 is not null and not tertutup""", b.id());
+                yield jadi(s, s.keadaan(), s.keadaan().equals("ditandatangani") && !f.isEmpty(), f);
+            }
             case "dokumen" -> {
                 List<Berkas> f = berkas("""
                     select 'dokumen-' || r.dokumen_id || '.pdf', n.berkas_sha256, 'application/pdf'
@@ -195,8 +201,8 @@ public class KeadaanBukti {
                 Optional<UUID> k = db.sql("select kegiatan_id from naskah_kegiatan where id = ?").param(b.id()).query(UUID.class).optional();
                 yield k.isPresent() && kegiatan.bolehBacaBukti(k.get(), akun, t);
             }
-            case "lembar" -> kegiatan.bolehBaca(akun, rujukan);
-            // Numbers, controlled documents, plans, audits, findings and programs are read by every employee.
+            case "lembar", "surat", "nomor" -> kegiatan.bolehBaca(akun, rujukan);
+            // Other numbers, controlled documents, plans, audits, findings and programs are read by every employee.
             default -> true;
         };
     }

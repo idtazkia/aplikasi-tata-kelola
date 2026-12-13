@@ -117,6 +117,13 @@ fieldset.urutan legend { font-weight: 600; }
 fieldset.urutan li { margin: 0.25rem 0; }
 fieldset.urutan li button { margin-left: 0.4rem; }
 table.selisih td { width: 50%; }
+fieldset.isi-surat { margin-top: 1rem; border: 1px solid var(--garis); border-radius: 4px; max-width: 46rem; }
+fieldset.isi-surat legend { font-weight: 600; }
+fieldset.isi-surat ol { padding-left: 1.5rem; }
+fieldset.isi-surat li { margin-bottom: 1rem; }
+fieldset.isi-surat textarea { max-width: none; }
+fieldset.isi-surat .sebaris { margin-bottom: 0.4rem; }
+.baris-teks { white-space: pre-line; }
 
 fieldset.pilihan-ganda { margin-top: 1rem; border: 1px solid var(--garis); border-radius: 4px; max-width: 30rem; }
 label.centang { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.2rem 0; }

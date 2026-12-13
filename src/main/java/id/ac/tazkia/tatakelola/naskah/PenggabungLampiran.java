@@ -23,7 +23,7 @@ import org.apache.pdfbox.util.Matrix;
 import org.springframework.stereotype.Component;
 
 /**
- * Joins the attachments of a decree to the decree, so the signature covers both (DEC-18; Module 4
+ * Joins the attachments of a decree or a letter to it, so the signature covers both (DEC-18; Module 4
  * design section 3). The decree comes first, which keeps the page number of its signature box.
  * Pages are taken as they are, landscape ones included. Each is made taller by a strip that names
  * the decree, so nothing printed on the page is covered.
@@ -66,13 +66,16 @@ public class PenggabungLampiran {
             "Berkas " + nama + " dikunci dengan kata sandi atau pembatasan. Simpan ulang tanpa kunci, lalu unggah hasilnya.");
     }
 
-    /** {@code keputusan} followed by {@code lampiran} in order, each page named after the decree, and marked while it is a draft. */
-    public byte[] gabung(byte[] keputusan, List<byte[]> lampiran, String jabatan, String nomor, String tanggal, boolean draf) {
+    /**
+     * {@code utama} followed by {@code lampiran} in order, each page named after it and marked while it is a
+     * draft. {@code naskah}: the kind and the signing position, such as "Keputusan Ketua".
+     */
+    public byte[] gabung(byte[] utama, List<byte[]> lampiran, String naskah, String nomor, String tanggal, boolean draf) {
         if (lampiran.isEmpty()) {
-            return keputusan;
+            return utama;
         }
         List<PDDocument> sumber = new ArrayList<>();
-        try (PDDocument hasil = Loader.loadPDF(keputusan)) {
+        try (PDDocument hasil = Loader.loadPDF(utama)) {
             List<PDPage> halaman = new ArrayList<>();
             List<Map<String, Object>> baris = new ArrayList<>();
             for (int i = 0; i < lampiran.size(); i++) {
@@ -96,7 +99,7 @@ public class PenggabungLampiran {
                 }
             }
             PDDocument pita = Loader.loadPDF(penyusun.susunTanpaTanda("identitas_lampiran",
-                Map.of("tinggi", TINGGI, "jabatan", jabatan, "nomor", nomor, "tanggal", tanggal, "halaman", baris), draf));
+                Map.of("tinggi", TINGGI, "naskah", naskah, "nomor", nomor, "tanggal", tanggal, "halaman", baris), draf));
             sumber.add(pita);
             if (pita.getNumberOfPages() != halaman.size()) {
                 throw new IllegalStateException("pita lampiran %d halaman untuk %d halaman lampiran"

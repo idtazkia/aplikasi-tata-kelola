@@ -1,7 +1,9 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.HakBaca;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
+import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -55,10 +57,12 @@ class RegisterController {
     private final ImporRegister impor;
     private final PenjelasPenolakan penjelas;
     private final JdbcClient db;
+    private final HakBaca baca;
     private final Clock jam;
 
     RegisterController(LayananRegister layanan, KueriRegister kueri, ImporRegister impor, PenjelasPenolakan penjelas,
-                       JdbcClient db, Clock jam) {
+                       JdbcClient db, Clock jam, HakBaca baca) {
+        this.baca = baca;
         this.layanan = layanan;
         this.kueri = kueri;
         this.impor = impor;
@@ -116,6 +120,8 @@ class RegisterController {
         Nomor n = layanan.nomor(id);
         model.addAttribute("n", n);
         model.addAttribute("terbaca", n.terbacaOleh(pengguna));
+        // The register keeps the subject open; the file of a letter is for its readers (Module 15 L9).
+        model.addAttribute("berkasTerbaca", n.terbacaOleh(pengguna) && baca.boleh(pengguna.akunId(), new Rujukan.Bagian("nomor", id)));
         model.addAttribute("aplikasi", kueri.aplikasiPengirim(id).orElse(null));
         model.addAttribute("merujuk", n.merujukNomorId() == null ? null : layanan.nomor(n.merujukNomorId()));
         model.addAttribute("dirujukOleh", kueri.dirujukOleh(id, pengguna));
@@ -128,7 +134,7 @@ class RegisterController {
     @GetMapping("/nomor/{id}/berkas")
     ResponseEntity<byte[]> unduh(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna) {
         Nomor n = layanan.nomor(id);
-        if (!n.terbacaOleh(pengguna)) {
+        if (!n.terbacaOleh(pengguna) || !baca.boleh(pengguna.akunId(), new Rujukan.Bagian("nomor", id))) {
             // As for a decree the user may not read: 404, so nothing more is disclosed.
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

@@ -1,5 +1,6 @@
-// Document requested by another application (Module 11 design section 2). Data comes as JSON
-// (`--input data=<file>`), the letterhead from `kop/`. The sender's texts are strings, so nothing in
+// Letter, memo, note, circular or statement: requested by another application (Module 11 design section
+// 2) or written here (Module 15 L1). Data comes as JSON
+// (`--input data=<file>`), the letterhead from `kop/`. The writer's texts are strings, so nothing in
 // them is read as markup. The signer's box reports its position as metadata `<ttd>`.
 #import "kop/kop.typ": kop, institusi
 #import "tanda.typ": ttd
@@ -28,14 +29,14 @@
 } else if d.bentuk == "surat" {
   baris-kepala(
     "Nomor", ":", d.nomor,
-    ..if d.lampiran.len() > 0 { ("Lampiran", ":", [#d.lampiran.len() berkas]) },
+    ..if d.jumlah-lampiran > 0 { ("Lampiran", ":", [#d.jumlah-lampiran berkas]) },
     "Perihal", ":", strong(d.perihal),
   )
   v(0.8em)
   [Kepada Yth. \ ]
   for k in d.kepada { [#k \ ] }
 } else {
-  align(center, text(weight: "bold")[MEMO])
+  align(center, text(weight: "bold", d.kepala))
   v(0.4em)
   baris-kepala(
     "Kepada", ":", d.kepada.join(", "),

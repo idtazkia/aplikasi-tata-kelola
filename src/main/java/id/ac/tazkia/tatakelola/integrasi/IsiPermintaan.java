@@ -1,8 +1,13 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import static id.ac.tazkia.tatakelola.naskah.PeriksaIsi.ada;
+import static id.ac.tazkia.tatakelola.naskah.PeriksaIsi.berisi;
+import static id.ac.tazkia.tatakelola.naskah.PeriksaIsi.salah;
+import static id.ac.tazkia.tatakelola.naskah.PeriksaIsi.semuaBerisi;
+import static id.ac.tazkia.tatakelola.naskah.PeriksaIsi.wajib;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import id.ac.tazkia.tatakelola.naskah.Blok;
 import id.ac.tazkia.tatakelola.naskah.LayananPengajuan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.LocalDate;
@@ -52,98 +57,6 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
             return Boolean.TRUE.equals(berlakuSejakDitetapkan);
         }
     }
-
-    /** One block of text (design section 2, Blocks); {@code naskah/blok.typ} prints each kind. */
-    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "tipe")
-    @JsonSubTypes({
-        @JsonSubTypes.Type(value = Paragraf.class, name = "paragraf"),
-        @JsonSubTypes.Type(value = Rincian.class, name = "rincian"),
-        @JsonSubTypes.Type(value = Daftar.class, name = "daftar"),
-        @JsonSubTypes.Type(value = Berlabel.class, name = "berlabel"),
-        @JsonSubTypes.Type(value = Tengah.class, name = "tengah"),
-        @JsonSubTypes.Type(value = Tabel.class, name = "tabel")})
-    public sealed interface Blok {
-
-        /** Refuses a block that cannot be printed; {@code di} is its place in the request. */
-        void periksa(String di);
-    }
-
-    public record Paragraf(String teks) implements Blok {
-        @Override
-        public void periksa(String di) {
-            wajib(teks, di + ".teks");
-        }
-    }
-
-    public record Pasangan(String label, String nilai) {
-    }
-
-    /** Particulars: a label and its value per row. */
-    public record Rincian(List<Pasangan> baris) implements Blok {
-        @Override
-        public void periksa(String di) {
-            berisi(baris, di + ".baris");
-            for (int i = 0; i < baris.size(); i++) {
-                wajib(baris.get(i).label(), di + ".baris[" + i + "].label");
-                wajib(baris.get(i).nilai(), di + ".baris[" + i + "].nilai");
-            }
-        }
-    }
-
-    public record Daftar(String penomoran, List<String> butir) implements Blok {
-        @Override
-        public void periksa(String di) {
-            salahSatu(penomoran, PENOMORAN, di + ".penomoran");
-            semuaBerisi(butir, di + ".butir");
-        }
-    }
-
-    /** A label with its points, as in the basis of an assignment. */
-    public record Berlabel(String label, String penomoran, List<String> butir) implements Blok {
-        @Override
-        public void periksa(String di) {
-            wajib(label, di + ".label");
-            salahSatu(penomoran, PENOMORAN, di + ".penomoran");
-            semuaBerisi(butir, di + ".butir");
-        }
-    }
-
-    public record Tengah(String teks, Boolean tebal) implements Blok {
-        @Override
-        public void periksa(String di) {
-            wajib(teks, di + ".teks");
-            ada(tebal, di + ".tebal");
-        }
-    }
-
-    /** {@code lebar}: share of the width, from 1 to 100; {@code rata}: kiri, tengah, kanan. */
-    public record Kolom(String judul, Integer lebar, String rata) {
-    }
-
-    public record Tabel(List<Kolom> kolom, List<List<String>> baris) implements Blok {
-        @Override
-        public void periksa(String di) {
-            berisi(kolom, di + ".kolom");
-            for (int i = 0; i < kolom.size(); i++) {
-                String k = di + ".kolom[" + i + "]";
-                wajib(kolom.get(i).judul(), k + ".judul");
-                ada(kolom.get(i).lebar(), k + ".lebar");
-                if (kolom.get(i).lebar() < 1 || kolom.get(i).lebar() > 100) {
-                    throw salah(k + ".lebar harus 1 sampai 100.");
-                }
-                salahSatu(kolom.get(i).rata(), List.of("kiri", "tengah", "kanan"), k + ".rata");
-            }
-            berisi(baris, di + ".baris");
-            for (int i = 0; i < baris.size(); i++) {
-                // An empty cell is allowed; a missing one would shift the rest of the row.
-                if (baris.get(i) == null || baris.get(i).size() != kolom.size() || baris.get(i).contains(null)) {
-                    throw salah(di + ".baris[" + i + "] harus berisi " + kolom.size() + " sel, sebanyak kolomnya.");
-                }
-            }
-        }
-    }
-
-    private static final List<String> PENOMORAN = List.of("angka", "huruf", "tanpa");
 
     /**
      * The layout, which this application chooses from the type; the sender does not name one. A letter
@@ -264,49 +177,9 @@ public record IsiPermintaan(String referensi, String jenis, String subjenis, Str
         }
     }
 
-    private static void wajib(String s, String medan) {
-        if (s == null || s.isBlank()) {
-            throw kurang(medan);
-        }
-    }
-
-    private static void ada(Object o, String medan) {
-        if (o == null) {
-            throw kurang(medan);
-        }
-    }
-
-    private static void berisi(List<?> l, String medan) {
-        if (l == null || l.isEmpty() || l.stream().anyMatch(java.util.Objects::isNull)) {
-            throw kurang(medan);
-        }
-    }
-
-    private static void semuaBerisi(List<String> l, String medan) {
-        berisi(l, medan);
-        for (int i = 0; i < l.size(); i++) {
-            wajib(l.get(i), medan + "[" + i + "]");
-        }
-    }
-
     private void tanpa(Object o, String medan) {
         if (o != null) {
             throw salah(medan + " tidak dipakai oleh naskah berbentuk " + bentuk() + ".");
         }
-    }
-
-    private static void salahSatu(String s, List<String> boleh, String medan) {
-        wajib(s, medan);
-        if (!boleh.contains(s)) {
-            throw salah(medan + " harus salah satu dari " + String.join(", ", boleh) + ".");
-        }
-    }
-
-    private static PerubahanDitolak kurang(String medan) {
-        return new PerubahanDitolak("isi_tidak_lengkap", "Medan " + medan + " wajib diisi.");
-    }
-
-    private static PerubahanDitolak salah(String pesan) {
-        return new PerubahanDitolak("isi_tidak_sesuai", "Medan " + pesan);
     }
 }

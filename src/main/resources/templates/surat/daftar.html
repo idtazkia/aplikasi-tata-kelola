@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Surat dan memo</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Surat dan memo</h1>
+    <p class="aksi"><a class="tombol" th:href="@{/surat/baru}">Susun surat atau memo</a></p>
+    <form method="get" th:action="@{/surat}" role="search">
+        <label for="cari">Cari perihal atau nomor</label>
+        <input id="cari" type="search" name="cari" th:value="${cari}">
+        <label for="jenis">Jenis</label>
+        <select id="jenis" name="jenis">
+            <option value="">Semua jenis</option>
+            <option th:each="j : ${daftarJenis}" th:value="${j.name()}" th:text="${j.nama()}" th:selected="${j.name() == jenis}"></option>
+        </select>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">Semua status</option>
+            <option th:each="k : ${ {'draf','diajukan','menunggu_tanda_tangan','ditandatangani','dicabut'} }" th:value="${k}"
+                    th:text="${@label.statusSurat(k)}" th:selected="${k == status}"></option>
+        </select>
+        <div class="aksi"><button type="submit" class="tombol sekunder">Tampilkan</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}">Tidak ada surat atau memo yang cocok.</p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar surat dan memo">
+        <thead><tr><th>Tanggal</th><th>Jenis</th><th>Nomor</th><th>Perihal</th><th>Unit</th><th>Status</th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${daftar}">
+            <td th:text="${@tgl.hari(x.tanggal())}"></td>
+            <td th:text="${x.jenis().nama()}"></td>
+            <td th:text="${x.nomor() ?: '—'}"></td>
+            <td><a th:href="@{/surat/{id}(id=${x.id()})}" th:text="${x.perihal()}"></a><span th:if="${x.tertutup()}"> (tertutup)</span></td>
+            <td th:text="${x.unit()}"></td>
+            <td><span class="status" th:classappend="${x.kembali()} ? 'dikembalikan' : ${x.status()}"
+                      th:text="${x.kembali()} ? 'Dikembalikan' : ${@label.statusSurat(x.status())}"></span></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${daftar.size() == 200}" class="keterangan">Hanya 200 naskah terbaru yang ditampilkan. Persempit pencariannya.</p>
+</div>
+</body>
+</html>

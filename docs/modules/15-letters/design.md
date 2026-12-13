@@ -1,6 +1,6 @@
 # Module 15: Letters and memos — design
 
-Status: **written 13 Dec 2026**, on the requirements as reviewed. Choices the requirements left open are marked **L1** to **L12**.
+Status: **built 13 Dec 2026**, on the requirements as reviewed. Choices the requirements left open are marked **L1** to **L12**.
 
 Package `id.ac.tazkia.tatakelola.surat`; migration `V2026.12.14.1__surat.sql`. No new trigger, view, or stored procedure: rules are checked in Java inside the transaction, with plain constraints behind them.
 
@@ -52,11 +52,17 @@ Every colleague of the unit with that right works on the same draft; a draft is 
 
 **L7. A rejection cancels the number and returns the draft**, with the reason, unlike a requested document, which ends (INT-26): the writer is here and can correct it. The next submission gets a new number and date.
 
+A draft is deleted. One that was submitted before keeps its row with the status `dibatalkan`, outside every list and page, because its cancelled number in the register refers to it.
+
 **L8. Revocation** is done by whoever may write for the unit, with a reason: in Tawqi first, then here, then in the register. The register did not know revocation. `nomor` gains `dicabut_pada` and `alasan_cabut`, set for all three kinds of document that can be revoked (letters, documents of an activity, requested documents), shown on the number's page, and `status_bukti` reads it, so evidence that names a revoked number stops counting (ACT-22). The function exists already; only its branch for numbers changes.
 
 ## 4. Reading (SUR-20 to SUR-23, Q4)
 
 **L9. Who reads the file**: whoever may write for the unit, the signer, the people in `penerima_surat`, every employee when it is addressed to all employees, and the administrator. Anyone else gets 404 on the letter and on the register's file. The register keeps showing number, type and subject to every employee; the subject of a closed document only to the administrator and the signer, since the others read it on the letter's own page.
+
+Officials of a unit above may write for the units below them, as for activities, so they read their letters as well.
+
+Evidence opens a file to whoever judges the activity or the accreditation item. So only a reader of a letter may attach its number as evidence or cite it; a closed letter never enters a package.
 
 The rule is one `BatasBaca` for the references `surat` and `nomor`, so the register, the search, evidence and accreditation apply it without knowing this module. Other numbers are not affected.
 

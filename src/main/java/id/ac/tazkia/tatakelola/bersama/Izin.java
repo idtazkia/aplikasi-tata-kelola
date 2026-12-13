@@ -43,6 +43,10 @@ public enum Izin {
     IMPOR_KEPUTUSAN(Kelompok.KEPUTUSAN, "Impor arsip keputusan", "/keputusan/impor", GrupMenu.MUAT),
     TAUTKAN_KEPUTUSAN(Kelompok.KEPUTUSAN, "Tautan arsip", "/keputusan/tautan", GrupMenu.MUAT),
 
+    LIHAT_SURAT(Kelompok.SURAT, "Surat masuk", "/surat/masuk", GrupMenu.ATAS),
+    TULIS_SURAT(Kelompok.SURAT, "Surat dan memo", "/surat", GrupMenu.KERJA),
+    KELOLA_SURAT_SEMUA(Kelompok.SURAT, "Membaca dan menyusun surat semua unit"),
+
     LIHAT_KEGIATAN(Kelompok.KEGIATAN, "Daftar kegiatan", "/kegiatan", GrupMenu.CARI),
     CATAT_KEGIATAN(Kelompok.KEGIATAN, "Daftarkan kegiatan", "/kegiatan/baru", GrupMenu.KERJA),
     UBAH_KEGIATAN(Kelompok.KEGIATAN, "Mengubah kegiatan, bukti, dan naskahnya"),
@@ -120,6 +124,7 @@ public enum Izin {
         ORGANISASI("Organisasi"),
         REGISTER("Register"),
         KEPUTUSAN("Keputusan"),
+        SURAT("Surat dan memo"),
         KEGIATAN("Kegiatan"),
         PRODI("Program studi"),
         STRATEGI("Strategi"),

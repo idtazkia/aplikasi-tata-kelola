@@ -45,6 +45,7 @@ public class Label {
     static final Map<String, String> STATUS_NOMOR = Map.of(
         "dicadangkan", "Dicadangkan",
         "ditetapkan", "Ditetapkan",
+        "dicabut", "Dicabut",
         "batal", "Batal");
 
     static final Map<String, String> ASAL_NOMOR = Map.of(
@@ -127,6 +128,13 @@ public class Label {
 
     static final Map<String, String> STATUS_NASKAH = Map.of(
         "draf", "Draf",
+        "menunggu_tanda_tangan", "Menunggu tanda tangan",
+        "ditandatangani", "Ditandatangani",
+        "dicabut", "Dicabut");
+
+    static final Map<String, String> STATUS_SURAT = Map.of(
+        "draf", "Draf",
+        "diajukan", "Menunggu penanda tangan",
         "menunggu_tanda_tangan", "Menunggu tanda tangan",
         "ditandatangani", "Ditandatangani",
         "dicabut", "Dicabut");
@@ -230,6 +238,14 @@ public class Label {
 
     public String statusNaskah(String kode) {
         return dari(STATUS_NASKAH, kode, "status naskah");
+    }
+
+    public Map<String, String> daftarStatusSurat() {
+        return STATUS_SURAT;
+    }
+
+    public String statusSurat(String kode) {
+        return dari(STATUS_SURAT, kode, "status surat");
     }
 
     public Map<String, String> daftarStatusPermintaan() {

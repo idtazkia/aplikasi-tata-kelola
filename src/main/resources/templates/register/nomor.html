@@ -9,6 +9,8 @@
     <h1 th:text="${n.teks()}">Nomor</h1>
     <dl class="data">
         <dt>Status</dt><dd><span class="status" th:classappend="${n.status()}" th:text="${@label.statusNomor(n.status())}"></span></dd>
+        <th:block th:if="${n.dicabutPada()}"><dt>Dicabut</dt>
+            <dd><span th:text="${@tgl.waktu(n.dicabutPada())}"></span><span th:if="${berkasTerbaca}" th:text="|. Alasan: ${n.alasanCabut()}|"></span></dd></th:block>
         <dt>Tanggal</dt><dd th:text="${@tgl.hari(n.tanggal())}"></dd>
         <dt>Perihal</dt><dd th:text="${terbaca} ? ${n.perihal()} : 'Tertutup'"></dd>
         <th:block th:if="${n.subjenis()}"><dt>Subjenis</dt><dd th:text="${n.subjenis()}"></dd></th:block>
@@ -23,7 +25,7 @@
             <dd><span th:each="d, s : ${dirujukOleh}"><a th:href="@{/register/nomor/{id}(id=${d.id()})}" th:text="${d.teks()}"></a><span th:unless="${s.last}">, </span></span></dd></th:block>
         <th:block th:if="${n.alasanSisipan()}"><dt>Alasan sisipan</dt><dd th:text="${n.alasanSisipan()}"></dd></th:block>
         <th:block th:if="${terbaca and n.alasanBatal() != null}"><dt>Alasan batal</dt><dd th:text="${n.alasanBatal()}"></dd></th:block>
-        <th:block th:if="${terbaca and n.berkasSha256() != null}"><dt>Berkas</dt>
+        <th:block th:if="${berkasTerbaca and n.berkasSha256() != null}"><dt>Berkas</dt>
             <dd><a th:href="@{/register/nomor/{id}/berkas(id=${n.id()})}" th:text="${n.berkasNama()}"></a>,
                 <span th:text="${@tgl.waktu(n.berkasPada())}"></span></dd></th:block>
     </dl>

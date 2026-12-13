@@ -333,6 +333,8 @@ public class KueriKegiatan {
                 .query(String.class).single();
             case "tindak_lanjut" -> "Tindak lanjut";
             case "lembar" -> "Draf data rujukan";
+            case "surat" -> "Surat atau memo";
+            case "nomor" -> "Nomor " + db.sql("select teks from nomor where id = ?").param(b.id()).query(String.class).single();
             case "bahan" -> "Bahan wawancara";
             default -> throw new IllegalStateException("rekaman tertutup tanpa sebutan: " + b.jenis());
         };
@@ -366,8 +368,14 @@ public class KueriKegiatan {
                     from keputusan k where k.id = ?""").params(t, b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "nomor" -> db.sql("""
-                    select teks || case when perihal_tertutup then '' else ' ' || perihal end, status
+                    select teks || case when perihal_tertutup then '' else ' ' || perihal end,
+                           case when dicabut_pada is null then status else 'dicabut' end
                     from nomor where id = ?""").param(b.id())
+                .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
+            case "surat" -> db.sql("""
+                    select case s.jenis when 'S' then 'Surat' when 'MEMO' then 'Memo' when 'ND' then 'Nota dinas' else 'Surat edaran' end
+                               || coalesce(' ' || s.nomor_teks, '') || case when s.tertutup then '' else ' ' || s.perihal end, s.status
+                    from surat s where s.id = ?""").param(b.id())
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             case "dokumen" -> db.sql("""
                     select d.jenis || '-' || d.klas || '-' || lpad(d.nn::text, 2, '0') || ' ' || d.judul,

@@ -12,6 +12,7 @@ public interface SumberCari {
     enum Jenis {
         orang("Orang"),
         keputusan("Keputusan"),
+        surat("Surat dan memo"),
         nomor("Nomor naskah"),
         kegiatan("Kegiatan");
 

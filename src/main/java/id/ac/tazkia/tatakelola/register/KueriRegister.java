@@ -58,11 +58,12 @@ public class KueriRegister {
      * parameters come first ({@link #pembaca}).
      */
     private static final String BARIS = """
-        select n.id, n.teks, n.tanggal, case when b.terbaca then n.perihal end as perihal, n.status,
+        select n.id, n.teks, n.tanggal, case when b.terbaca then n.perihal end as perihal, b.status,
                o.nama as penandatangan, n.penandatangan_sebagai, n.asal, b.terbaca
         from nomor n join register r on r.id = n.register_id left join orang o on o.id = n.penandatangan_orang_id
         cross join lateral (select not n.perihal_tertutup or ?::boolean
-                                or coalesce(n.penandatangan_orang_id = ?::uuid, false) as terbaca) b
+                                or coalesce(n.penandatangan_orang_id = ?::uuid, false) as terbaca,
+                                   case when n.dicabut_pada is null then n.status else 'dicabut' end as status) b
         """;
 
     private static List<Object> pembaca(Pengguna p) {
@@ -80,7 +81,7 @@ public class KueriRegister {
         tambah(sql, p, "r.jenis", f.jenis());
         tambah(sql, p, "r.penerbit", f.penerbit());
         tambah(sql, p, "n.klas", f.klas());
-        tambah(sql, p, "n.status", f.status());
+        tambah(sql, p, "b.status", f.status());
         if (f.dari() != null) {
             sql.append(" and n.tanggal >= ?");
             p.add(f.dari());

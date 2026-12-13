@@ -79,6 +79,12 @@ final class AturanHalaman {
             "/keputusan/*/pembaca/*/hapus", "/keputusan/*/penelaah", "/keputusan/*/penelaah/*/hapus",
             "/keputusan/*/telaah", "/keputusan/*/buka");
 
+        // Letters: a letter the person may not read answers 404, and the service checks the unit (Module 15).
+        halaman(GET, izin(TULIS_SURAT), "/surat", "/surat/baru", "/surat/*/pratinjau");
+        halaman(GET, izin(LIHAT_SURAT), "/surat/masuk");
+        halaman(GET, izin(LIHAT_SURAT, TULIS_SURAT), "/surat/*", "/surat/*/berkas", "/surat/*/lampiran/*");
+        halaman(POST, izin(TULIS_SURAT), "/surat/**");
+
         halaman(null, izin(KELOLA_JENIS_KEGIATAN), "/kegiatan/jenis", "/kegiatan/jenis/*");
         halaman(GET, izin(LIHAT_LAPORAN_KEGIATAN), "/kegiatan/laporan");
         halaman(null, izin(CATAT_KEGIATAN), "/kegiatan/baru");

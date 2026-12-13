@@ -14,6 +14,46 @@ document.addEventListener('alpine:init', () => {
         }
     }))
 
+    // The body of a letter: blocks in order, each a kind and plain text (Module 15 L2). The first
+    // ones come as JSON from data-awal; every block is submitted as blokTipe, blokPenomoran, blokTeks.
+    const PETUNJUK = {
+        paragraf: 'Teks biasa.',
+        daftar: 'Satu butir per baris.',
+        rincian: 'Satu baris per rincian, ditulis label: nilai. Contoh: Hari: Senin.',
+        tabel: 'Baris pertama berisi judul kolom. Sel dipisahkan tanda |, atau tempel dari lembar kerja.'
+    }
+    Alpine.data('blok', () => ({
+        daftar: [],
+        urut: 0,
+        init() {
+            JSON.parse(this.$el.dataset.awal).forEach(b => this.daftar.push({ kunci: this.urut++, ...b }))
+        },
+        tambah() {
+            this.daftar.push({ kunci: this.urut++, tipe: 'paragraf', penomoran: 'angka', teks: '' })
+        },
+        naik() {
+            const i = this.daftar.indexOf(this.item)
+            if (i > 0) {
+                this.daftar.splice(i - 1, 0, this.daftar.splice(i, 1)[0])
+            }
+        },
+        turun() {
+            const i = this.daftar.indexOf(this.item)
+            if (i < this.daftar.length - 1) {
+                this.daftar.splice(i + 1, 0, this.daftar.splice(i, 1)[0])
+            }
+        },
+        buang() {
+            this.daftar.splice(this.daftar.indexOf(this.item), 1)
+        },
+        berupaDaftar() {
+            return this.item.tipe === 'daftar'
+        },
+        petunjuk() {
+            return PETUNJUK[this.item.tipe]
+        }
+    }))
+
     // An ordered choice from a list, e.g. the Plh stand-ins of a position in order. The options
     // are the <option>s of the <select> inside; the order chosen is submitted as repeated hidden
     // inputs named data-nama, first to last.

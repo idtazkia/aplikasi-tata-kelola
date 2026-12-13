@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Surat masuk</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Surat masuk</h1>
+    <p class="keterangan">Surat dan memo dari dalam institusi yang ditujukan atau ditembuskan kepada Anda.</p>
+    <form method="get" th:action="@{/surat/masuk}" role="search">
+        <label for="cari">Cari perihal atau nomor</label>
+        <input id="cari" type="search" name="cari" th:value="${cari}">
+        <div class="aksi"><button type="submit" class="tombol sekunder">Cari</button></div>
+    </form>
+    <p th:if="${daftar.isEmpty()}" th:text="${cari == null} ? 'Belum ada surat untuk Anda.' : 'Tidak ada surat yang cocok.'"></p>
+    <table th:unless="${daftar.isEmpty()}" aria-label="Daftar surat masuk">
+        <thead><tr><th>Tanggal</th><th>Perihal</th><th>Dari</th><th>Jenis</th><th>Nomor</th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${daftar}">
+            <td th:text="${@tgl.hari(x.tanggal())}"></td>
+            <td><a th:href="@{/surat/{id}(id=${x.id()})}" th:text="${x.perihal()}"></a>
+                <span th:if="${x.dicabut()}" class="status dicabut">Dicabut</span></td>
+            <td th:text="${x.dari()}"></td>
+            <td th:text="${x.jenis().nama()}"></td>
+            <td th:text="${x.nomor()}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${daftar.size() == 200}" class="keterangan">Hanya 200 surat terbaru yang ditampilkan. Persempit pencariannya.</p>
+</div>
+</body>
+</html>

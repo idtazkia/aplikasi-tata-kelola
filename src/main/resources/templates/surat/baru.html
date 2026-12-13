@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Susun surat atau memo</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Susun surat atau memo</h1>
+    <th:block th:if="${form == null}">
+        <p th:if="${daftarUnit.isEmpty()}">Anda belum tercatat sebagai perekam atau kepala unit mana pun.</p>
+        <form th:unless="${daftarUnit.isEmpty()}" method="get" th:action="@{/surat/baru}">
+            <label for="unit">Unit penyusun</label>
+            <select id="unit" name="unit" required>
+                <option th:unless="${daftarUnit.size() == 1}" value="">— pilih —</option>
+                <option th:each="u : ${daftarUnit}" th:value="${u.id()}" th:text="${u.nama()}"></option>
+            </select>
+            <label for="jenis">Jenis</label>
+            <select id="jenis" name="jenis" required>
+                <option value="">— pilih —</option>
+                <option th:each="j : ${daftarJenis}" th:value="${j.name()}" th:text="${j.nama()}"></option>
+            </select>
+            <div class="aksi"><button type="submit" class="tombol">Lanjut</button></div>
+        </form>
+    </th:block>
+    <form th:unless="${form == null}" method="post" th:action="@{/surat/baru}">
+        <input type="hidden" name="unitId" th:value="${form.unitId()}">
+        <input type="hidden" name="jenis" th:value="${form.jenis().name()}">
+        <th:block th:replace="~{surat/formulir :: kolom}"></th:block>
+        <p class="keterangan">Lampiran PDF ditambahkan setelah draf disimpan.</p>
+        <div class="aksi"><button type="submit" class="tombol">Simpan draf</button></div>
+    </form>
+</div>
+</body>
+</html>

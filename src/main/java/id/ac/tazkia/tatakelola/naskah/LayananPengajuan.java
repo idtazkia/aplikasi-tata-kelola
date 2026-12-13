@@ -356,8 +356,8 @@ public class LayananPengajuan {
         List<Pengajuan> menunggu = db.sql(SELECT + " p " + """
                  where status = 'berakhir' and not exists (
                     select 1 from pengajuan_tawqi q
-                    where coalesce(q.keputusan_id, q.naskah_id, q.permintaan_id)
-                            = coalesce(p.keputusan_id, p.naskah_id, p.permintaan_id)
+                    where coalesce(q.keputusan_id, q.naskah_id, q.permintaan_id, q.surat_id)
+                            = coalesce(p.keputusan_id, p.naskah_id, p.permintaan_id, p.surat_id)
                       and q.putaran > p.putaran)""").query(Pengajuan.class).list();
         for (Pengajuan p : menunggu) {
             try {
@@ -424,8 +424,8 @@ public class LayananPengajuan {
 
     private static final String SELECT = """
         select id, case when keputusan_id is not null then 'keputusan' when naskah_id is not null then 'naskah'
-                        else 'permintaan' end as pemilik,
-               coalesce(keputusan_id, naskah_id, permintaan_id) as pemilik_id, putaran, referensi, status, dokumen_tawqi_id
+                        when permintaan_id is not null then 'permintaan' else 'surat' end as pemilik,
+               coalesce(keputusan_id, naskah_id, permintaan_id, surat_id) as pemilik_id, putaran, referensi, status, dokumen_tawqi_id
         from pengajuan_tawqi""";
 
     public Pengajuan pengajuan(UUID id) {
@@ -437,6 +437,7 @@ public class LayananPengajuan {
             case "keputusan" -> "keputusan_id";
             case "naskah" -> "naskah_id";
             case "permintaan" -> "permintaan_id";
+            case "surat" -> "surat_id";
             default -> throw new IllegalArgumentException("pemilik pengajuan tidak dikenal: " + jenis);
         };
     }

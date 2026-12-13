@@ -4,7 +4,7 @@ IDs are prefixed `TS`. Service tests are `SkenarioSuratTest`; the pages `SuratUi
 
 ## Starting point
 
-Module 1's fabricated history and the invented register codes, with the clock at 11 January 2027 09:00. Wati Contoh heads HR and administers organization data; Joko Contoh is an employee without a role. A recorder is granted for one unit below the institution. Tawqi is the stand-in, with the Ketua and the vice chair active.
+Module 1's fabricated history and the invented register codes, with the clock at 11 January 2027 09:00. Wati Contoh heads HR and administers organization data; Eko Contoh is an employee without a position or a role. Tono Contoh records for the study program TI. Tawqi is the stand-in, with the Ketua, the vice chair and the coordinator of TI active.
 
 ## Writing
 
@@ -16,7 +16,7 @@ Module 1's fabricated history and the invented register codes, with the clock at
 | TS-04 | A particulars line without a colon; a table row with a cell missing; an empty block | Refused, naming the block and the line |
 | TS-05 | A draft is copied, changed, deleted | The copy has the content and no number; the original is unchanged; the deleted one is gone |
 | TS-06 | An attachment that is not a PDF; two PDF attachments | Refused; the rendered file has their pages after the letter, and the letter says two |
-| TS-07 | Joko opens the form and a draft | Refused; not found |
+| TS-07 | Eko opens the form and a draft | Refused; not found |
 
 ## Signing
 
@@ -35,14 +35,14 @@ Module 1's fabricated history and the invented register codes, with the clock at
 
 | ID | Scenario | Expected |
 |---|---|---|
-| TS-20 | A memo to a unit and a position, with a copy to a person, is signed | Everyone resolved that day is notified once and reads it; Joko gets 404 on the page, its file, and the register's file, and sees number and subject in the register |
+| TS-20 | A memo to a unit and a position, with a copy to a person, is signed | Everyone resolved that day is notified once and reads it; Eko gets 404 on the page, its file, and the register's file, and sees number and subject in the register |
 | TS-21 | The holder of the addressed position changes after the signature | The earlier holder still reads it; the new one does not |
 | TS-22 | A circular to all employees is signed; an employee joins afterwards | Notified: the employees of the day; the new one reads it |
 | TS-23 | A position nobody exercises is addressed | Refused at submission, naming the position |
 | TS-24 | A closed memo | The register shows *Tertutup*; the notification has no subject; addressees read it |
 | TS-25 | A signed memo is revoked, without a reason and with one | Refused; revoked in Tawqi, recipients notified, the page and the register's number say so, and evidence that names the number no longer counts |
 | TS-26 | A requested document and an activity document are revoked | Their numbers are marked as revoked as well |
-| TS-27 | The search by subject, as an addressee and as Joko | Found with a link to the letter; only the register's entry |
+| TS-27 | The search by subject, as an addressee and as Eko | Found with a link to the letter; only the register's entry |
 
 ## Pages
 

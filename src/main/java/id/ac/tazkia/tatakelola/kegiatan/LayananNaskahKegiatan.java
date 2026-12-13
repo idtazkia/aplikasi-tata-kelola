@@ -285,6 +285,9 @@ public class LayananNaskahKegiatan implements PemilikPengajuan {
         jalankan(() -> {
             db.sql("update naskah_kegiatan set " + Pelaku.UBAH + ", status = 'dicabut', alasan_cabut = ? where id = ?").params(alasan.strip(), id).update();
             db.sql("update bukti set " + Pelaku.UBAH + ", status = 'dicabut' where naskah_id = ?").param(id).update();
+            if (n.nomorId() != null) {
+                register.cabut(n.nomorId(), alasan.strip());
+            }
             jejak.catat("cabut_naskah", "perekam", "kegiatan", n.kegiatanId(),
                 "Mencabut " + jenis(n.jenisArtefak()).nama() + " " + (n.nomorTeks() == null ? "" : n.nomorTeks()) + ": " + alasan.strip());
             return null;
