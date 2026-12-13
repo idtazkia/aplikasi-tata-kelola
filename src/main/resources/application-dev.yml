@@ -27,6 +27,7 @@ tatakelola:
     batas-cadangan-hari: 14
   berkas:
     direktori: ./data/berkas
+    ukuran-maks: 25MB
   akses:
     domain: contoh.invalid
     admin-awal: admin@contoh.invalid

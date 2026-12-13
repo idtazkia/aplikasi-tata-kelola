@@ -35,7 +35,7 @@ Halaman nomor menampilkan status, penandatangan, asal nomor, rujukan, dan koreks
 
 | Bagian | Akibat |
 |---|---|
-| Lampirkan berkas bertanda tangan | Berkas PDF tersimpan dan nomor berstatus **Ditetapkan**. Berkas tidak dapat diganti |
+| Lampirkan berkas bertanda tangan | Berkas PDF tersimpan dan nomor berstatus **Ditetapkan**. Berkas tidak dapat diganti. Berkas yang melebihi batas ukuran ditolak dengan halaman **Berkas terlalu besar** yang menyebutkan batasnya |
 | Batalkan nomor | Nomor berstatus **Batal** dengan alasan. Nomor itu tidak diberikan lagi |
 | Koreksi klasifikasi | Hanya segmen klasifikasi yang berubah; koreksi tercatat beserta alasannya |
 | Nomor sisipan | Memberikan nomor berhuruf, misalnya `001A`, untuk naskah yang harus bertanggal di antara nomor ini dan nomor sesudahnya. Alasan wajib diisi |

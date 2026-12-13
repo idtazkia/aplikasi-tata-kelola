@@ -111,6 +111,7 @@ The allocation service takes the document's data, not a person's request: the sa
 | `tatakelola.register.format` | Number format with `{URUT}`, `{JENIS}`, `{PENERBIT}`, `{KLAS}`, `{TAHUN}`; copied into each new register |
 | `tatakelola.register.batas-cadangan-hari` | Days after which a reserved number without a file is listed |
 | `tatakelola.berkas.direktori` | Directory for stored files |
+| `tatakelola.berkas.ukuran-maks` | Largest upload, in every module; a larger one is refused with a page that names the limit. The proxy in front must allow more than this |
 
 All required; the application refuses to start without them.
 

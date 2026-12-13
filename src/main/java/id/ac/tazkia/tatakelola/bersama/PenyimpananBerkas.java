@@ -1,6 +1,7 @@
 package id.ac.tazkia.tatakelola.bersama;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -13,6 +14,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
+import org.springframework.util.unit.DataSize;
 import org.springframework.validation.annotation.Validated;
 
 /**
@@ -24,10 +26,13 @@ import org.springframework.validation.annotation.Validated;
 @Component
 public class PenyimpananBerkas {
 
-    /** @param direktori directory on the server; required, no default */
+    /**
+     * @param direktori  directory on the server
+     * @param ukuranMaks largest upload, see {@link FilterUnggahan}; both required, no default
+     */
     @ConfigurationProperties("tatakelola.berkas")
     @Validated
-    public record Pengaturan(@NotBlank String direktori) {
+    public record Pengaturan(@NotBlank String direktori, @NotNull DataSize ukuranMaks) {
     }
 
     @Configuration(proxyBeanMethods = false)

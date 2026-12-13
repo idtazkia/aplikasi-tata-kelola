@@ -68,6 +68,7 @@ Status: **reviewed by the product owner, 10 Dec 2026.** The review is in `review
 - **REG-21** A set document is never edited. A typing error that does not change substance is corrected by an erratum letter of type `S` referring to the original number.
 - **REG-22** A number reserved for more than 14 days without a signed file is listed as a warning to the administrator of organization data.
 - **REG-23** Every allocation, cancellation, correction, and recording of a signed file is in the audit trail with its actor and capacity (ACC-21).
+- **REG-24** The largest upload is a setting of the installation, the same in every module. A larger file is refused with a page that names the limit; nothing is stored.
 
 ### Incoming documents and controlled documents
 

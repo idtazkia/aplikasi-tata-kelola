@@ -1,6 +1,14 @@
 # Settings shared by every installation. Installation-specific settings (the datasource) have
 # no value here: they come from a profile or the environment, and startup fails when one is missing.
 spring:
+  servlet:
+    multipart:
+      # One limit for an upload, set per installation and refused with a page of its own
+      # (FilterUnggahan). Without these two lines Spring's own limit of 1 MB a file applies.
+      max-file-size: ${tatakelola.berkas.ukuran-maks}
+      max-request-size: ${tatakelola.berkas.ukuran-maks}
+      # The page that explains a refused upload must not try to read that upload again.
+      resolve-lazily: true
   application:
     name: tata-kelola
   threads:
@@ -21,7 +29,7 @@ spring:
   # stand-in in development and tests) gets none by default. client-id and client-secret come from
   # each installation's environment, with no value here, so startup fails without them;
   # tatakelola.akses.domain and tatakelola.akses.admin-awal likewise, and the Register's
-  # tatakelola.register.* and tatakelola.berkas.direktori.
+  # tatakelola.register.* and tatakelola.berkas.*.
   security:
     oauth2:
       client:
@@ -36,6 +44,10 @@ management:
         include: health,info
 
 server:
+  tomcat:
+    # A refused upload is read to its end, so that the browser shows the answer instead of a broken
+    # connection. The proxy in front limits what can arrive at all.
+    max-swallow-size: -1
   servlet:
     session:
       # Session id only in a cookie, never appended to URLs (;jsessionid=...), where it would

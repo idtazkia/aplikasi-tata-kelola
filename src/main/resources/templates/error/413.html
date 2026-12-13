@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Berkas terlalu besar</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <h1>Berkas terlalu besar</h1>
+    <p>Berkas tidak disimpan. Ukuran paling besar yang diterima adalah
+        <strong th:text="${batasUnggahanMb} + ' MB'"></strong>.</p>
+    <p>Perkecil berkas, misalnya dengan memindai ulang pada resolusi lebih rendah, lalu unggah kembali.</p>
+</div>
+</body>
+</html>

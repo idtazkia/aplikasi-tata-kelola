@@ -38,6 +38,7 @@ Persons used below, all invented:
 | TR-11 | `002/SK-KET` is cancelled with reason "SK batal ditandatangani"; then without a reason; then `001` (already set) is cancelled; then a new SK of the Ketua | Cancelled and still listed; refused (reason required); refused (a set number cannot be cancelled); the new SK is `003`, not `002` |
 | TR-12 | The classification of `002/SK-KET/KP` is corrected to TK with reason "Salah klasifikasi" | The number reads `002/SK-KET/TK/STMIK-TZK/2027`; sequence and date unchanged; the correction shows who, when, why, before and after. Changing its subject or date is refused by the database |
 | TR-13 | On 25 Jan 2027 the reserved numbers are listed | Numbers reserved on 10 Jan without a file are listed as overdue (more than 14 days); numbers with a file are not |
+| TR-14 | A signed file above the limit is attached in the browser, then one of 2 MB below it | The first is refused with a page that names the limit, and the number stays reserved; the second is stored |
 | TR-14 | An erratum letter of the Ketua refers to `001/SK-KET` | The letter shows the number it corrects; `001/SK-KET` shows the erratum that refers to it |
 
 ## Managers
@@ -90,6 +91,7 @@ TR-31 withdrawn in review R5.
 | REG-20 | TR-10, TR-11 |
 | REG-22 | TR-13 |
 | REG-23 | TR-60 |
+| REG-24 | TR-14 |
 | REG-30, REG-31 | TR-50, TR-51 |
 | REG-40 | TR-30, TR-40 |
 | REG-41 | Withdrawn (R5) |
