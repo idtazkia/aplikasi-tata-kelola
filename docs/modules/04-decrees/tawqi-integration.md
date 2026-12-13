@@ -69,16 +69,20 @@ Checked 13 Dec 2026 against Tawqi 2026.12.13. Provisioning creates document type
 
 | Position | Document types it signs here |
 |---|---|
-| `ketua`, `ketua.senat` | `SK_`, `UNDANGAN_`, `ST_`, `BA_`, `NOTULEN_`, `SURAT_`, `MEMO_TATA_KELOLA` |
-| `waket1`, `waket2`, `kaprodi.si`, `kaprodi.ti` | the same without `SK_` |
-| `kabag.aak` | the same without `SK_`, plus `KALENDER_TATA_KELOLA` (Module 7) |
+| `ketua` | `SK_`, `SE_`, `UNDANGAN_`, `ST_`, `BA_`, `NOTULEN_`, `SURAT_`, `MEMO_`, `ND_TATA_KELOLA` |
+| `ketua.senat` | the same without `SE_` |
+| `waket1`, `waket2` | the same as `ketua` without `SK_` |
+| `kaprodi.si`, `kaprodi.ti`, `kabag.auk`, `kabag.sdm`, `kabag.lpm` | the same as `ketua` without `SK_` and `SE_` |
+| `kabag.aak` | the same as `ketua` without `SK_` and `SE_`, plus `KALENDER_TATA_KELOLA` (Module 7) |
+
+`ND_`, `SE_` and the positions `kabag.auk`, `kabag.sdm` and `kabag.lpm` came with Module 15, in a provisioning file of their own, run after the two of steps 1 and 2.
 
 A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c), and the same document types in `tatakelola.tawqi.jenis-dokumen`.
 
 Steps, in order. Steps 1, 2 and 6 belong to Tawqi's operator.
 
-1. Run the provisioning file that creates the document types, the missing positions, and the client's document types. `api-client-scopes` replaces the client's whole set, so the file lists all eight types.
-2. Run the file with `position-grants` that adds the types above to the positions other applications already use, and gives the client access to them. The client then has all eight types and all seven positions. The client's access form on the admin pages replaces the whole set, so use it only to correct something.
+1. Run the provisioning file that creates the document types, the missing positions, and the client's document types. `api-client-scopes` replaces the client's whole set, so the file lists the complete set: eight types then, ten since Module 15.
+2. Run the file with `position-grants` that adds the types above to the positions other applications already use, and gives the client access to them. The client then has eight types and seven positions; with the file of Module 15, ten and ten. The client's access form on the admin pages replaces the whole set, so use it only to correct something.
 3. Put Tawqi's credentials in this application's deployment secrets: the API key as `TAWQI_KUNCI_API` and `TAWQI_KUNCI_PEMEGANG` (one client with `holder-admin`), and the webhook secret as `TAWQI_RAHASIA_WEBHOOK`.
 4. Set `TAWQI_URL_CALLBACK` (HTTPS, path `/tawqi/webhook`). Tawqi does not store it: it is sent as `callbackUrl` with each document.
 5. Run the first load above; holders activate; DEC-51 must list no mismatch before the first document is submitted.
