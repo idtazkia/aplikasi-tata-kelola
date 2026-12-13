@@ -65,13 +65,24 @@ A holding that reaches its own last day needs no call: Tawqi ends it by its term
 
 ## Go-live provisioning
 
-Entries for the provisioning file in the Tawqi deployment repository (`ProvisionFile`), added when this application goes live:
+Checked 13 Dec 2026 against Tawqi 2026.12.12 (`ProvisionRunner`, `ApiClientService`). Provisioning only creates: it refuses an existing document type, API client or position. Existing positions are extended on Tawqi's admin pages.
 
-- `documentTypes`: `SK_TATA_KELOLA`, `UNDANGAN_TATA_KELOLA`, `ST_TATA_KELOLA`, `BA_TATA_KELOLA`, `NOTULEN_TATA_KELOLA`, `KALENDER_TATA_KELOLA`, `SURAT_TATA_KELOLA`, `MEMO_TATA_KELOLA`, with their names, and the same codes in `tatakelola.tawqi.jenis-dokumen`.
-- `positions`: every position that signs here with its Tawqi code (`ketua`, `ketua.senat`, `waket1`, `waket2`, `kabag.aak` (the Kabag AAK, who signs the academic calendar, Module 7), `kaprodi.si`, `kaprodi.ti`), each with the document types it may sign and this application as API client. A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c).
-- `apiClients`: this application's client with the eight document types and `holder-admin: true`.
+| Position | Document types it signs here |
+|---|---|
+| `ketua`, `ketua.senat` | `SK_`, `UNDANGAN_`, `ST_`, `BA_`, `NOTULEN_`, `SURAT_`, `MEMO_TATA_KELOLA` |
+| `waket1`, `waket2`, `kaprodi.si`, `kaprodi.ti` | the same without `SK_` |
+| `kabag.aak` | the same without `SK_`, plus `KALENDER_TATA_KELOLA` (Module 7) |
 
-Then the first load above, then DEC-51 must list no mismatch before the first document is submitted.
+A code is chosen once and never changed or reused; the same code is set on the position here (ORG-07c), and the same document types in `tatakelola.tawqi.jenis-dokumen`.
+
+Steps, in order. Steps 1, 2 and 6 belong to Tawqi's operator.
+
+1. Run the provisioning file that creates the document types, the missing positions, and the client's document types. `api-client-scopes` replaces the client's whole set, so the file lists all eight types.
+2. On the admin pages: add the types above to each existing position, keeping the types it has for other applications. Then open the client's access form. Saving it replaces both its document types and its positions, so all eight types and all seven positions must be ticked, including those ticked before.
+3. Put Tawqi's credentials in this application's deployment secrets: the API key as `TAWQI_KUNCI_API` and `TAWQI_KUNCI_PEMEGANG` (one client with `holder-admin`), and the webhook secret as `TAWQI_RAHASIA_WEBHOOK`.
+4. Set `TAWQI_URL_CALLBACK` (HTTPS, path `/tawqi/webhook`). Tawqi does not store it: it is sent as `callbackUrl` with each document.
+5. Run the first load above; holders activate; DEC-51 must list no mismatch before the first document is submitted.
+6. Set Tawqi's signer management to `external`.
 
 ## Required in this application
 
