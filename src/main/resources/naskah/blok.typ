@@ -27,6 +27,8 @@
   } else if b.tipe == "tengah" {
     align(center, if b.tebal { strong(b.teks) } else { [#b.teks] })
   } else if b.tipe == "tabel" {
+    // Justified text in a narrow column is stretched to its edges.
+    set par(justify: false)
     table(
       columns: b.kolom.map(k => k.lebar * 1fr),
       align: b.kolom.map(k => rata.at(k.rata)),

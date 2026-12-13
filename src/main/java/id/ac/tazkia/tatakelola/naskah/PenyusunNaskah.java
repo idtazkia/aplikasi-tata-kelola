@@ -76,8 +76,8 @@ public class PenyusunNaskah {
     }
 
     /** A document nobody signs by itself: an attachment of a decree, or the strips on its pages. */
-    public byte[] susunTanpaTanda(String jenis, Map<String, Object> data) {
-        return kompilasi(jenis, data, false).pdf();
+    public byte[] susunTanpaTanda(String jenis, Map<String, Object> data, boolean draf) {
+        return kompilasi(jenis, data, draf).pdf();
     }
 
     private Hasil kompilasi(String jenis, Map<String, Object> data, boolean draf) {

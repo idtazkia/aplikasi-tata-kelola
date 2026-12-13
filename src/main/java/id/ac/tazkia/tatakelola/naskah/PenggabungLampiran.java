@@ -66,8 +66,8 @@ public class PenggabungLampiran {
             "Berkas " + nama + " dikunci dengan kata sandi atau pembatasan. Simpan ulang tanpa kunci, lalu unggah hasilnya.");
     }
 
-    /** {@code keputusan} followed by {@code lampiran} in order, each page named after the decree. */
-    public byte[] gabung(byte[] keputusan, List<byte[]> lampiran, String jabatan, String nomor, String tanggal) {
+    /** {@code keputusan} followed by {@code lampiran} in order, each page named after the decree, and marked while it is a draft. */
+    public byte[] gabung(byte[] keputusan, List<byte[]> lampiran, String jabatan, String nomor, String tanggal, boolean draf) {
         if (lampiran.isEmpty()) {
             return keputusan;
         }
@@ -96,7 +96,7 @@ public class PenggabungLampiran {
                 }
             }
             PDDocument pita = Loader.loadPDF(penyusun.susunTanpaTanda("identitas_lampiran",
-                Map.of("tinggi", TINGGI, "jabatan", jabatan, "nomor", nomor, "tanggal", tanggal, "halaman", baris)));
+                Map.of("tinggi", TINGGI, "jabatan", jabatan, "nomor", nomor, "tanggal", tanggal, "halaman", baris), draf));
             sumber.add(pita);
             if (pita.getNumberOfPages() != halaman.size()) {
                 throw new IllegalStateException("pita lampiran %d halaman untuk %d halaman lampiran"

@@ -43,6 +43,7 @@
 #v(0.8em)
 Yang bertanda tangan di bawah ini menugaskan:
 #v(0.4em)
+#show table: set par(justify: false)
 #table(columns: (1cm, 1fr, 1fr), stroke: 0.5pt + luma(140), inset: 6pt,
   [*No.*], [*Nama*], [*Jabatan*],
   ..d.isi.petugas.enumerate().map(((i, p)) => ([#(i + 1)], [#p.nama], [#p.jabatan])).flatten(),

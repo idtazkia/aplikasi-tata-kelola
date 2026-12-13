@@ -552,7 +552,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     private PenyusunNaskah.Hasil gabung(Map<String, Object> data, List<byte[]> lampiran, boolean draf) {
         PenyusunNaskah.Hasil h = penyusun.susun("keputusan", data, draf);
         return new PenyusunNaskah.Hasil(penggabung.gabung(h.pdf(), lampiran, (String) data.get("jabatan"),
-            (String) data.get("nomor"), (String) data.get("tanggal")), h.kotak());
+            (String) data.get("nomor"), (String) data.get("tanggal"), draf), h.kotak());
     }
 
     @Override

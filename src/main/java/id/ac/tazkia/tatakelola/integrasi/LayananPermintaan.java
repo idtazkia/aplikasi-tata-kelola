@@ -198,7 +198,7 @@ public class LayananPermintaan implements PemilikPengajuan {
     }
 
     private byte[] lampiranPdf(IsiPermintaan.Lampiran l) {
-        return penyusun.susunTanpaTanda("lampiran", peta(json.writeValueAsString(l)));
+        return penyusun.susunTanpaTanda("lampiran", peta(json.writeValueAsString(l)), false);
     }
 
     /** A corrected document names the one it replaces (INT-26), which has ended without being in use. */

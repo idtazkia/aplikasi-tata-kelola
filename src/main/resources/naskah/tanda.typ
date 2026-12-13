@@ -6,6 +6,7 @@
 #let tinggi-ttd = 70
 
 #let ttd(p) = block(breakable: false, width: 100%, {
+  set par(justify: false)
   [#p.sebutan,]
   v(0.2em)
   box(width: lebar-ttd * 1pt, height: tinggi-ttd * 1pt, context {

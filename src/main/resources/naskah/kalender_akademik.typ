@@ -14,6 +14,7 @@
 )
 #set text(size: 11pt, lang: "id")
 #set par(justify: true, leading: 0.6em)
+#show table: set par(justify: false)
 
 #show: kop
 
