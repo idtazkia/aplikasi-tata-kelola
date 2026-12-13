@@ -91,7 +91,7 @@ Kontradiksi dan duplikasi tidak dapat dipastikan aplikasi. **Periksa kemiripan**
 
 Dugaan yang terbuka menghalangi penetapan. Pengelola rencana atau pembawa fungsi penjaminan mutu memutuskan **Terima** (dugaan benar, rencana diperbaiki) atau **Tolak** (bukan masalah) beserta catatannya. Dugaan yang ditolak dibuka kembali bila teks yang dibandingkan berubah. Dugaan yang diterima tetap diterima dan ditandai teksnya sudah berubah.
 
-Menu **Temuan** menampilkan semua dugaan dan temuan setiap rencana.
+Menu **Temuan rantai rencana** menampilkan semua dugaan dan temuan setiap rencana.
 
 ![Temuan rantai rencana](screenshots/strategi/temuan.png)
 

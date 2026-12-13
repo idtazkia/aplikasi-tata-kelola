@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.SumberTugas;
@@ -19,7 +20,7 @@ class BerandaRegister implements SumberTugas {
 
     @Override
     public List<Tugas> tugas(Pengguna p, LocalDate t, LocalDate batas) {
-        if (!p.boleh(Peran.ADMIN_ORGANISASI)) {
+        if (!p.boleh(Izin.KELOLA_NOMOR)) {
             return List.of();
         }
         return kueri.cadanganTerlambat(p).stream().map(n -> new Tugas("Lampirkan berkas atau batalkan " + n.teks(),

@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
@@ -140,7 +141,7 @@ class StrukturController {
     String orang(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriOrganisasi.Orang orang = kueri.orang(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "orang " + id + " tidak ada"));
-        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        boolean admin = pengguna.boleh(Izin.LIHAT_DATA_PRIBADI);
         boolean diriSendiri = pengguna.adalah(id);
         if (admin && !diriSendiri) {
             jejak.catat("lihat_data_pribadi", Peran.ADMIN_ORGANISASI, "orang", id, "Melihat data pribadi " + orang.nama());

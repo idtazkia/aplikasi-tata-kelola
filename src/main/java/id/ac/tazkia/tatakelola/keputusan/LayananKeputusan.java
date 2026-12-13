@@ -127,7 +127,7 @@ public class LayananKeputusan implements PemilikPengajuan {
     // --- Drafting (DEC-01 to DEC-03)
 
     public UUID buatDraf(Draf d) {
-        return buatDraf(d, Peran.ADMIN_ORGANISASI);
+        return buatDraf(d, Peran.ADMIN_ORGANISASI.kode());
     }
 
     /** {@code kapasitas}: as the audit trail names it; {@code aplikasi} for a draft another application sent. */
@@ -456,8 +456,8 @@ public class LayananKeputusan implements PemilikPengajuan {
         boolean penyusun = k.unitPenyusunId() != null && db.sql("""
                 select not exists (select 1 from akun a join peran_orang p on p.orang_id = a.orang_id
                                    where a.id = ? and p.peran = ? and p.dicabut_pada is null)""")
-            .params(Pelaku.wajib(), Peran.ADMIN_ORGANISASI).query(Boolean.class).single();
-        return penyusun ? "penyusun" : Peran.ADMIN_ORGANISASI;
+            .params(Pelaku.wajib(), Peran.ADMIN_ORGANISASI.kode()).query(Boolean.class).single();
+        return penyusun ? "penyusun" : Peran.ADMIN_ORGANISASI.kode();
     }
 
     /** Sends a prepared or failed round again (DEC-15): the same external reference, so a repeat is safe. */
@@ -488,7 +488,7 @@ public class LayananKeputusan implements PemilikPengajuan {
         Baris k = baris(id);
         LayananPengajuan.Kiriman x = pengajuan.kirim(round, berkas.baca(k.drafSha256()),
             "Keputusan " + k.nomorTeks() + " tentang " + k.tentang(), k.tanggalDitetapkan(), "keputusan",
-            new LayananPengajuan.Konteks("keputusan", k.id(), k.nomorTeks(), Peran.ADMIN_ORGANISASI));
+            new LayananPengajuan.Konteks("keputusan", k.id(), k.nomorTeks(), Peran.ADMIN_ORGANISASI.kode()));
         return new Kiriman(k.nomorTeks(), x.terkirim(), x.galat());
     }
 

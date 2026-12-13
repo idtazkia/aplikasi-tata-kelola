@@ -1,6 +1,6 @@
 # Perubahan Struktur
 
-Untuk pegawai yang memegang peran administrator data organisasi. Struktur organisasi hanya berubah melalui perubahan: satu perubahan mencatat satu SK atau dokumen dasar, dengan satu atau beberapa butir. Menu **Perubahan** di kelompok **Data organisasi** mencantumkan semua perubahan beserta statusnya.
+Untuk pegawai yang memegang peran administrator data organisasi. Struktur organisasi hanya berubah melalui perubahan: satu perubahan mencatat satu SK atau dokumen dasar, dengan satu atau beberapa butir. Menu **Perubahan organisasi** di kelompok **Sekretariat** mencantumkan semua perubahan beserta statusnya.
 
 ![Daftar perubahan](screenshots/perubahan/daftar.png)
 

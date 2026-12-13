@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Peran;
@@ -36,11 +38,13 @@ public class LayananJenisKegiatan {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final TransactionTemplate transaksi;
     private final Jejak jejak;
     private final KueriKegiatan kueri;
 
-    LayananJenisKegiatan(JdbcClient db, PlatformTransactionManager tm, Jejak jejak, KueriKegiatan kueri) {
+    LayananJenisKegiatan(JdbcClient db, PlatformTransactionManager tm, Jejak jejak, KueriKegiatan kueri, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jejak = jejak;
@@ -157,7 +161,7 @@ public class LayananJenisKegiatan {
     }
 
     private void wajibAdmin() {
-        if (!kueri.adminOrganisasi(Pelaku.wajib())) {
+        if (!hak.boleh(Pelaku.wajib(), Izin.KELOLA_JENIS_KEGIATAN)) {
             throw new PerubahanDitolak("bukan_admin_organisasi", "Daftar jenis kegiatan dikelola administrator data organisasi.");
         }
     }

@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
@@ -63,7 +64,7 @@ class PermintaanController {
         LayananPermintaan.Baris p = wajibTerbaca(id, pengguna);
         model.addAttribute("p", p);
         model.addAttribute("peristiwa", kueri.peristiwa(id));
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_PERMINTAAN));
         return "integrasi/permintaan";
     }
 

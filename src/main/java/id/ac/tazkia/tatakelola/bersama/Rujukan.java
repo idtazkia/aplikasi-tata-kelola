@@ -10,7 +10,7 @@ import java.util.UUID;
 public final class Rujukan {
 
     /** Kinds of record a reference may name, with the page that shows each. */
-    public static final Map<String, String> HALAMAN = Map.ofEntries(
+    public static final Map<String, String> HALAMAN = Map.<String, String>ofEntries(
         Map.entry("kegiatan", "/kegiatan/"),
         Map.entry("naskah", "/kegiatan/naskah/"),
         Map.entry("permintaan", "/permintaan/"),

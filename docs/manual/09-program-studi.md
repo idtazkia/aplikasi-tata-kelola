@@ -4,7 +4,7 @@ Modul ini mencatat setiap program studi dari usulan sampai penutupan: dosir usul
 
 ## Daftar program studi
 
-Menu **Daftar program studi** menampilkan program studi pada tanggal yang dipilih: jenjang dan gelar, tahap, koordinator, akreditasi yang berlaku, dan tanggal berakhirnya.
+Menu **Program studi** menampilkan program studi pada tanggal yang dipilih: jenjang dan gelar, tahap, koordinator, akreditasi yang berlaku, dan tanggal berakhirnya.
 
 | Tahap | Arti |
 |---|---|

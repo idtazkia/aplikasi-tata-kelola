@@ -19,7 +19,7 @@ public class PenjelasPenolakan {
     private static final Pattern UUID_TEKS =
         Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
 
-    private static final Map<String, String> ATURAN = Map.ofEntries(
+    private static final Map<String, String> ATURAN = Map.<String, String>ofEntries(
         Map.entry("unit_akar_tunggal", "Hanya boleh ada satu unit puncak (yayasan) pada satu waktu."),
         Map.entry("unit_akar_berinduk", "Unit puncak tidak boleh berinduk."),
         Map.entry("unit_induk_jenis", "Jenis unit ini tidak boleh berada di bawah jenis unit induknya."),

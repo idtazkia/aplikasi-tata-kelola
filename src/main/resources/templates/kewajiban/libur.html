@@ -32,7 +32,7 @@
         <h3 th:text="|${y.tahun()} (${y.dasar()})|"></h3>
         <ul><li th:each="h : ${y.hari()}" th:text="|${@tgl.hari(h.tanggal())}: ${h.keterangan()}|"></li></ul>
     </th:block>
-    <th:block th:if="${pengguna.boleh('admin_organisasi')}">
+    <th:block th:if="${pengguna.boleh('KELOLA_HARI_LIBUR')}">
         <h3>Tetapkan hari libur satu tahun</h3>
         <form method="post" th:action="@{/kewajiban/libur}">
             <label for="tahun">Tahun</label>

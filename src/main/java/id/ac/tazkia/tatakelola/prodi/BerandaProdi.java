@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.prodi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.SumberAcara;
@@ -39,7 +40,7 @@ class BerandaProdi implements SumberTugas, SumberAcara {
             }
         }
         for (KueriProdi.Pengingat a : kueri.kedaluwarsa(t)) {
-            if (p.boleh(Peran.ADMIN_ORGANISASI) || penanggung(p, a.unitId(), t)) {
+            if (p.boleh(Izin.KELOLA_PRODI) || penanggung(p, a.unitId(), t)) {
                 hasil.add(new Tugas("Akreditasi " + a.unit() + " sudah berakhir", a.nomor() + ", belum ada keputusan yang baru", a.sampai(),
                     tautan(a.unitId())));
             }

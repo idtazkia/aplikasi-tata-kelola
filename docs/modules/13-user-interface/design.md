@@ -17,7 +17,7 @@ Step 1 changes what is checked, not who may do what, so the existing tests stay 
 | Code | Role | Held today by |
 |---|---|---|
 | `pegawai` | Employee | Every account of an employee |
-| `pejabat` | Named official | Whoever exercises a position, Plt and Plh included; the person in charge of an activity |
+| `pejabat` | Named official | Whoever exercises a position, Plt and Plh included; the person in charge of an activity that is not cancelled |
 | `perekam` | Recorder of a unit | Whoever exercises a position, or holds a recorder's grant |
 | `kepala_unit` | Head of a unit | Whoever exercises a unit's head position |
 | `ketua` | Ketua | Whoever exercises the head position of the institution |
@@ -52,7 +52,7 @@ No row means not allowed. The rows are loaded by the migration that creates the 
 
 | Today | Becomes |
 |---|---|
-| `hasAuthority(Peran.…)` in `KonfigurasiKeamanan` | `hasAuthority(Izin.….name())`; every page address has a rule, and an address without one is refused |
+| `hasAuthority(Peran.…)` in `KonfigurasiKeamanan` | One table, `AturanHalaman`, with the permissions that open each address of the pages and the API. An address without a rule is refused, and a test compares the table with the controllers |
 | `pengguna.boleh(Peran.ADMIN_ORGANISASI)` in controllers and templates | `pengguna.boleh(Izin.…)` |
 | `kueri.admin(akun)`, `pengelola(akun)`, `adminOrganisasi(akun)` in services | `hak.boleh(akun, Izin.…)`, computed from the same roles, so a scheduled job or an import passes the same check |
 | `'admin_organisasi'` in `boleh_catat_kegiatan` and the other SQL functions | Stays in this step. The functions decide on *records*; the new check runs before them |
@@ -76,9 +76,9 @@ The groups and their order are in the enum, not in the table: the page decides w
 
 ## 4. The page *Peran dan izin* (UI-04, UI-07, UI-08)
 
-`/akses/peran`, permission `KELOLA_PERAN`. Permissions are rows in groups, roles columns. A cell has one of three values: `–`, `boleh`, `menu`; the third only where the permission has an address. On a narrow screen one role is chosen and its permissions are listed.
+`/akses/peran`, permission `KELOLA_PERAN`. The page shows the whole table, permissions as rows in groups and roles as columns, and changes one role at a time: a role is chosen and its permissions are listed with three values, `tidak`, `boleh`, and `boleh, di menu`; the third only where the permission has an address. Editing the whole table at once would send some 1,800 fields, more than the server accepts in one form, and could not be used on a phone.
 
-The changed cells are sent together with the values the page showed. A cell that somebody else changed meanwhile is refused by name, and nothing is saved. Refused as well:
+The values are sent together with those the page showed. A value that somebody else changed meanwhile is refused by name, and nothing is saved. Refused as well:
 
 - taking `KELOLA_PERAN` or `KELOLA_AKSES` from `admin_sistem` (UI-07);
 - taking a permission from the last role that has it. Nobody could use that part of the application, and the next start would stop on it (UI-09a). To hide something that is no longer used, take it out of the menu. This is also how *Pemuatan data awal* disappears after loading.

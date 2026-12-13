@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.strategi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -126,11 +128,13 @@ public class KueriStrategi {
     private static final Set<String> TANPA_INDUK_BEBAS = Set.of("nilai", "fase", "standar");
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final Clock jam;
     private final Map<String, Pengukur> pengukur;
     private final ObjectMapper json;
 
-    KueriStrategi(JdbcClient db, Clock jam, List<Pengukur> pengukur, ObjectMapper json) {
+    KueriStrategi(JdbcClient db, Clock jam, List<Pengukur> pengukur, ObjectMapper json, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.jam = jam;
         this.pengukur = pengukur.stream().collect(Collectors.toMap(Pengukur::kode, Function.identity()));
@@ -1076,13 +1080,6 @@ public class KueriStrategi {
             .orElseThrow(() -> new IllegalStateException("tidak ada unit institusi pada " + t));
     }
 
-    public boolean admin(UUID akun) {
-        return db.sql("""
-                select a.instalasi or exists (select 1 from peran_orang p where p.orang_id = a.orang_id
-                                              and p.peran = 'admin_organisasi' and p.dicabut_pada is null)
-                from akun a where a.id = ?""").param(akun).query(Boolean.class).single();
-    }
-
     boolean pembawa(UUID akun, String fungsi, LocalDate t) {
         return db.sql("""
                 select exists (select 1 from akun a where a.id = ?
@@ -1090,10 +1087,9 @@ public class KueriStrategi {
             .params(akun, fungsi, lembaga(t), t).query(Boolean.class).single();
     }
 
-    /** The administrator, or whoever carries {@code perencanaan} for the institution (R4). */
+    /** Plans, indicators and targets of the institution (R4). */
     public boolean pengelolaLembaga(UUID akun) {
-        LocalDate t = hariIni();
-        return admin(akun) || pembawa(akun, "perencanaan", t);
+        return hak.boleh(akun, Izin.SUSUN_RENCANA_LEMBAGA);
     }
 
     public boolean pembawaMutu(UUID akun) {
@@ -1114,12 +1110,17 @@ public class KueriStrategi {
         if (r.jenis().equals("standar")) {
             return pengelolaStandar(akun);
         }
-        return r.unitId().equals(lembaga(hariIni())) ? pengelolaLembaga(akun) : kepala(akun, r.unitId());
+        return r.unitId().equals(lembaga(hariIni())) ? pengelolaLembaga(akun) : bolehSusunUnit(akun, r.unitId());
+    }
+
+    /** A unit's own plan is its head's (A7). */
+    public boolean bolehSusunUnit(UUID akun, UUID unit) {
+        return kepala(akun, unit) && hak.boleh(akun, Izin.SUSUN_RENCANA_UNIT);
     }
 
     /** The standards book is maintained by quality assurance and the administrator (Module 9 B7). */
     public boolean pengelolaStandar(UUID akun) {
-        return admin(akun) || pembawaMutu(akun);
+        return hak.boleh(akun, Izin.KELOLA_MUTU);
     }
 
     /** Who judges a suspected finding: maintainers of a plan it concerns, or quality assurance (A7). */

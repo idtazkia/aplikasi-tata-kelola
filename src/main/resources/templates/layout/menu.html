@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The entries of one group of the menu (MenuPengguna.Entri). -->
+<ul th:fragment="entri (daftar)">
+    <li th:each="e : ${daftar}"><a th:href="@{${e.alamat()}}" th:attr="aria-current=${e.kini()} ? 'page'"><th:block
+            th:text="${e.nama()}"></th:block><span class="lencana" th:if="${e.lencana() > 0}" th:text="${e.lencana()}"></span></a></li>
+</ul>
+</body>
+</html>

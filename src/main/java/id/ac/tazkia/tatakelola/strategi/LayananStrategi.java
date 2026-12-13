@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.strategi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Pemberitahuan;
@@ -63,6 +65,7 @@ public class LayananStrategi {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final TransactionTemplate transaksi;
     private final TransactionTemplate transaksiTerpisah;
     private final Clock jam;
@@ -76,7 +79,8 @@ public class LayananStrategi {
 
     LayananStrategi(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, KueriStrategi kueri,
                     KueriKegiatan kegiatan, Pemberitahuan pemberitahuan, PenyimpananBerkas berkas, ObjectMapper json,
-                    PengaturanStrategi pengaturan) {
+                    PengaturanStrategi pengaturan, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.transaksiTerpisah = new TransactionTemplate(tm);
@@ -111,7 +115,7 @@ public class LayananStrategi {
             if (standar && !lembaga) {
                 throw new PerubahanDitolak("standar_lembaga", "Buku standar mutu adalah milik institusi.");
             }
-            if (standar ? !kueri.pengelolaStandar(akun) : lembaga ? !kueri.pengelolaLembaga(akun) : !kueri.kepala(akun, i.unitId())) {
+            if (standar ? !kueri.pengelolaStandar(akun) : lembaga ? !kueri.pengelolaLembaga(akun) : !kueri.bolehSusunUnit(akun, i.unitId())) {
                 throw bukanPengelola();
             }
             if (standar && (i.mulai() != null || i.sampai() != null)) {
@@ -1116,7 +1120,7 @@ public class LayananStrategi {
                     select exists (select 1 from akun a where a.id = ?
                                    and a.orang_id in (select orang_id from pembawa_fungsi(?, ?, ?)))""")
                 .params(akun, ind.fungsi(), unit, t).query(Boolean.class).single();
-        if (!penanggung && !kueri.kepala(akun, unit) && !kueri.admin(akun)) {
+        if (!penanggung && !kueri.kepala(akun, unit) && !hak.boleh(akun, Izin.LAPOR_CAPAIAN_SEMUA)) {
             throw new PerubahanDitolak("bukan_pelapor_capaian",
                 "Capaian dilaporkan penanggung jawab indikator, kepala unit itu, atau administrator.");
         }

@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import java.time.Clock;
@@ -79,9 +81,11 @@ public class KueriKegiatan {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final Clock jam;
 
-    KueriKegiatan(JdbcClient db, Clock jam) {
+    KueriKegiatan(JdbcClient db, Clock jam, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.jam = jam;
     }
@@ -92,7 +96,6 @@ public class KueriKegiatan {
 
     // --- Rights (R2, R3)
 
-    /** The organization data administrator, or the installation account (Access design A1). */
     /** A plan line of a Renop in force, as an activity's source (Module 8, STR-41). */
     public record Butir(UUID id, String label) {
     }
@@ -103,13 +106,6 @@ public class KueriKegiatan {
                 from pernyataan p join versi_rencana v on v.id = p.versi_rencana_id join rencana r on r.id = v.rencana_id
                 where p.jenis = 'butir' and v.berlaku @> ?::date order by r.kode, p.urutan, p.kode""").param(t)
             .query(Butir.class).list();
-    }
-
-    public boolean adminOrganisasi(UUID akun) {
-        return db.sql("""
-                select a.instalasi or exists (select 1 from peran_orang p where p.orang_id = a.orang_id
-                                              and p.peran = 'admin_organisasi' and p.dicabut_pada is null)
-                from akun a where a.id = ?""").param(akun).query(Boolean.class).single();
     }
 
     public boolean bolehCatat(UUID unit, UUID akun, LocalDate tanggal) {
@@ -285,7 +281,7 @@ public class KueriKegiatan {
 
     /** Open follow-ups owned by the positions the person exercises today; all of them for the administrator. */
     public List<TindakLanjut> tindakLanjutTerbuka(UUID akun) {
-        if (adminOrganisasi(akun)) {
+        if (hak.boleh(akun, Izin.TUTUP_TINDAK_LANJUT_SEMUA)) {
             return db.sql(TINDAK_LANJUT + " where tl.status <> 'selesai' order by tl.tenggat").param("t", hariIni())
                 .query(TindakLanjut.class).list();
         }

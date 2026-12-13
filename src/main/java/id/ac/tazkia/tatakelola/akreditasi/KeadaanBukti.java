@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.akreditasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
@@ -32,11 +34,13 @@ public class KeadaanBukti {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final Clock jam;
     private final KueriKegiatan kegiatan;
     private final KueriStrategi strategi;
 
-    KeadaanBukti(JdbcClient db, Clock jam, KueriKegiatan kegiatan, KueriStrategi strategi) {
+    KeadaanBukti(JdbcClient db, Clock jam, KueriKegiatan kegiatan, KueriStrategi strategi, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.jam = jam;
         this.kegiatan = kegiatan;
@@ -163,7 +167,7 @@ public class KeadaanBukti {
         Rujukan.Bagian b = Rujukan.urai(rujukan);
         LocalDate t = LocalDate.now(jam);
         return switch (b.jenis()) {
-            case "keputusan" -> strategi.admin(akun) || db.sql("""
+            case "keputusan" -> hak.boleh(akun, Izin.LIHAT_KEPUTUSAN_SEMUA) || db.sql("""
                     select exists (select 1 from akun a join keputusan k on k.id = ?
                                    where a.id = ? and k.status in ('menunggu_tanda_tangan', 'ditetapkan', 'dicatat') and boleh_baca_keputusan(k.id, a.orang_id, ?))""")
                 .params(b.id(), akun, t).query(Boolean.class).single();

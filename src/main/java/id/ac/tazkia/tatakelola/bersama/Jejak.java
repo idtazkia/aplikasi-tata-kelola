@@ -27,6 +27,10 @@ public class Jejak {
         tulis(Pelaku.wajib(), null, kapasitas, aksi, objek, objekId, uraian);
     }
 
+    public void catat(String aksi, Peran kapasitas, String objek, UUID objekId, String uraian) {
+        catat(aksi, kapasitas.kode(), objek, objekId, uraian);
+    }
+
     /** An action by a named account, outside a request's actor (sign-in, sign-out). */
     public void catatOleh(UUID akun, String aksi, String uraian) {
         tulis(akun, null, null, aksi, null, null, uraian);

@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.akreditasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
 import id.ac.tazkia.tatakelola.mutu.KueriMutu;
 import id.ac.tazkia.tatakelola.mutu.PencariBukti;
@@ -111,6 +113,7 @@ public class KueriAkreditasi {
     private static final String PELAKU = " " + KueriAkses.namaPelaku("o", "a");
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final Clock jam;
     private final ObjectMapper json;
     private final KeadaanBukti keadaan;
@@ -119,7 +122,8 @@ public class KueriAkreditasi {
     private final Map<String, PencariBukti> pencari;
 
     KueriAkreditasi(JdbcClient db, Clock jam, ObjectMapper json, KeadaanBukti keadaan, KueriStrategi strategi, KueriMutu mutu,
-                    List<PencariBukti> pencari) {
+                    List<PencariBukti> pencari, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.jam = jam;
         this.json = json;
@@ -409,7 +413,7 @@ public class KueriAkreditasi {
     // --- Rights (design section 4)
 
     public boolean pengelola(UUID akun) {
-        return mutu.pengelola(akun);
+        return hak.boleh(akun, Izin.KELOLA_AKREDITASI);
     }
 
     /** Whether the account cites evidence on the item (AKR-15). */

@@ -34,7 +34,7 @@
         </tbody>
     </table>
 
-    <th:block th:if="${pengguna.boleh('admin_organisasi')}">
+    <th:block th:if="${pengguna.boleh('KOREKSI_ORGANISASI')}">
     <h2>Koreksi data</h2>
     <p class="keterangan">Untuk data yang salah sejak awal. Gelar yang berubah dicatat melalui perubahan organisasi.</p>
     <form method="post" th:action="@{/organisasi/orang/{id}/koreksi(id=${orang.id()})}">

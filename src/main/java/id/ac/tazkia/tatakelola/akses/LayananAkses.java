@@ -23,11 +23,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class LayananAkses {
 
-    /** A role's name inside a sentence of the audit trail. */
-    static String namaPeran(String peran) {
-        return Label.PERAN.get(peran).toLowerCase(java.util.Locale.ROOT);
-    }
-
     private final JdbcClient db;
     private final TransactionTemplate transaksi;
     private final Jejak jejak;
@@ -40,16 +35,16 @@ public class LayananAkses {
         this.jam = jam;
     }
 
-    public UUID beriPeran(UUID orang, String peran, String alasan) {
+    public UUID beriPeran(UUID orang, Peran peran, String alasan) {
         return jalankan(() -> {
             String nama = namaPegawai(orang, "peran_bukan_pegawai");
             UUID id = Uuid7.baru();
             db.sql("""
                     insert into peran_orang (id, orang_id, peran, diberikan_pada, diberikan_oleh, alasan_beri)
                     values (?, ?, ?, ?, ?, ?)""")
-                .params(id, orang, peran, OffsetDateTime.now(jam), Pelaku.wajib(), alasan).update();
+                .params(id, orang, peran.kode(), OffsetDateTime.now(jam), Pelaku.wajib(), alasan).update();
             jejak.catat("beri_peran", Peran.ADMIN_SISTEM, "peran_orang", id,
-                "Memberi peran " + namaPeran(peran) + " kepada " + nama + ". Alasan: " + alasan);
+                "Memberi peran " + peran.nama().toLowerCase(java.util.Locale.ROOT) + " kepada " + nama + ". Alasan: " + alasan);
             return id;
         });
     }

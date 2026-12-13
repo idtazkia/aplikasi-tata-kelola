@@ -118,7 +118,7 @@ public class LayananMasuk {
             db.sql("""
                     insert into peran_orang (id, orang_id, peran, diberikan_pada, diberikan_oleh, alasan_beri)
                     values (?, ?, ?, ?, null, 'Administrator awal menurut konfigurasi instalasi')""")
-                .params(hibah, orang.id(), Peran.ADMIN_SISTEM, OffsetDateTime.now(jam)).update();
+                .params(hibah, orang.id(), Peran.ADMIN_SISTEM.kode(), OffsetDateTime.now(jam)).update();
             jejak.catatKonfigurasi("beri_peran", "peran_orang", hibah,
                 "Memberi peran administrator sistem kepada " + orang.nama() + " menurut konfigurasi instalasi");
         }
@@ -145,6 +145,6 @@ public class LayananMasuk {
 
     private boolean adaAdminSistem() {
         return db.sql("select exists (select 1 from peran_orang where peran = ? and dicabut_pada is null)")
-            .param(Peran.ADMIN_SISTEM).query(Boolean.class).single();
+            .param(Peran.ADMIN_SISTEM.kode()).query(Boolean.class).single();
     }
 }

@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.akreditasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
@@ -40,6 +42,7 @@ public class LayananInstrumen {
     private static final Set<String> JENIS_BUKTI = Set.of("aplikasi", "luar");
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final TransactionTemplate transaksi;
     private final Jejak jejak;
     private final KueriMutu mutu;
@@ -47,7 +50,8 @@ public class LayananInstrumen {
     private final Map<String, PencariBukti> pencari;
 
     LayananInstrumen(JdbcClient db, PlatformTransactionManager tm, Jejak jejak, KueriMutu mutu, ObjectMapper json,
-                     List<PencariBukti> pencari) {
+                     List<PencariBukti> pencari, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jejak = jejak;
@@ -365,7 +369,7 @@ public class LayananInstrumen {
     }
 
     private void wajibPengelola() {
-        if (!mutu.pengelola(Pelaku.wajib())) {
+        if (!hak.boleh(Pelaku.wajib(), Izin.KELOLA_AKREDITASI)) {
             throw new PerubahanDitolak("bukan_pengelola_mutu", "Hanya pembawa fungsi penjaminan mutu atau administrator yang melakukan ini.");
         }
     }

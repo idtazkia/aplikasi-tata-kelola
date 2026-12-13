@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.kewajiban;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
@@ -232,7 +233,7 @@ class KewajibanController {
     // --- Helpers
 
     private boolean pengelola(Pengguna p) {
-        return p.boleh(Peran.ADMIN_ORGANISASI) || kueri.pembawaMutuInstitusi(p.akunId(), hariIni());
+        return p.boleh(Izin.KELOLA_KEWAJIBAN);
     }
 
     private void pilihan(Model model) {

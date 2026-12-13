@@ -1,5 +1,7 @@
 package id.ac.tazkia.tatakelola.mutu;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import id.ac.tazkia.tatakelola.strategi.KueriStrategi;
 import java.sql.Array;
@@ -63,11 +65,13 @@ public class KueriMutu {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final Clock jam;
     private final KueriStrategi strategi;
     private final List<PencariBukti> pencari;
 
-    KueriMutu(JdbcClient db, Clock jam, KueriStrategi strategi, List<PencariBukti> pencari) {
+    KueriMutu(JdbcClient db, Clock jam, KueriStrategi strategi, List<PencariBukti> pencari, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.jam = jam;
         this.strategi = strategi;
@@ -421,7 +425,7 @@ public class KueriMutu {
     // --- People and rights
 
     public boolean pengelola(UUID akun) {
-        return strategi.pengelolaStandar(akun);
+        return hak.boleh(akun, Izin.KELOLA_MUTU);
     }
 
     public boolean kepala(UUID akun, UUID unit) {

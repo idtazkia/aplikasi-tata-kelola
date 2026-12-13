@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import java.time.LocalDate;
@@ -15,7 +16,7 @@ public record Nomor(UUID id, UUID registerId, int urut, String sisipan, String k
 
     /** Whether {@code p} may read the subject and the file (Module 11 design section 3). */
     public boolean terbacaOleh(Pengguna p) {
-        return !perihalTertutup || p.boleh(Peran.ADMIN_ORGANISASI)
+        return !perihalTertutup || p.boleh(Izin.LIHAT_NOMOR_TERTUTUP)
             || (p.orangId() != null && p.orangId().equals(penandatanganOrangId));
     }
 }

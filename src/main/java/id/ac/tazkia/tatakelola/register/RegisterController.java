@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
@@ -73,8 +74,8 @@ class RegisterController {
         model.addAttribute("dicari", dicari);
         model.addAttribute("hasil", dicari ? kueri.cari(filter, pengguna) : java.util.List.of());
         model.addAttribute("arsip", dicari ? kueri.cariArsip(filter.teks()) : java.util.List.of());
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
-        if (pengguna.boleh(Peran.ADMIN_ORGANISASI)) {
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_NOMOR));
+        if (pengguna.boleh(Izin.KELOLA_NOMOR)) {
             model.addAttribute("terlambat", kueri.cadanganTerlambat(pengguna));
         }
         pilihan(model);
@@ -119,7 +120,7 @@ class RegisterController {
         model.addAttribute("merujuk", n.merujukNomorId() == null ? null : layanan.nomor(n.merujukNomorId()));
         model.addAttribute("dirujukOleh", kueri.dirujukOleh(id, pengguna));
         model.addAttribute("koreksi", kueri.koreksi(id));
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_NOMOR));
         pilihan(model);
         return "register/nomor";
     }

@@ -195,7 +195,7 @@ public class LayananPeristiwa implements PengamatOrganisasi {
     /** Tells every administrator of organization data; {@code rujukan} may be null. */
     void beriTahuAdministrator(String teks, String rujukan) {
         for (UUID o : db.sql("select orang_id from peran_orang where peran = ? and dicabut_pada is null")
-                .param(Peran.ADMIN_ORGANISASI).query(UUID.class).list()) {
+                .param(Peran.ADMIN_ORGANISASI.kode()).query(UUID.class).list()) {
             pemberitahuan.kirimRujukan(o, teks, rujukan);
         }
     }

@@ -1,5 +1,8 @@
 package id.ac.tazkia.tatakelola.kewajiban;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.Uuid7;
@@ -53,6 +56,7 @@ public class LayananKewajiban {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final TransactionTemplate transaksi;
     private final Clock jam;
     private final Jejak jejak;
@@ -60,7 +64,8 @@ public class LayananKewajiban {
     private final KueriKewajiban kueri;
 
     LayananKewajiban(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, KueriKegiatan kueriKegiatan,
-                     KueriKewajiban kueri) {
+                     KueriKewajiban kueri, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.transaksi = new TransactionTemplate(tm);
         this.jam = jam;
@@ -371,19 +376,13 @@ public class LayananKewajiban {
 
     /** The administrator, or whoever carries quality assurance for the institution today (R4). */
     private String wajibPengelola() {
-        UUID akun = Pelaku.wajib();
-        if (kueriKegiatan.adminOrganisasi(akun)) {
-            return "admin_organisasi";
-        }
-        if (kueri.pembawaMutuInstitusi(akun, hariIni())) {
-            return "penjaminan_mutu";
-        }
-        throw new PerubahanDitolak("bukan_pengelola_kewajiban",
-            "Kewajiban dikelola administrator data organisasi atau pembawa fungsi penjaminan mutu.");
+        return hak.kapasitas(Pelaku.wajib(), Izin.KELOLA_KEWAJIBAN).map(Peran::kode)
+            .orElseThrow(() -> new PerubahanDitolak("bukan_pengelola_kewajiban",
+                "Kewajiban dikelola administrator data organisasi atau pembawa fungsi penjaminan mutu."));
     }
 
     private void wajibAdmin() {
-        if (!kueriKegiatan.adminOrganisasi(Pelaku.wajib())) {
+        if (!hak.boleh(Pelaku.wajib(), Izin.KELOLA_HARI_LIBUR)) {
             throw new PerubahanDitolak("bukan_admin_organisasi", "Hanya administrator data organisasi yang mencatat ini.");
         }
     }

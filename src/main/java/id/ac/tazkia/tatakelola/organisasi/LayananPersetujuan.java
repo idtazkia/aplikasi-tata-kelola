@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
@@ -215,7 +216,7 @@ public class LayananPersetujuan {
                     kosongJadiNull(catatan), kosongJadiNull(rujukan), OffsetDateTime.now(jam), l.id())
                 .update();
             String sebagai = pelaksana.atasNama() ? "atas nama " + pelaksana.sebutan() : "sebagai " + pelaksana.sebutan();
-            jejak.catat(AKSI.get(keputusan), pelaksana.atasNama() ? Peran.ADMIN_ORGANISASI : "jabatan", "perubahan", id,
+            jejak.catat(AKSI.get(keputusan), pelaksana.atasNama() ? Peran.ADMIN_ORGANISASI.kode() : "jabatan", "perubahan", id,
                 "%s %s %s%s".formatted(NAMA_KEPUTUSAN.get(keputusan), p.judul(), sebagai,
                     catatan == null || catatan.isBlank() ? "" : ". Catatan: " + catatan.strip()));
             UUID orangPengaju = orangDari(pengaju);
@@ -465,7 +466,7 @@ public class LayananPersetujuan {
             return sendiri;
         }
         boolean tanpaAkun = !semua.isEmpty() && semua.stream().allMatch(x -> x.jenisOrang().equals("eksternal"));
-        if (tanpaAkun && pengguna.boleh(Peran.ADMIN_ORGANISASI)) {
+        if (tanpaAkun && pengguna.boleh(Izin.KELOLA_PERUBAHAN)) {
             PelaksanaJabatan x = semua.getFirst();
             return Optional.of(new Pelaksana(x.pemegangJabatanId(), x.sebutanJabatan(), true));
         }

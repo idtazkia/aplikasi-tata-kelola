@@ -43,7 +43,9 @@ Pemegang jabatan yang sedang berhalangan tidak menjalankan jabatannya; Plh yang 
 
 ## Halaman yang tidak berwenang
 
-Menu hanya menampilkan halaman yang sesuai dengan peran pengguna. Halaman lain yang dibuka langsung lewat alamatnya menampilkan pesan "Tidak berwenang".
+Menu disusun menurut jenis pekerjaan: **Cari**, **Pekerjaan unit**, **Mutu dan akreditasi**, **Laporan**, **Sekretariat**, **Pengaturan**, dan **Pemuatan data awal**. Pilih nama kelompok untuk membuka atau menutupnya. Kelompok yang tidak berisi halaman untuk peran Anda tidak ditampilkan.
+
+Isi menu mengikuti peran hari ini. Pegawai tanpa jabatan mendapat halaman pencarian dan kalender. Pejabat, perekam kegiatan, auditor, dan pembawa fungsi mendapat tambahan sesuai tugasnya. Beberapa halaman boleh dibuka walaupun tidak ada di menu, misalnya lewat tautan dari halaman lain. Halaman yang tidak boleh dibuka menampilkan pesan "Tidak berwenang" beserta nama izin yang diperlukan.
 
 ![Tidak berwenang](screenshots/masuk/tidak-berwenang.png)
 

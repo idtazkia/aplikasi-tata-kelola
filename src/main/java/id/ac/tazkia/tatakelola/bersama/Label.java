@@ -42,11 +42,6 @@ public class Label {
         "pegawai", "Pegawai",
         "eksternal", "Eksternal");
 
-    /** Role names as they appear on their own (lists, tables); inside a sentence, lower case. */
-    public static final Map<String, String> PERAN = Map.of(
-        Peran.ADMIN_ORGANISASI, "Administrator data organisasi",
-        Peran.ADMIN_SISTEM, "Administrator sistem");
-
     static final Map<String, String> STATUS_NOMOR = Map.of(
         "dicadangkan", "Dicadangkan",
         "ditetapkan", "Ditetapkan",
@@ -98,7 +93,7 @@ public class Label {
         "belum_aktivasi", "Menunggu aktivasi",
         "kode_tidak_cocok", "Kode tidak cocok");
 
-    private static final Map<String, String> PEMEGANG_TAWQI = Map.ofEntries(
+    private static final Map<String, String> PEMEGANG_TAWQI = Map.<String, String>ofEntries(
         Map.entry("belum_lengkap", "Belum lengkap"), Map.entry("menunggu", "Menunggu pendahulu"),
         Map.entry("siap", "Siap dikirim"), Map.entry("ditolak", "Ditolak Tawqi"), Map.entry("terkirim", "Terkirim"),
         Map.entry("akan_diakhiri", "Akan diakhiri"), Map.entry("koreksi", "Akan dikoreksi"),
@@ -334,11 +329,11 @@ public class Label {
     }
 
     public String peran(String kode) {
-        return dari(PERAN, kode, "peran");
+        return Peran.dari(kode).nama();
     }
 
     /** Codes of the Strategy module (Module 8): plan and statement kinds, statuses, findings, methods. */
-    static final Map<String, String> STRATEGI = Map.ofEntries(
+    static final Map<String, String> STRATEGI = Map.<String, String>ofEntries(
         Map.entry("vmts", "VMTS"), Map.entry("rip", "Rencana Induk Pengembangan"), Map.entry("renstra", "Rencana Strategis"),
         Map.entry("renop", "Rencana Operasional"), Map.entry("standar", "Standar"),
         Map.entry("butir_standar", "Pernyataan standar"), Map.entry("butir_tanpa_indikator", "Pernyataan tanpa indikator"),
@@ -372,7 +367,7 @@ public class Label {
         Map.entry("pddikti", "PDDikti"), Map.entry("sister", "SISTER"), Map.entry("silincah", "SILINCAH"), Map.entry("hris", "HRIS"));
 
     /** Codes of the Quality cycle module (Module 9). */
-    static final Map<String, String> MUTU = Map.ofEntries(
+    static final Map<String, String> MUTU = Map.<String, String>ofEntries(
         Map.entry("draf", "Draf"), Map.entry("diajukan", "Diajukan"), Map.entry("disetujui", "Disetujui"),
         Map.entry("ketua", "Ketua auditor"), Map.entry("anggota", "Anggota"),
         Map.entry("aplikasi", "Catatan aplikasi"), Map.entry("unggah", "Berkas unggahan"),
@@ -390,7 +385,7 @@ public class Label {
         Map.entry("pengendalian", "Pengendalian"), Map.entry("peningkatan", "Peningkatan"),
         Map.entry("luring", "Luring"), Map.entry("daring", "Daring"), Map.entry("hibrida", "Hibrida"));
 
-    static final Map<String, String> AKREDITASI = Map.ofEntries(
+    static final Map<String, String> AKREDITASI = Map.<String, String>ofEntries(
         Map.entry("tanpa_bukti", "Belum ada bukti"), Map.entry("belum_final", "Bukti belum final"),
         Map.entry("ditinjau", "Menunggu penilaian"), Map.entry("diterima", "Diterima"), Map.entry("dikembalikan", "Dikembalikan"),
         Map.entry("absen", "Absen struktural"),

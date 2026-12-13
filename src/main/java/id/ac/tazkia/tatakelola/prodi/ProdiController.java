@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.prodi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.keputusan.KueriKeputusan;
@@ -59,7 +60,7 @@ class ProdiController {
         LocalDate t = tanggal == null ? hariIni() : tanggal;
         model.addAttribute("tanggal", t);
         model.addAttribute("daftar", kueri.daftar(t));
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_PRODI));
         return "prodi/daftar";
     }
 
@@ -72,7 +73,7 @@ class ProdiController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         model.addAttribute("d", d);
-        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        boolean admin = pengguna.boleh(Izin.KELOLA_PRODI);
         model.addAttribute("admin", admin);
         if (admin) {
             pilihan(pengguna, model);
@@ -192,7 +193,7 @@ class ProdiController {
     String institusi(@RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         UUID unit = kueri.institusi(hariIni());
         model.addAttribute("akreditasi", kueri.akreditasiUnit(unit, hariIni()));
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_PRODI));
         pilihan(pengguna, model);
         return "prodi/institusi";
     }

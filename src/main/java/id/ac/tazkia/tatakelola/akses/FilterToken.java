@@ -48,7 +48,7 @@ class FilterToken extends OncePerRequestFilter {
         }
         SecurityContext konteks = SecurityContextHolder.createEmptyContext();
         konteks.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(pengguna.email(), null,
-            pengguna.peran().stream().map(SimpleGrantedAuthority::new).toList()));
+            pengguna.izin().stream().map(i -> new SimpleGrantedAuthority(i.name())).toList()));
         SecurityContextHolder.setContext(konteks);
         req.setAttribute(Pengguna.ATRIBUT, pengguna);
         Pelaku.tetapkan(pengguna.akunId());

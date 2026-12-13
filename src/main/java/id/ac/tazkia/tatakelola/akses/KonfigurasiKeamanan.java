@@ -1,7 +1,7 @@
 package id.ac.tazkia.tatakelola.akses;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
-import id.ac.tazkia.tatakelola.bersama.Peran;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -9,12 +9,14 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.SecurityFilterChain;
@@ -73,7 +75,8 @@ class KonfigurasiKeamanan {
     @Order(2)
     SecurityFilterChain rantaiApi(HttpSecurity http, LayananToken token, KueriAkses kueri) throws Exception {
         http.securityMatcher("/api/**")
-            .authorizeHttpRequests(a -> a.anyRequest().permitAll())
+            .authorizeHttpRequests(a -> pasang(a, AturanHalaman.api()))
+            .exceptionHandling(x -> x.accessDeniedHandler(new PenolakanIzin(AturanHalaman.api(), true)))
             .csrf(c -> c.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .requestCache(r -> r.disable())
@@ -86,45 +89,14 @@ class KonfigurasiKeamanan {
     @Order(3)
     SecurityFilterChain rantai(HttpSecurity http, LayananMasuk masuk, KueriAkses kueri, Jejak jejak, Clock jam)
             throws Exception {
-        http.authorizeHttpRequests(a -> a
-                .requestMatchers("/masuk", "/error", "/css/**", "/js/**", "/vendor/**", "/favicon.ico",
+        http.authorizeHttpRequests(a -> {
+            a.requestMatchers("/masuk", "/error", "/css/**", "/js/**", "/vendor/**", "/favicon.ico",
                     "/actuator/health").permitAll()
-                // An approver sees a change set and decides its step without the organization data role;
-                // the controller and LayananPersetujuan check that they are involved (design, section 4).
-                // Register: every employee searches and reads numbers and controlled documents (REG-40);
-                // everything else under /register is the organization data administrator's (review R3).
-                .requestMatchers(HttpMethod.GET, "/register", "/register/nomor/*", "/register/nomor/*/berkas",
-                    "/register/dokumen").authenticated()
-                .requestMatchers("/register/**").hasAuthority(Peran.ADMIN_ORGANISASI)
-                .requestMatchers(HttpMethod.GET, "/perubahan/baru").hasAuthority(Peran.ADMIN_ORGANISASI)
-                .requestMatchers(HttpMethod.GET, "/perubahan/*").authenticated()
-                .requestMatchers(HttpMethod.POST, "/perubahan/*/langkah").authenticated()
-                .requestMatchers("/perubahan/**", "/impor/**", "/jenis-unit/**", "/organisasi/unit/*/koreksi-nama",
-                    "/organisasi/orang/*/koreksi", "/organisasi/orang/*/hapus").hasAuthority(Peran.ADMIN_ORGANISASI)
-                // Decrees: every signed-in person lists and reads what they may read; the controller answers
-                // 404 for the rest (Module 4 design section 6). A drafting unit writes its drafts and a
-                // reviewer decides a step, both checked by the controller and LayananTelaah (section 10).
-                // Every other path that writes is the administrator's.
-                .requestMatchers("/keputusan/eksternal", "/keputusan/impor", "/keputusan/tautan",
-                    "/keputusan/tawqi", "/keputusan/tawqi/**").hasAuthority(Peran.ADMIN_ORGANISASI)
-                .requestMatchers(HttpMethod.GET, "/keputusan", "/keputusan/*", "/keputusan/*/berkas",
-                    "/keputusan/*/lampiran/*",
-                    "/keputusan/*/pratinjau").authenticated()
-                .requestMatchers("/keputusan/baru", "/keputusan/*/ubah", "/keputusan/*/bagian/*", "/keputusan/*/mengingat",
-                    "/keputusan/*/diktum", "/keputusan/*/lampiran", "/keputusan/*/lampiran/*/hapus", "/keputusan/*/relasi",
-                    "/keputusan/*/relasi/*/hapus", "/keputusan/*/dokumen", "/keputusan/*/pembaca/tambah",
-                    "/keputusan/*/pembaca/*/hapus", "/keputusan/*/penelaah", "/keputusan/*/penelaah/*/hapus",
-                    "/keputusan/*/telaah", "/keputusan/*/telaah/*", "/keputusan/*/buka").authenticated()
-                .requestMatchers("/keputusan/**").hasAuthority(Peran.ADMIN_ORGANISASI)
-                // Activities: the services check the recorder rule (Module 5 design section 3); the type lists
-                // are the administrator's.
-                .requestMatchers("/kegiatan/jenis", "/kegiatan/jenis/**").hasAuthority(Peran.ADMIN_ORGANISASI)
-                // Requests of other applications (Module 11): the signer of one opens it, and the controller
-                // answers 404 to anyone else; the rest is the administrator's.
-                .requestMatchers(HttpMethod.GET, "/permintaan/*", "/permintaan/*/berkas").authenticated()
-                .requestMatchers("/permintaan", "/permintaan/**").hasAuthority(Peran.ADMIN_ORGANISASI)
-                .requestMatchers("/akses/**").hasAuthority(Peran.ADMIN_SISTEM)
-                .anyRequest().authenticated())
+                // One's own access, whatever it is.
+                .requestMatchers(HttpMethod.GET, "/saya").authenticated();
+            pasang(a, AturanHalaman.halaman());
+        })
+            .exceptionHandling(x -> x.accessDeniedHandler(new PenolakanIzin(AturanHalaman.halaman(), false)))
             .oauth2Login(o -> o
                 .loginPage("/masuk")
                 .userInfoEndpoint(u -> u.oidcUserService(new LayananPenggunaOidc(masuk)))
@@ -146,6 +118,15 @@ class KonfigurasiKeamanan {
                 .contentSecurityPolicy(c -> c.policyDirectives(KEBIJAKAN))
                 .referrerPolicy(r -> r.policy(ReferrerPolicy.SAME_ORIGIN)));
         return http.build();
+    }
+
+    /** The rules in their order; an address without one is refused (UI-09). */
+    private static void pasang(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry a,
+                               List<AturanHalaman.Aturan> aturan) {
+        for (AturanHalaman.Aturan x : aturan) {
+            a.requestMatchers(x.alamat()).hasAnyAuthority(x.izin().stream().map(Izin::name).toArray(String[]::new));
+        }
+        a.anyRequest().denyAll();
     }
 
     /** Records when the session signed in, for the 12-hour limit (ACC-06), then returns to the page first asked for. */

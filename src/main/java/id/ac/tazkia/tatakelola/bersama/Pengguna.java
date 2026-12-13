@@ -10,12 +10,12 @@ import java.util.UUID;
  *
  * @param orangId null for the installation account (design A1)
  */
-public record Pengguna(UUID akunId, UUID orangId, String nama, String email, Set<String> peran) {
+public record Pengguna(UUID akunId, UUID orangId, String nama, String email, Set<Peran> peran, Set<Izin> izin) {
 
     public static final String ATRIBUT = "pengguna";
 
-    public boolean boleh(String namaPeran) {
-        return peran.contains(namaPeran);
+    public boolean boleh(Izin i) {
+        return izin.contains(i);
     }
 
     public boolean adalah(UUID orang) {

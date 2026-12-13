@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.register;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import java.time.Clock;
@@ -64,7 +65,7 @@ public class KueriRegister {
         """;
 
     private static List<Object> pembaca(Pengguna p) {
-        return new ArrayList<>(java.util.Arrays.asList(p.boleh(Peran.ADMIN_ORGANISASI), p.orangId()));
+        return new ArrayList<>(java.util.Arrays.asList(p.boleh(Izin.LIHAT_NOMOR_TERTUTUP), p.orangId()));
     }
 
     public List<Baris> cari(Filter f, Pengguna pengguna) {

@@ -1,5 +1,8 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
 import id.ac.tazkia.tatakelola.bersama.PenyimpananBerkas;
@@ -57,6 +60,7 @@ public class LayananKegiatan {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final TransactionTemplate transaksi;
     private final Clock jam;
     private final Jejak jejak;
@@ -68,7 +72,8 @@ public class LayananKegiatan {
 
     LayananKegiatan(JdbcClient db, PlatformTransactionManager tm, Clock jam, Jejak jejak, PenyimpananBerkas penyimpanan,
                     KueriKegiatan kueri, PengaturanKegiatan pengaturan, List<VerifikasiTindakLanjut> verifikasi,
-                    List<SyaratFinal> syaratFinal) {
+                    List<SyaratFinal> syaratFinal, HakAkses hak) {
+        this.hak = hak;
         this.verifikasi = verifikasi;
         this.syaratFinal = syaratFinal;
         this.db = db;
@@ -685,17 +690,13 @@ public class LayananKegiatan {
     }
 
     private void wajibAdmin(String aturan, String pesan) {
-        if (!kueri.adminOrganisasi(Pelaku.wajib())) {
+        if (!hak.boleh(Pelaku.wajib(), Izin.CATAT_KEGIATAN_SEMUA)) {
             throw new PerubahanDitolak(aturan, pesan);
         }
     }
 
     private void wajibAdminSistem() {
-        boolean boleh = db.sql("""
-                select a.instalasi or exists (select 1 from peran_orang p where p.orang_id = a.orang_id
-                                              and p.peran = 'admin_sistem' and p.dicabut_pada is null)
-                from akun a where a.id = ?""").param(Pelaku.wajib()).query(Boolean.class).single();
-        if (!boleh) {
+        if (!hak.boleh(Pelaku.wajib(), Izin.KELOLA_PEREKAM)) {
             throw new PerubahanDitolak("bukan_admin_sistem", "Hak perekam diberikan oleh administrator sistem.");
         }
     }
@@ -703,7 +704,7 @@ public class LayananKegiatan {
     /** The owner position's holder today, or the administrator (ACT-41); returns the capacity for the audit trail. */
     private String wajibPemilik(UUID jabatan) {
         UUID akun = Pelaku.wajib();
-        if (kueri.adminOrganisasi(akun)) {
+        if (hak.boleh(akun, Izin.TUTUP_TINDAK_LANJUT_SEMUA)) {
             return "admin_organisasi";
         }
         boolean pelaksana = db.sql("""
@@ -717,7 +718,7 @@ public class LayananKegiatan {
     }
 
     private String kapasitas() {
-        return kueri.adminOrganisasi(Pelaku.wajib()) ? "admin_organisasi" : "perekam";
+        return hak.peran(Pelaku.wajib()).contains(Peran.ADMIN_ORGANISASI) ? "admin_organisasi" : "perekam";
     }
 
     private String namaUnit(UUID unit) {

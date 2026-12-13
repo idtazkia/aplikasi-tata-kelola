@@ -1,7 +1,8 @@
 package id.ac.tazkia.tatakelola.akses;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
+import id.ac.tazkia.tatakelola.bersama.HakAkses;
 import id.ac.tazkia.tatakelola.bersama.Peran;
-import id.ac.tazkia.tatakelola.bersama.Label;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -38,9 +39,11 @@ public class KueriAkses {
     }
 
     private final JdbcClient db;
+    private final HakAkses hak;
     private final PengaturanAkses pengaturan;
 
-    KueriAkses(JdbcClient db, PengaturanAkses pengaturan) {
+    KueriAkses(JdbcClient db, PengaturanAkses pengaturan, HakAkses hak) {
+        this.hak = hak;
         this.db = db;
         this.pengaturan = pengaturan;
     }
@@ -55,13 +58,14 @@ public class KueriAkses {
                 from akun a left join orang o on o.id = a.orang_id
                 where a.id = ?""")
             .param(akun).query(AkunDibaca.class).optional().orElseThrow(() -> new MasukDitolak("akun_tidak_ada"));
+        Set<Peran> peran = hak.peran(akun);
         if (a.orangId() == null) {
             // Design A1: the installation account acts until an employee holds the system administrator role.
             if (a.adaAdminSistem()) {
                 throw new MasukDitolak("instalasi_berakhir");
             }
             return new Pengguna(a.id(), null, "Administrator instalasi", pengaturan.adminAwal(),
-                Set.of(Peran.ADMIN_ORGANISASI, Peran.ADMIN_SISTEM));
+                peran, hak.izin(peran));
         }
         if (!a.jenis().equals("pegawai")) {
             throw new MasukDitolak("bukan_pegawai");
@@ -69,9 +73,7 @@ public class KueriAkses {
         if (a.diblokir()) {
             throw new MasukDitolak("diblokir");
         }
-        Set<String> peran = Set.copyOf(db.sql("select peran from peran_orang where orang_id = ? and dicabut_pada is null")
-            .param(a.orangId()).query(String.class).list());
-        return new Pengguna(a.id(), a.orangId(), a.nama(), a.email(), peran);
+        return new Pengguna(a.id(), a.orangId(), a.nama(), a.email(), peran, hak.izin(peran));
     }
 
     public List<JabatanBerwenang> jabatanBerwenang(UUID orang, LocalDate tanggal) {
@@ -89,7 +91,7 @@ public class KueriAkses {
                 from orang o where o.jenis = 'pegawai' order by o.nama""")
             .query(PegawaiAkses.class).list().stream()
             .map(p -> new PegawaiAkses(p.id(), p.nama(), p.email(), p.peran().isEmpty() ? ""
-                : java.util.Arrays.stream(p.peran().split(",")).map(Label.PERAN::get)
+                : java.util.Arrays.stream(p.peran().split(",")).map(x -> Peran.dari(x).nama())
                     .collect(java.util.stream.Collectors.joining(", ")), p.diblokir()))
             .toList();
     }

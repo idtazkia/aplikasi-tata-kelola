@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
 import id.ac.tazkia.tatakelola.naskah.LayananPemegang;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
@@ -107,7 +108,7 @@ class KeputusanController {
         model.addAttribute("cari", cari);
         model.addAttribute("semua", !hanyaBerlaku);
         model.addAttribute("daftar", kueri.daftar(pengguna, cari, hanyaBerlaku));
-        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        boolean admin = pengguna.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA);
         model.addAttribute("admin", admin);
         model.addAttribute("penyusun", admin || !kueri.unitPenyusun(pengguna).isEmpty());
         if (admin) {
@@ -125,7 +126,7 @@ class KeputusanController {
         model.addAttribute("giliran", telaah.tugas(pengguna).stream().filter(x -> x.keputusanId().equals(id)).toList());
         model.addAttribute("tertunda", pengajuan.tertunda("keputusan", id).orElse(null));
         model.addAttribute("jenisPertimbangan", List.of("menimbang", "mengingat", "memperhatikan"));
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA));
         pilihanPembaca(model);
         return "keputusan/detail";
     }
@@ -164,7 +165,7 @@ class KeputusanController {
     String buat(@ModelAttribute("form") FormDraf form, @RequestParam(required = false) UUID unit,
                 @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model, RedirectAttributes redirect) {
         try {
-            if (unit == null ? !pengguna.boleh(Peran.ADMIN_ORGANISASI)
+            if (unit == null ? !pengguna.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA)
                     : kueri.unitPenyusun(pengguna).stream().noneMatch(u -> u.id().equals(unit))) {
                 throw new PerubahanDitolak("bukan_penyusun_unit", "Pilih unit yang Anda susunkan keputusannya.");
             }
@@ -198,7 +199,7 @@ class KeputusanController {
         model.addAttribute("jenisBagian", List.of("menimbang", "mengingat", "memperhatikan", "tembusan"));
         model.addAttribute("teksDiktum", String.join("\n", d.diktum().stream().map(KueriKeputusan.DiktumTampil::teks).toList()));
         model.addAttribute("daftarKeputusan", kueri.pilihan(pengguna).stream().filter(r -> !r.id().equals(id)).toList());
-        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        boolean admin = pengguna.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA);
         model.addAttribute("admin", admin);
         // Change sets are the administrator's (DEC-60).
         model.addAttribute("daftarPerubahan", !admin ? List.of() : perubahan.daftar().stream()
@@ -606,7 +607,7 @@ class KeputusanController {
     }
 
     private void pilihanBaru(Pengguna pengguna, Model model) {
-        model.addAttribute("admin", pengguna.boleh(Peran.ADMIN_ORGANISASI));
+        model.addAttribute("admin", pengguna.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA));
         model.addAttribute("daftarUnitPenyusun", kueri.unitPenyusun(pengguna));
         pilihanDraf(model);
     }

@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.organisasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import jakarta.validation.Valid;
@@ -114,7 +115,7 @@ class PerubahanController {
     @GetMapping("/{id}")
     String rincian(@PathVariable UUID id, @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         Perubahan p = baca(id);
-        boolean admin = pengguna.boleh(Peran.ADMIN_ORGANISASI);
+        boolean admin = pengguna.boleh(Izin.KELOLA_PERUBAHAN);
         if (!admin && !persetujuan.terlibat(id, pengguna)) {
             throw new AccessDeniedException("tidak terlibat dalam perubahan " + id);
         }

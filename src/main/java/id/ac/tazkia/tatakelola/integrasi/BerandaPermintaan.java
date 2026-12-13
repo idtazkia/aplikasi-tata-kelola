@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.SumberTugas;
@@ -20,7 +21,7 @@ class BerandaPermintaan implements SumberTugas {
 
     @Override
     public List<Tugas> tugas(Pengguna p, LocalDate t, LocalDate batas) {
-        if (!p.boleh(Peran.ADMIN_ORGANISASI)) {
+        if (!p.boleh(Izin.KELOLA_PERMINTAAN)) {
             return List.of();
         }
         List<Tugas> hasil = new ArrayList<>();

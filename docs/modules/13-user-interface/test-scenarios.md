@@ -9,7 +9,7 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-01 | UI-01 | The roles of each person above on one date | As in the table of the design, section 1 |
 | TU-02 | UI-01 | The Ketua is absent and Budi is Plh; the day after the absence | Budi has `ketua` during the absence, Rina has not; the reverse afterwards |
 | TU-03 | UI-01 | The chair of the Senate, whose position belongs to the institution's unit without a reporting line | Not `wakil_ketua` |
-| TU-04 | UI-01 | The function quality assurance moves to another unit by a change set | The role moves on its effective date |
+| TU-04 | UI-01 | The function quality assurance is assigned by a change set; the day before, the day itself | The role begins on the effective date |
 | TU-05 | UI-03 | The table after migration against the matrix | Every mark gives the permission, every bold cell the menu entry |
 | TU-06 | UI-09 | Every page address, opened as an employee | 200, or 403 where the matrix has "–"; no address without a rule |
 | TU-07 | UI-09 | The same action through page and API without the permission | Page 403 with the permission's name; API 403 `izin_kurang`; the log names account and permission |
@@ -17,7 +17,7 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-10 | UI-04, UI-08 | The system administrator sets a cell to `boleh`, then `menu`, then `–` | The role's holder: page opens; entry appears; 403. One audit entry per change, with before and after |
 | TU-11 | UI-07 | Take `KELOLA_PERAN` from `admin_sistem` | Refused |
 | TU-12 | UI-09a | Take a permission from the last role that has it | Refused, naming the permission |
-| TU-13 | UI-04 | Two administrators change the same cell from the same starting value | The second is refused with the cell's name; nothing of that form is saved |
+| TU-13 | UI-04 | Two administrators change the same permission from the same starting value | The second is refused with the permission's name; nothing of that form is saved |
 | TU-14 | UI-04 | Anyone else opens or posts to the page | 403 |
 | TU-15 | UI-09a | Start with an unknown permission in the table; with a permission of no role; with `di_menu` on a permission without an address | The application does not start; the message names it |
 | TU-20 | UI-05 | The menu of each person in the mockup's table | The same entries as in the accepted mockup |
@@ -25,7 +25,7 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-22 | UI-06 | Nobody carries quality assurance; then somebody does | Its entries are in Wati's menu; then they are not. The pages open in both cases |
 | TU-23 | UI-10 | A group without entries | Not shown |
 | TU-24 | UI-13 | The six forms of defect 5 opened by a person who may not save them | 403 or the record rule's refusal on opening |
-| TU-25 | UI-04 | Browser: change a cell, at 1280 and 360 pixels | Saved; no horizontal scrolling of the page; no errors |
+| TU-25 | UI-04 | Browser: read the table and change a permission, at 1280 and 360 pixels | Saved; no horizontal scrolling of the page; no errors |
 
 ## Step 2: to-do list, search, narrow screens
 

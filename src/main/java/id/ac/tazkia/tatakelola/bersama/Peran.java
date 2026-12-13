@@ -1,14 +1,46 @@
 package id.ac.tazkia.tatakelola.bersama;
 
+import java.util.Arrays;
+
 /**
- * Roles (ACC-12, Q2), as stored in {@code peran_orang.peran} and used as authorities in URL rules.
- * Also the capacity recorded in the audit trail for actions done by a role (design, section 2).
+ * Roles (Module 13, UI-01; design section 1). Only the two administrators are granted by hand
+ * ({@code peran_orang}); the others follow from facts the modules keep ({@link SumberPeran}). The
+ * code is what the database and the audit trail store, there as the capacity someone acted in.
+ *
+ * <p>A role is never what the code checks: that is {@link Izin}.
  */
-public final class Peran {
+public enum Peran {
 
-    public static final String ADMIN_ORGANISASI = "admin_organisasi";
-    public static final String ADMIN_SISTEM = "admin_sistem";
+    PEGAWAI("pegawai", "Pegawai"),
+    PEJABAT("pejabat", "Pejabat yang disebut"),
+    PEREKAM("perekam", "Perekam unit"),
+    KEPALA_UNIT("kepala_unit", "Kepala unit"),
+    KETUA("ketua", "Ketua"),
+    WAKIL_KETUA("wakil_ketua", "Wakil Ketua"),
+    PENJAMINAN_MUTU("penjaminan_mutu", "Penjaminan mutu"),
+    PERENCANAAN("perencanaan", "Perencanaan"),
+    AUDITOR("auditor", "Auditor"),
+    ADMIN_ORGANISASI("admin_organisasi", "Administrator data organisasi"),
+    ADMIN_SISTEM("admin_sistem", "Administrator sistem");
 
-    private Peran() {
+    private final String kode;
+    private final String nama;
+
+    Peran(String kode, String nama) {
+        this.kode = kode;
+        this.nama = nama;
+    }
+
+    public String kode() {
+        return kode;
+    }
+
+    public String nama() {
+        return nama;
+    }
+
+    public static Peran dari(String kode) {
+        return Arrays.stream(values()).filter(p -> p.kode.equals(kode)).findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("peran tidak dikenal: " + kode));
     }
 }

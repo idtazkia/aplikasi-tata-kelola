@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.akses.KueriAkses;
 import id.ac.tazkia.tatakelola.naskah.KlienTawqi;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
@@ -117,13 +118,17 @@ public class KueriKeputusan {
         return LocalDate.now(jam);
     }
 
-    private static boolean admin(Pengguna p) {
-        return p.boleh(Peran.ADMIN_ORGANISASI);
+    private static boolean bacaSemua(Pengguna p) {
+        return p.boleh(Izin.LIHAT_KEPUTUSAN_SEMUA);
+    }
+
+    private static boolean kelolaSemua(Pengguna p) {
+        return p.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA);
     }
 
     /** Whether the user may see the decree; a non-reader gets 404 (design section 6). */
     public boolean bolehBaca(Pengguna p, UUID id) {
-        if (admin(p)) {
+        if (bacaSemua(p)) {
             return db.sql("select exists (select 1 from keputusan where id = ?)").param(id).query(Boolean.class).single();
         }
         if (p.orangId() == null) {
@@ -135,7 +140,7 @@ public class KueriKeputusan {
 
     /** Whether the user drafts this decree (DEC-60): the administrator, or a drafter of its unit. */
     public boolean bolehSusun(Pengguna p, UUID id) {
-        if (admin(p)) {
+        if (kelolaSemua(p)) {
             return true;
         }
         return p.orangId() != null && db.sql("""
@@ -151,7 +156,7 @@ public class KueriKeputusan {
                 where u.berlaku @> :t::date
                   and (cast(:admin as boolean) or boleh_catat_kegiatan(u.id, cast(:orang as uuid), :t::date))
                 order by n.nama""")
-            .param("t", hariIni()).param("admin", admin(p)).param("orang", p.orangId()).query(Unit.class).list();
+            .param("t", hariIni()).param("admin", kelolaSemua(p)).param("orang", p.orangId()).query(Unit.class).list();
     }
 
     /**
@@ -179,12 +184,12 @@ public class KueriKeputusan {
             """;
 
     private List<Ringkasan> terbaca(Pengguna p, String syarat, String urutan) {
-        if (!admin(p) && p.orangId() == null) {
+        if (!bacaSemua(p) && p.orangId() == null) {
             return List.of();
         }
-        JdbcClient.StatementSpec q = db.sql(KOLOM + "where " + syarat + (admin(p) ? "" : " and " + BOLEH_BACA) + urutan)
+        JdbcClient.StatementSpec q = db.sql(KOLOM + "where " + syarat + (bacaSemua(p) ? "" : " and " + BOLEH_BACA) + urutan)
             .param("t", hariIni());
-        return (admin(p) ? q : q.param("orang", p.orangId())).query(Ringkasan.class).list();
+        return (bacaSemua(p) ? q : q.param("orang", p.orangId())).query(Ringkasan.class).list();
     }
 
     /** DEC-22: decrees the user may read; {@code teks} matches subject, number, or issuer. */
@@ -347,7 +352,7 @@ public class KueriKeputusan {
                   and k.status in ('ditetapkan', 'dicatat')
                   and (cast(? as boolean) or boleh_baca_keputusan(k.id, ?, ?::date))
                 order by p.tanggal_berlaku""")
-            .params(orang.toString(), admin(pembaca), pembaca.orangId(), t).query(Penugasan.class).list();
+            .params(orang.toString(), bacaSemua(pembaca), pembaca.orangId(), t).query(Penugasan.class).list();
     }
 
     private record PosisiSini(String kode, String jabatan, String email, String nama, String emailPlh, String namaPlh) {

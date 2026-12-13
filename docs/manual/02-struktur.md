@@ -4,7 +4,7 @@ Semua pegawai yang sudah masuk dapat membuka halaman-halaman di bab ini.
 
 ## Struktur pada suatu tanggal
 
-Menu **Struktur** menampilkan unit, jabatan, dan pemegang jabatan yang berlaku pada tanggal yang dipilih. Isi tanggal di **Per tanggal**, lalu pilih **Tampilkan**. Tanggal yang lampau menampilkan struktur sebagaimana tercatat pada tanggal itu, termasuk nama unit dan jabatan yang berlaku saat itu.
+Menu **Struktur organisasi** menampilkan unit, jabatan, dan pemegang jabatan yang berlaku pada tanggal yang dipilih. Isi tanggal di **Per tanggal**, lalu pilih **Tampilkan**. Tanggal yang lampau menampilkan struktur sebagaimana tercatat pada tanggal itu, termasuk nama unit dan jabatan yang berlaku saat itu.
 
 ![Struktur organisasi](screenshots/struktur/struktur.png)
 

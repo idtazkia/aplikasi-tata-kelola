@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.keputusan;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.bersama.SumberTugas;
@@ -30,7 +31,7 @@ class BerandaKeputusan implements SumberTugas {
 
     @Override
     public List<Tugas> tugas(Pengguna p, LocalDate t, LocalDate batas) {
-        boolean admin = p.boleh(Peran.ADMIN_ORGANISASI);
+        boolean admin = p.boleh(Izin.KELOLA_KEPUTUSAN_SEMUA);
         List<Tugas> hasil = new ArrayList<>(telaah.tugas(p).stream()
             .map(x -> new Tugas((x.peran().equals("telaah") ? "Telaah keputusan: " : "Catat pertimbangan keputusan: ") + x.tentang(),
                 "Sebagai " + x.sebagai(), null, "/keputusan/" + x.keputusanId())).toList());

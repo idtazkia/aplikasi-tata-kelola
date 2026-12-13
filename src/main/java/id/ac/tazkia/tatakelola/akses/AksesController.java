@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.akses;
 
+import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
 import id.ac.tazkia.tatakelola.organisasi.PerubahanDitolak;
 import java.time.Clock;
@@ -22,7 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/akses")
 class AksesController {
 
-    static final Map<String, String> NAMA_AKSI = Map.ofEntries(
+    static final Map<String, String> NAMA_AKSI = Map.<String, String>ofEntries(
         Map.entry("masuk", "Masuk"),
         Map.entry("masuk_ditolak", "Masuk ditolak"),
         Map.entry("keluar", "Keluar"),
@@ -90,15 +91,23 @@ class AksesController {
         Map.entry("permintaan_menunggu_penanda", "Naskah aplikasi lain menunggu penanda tangan baru"),
         Map.entry("ajukan_ulang_permintaan", "Mengajukan ulang naskah aplikasi lain"),
         Map.entry("kirim_ulang_peristiwa", "Mengirim ulang peristiwa"),
+        Map.entry("ubah_izin_peran", "Mengubah izin peran"),
         Map.entry("cabut_dokumen_tawqi_gagal", "Pencabutan dokumen di Tawqi gagal"));
 
-    static final Map<String, String> NAMA_KAPASITAS = Map.of(
-        "admin_organisasi", "Administrator data organisasi",
-        "admin_sistem", "Administrator sistem",
+    /** A capacity is a role, or one of these. */
+    static final Map<String, String> NAMA_KAPASITAS = new java.util.HashMap<>(Map.of(
         "konfigurasi", "Konfigurasi instalasi",
         "jabatan", "Pemegang jabatan",
+        "penyusun", "Penyusun unit",
+        "kepala_unit_induk", "Kepala unit induk",
         "aplikasi", "Aplikasi lain",
-        "tawqi", "Tawqi");
+        "tawqi", "Tawqi"));
+
+    static {
+        for (Peran p : Peran.values()) {
+            NAMA_KAPASITAS.put(p.kode(), p.nama());
+        }
+    }
 
     private final KueriAkses kueri;
     private final LayananAkses layanan;
@@ -130,7 +139,7 @@ class AksesController {
     @PostMapping("/orang/{id}/peran")
     String beriPeran(@PathVariable UUID id, @RequestParam String peran, @RequestParam String alasan,
                      RedirectAttributes redirect) {
-        return lakukan(id, redirect, "Peran diberikan.", () -> layanan.beriPeran(id, peran, alasan));
+        return lakukan(id, redirect, "Peran diberikan.", () -> layanan.beriPeran(id, Peran.dari(peran), alasan));
     }
 
     @PostMapping("/orang/{id}/peran/{hibah}/cabut")

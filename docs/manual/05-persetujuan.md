@@ -24,6 +24,6 @@ Langkah pertimbangan Senat mewajibkan **Rujukan notulen rapat Senat**. Keputusan
 
 ## Pemberitahuan
 
-Menu **Pemberitahuan** mencantumkan pemberitahuan terbaru: langkah yang menunggu keputusan, serta perubahan yang dikembalikan, ditolak, atau diberlakukan. Pilih pemberitahuan untuk membuka perubahannya. **Tandai semua sudah dibaca** mengosongkan hitungan pada menu.
+**Pemberitahuan** di kanan atas mencantumkan pemberitahuan terbaru: langkah yang menunggu keputusan, serta perubahan yang dikembalikan, ditolak, atau diberlakukan. Pilih pemberitahuan untuk membuka perubahannya. **Tandai semua sudah dibaca** mengosongkan hitungan pada menu.
 
 ![Pemberitahuan](screenshots/persetujuan/pemberitahuan.png)

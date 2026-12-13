@@ -22,8 +22,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * Loads the user on every request, before Spring's authorization filter (ACC-05, ACC-06, ACC-10;
  * design, section 2). Ends the session when the account may no longer act or the session is older
- * than 12 hours. Otherwise replaces the request's authentication with one carrying the roles held
- * now, without saving it to the session, so a revoked role is gone on the next request. Sets the
+ * than 12 hours. Otherwise replaces the request's authentication with one carrying the permissions
+ * held now, without saving it to the session, so a revoked role is gone on the next request. Sets the
  * acting account ({@link Pelaku}) for the database and the user ({@link Pengguna}) for the pages.
  */
 class FilterPengguna extends OncePerRequestFilter {
@@ -70,7 +70,7 @@ class FilterPengguna extends OncePerRequestFilter {
         }
         SecurityContext konteks = SecurityContextHolder.createEmptyContext();
         konteks.setAuthentication(new OAuth2AuthenticationToken(p,
-            pengguna.peran().stream().map(SimpleGrantedAuthority::new).toList(),
+            pengguna.izin().stream().map(i -> new SimpleGrantedAuthority(i.name())).toList(),
             token.getAuthorizedClientRegistrationId()));
         SecurityContextHolder.setContext(konteks);
         req.setAttribute(Pengguna.ATRIBUT, pengguna);

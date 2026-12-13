@@ -215,7 +215,7 @@ public class LayananPemegang {
 
     /** One run, by the person acting. */
     public Hasil kirimSekarang() {
-        return kirim(Peran.ADMIN_ORGANISASI);
+        return kirim(Peran.ADMIN_ORGANISASI.kode());
     }
 
     private Hasil kirim(String kapasitas) {
@@ -412,7 +412,7 @@ public class LayananPemegang {
     }
 
     private void catat(String aksi, Pemegang p, String uraian) {
-        jejak.catat(aksi, Pelaku.wajib().equals(akun.tawqi()) ? "tawqi" : Peran.ADMIN_ORGANISASI, "pemegang_jabatan", p.id(), uraian);
+        jejak.catat(aksi, Pelaku.wajib().equals(akun.tawqi()) ? "tawqi" : Peran.ADMIN_ORGANISASI.kode(), "pemegang_jabatan", p.id(), uraian);
     }
 
     private void buatBaris(UUID id) {

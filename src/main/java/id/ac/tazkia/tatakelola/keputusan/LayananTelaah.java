@@ -231,7 +231,7 @@ public class LayananTelaah {
     }
 
     private List<UUID> administrator() {
-        return db.sql("select orang_id from peran_orang where peran = ? and dicabut_pada is null").param(Peran.ADMIN_ORGANISASI)
+        return db.sql("select orang_id from peran_orang where peran = ? and dicabut_pada is null").param(Peran.ADMIN_ORGANISASI.kode())
             .query(UUID.class).list();
     }
 

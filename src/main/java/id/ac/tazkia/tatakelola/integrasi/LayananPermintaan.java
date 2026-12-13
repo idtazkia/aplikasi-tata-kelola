@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.integrasi;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.FormatTanggal;
 import id.ac.tazkia.tatakelola.bersama.Jejak;
 import id.ac.tazkia.tatakelola.bersama.Pelaku;
@@ -61,7 +62,7 @@ public class LayananPermintaan implements PemilikPengajuan {
 
         /** Whether the person may read the document here (INT-29, R4). */
         public boolean terbacaOleh(Pengguna p) {
-            return p.boleh(Peran.ADMIN_ORGANISASI) || (p.orangId() != null && p.orangId().equals(penandatanganOrangId));
+            return p.boleh(Izin.KELOLA_PERMINTAAN) || (p.orangId() != null && p.orangId().equals(penandatanganOrangId));
         }
     }
 

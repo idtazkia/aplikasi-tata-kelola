@@ -37,7 +37,7 @@ Bab impor sejarah dan koreksi salah input untuk administrator data organisasi be
 | Administrator data organisasi | Mencatat perubahan struktur, mengimpor sejarah, mengoreksi salah input, mengelola jenis unit. Mengalokasikan nomor naskah, mengelola kode register. Menyusun, menetapkan, dan mencatat SK. Mencatat kegiatan unit mana pun dan mengelola jenis kegiatan. Mencatat program studi, pengajuan, izin, akreditasi, dan penutupan. Mengelola kewajiban, hari libur, dan arsip kalender akademik serta siklus terdahulu. Memeriksa naskah dan draf keputusan yang dikirim aplikasi lain. Melihat data pribadi semua pegawai |
 | Administrator sistem | Memberi dan mencabut peran dan hak perekam kegiatan, memblokir akses, membaca jejak audit. Mendaftarkan aplikasi lain beserta kunci dan izinnya |
 
-Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi kiri dikelompokkan per bagian aplikasi; kelompok **Data organisasi** dan **Sistem** hanya tampil untuk pemegang peran administrator yang bersangkutan.
+Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi kiri dikelompokkan menurut jenis pekerjaan; isinya mengikuti peran, lihat [Masuk](01-masuk.md).
 
 ## Tentang panduan ini
 

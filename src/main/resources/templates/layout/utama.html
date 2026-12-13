@@ -19,120 +19,21 @@
 <header>
     <a class="merek" th:href="@{/}">Tata Kelola</a>
     <form class="pengguna" th:if="${pengguna}" method="post" th:action="@{/keluar}">
+        <a th:href="@{/pemberitahuan}">Pemberitahuan<span class="lencana" th:if="${jumlahPemberitahuan > 0}"
+                th:text="${jumlahPemberitahuan}"></span></a>
         <a th:href="@{/saya}" th:text="${pengguna.nama()}">Nama</a>
         <button type="submit" class="tautan">Keluar</button>
     </form>
 </header>
 <div class="tata-letak" th:classappend="${pengguna} ? 'bermenu'">
-    <!-- One group per module and role; a module adds its group here. The current page is marked by
-         the longest matching prefix (ModelPengguna puts the path into the model). -->
-    <nav th:if="${pengguna}" aria-label="Menu utama"
-         th:with="admOrg=${pengguna.boleh('admin_organisasi')}, admSis=${pengguna.boleh('admin_sistem')}">
-        <ul>
-            <li><a th:href="@{/}" th:attr="aria-current=${halaman == 'beranda'} ? 'page'">Beranda</a></li>
-        </ul>
-        <p class="kelompok">Organisasi</p>
-        <ul>
-            <li><a th:href="@{/organisasi}" th:attr="aria-current=${halaman == 'struktur'} ? 'page'">Struktur</a></li>
-            <li><a th:href="@{/organisasi/orang}" th:attr="aria-current=${halaman == 'orang'} ? 'page'">Orang</a></li>
-            <li><a th:href="@{/organisasi/fakta-tanpa-sk}" th:attr="aria-current=${halaman == 'fakta'} ? 'page'">Fakta tanpa SK</a></li>
-        </ul>
-        <p class="kelompok">Persetujuan</p>
-        <ul>
-            <li><a th:href="@{/persetujuan}" th:attr="aria-current=${halaman == 'tugas'} ? 'page'">Tugas persetujuan<span
-                    class="lencana" th:if="${jumlahTugas > 0}" th:text="${jumlahTugas}"></span></a></li>
-            <li><a th:href="@{/pemberitahuan}" th:attr="aria-current=${halaman == 'pemberitahuan'} ? 'page'">Pemberitahuan<span
-                    class="lencana" th:if="${jumlahPemberitahuan > 0}" th:text="${jumlahPemberitahuan}"></span></a></li>
-        </ul>
-        <p class="kelompok">Register</p>
-        <ul>
-            <li><a th:href="@{/register}" th:attr="aria-current=${halaman == 'register'} ? 'page'">Cari nomor<span
-                    class="lencana" th:if="${jumlahCadangan > 0}" th:text="${jumlahCadangan}"></span></a></li>
-            <li><a th:href="@{/register/dokumen}" th:attr="aria-current=${halaman == 'dokumen'} ? 'page'">Dokumen terkendali</a></li>
-            <th:block th:if="${admOrg}">
-                <li><a th:href="@{/register/alokasi}" th:attr="aria-current=${halaman == 'alokasi'} ? 'page'">Alokasikan nomor</a></li>
-                <li><a th:href="@{/register/masuk}" th:attr="aria-current=${halaman == 'masuk'} ? 'page'">Naskah masuk</a></li>
-                <li><a th:href="@{/register/kode}" th:attr="aria-current=${halaman == 'kode'} ? 'page'">Kode register</a></li>
-                <li><a th:href="@{/register/impor}" th:attr="aria-current=${halaman == 'impor-register'} ? 'page'">Impor register</a></li>
-            </th:block>
-        </ul>
-        <p class="kelompok">Keputusan</p>
-        <ul>
-            <li><a th:href="@{/keputusan}" th:attr="aria-current=${halaman == 'keputusan'} ? 'page'">Daftar keputusan<span
-                    class="lencana" th:if="${jumlahPeringatanKeputusan > 0}" th:text="${jumlahPeringatanKeputusan}"></span></a></li>
-            <th:block th:if="${admOrg}">
-                <li><a th:href="@{/keputusan/baru}" th:attr="aria-current=${halaman == 'keputusan-baru'} ? 'page'">Susun keputusan</a></li>
-                <li><a th:href="@{/keputusan/eksternal}" th:attr="aria-current=${halaman == 'keputusan-eksternal'} ? 'page'">Catat keputusan pihak luar</a></li>
-                <li><a th:href="@{/keputusan/impor}" th:attr="aria-current=${halaman == 'keputusan-impor'} ? 'page'">Impor arsip keputusan</a></li>
-                <li><a th:href="@{/keputusan/tautan}" th:attr="aria-current=${halaman == 'keputusan-tautan'} ? 'page'">Tautan arsip</a></li>
-                <li><a th:href="@{/keputusan/tawqi}" th:attr="aria-current=${halaman == 'keputusan-tawqi'} ? 'page'">Pemeriksaan Tawqi</a></li>
-            </th:block>
-        </ul>
-        <p class="kelompok">Kegiatan</p>
-        <ul>
-            <li><a th:href="@{/kegiatan}" th:attr="aria-current=${halaman == 'kegiatan'} ? 'page'">Daftar kegiatan</a></li>
-            <li><a th:href="@{/kegiatan/baru}" th:attr="aria-current=${halaman == 'kegiatan-baru'} ? 'page'">Daftarkan kegiatan</a></li>
-            <li><a th:href="@{/tindak-lanjut}" th:attr="aria-current=${halaman == 'tindak-lanjut'} ? 'page'">Tindak lanjut</a></li>
-            <li><a th:href="@{/kegiatan/laporan}" th:attr="aria-current=${halaman == 'kegiatan-laporan'} ? 'page'">Laporan kegiatan</a></li>
-            <li th:if="${admOrg}"><a th:href="@{/kegiatan/jenis}" th:attr="aria-current=${halaman == 'kegiatan-jenis'} ? 'page'">Jenis kegiatan</a></li>
-            <li><a th:href="@{/akun/token}" th:attr="aria-current=${halaman == 'token'} ? 'page'">Token API</a></li>
-        </ul>
-        <p class="kelompok">Program studi</p>
-        <ul>
-            <li><a th:href="@{/prodi}" th:attr="aria-current=${halaman == 'prodi'} ? 'page'">Daftar program studi</a></li>
-            <li><a th:href="@{/akreditasi-institusi}" th:attr="aria-current=${halaman == 'akreditasi-institusi'} ? 'page'">Akreditasi institusi</a></li>
-            <li><a th:href="@{/prodi/laporan}" th:attr="aria-current=${halaman == 'prodi-laporan'} ? 'page'">Laporan program studi</a></li>
-            <li th:if="${admOrg}"><a th:href="@{/prodi/baru}" th:attr="aria-current=${halaman == 'prodi-baru'} ? 'page'">Catat usulan</a></li>
-        </ul>
-        <p class="kelompok">Strategi</p>
-        <ul>
-            <li><a th:href="@{/strategi/vmts}" th:attr="aria-current=${halaman == 'strategi-vmts'} ? 'page'">Visi dan misi</a></li>
-            <li><a th:href="@{/strategi}" th:attr="aria-current=${halaman == 'strategi'} ? 'page'">Rencana</a></li>
-            <li><a th:href="@{/strategi/indikator}" th:attr="aria-current=${halaman == 'strategi-indikator'} ? 'page'">Indikator</a></li>
-            <li><a th:href="@{/strategi/capaian}" th:attr="aria-current=${halaman == 'strategi-capaian'} ? 'page'">Laporan capaian</a></li>
-            <li><a th:href="@{/strategi/temuan}" th:attr="aria-current=${halaman == 'strategi-temuan'} ? 'page'">Temuan</a></li>
-        </ul>
-        <p class="kelompok">Mutu</p>
-        <ul>
-            <li><a th:href="@{/strategi(jenis='standar')}" th:attr="aria-current=${halaman == 'mutu-standar'} ? 'page'">Standar mutu</a></li>
-            <li><a th:href="@{/mutu/monev}" th:attr="aria-current=${halaman == 'mutu-monev'} ? 'page'">Monev</a></li>
-            <li><a th:href="@{/mutu/audit}" th:attr="aria-current=${halaman == 'mutu-audit'} ? 'page'">Audit mutu internal</a></li>
-            <li><a th:href="@{/mutu/temuan}" th:attr="aria-current=${halaman == 'mutu-temuan'} ? 'page'">Temuan audit</a></li>
-            <li><a th:href="@{/mutu/survei}" th:attr="aria-current=${halaman == 'mutu-survei'} ? 'page'">Survei kepuasan</a></li>
-            <li><a th:href="@{/mutu/rtm}" th:attr="aria-current=${halaman == 'mutu-rtm'} ? 'page'">Rapat tinjauan manajemen</a></li>
-            <li><a th:href="@{/mutu/siklus}" th:attr="aria-current=${halaman == 'mutu-siklus'} ? 'page'">Laporan siklus</a></li>
-        </ul>
-        <p class="kelompok">Akreditasi</p>
-        <ul>
-            <li><a th:href="@{/akreditasi}" th:attr="aria-current=${halaman == 'akreditasi'} ? 'page'">Pengajuan akreditasi</a></li>
-            <li><a th:href="@{/akreditasi/instrumen}" th:attr="aria-current=${halaman == 'akreditasi-instrumen'} ? 'page'">Instrumen</a></li>
-        </ul>
-        <p class="kelompok">Kewajiban</p>
-        <ul>
-            <li><a th:href="@{/kewajiban/saya}" th:attr="aria-current=${halaman == 'kewajiban-saya'} ? 'page'">Kewajiban saya</a></li>
-            <li><a th:href="@{/kewajiban/kalender}" th:attr="aria-current=${halaman == 'kewajiban-kalender'} ? 'page'">Jatuh tempo</a></li>
-            <li><a th:href="@{/kewajiban}" th:attr="aria-current=${halaman == 'kewajiban'} ? 'page'">Daftar kewajiban</a></li>
-            <li><a th:href="@{/kewajiban/laporan}" th:attr="aria-current=${halaman == 'kewajiban-laporan'} ? 'page'">Laporan kewajiban</a></li>
-            <li><a th:href="@{/kewajiban/libur}" th:attr="aria-current=${halaman == 'kewajiban-libur'} ? 'page'">Kalender dan hari libur</a></li>
-        </ul>
-        <th:block th:if="${admOrg}">
-            <p class="kelompok">Data organisasi</p>
-            <ul>
-                <li><a th:href="@{/permintaan}" th:attr="aria-current=${halaman == 'permintaan'} ? 'page'">Permintaan naskah<span
-                        class="lencana" th:if="${jumlahPermintaan > 0}" th:text="${jumlahPermintaan}"></span></a></li>
-                <li><a th:href="@{/perubahan}" th:attr="aria-current=${halaman == 'perubahan'} ? 'page'">Perubahan</a></li>
-                <li><a th:href="@{/impor}" th:attr="aria-current=${halaman == 'impor'} ? 'page'">Impor</a></li>
-                <li><a th:href="@{/jenis-unit}" th:attr="aria-current=${halaman == 'jenis-unit'} ? 'page'">Jenis Unit</a></li>
-            </ul>
-        </th:block>
-        <th:block th:if="${admSis}">
-            <p class="kelompok">Sistem</p>
-            <ul>
-                <li><a th:href="@{/akses}" th:attr="aria-current=${halaman == 'akses'} ? 'page'">Akses</a></li>
-                <li><a th:href="@{/akses/jejak}" th:attr="aria-current=${halaman == 'jejak'} ? 'page'">Jejak Audit</a></li>
-                <li><a th:href="@{/akses/aplikasi}" th:attr="aria-current=${halaman == 'aplikasi'} ? 'page'">Aplikasi lain</a></li>
-                <li><a th:href="@{/akses/perekam}" th:attr="aria-current=${halaman == 'perekam'} ? 'page'">Perekam kegiatan</a></li>
-            </ul>
+    <!-- Entries and groups come from the roles of the user (MenuPengguna); the page decides nothing. -->
+    <nav th:if="${pengguna}" aria-label="Menu utama">
+        <th:block th:each="g : ${menu}">
+            <th:block th:if="${g.nama().isEmpty()}"><ul th:replace="~{layout/menu :: entri (${g.entri()})}"></ul></th:block>
+            <details th:unless="${g.nama().isEmpty()}" th:open="${g.terbuka()}">
+                <summary th:text="${g.nama()}"></summary>
+                <ul th:replace="~{layout/menu :: entri (${g.entri()})}"></ul>
+            </details>
         </th:block>
     </nav>
     <div class="isi">

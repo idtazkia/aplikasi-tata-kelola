@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.Pengguna;
 import id.ac.tazkia.tatakelola.bersama.Peran;
 import id.ac.tazkia.tatakelola.organisasi.PenjelasPenolakan;
@@ -97,7 +98,7 @@ class KegiatanController {
         model.addAttribute("daftarUnit", kueri.unit(""));
         model.addAttribute("daftarJenis", kueri.jenisKegiatan(hariIni()));
         model.addAttribute("bolehCatat", !kueri.unitBolehCatat(pengguna.akunId()).isEmpty());
-        if (pengguna.boleh(Peran.ADMIN_ORGANISASI)) {
+        if (pengguna.boleh(Izin.CATAT_KEGIATAN_SEMUA)) {
             model.addAttribute("terlambat", kueri.terlambat(hariIni()));
         }
         return "kegiatan/daftar";
