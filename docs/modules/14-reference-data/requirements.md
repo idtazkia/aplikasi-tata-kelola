@@ -78,7 +78,7 @@ GET /api/v1/integrasi/bahan-wawancara/{id}
 - **RUJ-40** The list holds everything published and not withdrawn whose last day is on or after `tanggal`, including material that starts later. Whatever a consumer holds that is not in the list is to be deleted there.
 - **RUJ-41** Fields: `id`, `versi`, `status`, `kelompok` (`dosen`, `mahasiswa`), `prodiId`, `kodePddikti`, `judul`, `kegiatan`, `mulai`, `selesai`, `diterbitkanPada`, `bagian: [{judul, blok}]`. `mulai` and `selesai` are dates in Asia/Jakarta, both included.
 - **RUJ-42** `kodePddikti` is always present. Material for lecturers or students of a program without a PDDikti code cannot be published.
-- **RUJ-43** A replacement keeps its `id` and raises `versi`. A consumer ignores a version that is not higher than its own, because callbacks can arrive out of order.
+- **RUJ-43** A replacement keeps its `id` and raises `versi`. A consumer ignores a lower version than its own, because callbacks can arrive out of order. At an equal version only a withdrawal changes anything: it carries the `versi` of the last publication, and `status: ditarik` always applies.
 - **RUJ-44** Withdrawn material answers 200 with `status: ditarik` and no `bagian`, so that 404 means unknown only.
 - **RUJ-45** One program and group may have several materials at the same time, one per occasion.
 - **RUJ-46** Blocks: `paragraf`, `daftar`, and `tabel` as in the document API, and `fakta`: `label`, `nilai`, `satuan` (may be null), `perTanggal`, `sumber`. `nilai` is text in Indonesian notation, printed as it is. Text holds no markup.
