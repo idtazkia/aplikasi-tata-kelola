@@ -96,14 +96,40 @@ class KegiatanUiTest extends SejarahUiTestBase {
         page.getByLabel("Tempat", new Page.GetByLabelOptions().setExact(true)).fill("Ruang Rapat");
         page.locator("#moda").selectOption("luring");
         page.locator("#penanggungJawab").selectOption(new com.microsoft.playwright.options.SelectOption().setLabel("Fajar Contoh"));
-        page.locator("#peserta").selectOption(new com.microsoft.playwright.options.SelectOption[] {
-            new com.microsoft.playwright.options.SelectOption().setLabel("Rina Contoh"),
-            new com.microsoft.playwright.options.SelectOption().setLabel("Budi Contoh")});
+        page.locator("#peserta").getByLabel("Rina Contoh").check();
+        page.locator("#peserta").getByLabel("Budi Contoh").check();
         page.locator("#dasarJenis").selectOption("undangan");
         page.getByLabel("Keterangan dasar").fill("Undangan Ketua");
         klik("Daftarkan kegiatan");
         assertThat(status()).hasText("Kegiatan didaftarkan.");
         return page.url();
+    }
+
+    /** TU-78: several people are ticked in a list that can be searched; the names chosen stay in view. */
+    @Test
+    void pesertaDicentangDariDaftar() {
+        masuk(DEWI);
+        page.navigate(url("/kegiatan/baru"));
+        Locator peserta = page.getByRole(AriaRole.GROUP, new Page.GetByRoleOptions().setName("Peserta"));
+        assertThat(peserta.locator(".terpilih")).hasText("Belum ada yang dipilih.");
+        peserta.getByLabel("Budi Contoh").check();
+        Locator cari = peserta.getByLabel("Cari pada Peserta");
+        cari.fill("rina");
+        assertThat(peserta.getByLabel("Budi Contoh")).isHidden();
+        cari.press("Enter");
+        assertThat(page).hasURL(url("/kegiatan/baru"));
+        peserta.getByLabel("Rina Contoh").check();
+        assertThat(peserta.locator(".terpilih")).containsText("2 dipilih: ");
+        assertThat(peserta.locator(".terpilih")).containsText("Budi Contoh");
+        cari.fill("tidak ada nama ini");
+        assertThat(peserta).containsText("Tidak ada yang cocok.");
+
+        // Refused, without a title: both are still ticked.
+        klik("Daftarkan kegiatan");
+        assertThat(page.getByRole(AriaRole.ALERT)).isVisible();
+        assertThat(peserta.getByLabel("Budi Contoh")).isChecked();
+        assertThat(peserta.getByLabel("Rina Contoh")).isChecked();
+        assertThat(peserta.locator(".terpilih")).containsText("2 dipilih: ");
     }
 
     @Test
