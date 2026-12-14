@@ -41,9 +41,13 @@
                 <option value="">Pilih pegawai</option>
                 <option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option>
             </select>
-            <label for="tim">Tim penyusun</label>
-            <select id="tim" name="tim" multiple size="8"><option th:each="o : ${daftarOrang}" th:value="${o.id()}" th:text="${o.nama()}"></option></select>
-            <span class="petunjuk">Pilih beberapa nama dengan Ctrl atau Cmd.</span>
+            <fieldset class="pilih" id="tim">
+                <legend>Tim penyusun</legend>
+                <div class="daftar">
+                    <label class="centang" th:each="o : ${daftarOrang}"><input type="checkbox" name="tim" th:value="${o.id()}">
+                        <span th:text="${o.nama()}"></span></label>
+                </div>
+            </fieldset>
             <div th:replace="~{layout/bagian :: kirim('Catat usulan', @{/prodi})}"></div>
         </form>
     </div>

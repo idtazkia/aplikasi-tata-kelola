@@ -170,9 +170,9 @@ form label.pilihan input { width: auto; }
 .pohon { list-style: none; padding-left: 1.25rem; border-left: 1px solid var(--garis); }
 main > div > div > .pohon, #struktur > .pohon { padding-left: 0; border-left: 0; }
 .pohon > li { margin: 0.75rem 0; }
-.unit { display: flex; gap: 0.5rem; align-items: baseline; font-weight: 600; }
+.unit { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; font-weight: 600; }
 .unit a { color: var(--utama); }
-.kode, .jenis { font-size: 0.75rem; font-weight: 400; padding: 0 0.35rem; border-radius: 3px; background: var(--latar-redup); color: var(--teks-redup); }
+.kode, .jenis { white-space: nowrap; font-size: 0.75rem; font-weight: 400; padding: 0 0.35rem; border-radius: 3px; background: var(--latar-redup); color: var(--teks-redup); }
 ul.jabatan { list-style: none; padding-left: 0.5rem; margin: 0.25rem 0; }
 ul.jabatan > li { margin: 0.2rem 0; }
 .nama-jabatan { font-style: italic; }
@@ -207,7 +207,19 @@ fieldset.isi-surat textarea { max-width: none; }
 fieldset.isi-surat .sebaris { margin-bottom: 0.4rem; }
 .baris-teks { white-space: pre-line; }
 
-fieldset.pilihan-ganda { margin-top: 1rem; border: 1px solid var(--garis); border-radius: var(--sudut); max-width: 30rem; }
+/* Several chosen from a list; js/komponen.js adds the search field and the names chosen. */
+fieldset.pilih { margin: 1rem 0 0; padding: 0; border: 0; max-width: 30rem; }
+.lembar fieldset.pilih { max-width: none; }
+fieldset.pilih > legend { margin-bottom: 0.25rem; padding: 0; }
+fieldset.pilih > .petunjuk { margin: 0 0 0.35rem; }
+.pilih .daftar { max-height: 17rem; overflow-y: auto; padding: 0.25rem; border: 1px solid var(--garis-isian); border-radius: var(--sudut); background: #fff; }
+.pilih > input[type="search"] { border-radius: var(--sudut) var(--sudut) 0 0; border-bottom: 0; }
+.pilih > input[type="search"] + .daftar { border-radius: 0 0 var(--sudut) var(--sudut); }
+.pilih .daftar label { margin: 0; padding: 0.35rem 0.5rem; border-radius: var(--sudut); cursor: pointer; }
+.pilih .daftar label:hover { background: var(--latar-redup); }
+.pilih .daftar label:has(input:checked) { background: var(--utama-latar); font-weight: 600; }
+.pilih .daftar > .petunjuk { padding: 0.35rem 0.5rem; }
+.pilih .terpilih { max-width: none; margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--teks-redup); }
 label.centang { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; margin: 0.2rem 0; }
 label.centang input { width: auto; }
 form.saring { margin-bottom: 1.5rem; }
@@ -374,4 +386,16 @@ a.acara:hover { text-decoration: underline; }
 .giliran { margin: 0 0 1rem; padding: 0.5rem 1rem; border: 1px solid var(--garis); border-left: 4px solid var(--utama); border-radius: var(--sudut); }
 .giliran h2 { margin: 0 0 0.25rem !important; font-size: 1rem !important; } /* also over a theme's h2, which comes in a later layer */
 .giliran ul { margin: 0; padding-left: 1.1rem; }
+
+/* Every field of one line is as high as the button beside it, and a select carries its own arrow:
+   the browser's stands against the edge. */
+:is(form, .saringan) :is(select, input:not([type="checkbox"], [type="radio"], [type="file"])) { height: 2.6rem; padding: 0 0.7rem; background-color: #fff; color: var(--teks); }
+:is(form, .saringan) select { appearance: none; padding-right: 2.3rem; text-overflow: ellipsis; background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 0.8rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23555b66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); }
+:is(form, .saringan) input[type="file"] { padding: 0.35rem; background: #fff; }
+input::file-selector-button { margin-right: 0.75rem; padding: 0.3rem 0.8rem; border: 1px solid var(--garis-isian); border-radius: var(--sudut); background: var(--latar-redup); color: var(--teks); font: inherit; cursor: pointer; }
+:is(form, .saringan) :is(input[type="checkbox"], input[type="radio"]) { flex: none; width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--utama); }
+form label:has(> input[type="checkbox"], > input[type="radio"]) { align-items: center; }
+.saringan .tombol { min-height: 2.6rem; }
+.saringan label.centang { min-height: 2.6rem; padding: 0; }
 }

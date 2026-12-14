@@ -42,12 +42,14 @@
         <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
                 th:selected="${o.id() == form.penanggungJawab()}"></option>
     </select>
-    <label for="peserta">Peserta</label>
-    <select id="peserta" name="peserta" multiple size="6">
-        <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
-                th:selected="${form.peserta() != null and form.peserta().contains(o.id())}"></option>
-    </select>
-    <span class="petunjuk">Hanya pegawai. Tahan Ctrl atau Cmd untuk memilih beberapa orang.</span>
+    <fieldset class="pilih" id="peserta">
+        <legend>Peserta</legend>
+        <span class="petunjuk">Hanya pegawai.</span>
+        <div class="daftar">
+            <label class="centang" th:each="o : ${daftarPegawai}"><input type="checkbox" name="peserta" th:value="${o.id()}" th:checked="${form.peserta() != null and form.peserta().contains(o.id())}">
+                <span th:text="${o.nama()}"></span></label>
+        </div>
+    </fieldset>
     <label for="uraian">Uraian</label>
     <textarea id="uraian" name="uraian" rows="3" th:text="${form.uraian()}"></textarea>
     <fieldset>

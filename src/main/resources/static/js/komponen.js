@@ -176,6 +176,54 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 })
 
+// Choosing several from a list: <fieldset class="pilih"> with checkboxes in ".daftar". It says how
+// many and which are chosen, since a long list scrolls, and gets a search field when it is long.
+const DAFTAR_PANJANG = 8
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('fieldset.pilih').forEach(p => {
+        const baris = Array.from(p.querySelectorAll('.daftar label'))
+        if (baris.length === 0) {
+            return
+        }
+        const daftar = p.querySelector('.daftar')
+        const judul = p.querySelector('legend').textContent.trim()
+        const terpilih = document.createElement('p')
+        terpilih.className = 'terpilih'
+        terpilih.setAttribute('aria-live', 'polite')
+        daftar.after(terpilih)
+        const hitung = () => {
+            const nama = baris.filter(b => b.querySelector('input').checked).map(b => b.textContent.trim())
+            terpilih.textContent = nama.length === 0 ? 'Belum ada yang dipilih.' : nama.length + ' dipilih: ' + nama.join('; ')
+        }
+        daftar.addEventListener('change', hitung)
+        hitung()
+        if (baris.length <= DAFTAR_PANJANG) {
+            return
+        }
+        const cari = document.createElement('input')
+        cari.type = 'search'
+        cari.placeholder = 'Cari'
+        cari.setAttribute('aria-label', 'Cari pada ' + judul)
+        const kosong = document.createElement('p')
+        kosong.className = 'petunjuk'
+        kosong.textContent = 'Tidak ada yang cocok.'
+        kosong.hidden = true
+        daftar.before(cari)
+        daftar.append(kosong)
+        cari.addEventListener('input', () => {
+            const kata = cari.value.trim().toLowerCase()
+            baris.forEach(b => { b.hidden = !b.textContent.toLowerCase().includes(kata) })
+            kosong.hidden = baris.some(b => !b.hidden)
+        })
+        // Enter in the search field would send the form.
+        cari.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault()
+            }
+        })
+    })
+})
+
 // The menu on a narrow screen: the button of the header opens and closes it.
 document.addEventListener('DOMContentLoaded', () => {
     const tombol = document.querySelector('.buka-menu')

@@ -35,11 +35,14 @@
                 <label for="rekomendasi">Rekomendasi</label>
                 <textarea id="rekomendasi" name="rekomendasi" rows="2" required></textarea>
             </div>
-            <label for="bukti">Bukti</label>
-            <select id="bukti" name="bukti" multiple size="6">
-                <option th:each="b : ${daftarBukti}" th:value="${b.rujukan()}" th:text="${b.judul()}"></option>
-            </select>
-            <span class="petunjuk" th:text="${daftarBukti.isEmpty() ? 'Unit ini belum memiliki kegiatan dalam periode yang diaudit dan belum mengutip bukti.' : 'Bukti pada jawaban unit dan kegiatan unit dalam periode yang diaudit. Tahan Ctrl atau Cmd untuk memilih beberapa.'}"></span>
+            <fieldset class="pilih" id="bukti">
+                <legend>Bukti</legend>
+                <span class="petunjuk" th:text="${daftarBukti.isEmpty() ? 'Unit ini belum memiliki kegiatan dalam periode yang diaudit dan belum mengutip bukti.' : 'Bukti pada jawaban unit dan kegiatan unit dalam periode yang diaudit.'}"></span>
+                <div class="daftar">
+                    <label class="centang" th:each="b : ${daftarBukti}"><input type="checkbox" name="bukti" th:value="${b.rujukan()}">
+                        <span th:text="${b.judul()}"></span></label>
+                </div>
+            </fieldset>
             <div th:replace="~{layout/bagian :: kirim('Catat temuan', @{/mutu/auditi/{id}(id=${x.id()},bagian='temuan')})}"></div>
         </form>
     </div>

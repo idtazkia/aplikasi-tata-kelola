@@ -23,11 +23,14 @@
                 </select>
             </div>
             <div data-bila="kelompok=tendik" hidden>
-                <label for="unitBahan">Batasi pada unit (opsional)</label>
-                <select id="unitBahan" name="unitId" multiple size="6">
-                    <option th:each="u : ${daftarUnit}" th:value="${u.unitId()}" th:text="${u.nama()}"></option>
-                </select>
-                <span class="petunjuk">Tanpa pilihan, bahan tampil di beranda semua pegawai.</span>
+                <fieldset class="pilih" id="unitBahan">
+                    <legend>Batasi pada unit (opsional)</legend>
+                    <span class="petunjuk">Tanpa pilihan, bahan tampil di beranda semua pegawai.</span>
+                    <div class="daftar">
+                        <label class="centang" th:each="u : ${daftarUnit}"><input type="checkbox" name="unitId" th:value="${u.unitId()}">
+                            <span th:text="${u.nama()}"></span></label>
+                    </div>
+                </fieldset>
             </div>
             <label for="judulBahan">Judul</label>
             <input id="judulBahan" type="text" name="judul" maxlength="150" required>

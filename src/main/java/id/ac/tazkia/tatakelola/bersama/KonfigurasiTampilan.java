@@ -3,6 +3,7 @@ package id.ac.tazkia.tatakelola.bersama;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.CacheControl;
@@ -29,8 +30,10 @@ class KonfigurasiTampilan implements WebMvcConfigurer {
     KonfigurasiTampilan(PengaturanTampilan pengaturan, PemeriksaTindakan tindakan) {
         this.tema = Path.of(pengaturan.tema()).toAbsolutePath();
         this.tindakan = tindakan;
-        if (!Files.isReadable(tema.resolve("tema.css"))) {
-            throw new IllegalStateException("tatakelola.tampilan.tema: tidak ada tema.css yang terbaca di " + tema);
+        for (String nama : List.of("tema.css", "ikon.svg")) {
+            if (!Files.isReadable(tema.resolve(nama))) {
+                throw new IllegalStateException("tatakelola.tampilan.tema: tidak ada " + nama + " yang terbaca di " + tema);
+            }
         }
     }
 

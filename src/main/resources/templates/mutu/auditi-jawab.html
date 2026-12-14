@@ -22,11 +22,13 @@
             </fieldset>
             <label for="catatan">Catatan</label>
             <textarea id="catatan" name="catatan" rows="3" th:text="${satu.catatan()}"></textarea>
-            <fieldset th:if="${satu.jenisBukti() == 'aplikasi'}">
+            <fieldset class="pilih" th:if="${satu.jenisBukti() == 'aplikasi'}">
                 <legend>Bukti</legend>
                 <p th:if="${cocok.isEmpty()}">Tidak ada catatan yang cocok dalam periode yang diaudit.</p>
-                <label th:each="r : ${cocok}"><input type="checkbox" name="bukti" th:value="${r}" th:checked="${satu.bukti().contains(r)}">
-                    <span th:text="${@rujukan.judul(r)}"></span></label>
+                <div class="daftar">
+                    <label class="centang" th:each="r : ${cocok}"><input type="checkbox" name="bukti" th:value="${r}" th:checked="${satu.bukti().contains(r)}">
+                        <span th:text="${@rujukan.judul(r)}"></span></label>
+                </div>
             </fieldset>
             <th:block th:if="${satu.jenisBukti() == 'unggah'}">
                 <label for="berkas">File PDF</label>

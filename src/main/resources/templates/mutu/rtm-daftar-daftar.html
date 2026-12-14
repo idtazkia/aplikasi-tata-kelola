@@ -12,11 +12,13 @@
         <p>RTM dicatat sebagai kegiatan. Masukannya disusun aplikasi dari data dalam periode yang ditinjau.</p>
         <form method="post" th:action="@{/mutu/rtm}">
             <th:block th:replace="~{mutu/kegiatan :: medan}"></th:block>
-            <label for="peserta">Peserta</label>
-            <select id="peserta" name="peserta" multiple size="8">
-                <option th:each="p : ${daftarPegawai}" th:value="${p.id()}" th:text="${p.nama()}"></option>
-            </select>
-            <span class="petunjuk">Tahan Ctrl atau Cmd untuk memilih beberapa.</span>
+            <fieldset class="pilih" id="peserta">
+                <legend>Peserta</legend>
+                <div class="daftar">
+                    <label class="centang" th:each="p : ${daftarPegawai}"><input type="checkbox" name="peserta" th:value="${p.id()}">
+                        <span th:text="${p.nama()}"></span></label>
+                </div>
+            </fieldset>
             <fieldset>
                 <legend>Periode yang ditinjau</legend>
                 <div class="berdampingan">

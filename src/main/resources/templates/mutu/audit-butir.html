@@ -32,10 +32,10 @@
                 </select>
                 <span class="petunjuk">Unit memilih bukti dari catatan jenis ini dalam periode yang diaudit.</span>
             </div>
-            <fieldset data-bila="pencari=kegiatan_lengkap">
+            <fieldset class="pilih" data-bila="pencari=kegiatan_lengkap">
                 <legend>Jenis kegiatan</legend>
-                <div class="berdampingan">
-                    <label th:each="j : ${daftarJenisKegiatan}"><input type="checkbox" name="jenisKegiatan" th:value="${j.kode()}">
+                <div class="daftar">
+                    <label class="centang" th:each="j : ${daftarJenisKegiatan}"><input type="checkbox" name="jenisKegiatan" th:value="${j.kode()}">
                         <span th:text="${j.nama()}"></span></label>
                 </div>
             </fieldset>

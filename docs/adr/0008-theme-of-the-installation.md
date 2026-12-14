@@ -18,11 +18,11 @@ This repository is public and serves any institution (ADR-0002); the look of one
 
 - **Templates carry names for what a part is, never how it looks** (`docs/ux/07-redesign.md`). These names are the contract between this repository and the themes; `KontrakTemaTest` checks that the stylesheet has them and that no template styles itself.
 - **`static/css/app.css` gives structure and a plain look**, entirely inside `@layer dasar`, with colours, font and radius as custom properties of `:root`. It is complete: the application is usable with a theme that changes nothing.
-- **A theme is a directory with `tema.css`** and the files it names by relative `url()`. The installation sets it:
+- **A theme is a directory with `tema.css`**, the files it names by relative `url()`, and `ikon.svg`, the icon of the browser tab. The installation sets it:
 
   | Setting | Meaning |
   |---|---|
-  | `tatakelola.tampilan.tema` | Directory of the theme. Startup fails when it has no `tema.css` |
+  | `tatakelola.tampilan.tema` | Directory of the theme. Startup fails when it has no `tema.css` or no `ikon.svg` |
   | `tatakelola.tampilan.institusi` | Name of the institution in the header and on the sign-in page |
 
   Both are required and have no default. `tema/contoh/` is a theme of one rule, for development and tests.

@@ -30,12 +30,13 @@
         <textarea id="acara" name="acara" rows="3" th:text="${form.acara()}"></textarea>
     </th:block>
     <th:block th:if="${naskah == 'surat_tugas'}">
-        <label for="petugas">Petugas</label>
-        <select id="petugas" name="petugas" multiple size="6">
-            <option th:each="o : ${daftarPegawai}" th:value="${o.id()}" th:text="${o.nama()}"
-                    th:selected="${form.petugas() != null and form.petugas().contains(o.id())}"></option>
-        </select>
-        <span class="petunjuk">Tahan Ctrl atau Cmd untuk memilih beberapa orang.</span>
+        <fieldset class="pilih" id="petugas">
+            <legend>Petugas</legend>
+            <div class="daftar">
+                <label class="centang" th:each="o : ${daftarPegawai}"><input type="checkbox" name="petugas" th:value="${o.id()}" th:checked="${form.petugas() != null and form.petugas().contains(o.id())}">
+                    <span th:text="${o.nama()}"></span></label>
+            </div>
+        </fieldset>
         <label for="tugas">Tugas</label>
         <textarea id="tugas" name="tugas" rows="3" th:text="${form.tugas()}"></textarea>
         <label for="waktuTugas">Waktu</label>

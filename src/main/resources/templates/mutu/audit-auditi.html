@@ -27,11 +27,13 @@
                         <option th:each="m : ${ {'luring','daring','hibrida'} }" th:value="${m}" th:text="${@label.mutu(m)}"></option>
                     </select></div>
             </div>
-            <fieldset>
+            <fieldset class="pilih">
                 <legend>Standar yang diaudit</legend>
                 <p th:if="${daftarStandar.isEmpty()}" th:text="|Buku standar ${a.rencanaStandarKode()} belum memuat standar.|"></p>
-                <label th:each="s : ${daftarStandar}"><input type="checkbox" name="standar" th:value="${s.kode()}">
-                    <span th:text="|${s.kode()} ${s.teks()}|"></span></label>
+                <div class="daftar">
+                    <label class="centang" th:each="s : ${daftarStandar}"><input type="checkbox" name="standar" th:value="${s.kode()}">
+                        <span th:text="|${s.kode()} ${s.teks()}|"></span></label>
+                </div>
             </fieldset>
             <div th:replace="~{layout/bagian :: kirim('Tambah', @{/mutu/audit/{id}(id=${a.id()})})}"></div>
         </form>

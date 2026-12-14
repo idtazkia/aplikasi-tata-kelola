@@ -1,6 +1,6 @@
 # Pages: structure and names
 
-Decided 14 Dec 2026, after the first real data was loaded. Requirements UI-40 to UI-46 in `docs/modules/13-user-interface/requirements.md`; the theme is ADR-0008. `src/main/resources/templates/strategi/` is the worked example.
+Decided 14 Dec 2026, after the first real data was loaded. Requirements UI-40 to UI-47 in `docs/modules/13-user-interface/requirements.md`; the theme is ADR-0008. `src/main/resources/templates/strategi/` is the worked example.
 
 ## What a page is
 
@@ -55,6 +55,7 @@ A theme styles these names and the elements inside them. Changing one changes ev
 | `.lembar` | A procedure: one column, at most 48rem |
 | `.berdampingan` | Short fields side by side |
 | `.petunjuk` | Help under a field |
+| `.pilih` `.daftar` `.terpilih` | Several chosen from a list: a fieldset, the checkboxes in a box that scrolls, the names chosen |
 | `.aksi` | Buttons that end a form |
 | `.tombol` `.tombol.sekunder` `.tombol.bahaya` `button.tautan` `button.tautan.hapus` | Main button, other button, button that destroys, button that looks like a link, the same for removing |
 | `.berdokumen` `.dokumen` | A record beside its document |
