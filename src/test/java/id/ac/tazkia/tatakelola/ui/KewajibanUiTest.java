@@ -74,6 +74,9 @@ class KewajibanUiTest extends KewajibanUiTestBase {
         page.navigate(url("/kewajiban/laporan?dari=2027-01-01&sampai=2027-06-30"));
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Laporan kewajiban")))
             .containsText("Teknik Informatika");
+        hitunganMembukaDaftarnya("Laporan kewajiban", "Jatuh tempo");
+        page.navigate(url("/ringkasan/2027?bagian=kewajiban"));
+        hitunganMembukaDaftarnya("Kewajiban", "Jatuh tempo");
 
         page.navigate(url("/kewajiban/libur"));
         assertThat(page.getByRole(AriaRole.TABLE)).containsText("Awal perkuliahan");
@@ -110,5 +113,18 @@ class KewajibanUiTest extends KewajibanUiTestBase {
         var tugas = page.locator(".beranda .tugas");
         assertThat(tugas).containsText("Pengumpulan RPS dan kontrak kuliah");
         assertThat(tugas).not().containsText("Audit mutu internal");
+    }
+
+    /** TU-79: each count of the table opens a list of that many rows. */
+    private void hitunganMembukaDaftarnya(String tabel, String daftar) {
+        java.util.Map<String, Integer> jumlah = new java.util.LinkedHashMap<>();
+        page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName(tabel).setExact(true)).locator("a.hitungan").all()
+            .forEach(a -> jumlah.put(a.getAttribute("href"), Integer.valueOf(a.innerText())));
+        org.assertj.core.api.Assertions.assertThat(jumlah).isNotEmpty();
+        jumlah.forEach((alamat, n) -> {
+            page.navigate(url(alamat));
+            assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Halaman daftar"))).containsText("dari " + n);
+            assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName(daftar)).locator("tbody tr")).hasCount(Math.min(n, 25));
+        });
     }
 }

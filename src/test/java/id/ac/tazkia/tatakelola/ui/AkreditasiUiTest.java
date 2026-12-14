@@ -196,7 +196,8 @@ class AkreditasiUiTest extends SejarahUiTestBase {
         assertThat(tabel("Butir bukti")).containsText("Diterima");
         assertThat(tabel("Butir bukti")).containsText("Audit eksternal belum pernah berjalan");
         assertThat(tabel("Butir bukti")).not().containsText("Dikembalikan");
-        page.navigate(url("/akreditasi/pengajuan/" + p + "?status=dikembalikan"));
+        page.navigate(url("/akreditasi"));
+        tabel("Pengajuan akreditasi").locator("a.hitungan[href*='" + p + "?status=dikembalikan']").click();
         assertThat(tabel("Butir bukti").locator("tbody tr")).hasCount(1);
         assertThat(giliran()).containsText("Isi skor 2 indikator");
         bagian("Perkiraan skor");

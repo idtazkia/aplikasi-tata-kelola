@@ -105,6 +105,30 @@ class StrategiUiTest extends SejarahUiTestBase {
         assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Dugaan"))).containsText("IND-MOU");
     }
 
+    /** TU-79: every count of the overview opens a list of that many findings. */
+    @Test
+    void jumlahTemuanMembukaDaftarnya() {
+        masuk("budi@contoh.invalid");
+        page.navigate(url("/strategi/temuan"));
+        var hitungan = page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan per rencana")).locator("a.hitungan");
+        java.util.Map<String, Integer> jumlah = new java.util.LinkedHashMap<>();
+        for (var a : hitungan.all()) {
+            jumlah.put(a.getAttribute("href"), Integer.valueOf(a.innerText()));
+        }
+        org.assertj.core.api.Assertions.assertThat(jumlah.keySet()).anyMatch(h -> h.contains("jenis=menghalangi"))
+            .anyMatch(h -> h.contains("jenis=tanpa_induk"));
+        jumlah.forEach((alamat, n) -> {
+            page.navigate(url(alamat));
+            assertThat(page.getByLabel("Jenis temuan").locator("option:checked")).containsText("(" + n + ")");
+            assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Halaman daftar"))).containsText("dari " + n);
+            assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Rincian temuan")).locator("tbody tr"))
+                .hasCount(Math.min(n, 25));
+        });
+        page.getByLabel("Jenis temuan").selectOption("");
+        klik("Tampilkan");
+        assertThat(page.getByRole(AriaRole.TABLE, new Page.GetByRoleOptions().setName("Temuan pernyataan"))).isVisible();
+    }
+
     @Test
     void jejakPernyataan() {
         // The downward trace follows plans in force; their adoption is the subject of other tests.

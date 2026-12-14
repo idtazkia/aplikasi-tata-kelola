@@ -264,6 +264,11 @@ class MutuUiTest extends SejarahUiTestBase {
         assertThat(tabel("Temuan audit")).containsText(kueri.temuan(temuan).kode());
         page.navigate(url("/mutu/audit/" + audit + "?bagian=laporan"));
         assertThat(tabel("Temuan per kategori")).containsText("KTS minor");
+        // TU-79: the count opens the findings it counts.
+        page.navigate(url("/ringkasan/2027?bagian=audit"));
+        tabel("Temuan audit").locator("a.hitungan[href*='kategori=kts_minor']").click();
+        assertThat(isian("Kategori").locator("option:checked")).hasText("KTS minor");
+        assertThat(tabel("Temuan audit").locator("tbody tr")).hasCount(1);
         tertutupBagiYangLain(audit, auditi, temuan);
     }
 
@@ -279,7 +284,7 @@ class MutuUiTest extends SejarahUiTestBase {
             org.assertj.core.api.Assertions.assertThat(page.navigate(url(jalur)).status()).as(jalur).isEqualTo(200);
             assertThat(page.locator("main")).not().containsText(t.kondisi());
             assertThat(page.locator("main")).not().containsText(t.tindakLanjut());
-            assertThat(page.locator("a[href*='/mutu/auditi/'], a[href*='/mutu/temuan/'], a[href*='/tindak-lanjut/']")).hasCount(0);
+            assertThat(page.locator("a[href*='/mutu/auditi/'], a[href*='/mutu/temuan/'], a[href*='/tindak-lanjut/'], a.hitungan")).hasCount(0);
         }
         page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Ringkasan kinerja")).first().click();
         assertThat(page.locator("h1")).hasText("Ringkasan kinerja 2027");

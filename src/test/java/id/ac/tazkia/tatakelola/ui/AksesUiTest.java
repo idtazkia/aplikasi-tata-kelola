@@ -145,7 +145,7 @@ class AksesUiTest extends SejarahUiTestBase {
     void ta11TanpaPeranHanyaMembaca() {
         masuk(EKO);
         page.navigate(url("/organisasi"));
-        assertThat(page.locator(".unit").first()).isVisible();
+        assertThat(page.locator(".bagan .kotak").first()).isVisible();
         assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Menu utama"))).not().containsText("Perubahan");
         assertThat(page.getByRole(AriaRole.NAVIGATION, new Page.GetByRoleOptions().setName("Menu utama"))).not().containsText("Akses");
         tidakBerwenang(page, "/perubahan");

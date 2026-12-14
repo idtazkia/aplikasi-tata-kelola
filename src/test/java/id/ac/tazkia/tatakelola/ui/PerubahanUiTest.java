@@ -174,7 +174,7 @@ class PerubahanUiTest extends SejarahUiTestBase {
         page.onceDialog(d -> d.accept());
         klik("Koreksi nama");
         assertThat(page.getByRole(AriaRole.STATUS)).containsText("Laboratorium Komputasi");
-        page.navigate(url("/organisasi?tanggal=2024-03-01"));
+        page.navigate(url("/organisasi?tanggal=2024-03-01&bagian=unit"));
         assertThat(page.locator(".unit[data-kode='LAB']")).containsText("Laboratorium Komputasi");
     }
 

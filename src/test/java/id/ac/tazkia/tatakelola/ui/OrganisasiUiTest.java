@@ -45,7 +45,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
 
     @Test
     void ts03StrukturMasaPendiriBertingkat() {
-        page.navigate(url("/organisasi?tanggal=2010-01-01"));
+        page.navigate(url("/organisasi?tanggal=2010-01-01&bagian=unit"));
         assertThat(page.locator(".unit")).hasCount(3);
         // TI sits in the list under STMIK, which sits under the foundation.
         assertThat(page.locator(".pohon .pohon .pohon .unit[data-kode='TI']")).hasCount(1);
@@ -54,7 +54,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
 
     @Test
     void tanggalDiubahStrukturDiperbaruiTanpaMemuatUlang() {
-        page.navigate(url("/organisasi?tanggal=2010-01-01"));
+        page.navigate(url("/organisasi?tanggal=2010-01-01&bagian=unit"));
         page.getByLabel("Per tanggal").fill("2024-03-01");
         assertThat(unit("LPM")).isVisible();
         assertThat(page).hasURL(Pattern.compile("tanggal=2024-03-01"));
@@ -63,23 +63,37 @@ class OrganisasiUiTest extends SejarahUiTestBase {
 
     @Test
     void ts21PlhDicetakDenganAwalanDanPejabatBerhalangan() {
-        page.navigate(url("/organisasi?tanggal=2026-05-13"));
+        page.navigate(url("/organisasi?tanggal=2026-05-13&bagian=unit"));
         assertThat(jabatan("KETUA")).containsText("Budi Contoh, M.Kom.");
         assertThat(jabatan("KETUA")).containsText("Plh. Ketua");
         assertThat(jabatan("KETUA")).containsText("berhalangan");
+    }
+
+    /** TS-12 on the page: the chart follows the reporting lines of the date, the structure page opens with it. */
+    @Test
+    void ts12BaganMengikutiGarisLapor() {
+        page.navigate(url("/organisasi?tanggal=2026-05-31"));
+        Locator bagan = page.getByRole(AriaRole.REGION, new Page.GetByRoleOptions().setName("Bagan organisasi"));
+        assertThat(bagan.locator("li:has(> [data-kode='WK1']) > ul > li > [data-kode='KABAG-APK']")).hasCount(1);
+        page.getByLabel("Per tanggal").fill("2026-06-01");
+        assertThat(page).hasURL(Pattern.compile("tanggal=2026-06-01"));
+        assertThat(bagan.locator("li:has(> [data-kode='WK2']) > ul > li > [data-kode='KABAG-APK']")).hasCount(1);
+        assertThat(bagan.locator("[data-kode='KETUA']")).containsText("Contoh");
+        page.setViewportSize(390, 800);
+        assertThat((Boolean) page.evaluate("() => document.querySelector('.bagan').scrollWidth <= document.querySelector('.bagan').clientWidth")).isTrue();
     }
 
     @Test
     void ts23PeringatanPlhMelebihiBatas() {
         page.navigate(url("/organisasi?tanggal=2026-07-31"));
         assertThat(page.getByLabel("Peringatan")).containsText("Plh 45 hari, melebihi batas 30 hari");
-        page.navigate(url("/organisasi?tanggal=2026-05-13"));
+        page.navigate(url("/organisasi?tanggal=2026-05-13&bagian=unit"));
         assertThat(page.getByLabel("Peringatan")).hasCount(0);
     }
 
     @Test
     void ts07RiwayatUnitDenganKetepatanTanggal() {
-        page.navigate(url("/organisasi?tanggal=2024-03-01"));
+        page.navigate(url("/organisasi?tanggal=2024-03-01&bagian=unit"));
         unit("STMIK-TZK").getByRole(AriaRole.LINK).click();
         assertThat(page.locator("h1")).hasText("STMIK Tazkia");
                 Locator baris = page.locator("table.riwayat tbody tr");
@@ -111,7 +125,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         assertThat(page.locator("ol.butir")).containsText("Ganti nama Bagian Sumber Daya Manusia menjadi Bagian Kepegawaian");
         bagian("Pratinjau");
         assertThat(page.locator("table.selisih")).containsText("Bagian Kepegawaian [SDM]");
-        page.navigate(url("/organisasi?tanggal=2027-02-01"));
+        page.navigate(url("/organisasi?tanggal=2027-02-01&bagian=unit"));
         assertThat(unit("SDM")).containsText("Bagian Sumber Daya Manusia");
 
         page.goBack();
@@ -145,7 +159,7 @@ class OrganisasiUiTest extends SejarahUiTestBase {
         klik("Setujui");
         assertThat(page.locator("dl.data")).containsText("Diberlakukan");
         assertThat(page.getByLabel("Langkah persetujuan")).containsText("SK Yayasan uji");
-        page.navigate(url("/organisasi?tanggal=2027-01-01"));
+        page.navigate(url("/organisasi?tanggal=2027-01-01&bagian=unit"));
         assertThat(unit("SDM")).containsText("Bagian Kepegawaian");
     }
 
