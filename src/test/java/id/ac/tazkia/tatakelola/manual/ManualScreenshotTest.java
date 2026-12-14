@@ -212,6 +212,8 @@ class ManualScreenshotTest extends PlaywrightTestBase {
         masuk("eko@contoh.invalid");
         page.navigate(url("/organisasi?tanggal=" + TANGGAL));
         manualScreenshot("struktur/struktur");
+        page.navigate(url("/organisasi?bagian=unit&tanggal=" + TANGGAL));
+        manualScreenshot("struktur/unit-jabatan");
 
         page.navigate(url("/organisasi/unit/" + h.id("lab") + "?tanggal=" + TANGGAL));
         manualScreenshot("struktur/unit");
@@ -221,6 +223,18 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
         page.navigate(url("/organisasi/fakta-tanpa-sk?tanggal=" + TANGGAL));
         manualScreenshot("struktur/fakta-tanpa-sk");
+    }
+
+    @Test
+    void imporKoreksi() {
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        masuk("wati@contoh.invalid");
+        page.navigate(url("/impor"));
+        manualScreenshot("impor-koreksi/impor");
+        page.navigate(url("/organisasi/unit/" + h.id("lab") + "?aksi=koreksi&tanggal=" + TANGGAL));
+        manualScreenshot("impor-koreksi/koreksi-unit");
+        page.navigate(url("/organisasi/orang/" + h.id("joko") + "?aksi=koreksi"));
+        manualScreenshot("impor-koreksi/koreksi-orang");
     }
 
     @Test
