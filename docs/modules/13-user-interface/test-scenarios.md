@@ -66,3 +66,4 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-74 | UI-45 | The sign-in page with the example theme | Its colour wins over the application's; the address of `tema.css` carries a hash and may be kept for a year |
 | TU-75 | UI-45 | The names of `07-redesign.md` and the stylesheet | Every name exists; everything is in the layer `dasar`; no template styles itself |
 | TU-76 | UI-45 | Start with a theme directory without `tema.css` | The application does not start; the message names the directory |
+| TU-77 | UI-46 | Every page whose address carries an id, opened with one that does not exist | 404, never an error of the application |

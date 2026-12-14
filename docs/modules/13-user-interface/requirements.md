@@ -72,6 +72,7 @@ Added 14 Dec 2026, after the first real data was loaded. Structure, names and la
 - **UI-43** A form that is refused comes back with the reason and what was typed, files excepted.
 - **UI-44** Nobody types an internal id: records are chosen by number, code or name.
 - **UI-45** The look belongs to the installation: its theme restyles every page without a change in the templates (ADR-0008).
+- **UI-46** Opening a record that does not exist, e.g. through an old link, answers 404 with the page that says so.
 
 ## Out of scope
 

@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.strategi;
 
+import id.ac.tazkia.tatakelola.bersama.CatatanTidakAda;
 import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
@@ -190,7 +191,7 @@ public class KueriStrategi {
 
     public Rencana rencana(UUID id) {
         return db.sql(RENCANA + " where r.id = :id").param("t", hariIni()).param("id", id).query(Rencana.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("rencana tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("rencana tidak ada: " + id));
     }
 
     public Optional<Rencana> rencanaKode(String kode) {
@@ -208,7 +209,7 @@ public class KueriStrategi {
 
     public Versi versi(UUID id) {
         return db.sql(VERSI + " where v.id = :id").param("t", hariIni()).param("id", id).query(Versi.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("versi rencana tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("versi rencana tidak ada: " + id));
     }
 
     public List<Versi> versiRencana(UUID rencana) {
@@ -241,7 +242,7 @@ public class KueriStrategi {
                        (select nama from nama_jabatan_pada(p.jabatan_id, :t)) as jabatan, p.mulai, p.selesai
                 from pernyataan p where p.id = :id""")
             .param("t", hariIni()).param("id", id).query(Pernyataan.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("pernyataan tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("pernyataan tidak ada: " + id));
     }
 
     private static final String TURUNAN = """
@@ -276,7 +277,7 @@ public class KueriStrategi {
     public Turunan satuTurunan(UUID id) {
         return db.sql(TURUNAN.replace("where not exists (select 1 from turunan n where n.menggantikan_id = t.id)", "where t.id = :id"))
             .param("t", hariIni()).param("id", id).query(Turunan.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("turunan tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("turunan tidak ada: " + id));
     }
 
     /** The version a link to a plan names: the plan's own draft for a link inside it, else its version in force, else its open draft. */
@@ -324,7 +325,7 @@ public class KueriStrategi {
 
     public Indikator indikatorId(UUID id) {
         return db.sql(INDIKATOR + " where i.id = :id").param("t", hariIni()).param("id", id).query(Indikator.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("indikator tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("indikator tidak ada: " + id));
     }
 
     public List<Indikator> riwayatIndikator(String kode) {
@@ -385,7 +386,7 @@ public class KueriStrategi {
 
     public Capaian capaianSatu(UUID id) {
         String kode = db.sql("select indikator_kode from capaian_indikator where id = ?").param(id).query(String.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("capaian tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("capaian tidak ada: " + id));
         return capaian(kode).stream().filter(c -> c.id().equals(id)).findFirst().orElseThrow();
     }
 
@@ -956,7 +957,7 @@ public class KueriStrategi {
                     rs.getString("sumber"), status, tersimpan, berubah, rs.getString("diputuskan_oleh"), tgl == null ? null : tgl.toLocalDate(),
                     rs.getString("catatan_putusan"));
             })
-            .optional().orElseThrow(() -> new IllegalArgumentException("dugaan tidak ada: " + id));
+            .optional().orElseThrow(() -> new CatatanTidakAda("dugaan tidak ada: " + id));
     }
 
     /** Suspected findings that name a statement, link, or indicator of the version. */

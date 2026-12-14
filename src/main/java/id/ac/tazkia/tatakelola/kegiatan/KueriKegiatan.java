@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.kegiatan;
 
+import id.ac.tazkia.tatakelola.bersama.CatatanTidakAda;
 import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Izin;
 import id.ac.tazkia.tatakelola.bersama.HakAkses;
@@ -216,7 +217,7 @@ public class KueriKegiatan {
 
     public Detail detail(UUID id) {
         LocalDate t = hariIni();
-        Ringkas r = ringkas(id).orElseThrow(() -> new IllegalArgumentException("kegiatan tidak ada: " + id));
+        Ringkas r = ringkas(id).orElseThrow(() -> new CatatanTidakAda("kegiatan tidak ada: " + id));
         var k = db.sql("""
                 select k.tempat, k.moda, k.uraian, k.penanggung_jawab, o.nama, k.didaftarkan_tanggal, k.alasan_terlambat,
                        k.alasan_batal, k.asal, k.rekonstruksi
@@ -298,7 +299,7 @@ public class KueriKegiatan {
 
     public UUID kegiatanBukti(UUID bukti) {
         return db.sql("select kegiatan_id from bukti where id = ?").param(bukti).query(UUID.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("bukti tidak ada: " + bukti));
+            .orElseThrow(() -> new CatatanTidakAda("bukti tidak ada: " + bukti));
     }
 
     // --- Follow-ups
@@ -320,7 +321,7 @@ public class KueriKegiatan {
     public TindakLanjut tindakLanjut(UUID id) {
         return db.sql(TINDAK_LANJUT + " where tl.id = :id").param("t", hariIni()).param("id", id)
             .query(TindakLanjut.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("tindak lanjut tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("tindak lanjut tidak ada: " + id));
     }
 
     public List<TindakLanjut> tindakLanjutKegiatan(UUID kegiatan) {
@@ -496,7 +497,7 @@ public class KueriKegiatan {
                 .query((rs, i) -> new Status(rujukan, b.jenis(), rs.getString(1), rs.getString(2))).optional();
             default -> throw new IllegalArgumentException("rujukan tidak dikenal: " + rujukan);
         };
-        return s.orElseThrow(() -> new IllegalArgumentException("rujukan tidak ada: " + rujukan));
+        return s.orElseThrow(() -> new CatatanTidakAda("rujukan tidak ada: " + rujukan));
     }
 
     // --- Reports (ACT-50) and the daily check (ACT-31, ACT-41)
@@ -646,7 +647,7 @@ public class KueriKegiatan {
 
     public Naskah naskah(UUID id) {
         return db.sql(NASKAH + " where n.id = ?").param(id).query(Naskah.class).optional()
-            .orElseThrow(() -> new IllegalArgumentException("naskah tidak ada: " + id));
+            .orElseThrow(() -> new CatatanTidakAda("naskah tidak ada: " + id));
     }
 
     public List<UUID> penandaNaskah(UUID id) {

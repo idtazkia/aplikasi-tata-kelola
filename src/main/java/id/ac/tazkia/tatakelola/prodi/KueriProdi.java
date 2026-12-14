@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.prodi;
 
+import id.ac.tazkia.tatakelola.bersama.CatatanTidakAda;
 import id.ac.tazkia.tatakelola.bersama.Halaman;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -107,13 +108,11 @@ public class KueriProdi {
     public Detail detail(UUID id) {
         LocalDate hariIni = LocalDate.now(jam);
         // A program whose first stage starts later (a permit or transfer taking effect) is shown as of that date.
-        LocalDate awal = db.sql("select min(mulai) from tahap_program where program_id = ?").param(id)
-            .query((rs, i) -> rs.getObject(1, LocalDate.class)).single();
-        if (awal == null) {
-            throw new IllegalArgumentException("program studi tidak ada: " + id);
-        }
+        LocalDate awal = db.sql("select mulai from tahap_program where program_id = ? order by mulai limit 1").param(id)
+            .query(LocalDate.class).optional()
+            .orElseThrow(() -> new CatatanTidakAda("program studi tidak ada: " + id));
         LocalDate t = awal.isAfter(hariIni) ? awal : hariIni;
-        Ringkas r = ringkas(id, t).orElseThrow(() -> new IllegalArgumentException("program studi tidak ada: " + id));
+        Ringkas r = ringkas(id, t).orElseThrow(() -> new CatatanTidakAda("program studi tidak ada: " + id));
         var p = db.sql("""
                 select asal, rencana_induk, kegiatan_usulan_id, diputuskan, dasar_keputusan, kode_pddikti
                 from program_studi where id = ?""").param(id).query().singleRow();
@@ -229,7 +228,7 @@ public class KueriProdi {
     /** The state of {@code prodi:<id>} (Module 5 A7). */
     public Status status(UUID id) {
         LocalDate t = LocalDate.now(jam);
-        Ringkas r = ringkas(id, t).orElseThrow(() -> new IllegalArgumentException("rujukan tidak ada: prodi:" + id));
+        Ringkas r = ringkas(id, t).orElseThrow(() -> new CatatanTidakAda("rujukan tidak ada: prodi:" + id));
         return new Status("prodi:" + id, r.nama(), r.tahap());
     }
 

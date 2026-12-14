@@ -1,6 +1,6 @@
 # Pages: structure and names
 
-Decided 14 Dec 2026, after the first real data was loaded. Requirements UI-40 to UI-45 in `docs/modules/13-user-interface/requirements.md`; the theme is ADR-0008. `src/main/resources/templates/strategi/` is the worked example.
+Decided 14 Dec 2026, after the first real data was loaded. Requirements UI-40 to UI-46 in `docs/modules/13-user-interface/requirements.md`; the theme is ADR-0008. `src/main/resources/templates/strategi/` is the worked example.
 
 ## What a page is
 

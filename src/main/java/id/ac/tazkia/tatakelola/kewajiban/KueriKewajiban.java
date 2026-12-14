@@ -1,5 +1,6 @@
 package id.ac.tazkia.tatakelola.kewajiban;
 
+import id.ac.tazkia.tatakelola.bersama.CatatanTidakAda;
 import id.ac.tazkia.tatakelola.bersama.Halaman;
 import id.ac.tazkia.tatakelola.bersama.Pola;
 import id.ac.tazkia.tatakelola.bersama.Rujukan;
@@ -99,7 +100,7 @@ public class KueriKewajiban {
 
     public JatuhTempo jatuhTempo(UUID id) {
         return db.sql(JATUH_TEMPO + " where j.id = :id").param("t", hariIni()).param("id", id).query(JatuhTempo.class)
-            .optional().orElseThrow(() -> new IllegalArgumentException("rujukan tidak ada: kewajiban:" + id));
+            .optional().orElseThrow(() -> new CatatanTidakAda("rujukan tidak ada: kewajiban:" + id));
     }
 
     /** An obligation version's raw terms, to fill the change form. */
