@@ -37,7 +37,8 @@
             <dd th:text="|${v.disetujuiOleh()}, ${@tgl.hari(v.disetujuiPada())}|"></dd></th:block>
         <th:block th:if="${v.catatanKembali()}"><dt>Catatan pengembalian</dt><dd th:text="${v.catatanKembali()}"></dd></th:block>
         <th:block th:if="${v.draf() and menghalangi > 0}"><dt>Penetapan</dt>
-            <dd th:text="|${menghalangi} temuan perlu diselesaikan sebelum rencana ditetapkan.|"></dd></th:block>
+            <dd><a th:href="@{/strategi/versi/{id}(id=${v.id()},bagian='temuan',jenis='menghalangi')}" th:text="|${menghalangi} temuan|"></a>
+                perlu diselesaikan sebelum rencana ditetapkan.</dd></th:block>
     </dl>
     <nav class="tab" aria-label="Bagian rencana">
         <a th:href="@{/strategi/versi/{id}(id=${v.id()})}" th:attr="aria-current=${bagian == 'pernyataan' ? 'page' : null}">Pernyataan <span
@@ -130,6 +131,36 @@
 
     <section th:if="${bagian == 'temuan'}" aria-label="Temuan">
         <p th:if="${temuan.isEmpty()}">Tidak ada temuan.</p>
+        <form th:unless="${temuan.isEmpty()}" class="saringan" method="get" th:action="@{/strategi/versi/{id}(id=${v.id()})}">
+            <input type="hidden" name="bagian" value="temuan">
+            <div class="isian lebar"><label for="jenisTemuan">Jenis temuan</label>
+                <select id="jenisTemuan" name="jenis">
+                    <option value="">Semua</option>
+                    <option th:if="${v.draf() and menghalangi > 0}" value="menghalangi" th:text="|Menghalangi penetapan (${menghalangi})|"
+                            th:selected="${#strings.equals(param.jenis, 'menghalangi')}"></option>
+                    <option th:each="j : ${jumlahTemuan}" th:value="${j.key}" th:text="|${@label.strategi(j.key)} (${j.value})|"
+                            th:selected="${#strings.equals(param.jenis, j.key)}"></option>
+                </select></div>
+            <button type="submit" class="tombol sekunder">Tampilkan</button>
+        </form>
+        <th:block th:if="${rincianTemuan}">
+            <p th:if="${rincianTemuan.kosong()}">Tidak ada temuan yang cocok.</p>
+            <table th:unless="${rincianTemuan.kosong()}" aria-label="Rincian temuan"
+                   th:with="semuaJenis=${#strings.equals(param.jenis, 'menghalangi')}">
+                <thead><tr><th>Kode</th><th>Pernyataan atau indikator</th><th th:if="${semuaJenis}">Jenis</th><th>Temuan</th><th>Penyelesaian</th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${rincianTemuan.isi()}">
+                    <td class="nomor"><a th:if="${t.halaman()}" th:href="@{${t.halaman()}}" th:text="${t.kode()}"></a><span th:unless="${t.halaman()}" th:text="${t.kode()}"></span></td>
+                    <td th:text="${t.teks()}"></td>
+                    <td th:if="${semuaJenis}" th:text="${@label.strategi(t.jenis())}"></td>
+                    <td th:text="${t.pesan()}"></td>
+                    <td th:text="${@label.temuanRencana(t.jenis())}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <nav th:replace="~{layout/bagian :: halaman(${rincianTemuan})}"></nav>
+        </th:block>
+        <th:block th:unless="${rincianTemuan}">
         <th:block th:unless="${temuanPernyataan.baris().isEmpty()}">
             <h2>Temuan pernyataan</h2>
             <table th:replace="~{strategi/matriks :: tabel(${temuanPernyataan}, 'Temuan pernyataan', 'Pernyataan')}"></table>
@@ -158,6 +189,7 @@
         <form th:if="${pengelola or mutu}" method="post" th:action="@{/strategi/versi/{id}/kemiripan(id=${v.id()})}">
             <div class="aksi"><button type="submit" class="tombol sekunder">Periksa kemiripan</button></div>
         </form>
+        </th:block>
 
         <th:block th:unless="${terbitUlang.isEmpty()}">
             <h2>Dokumen yang perlu diterbitkan ulang</h2>

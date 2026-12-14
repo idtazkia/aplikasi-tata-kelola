@@ -68,3 +68,4 @@ IDs are prefixed `TU`. People are those of the earlier modules: Rina (Ketua), Bu
 | TU-76 | UI-45 | Start with a theme directory without `tema.css`, or without `ikon.svg` | The application does not start; the message names the file and the directory |
 | TU-77 | UI-46 | Every page whose address carries an id, opened with one that does not exist | 404, never an error of the application |
 | TU-78 | UI-47 | Participants of an activity ticked with and without the search, then a refused form | The names chosen are shown; Enter in the search sends nothing; after the refusal they are still ticked |
+| TU-79 | UI-48 | Counts of the plan findings, the obligation report, the yearly summary, and the accreditation list, each opened | The list has as many rows as the count; an employee who may not read audit findings sees the count without a link |

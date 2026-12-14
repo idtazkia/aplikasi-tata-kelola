@@ -22,8 +22,11 @@
                        th:text="|${r.versi().rencanaKode()} versi ${r.versi().nomor()}|"></a></td>
                 <td th:text="${@label.strategi(r.versi().status())}"></td>
                 <td th:each="j : ${jenis}" th:class="${r.jumlah().containsKey(j) ? 'kurang' : 'bebas'}"
-                    th:text="${r.jumlah().containsKey(j) ? r.jumlah().get(j) : ''}"></td>
-                <td class="hasil" th:text="${r.menghalangi() == 0 or !r.versi().draf() ? '' : r.menghalangi()}"></td>
+                    th:with="alamat=@{/strategi/versi/{id}(id=${r.versi().id()},bagian='temuan',jenis=${j})},nama=${@label.strategi(j)}"><th:block th:if="${r.jumlah().containsKey(j)}"><th:block
+                        th:insert="~{layout/bagian :: hitungan(${r.jumlah().get(j)}, ${alamat}, |${nama}, ${r.versi().rencanaKode()}|)}"></th:block></th:block></td>
+                <td class="hasil" th:with="alamat=@{/strategi/versi/{id}(id=${r.versi().id()},bagian='temuan',jenis='menghalangi')}"><th:block
+                        th:if="${r.menghalangi() > 0 and r.versi().draf()}"><th:block
+                        th:insert="~{layout/bagian :: hitungan(${r.menghalangi()}, ${alamat}, |menghalangi penetapan, ${r.versi().rencanaKode()}|)}"></th:block></th:block></td>
             </tr>
             </tbody>
         </table>

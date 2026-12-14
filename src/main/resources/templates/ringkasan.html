@@ -49,9 +49,14 @@
             <table aria-label="Temuan audit">
                 <thead><tr><th>Unit</th><th class="angka">KTS mayor</th><th class="angka">KTS minor</th><th class="angka">Observasi</th><th class="angka">Selesai</th><th class="angka">Praktik baik</th></tr></thead>
                 <tbody>
-                <tr th:each="a : ${r.audit()}">
-                    <td th:text="${a.unit()}"></td><td class="angka" th:text="${a.mayor()}"></td><td class="angka" th:text="${a.minor()}"></td><td class="angka" th:text="${a.observasi()}"></td>
-                    <td class="angka" th:text="|${a.ditutup()} dari ${a.perluTindakan()}|"></td><td class="angka" th:text="${a.praktikBaik()}"></td>
+                <tr th:each="a : ${r.audit()}" th:with="terbaca=${unitTerbaca.contains(a.unitId())},
+                    alamat=@{/mutu/temuan(audit=${a.auditId()},unit=${a.unitId()})} + '&amp;'">
+                    <td th:text="${a.unit()}"></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${a.mayor()}, ${terbaca ? alamat + 'kategori=kts_mayor' : null}, |KTS mayor, ${a.unit()}|)}"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${a.minor()}, ${terbaca ? alamat + 'kategori=kts_minor' : null}, |KTS minor, ${a.unit()}|)}"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${a.observasi()}, ${terbaca ? alamat + 'kategori=observasi' : null}, |observasi, ${a.unit()}|)}"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${a.ditutup()}, ${terbaca ? alamat + 'rtl=selesai' : null}, |selesai, ${a.unit()}|)}"></th:block><th:block th:text="| dari ${a.perluTindakan()}|"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${a.praktikBaik()}, ${terbaca ? alamat + 'kategori=praktik_baik' : null}, |praktik baik, ${a.unit()}|)}"></th:block></td>
                 </tr>
                 </tbody>
             </table>
@@ -99,9 +104,13 @@
             <table aria-label="Kewajiban">
                 <thead><tr><th>Unit</th><th class="angka">Tepat waktu</th><th class="angka">Terlambat</th><th class="angka">Terlewat</th><th class="angka">Berjalan</th></tr></thead>
                 <tbody>
-                <tr th:each="k : ${r.kewajiban()}">
-                    <td th:text="${k.unit()}"></td><td class="angka" th:text="${k.terpenuhi()}"></td><td class="angka" th:text="${k.terlambat()}"></td><td class="angka" th:text="${k.terlewat()}"></td>
-                    <td class="angka" th:text="${k.berjalan()}"></td>
+                <tr th:each="k : ${r.kewajiban()}" th:with="boleh=${pengguna.boleh('LIHAT_JATUH_TEMPO')},
+                    alamat=@{/kewajiban/kalender(dari=|${r.tahun()}-01-01|,sampai=|${r.tahun()}-12-31|,unit=${k.unitId()})} + '&amp;status='">
+                    <td th:text="${k.unit()}"></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${k.terpenuhi()}, ${boleh ? alamat + 'terpenuhi' : null}, |tepat waktu, ${k.unit()}|)}"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${k.terlambat()}, ${boleh ? alamat + 'terlambat' : null}, |terlambat, ${k.unit()}|)}"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${k.terlewat()}, ${boleh ? alamat + 'terlewat' : null}, |terlewat, ${k.unit()}|)}"></th:block></td>
+                    <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${k.berjalan()}, ${boleh ? alamat + 'belum_selesai' : null}, |berjalan, ${k.unit()}|)}"></th:block></td>
                 </tr>
                 </tbody>
             </table>

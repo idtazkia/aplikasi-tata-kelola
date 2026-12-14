@@ -20,6 +20,12 @@
     </ul>
 </nav>
 
+<!-- A count in a table, linked to the list of exactly those records. A fragment's
+     arguments may not call a bean, so th:with computes the address and the name. Nothing to open: the count alone,
+     for zero and, with no address, for someone who may not read the list. -->
+<th:block th:fragment="hitungan (n, alamat, nama)"><a th:if="${n > 0 and alamat != null}" class="hitungan" th:href="${alamat}"
+        th:text="${n}" th:aria-label="|${n} ${nama}|"></a><th:block th:unless="${n > 0 and alamat != null}" th:text="${n}"></th:block></th:block>
+
 <!-- Buttons that end a form: the one that sends it, and the way back without sending. -->
 <div th:fragment="kirim (tombol, kembali)" class="aksi">
     <button type="submit" class="tombol" th:text="${tombol}"></button>

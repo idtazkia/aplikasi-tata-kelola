@@ -124,7 +124,9 @@ legend { padding: 0 0.4rem; font-weight: 600; }
 .masuk .pintu { max-width: 28rem; }
 
 /* Checks of many rows against several conditions. */
-.periksa td.terpenuhi, .periksa td.kurang, .periksa td.bebas, .periksa th.hasil { text-align: center; }
+.periksa td.terpenuhi, .periksa td.kurang, .periksa td.bebas, .periksa .hasil { text-align: center; }
+a.hitungan { text-decoration: underline; font-weight: 600; }
+.periksa td.kurang a.hitungan { color: inherit; }
 .periksa td.terpenuhi { color: var(--berhasil); }
 .periksa td.kurang { background: var(--peringatan-latar); color: var(--peringatan); font-weight: 600; }
 .periksa td.bebas { color: var(--teks-redup); }
@@ -170,6 +172,39 @@ form label.pilihan input { width: auto; }
 .pohon { list-style: none; padding-left: 1.25rem; border-left: 1px solid var(--garis); }
 main > div > div > .pohon, #struktur > .pohon { padding-left: 0; border-left: 0; }
 .pohon > li { margin: 0.75rem 0; }
+/* Org chart: boxes side by side under their superior, joined by lines; .tumpuk puts them in a column. */
+.bagan { --garis-bagan: var(--teks-redup); overflow-x: auto; padding: 0.25rem 0 1rem; }
+.bagan ul { display: flex; justify-content: safe center; list-style: none; margin: 0; padding: 0; }
+.bagan li { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 1rem 0.35rem 0; max-width: none; }
+.bagan > ul > li { padding-top: 0; }
+.bagan .kotak { box-sizing: border-box; display: flex; flex-direction: column; gap: 0.2rem; width: 10.25rem; padding: 0.5rem 0.6rem; border: 1px solid var(--garis); border-top: 3px solid var(--utama); border-radius: var(--sudut); background: var(--latar); font-size: 0.82rem; line-height: 1.35; text-align: center; }
+.bagan .kosong { color: var(--bahaya); }
+.bagan li li::before, .bagan li li::after { content: ""; position: absolute; top: 0; width: 50%; height: 1rem; border-top: 1px solid var(--garis-bagan); }
+.bagan li li::before { right: 50%; }
+.bagan li li::after { left: 50%; border-left: 1px solid var(--garis-bagan); }
+.bagan li li:first-child::before, .bagan li li:last-child::after { border-top: 0; }
+.bagan li > ul { position: relative; margin-top: 1rem; }
+.bagan li > ul::before { content: ""; position: absolute; top: -1rem; left: 50%; height: 1rem; border-left: 1px solid var(--garis-bagan); }
+.bagan li > ul.tumpuk { display: block; align-self: center; margin-top: 0; }
+.bagan ul.tumpuk > li { display: block; padding: 0.6rem 0 0 1rem; }
+.bagan ul.tumpuk > li > .kotak { width: 9.25rem; }
+.bagan ul.tumpuk::before { display: none; }
+.bagan ul.tumpuk > li::before { top: 0; right: auto; left: 0; width: 1rem; height: 1.85rem; border: 0; border-left: 1px solid var(--garis-bagan); border-bottom: 1px solid var(--garis-bagan); }
+.bagan ul.tumpuk > li::after { top: 1.85rem; left: 0; width: 0; height: calc(100% - 1.85rem); border: 0; border-left: 1px solid var(--garis-bagan); }
+.bagan ul.tumpuk > li:last-child::after { display: none; }
+.bagan.lepas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+/* On a phone every level is a column, so the chart needs no sideways scrolling. */
+@media (max-width: 45rem) {
+    .bagan ul, .bagan li > ul { display: block; margin-top: 0; }
+    .bagan li li, .bagan ul.tumpuk > li { display: block; padding: 0.6rem 0 0 1rem; }
+    .bagan > ul > li { display: block; padding: 0; }
+    .bagan .kotak, .bagan ul.tumpuk > li > .kotak { width: auto; text-align: left; }
+    .bagan li > ul::before { display: none; }
+    .bagan li li::before { top: 0; right: auto; left: 0; width: 1rem; height: 1.85rem; border: 0; border-left: 1px solid var(--garis-bagan); border-bottom: 1px solid var(--garis-bagan); }
+    .bagan li li::after { top: 1.85rem; left: 0; width: 0; height: calc(100% - 1.85rem); border: 0; border-left: 1px solid var(--garis-bagan); }
+    .bagan li li:last-child::after { display: none; }
+    .bagan li li:first-child::before { border-top: 0; }
+}
 .unit { display: flex; flex-wrap: wrap; gap: 0 0.5rem; align-items: baseline; font-weight: 600; }
 .unit a { color: var(--utama); }
 .kode, .jenis { white-space: nowrap; font-size: 0.75rem; font-weight: 400; padding: 0 0.35rem; border-radius: 3px; background: var(--latar-redup); color: var(--teks-redup); }

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- One position of the org chart with its holders and, recursively, the positions that report to it.
+     Positions nobody reports to stand in a column under their superior instead of side by side. -->
+<th:block th:fragment="jabatan(b)">
+    <div class="kotak" th:attr="data-kode=${b.jabatan().kode()}">
+        <strong th:text="${b.jabatan().nama()}"></strong>
+        <span th:if="${b.pemegang().isEmpty()}" class="kosong">Kosong</span>
+        <span th:each="p : ${b.pemegang()}"><a th:href="@{/organisasi/orang/{id}(id=${p.orangId()})}" th:text="${p.namaLengkap()}"></a>
+            <span th:unless="${p.status() == 'definitif'}" class="status" th:text="${p.sebutanJabatan()}"></span>
+            <span th:if="${b.berhalangan() and p.status() == 'definitif'}" class="status">berhalangan</span></span>
+    </div>
+    <ul th:unless="${b.bawahan().isEmpty()}" th:class="${b.bertumpuk()} ? 'tumpuk'">
+        <li th:each="a : ${b.bawahan()}"><th:block th:insert="~{organisasi/bagan :: jabatan(${a})}"></th:block></li>
+    </ul>
+</th:block>
+</body>
+</html>

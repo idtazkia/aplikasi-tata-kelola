@@ -42,7 +42,9 @@
             <tr th:each="p : ${daftar.isi()}">
                 <td><a th:href="@{/akreditasi/pengajuan/{id}(id=${p.id()})}" th:text="${p.unit()}"></a></td>
                 <td class="nomor"><a th:href="@{/akreditasi/gelombang/{id}(id=${p.gelombangId()})}" th:text="${p.gelombang()}"></a></td>
-                <th:block th:if="${hitung.containsKey(p.id())}"><td class="angka" th:each="h : ${hitung.get(p.id())}" th:text="${h.value}"></td></th:block>
+                <th:block th:if="${hitung.containsKey(p.id())}"><td class="angka" th:each="h : ${hitung.get(p.id())}"
+                        th:with="alamat=@{/akreditasi/pengajuan/{id}(id=${p.id()},status=${h.key})},nama=${@label.akreditasi(h.key)}"><th:block
+                        th:insert="~{layout/bagian :: hitungan(${h.value}, ${alamat}, |${nama}, ${p.unit()}|)}"></th:block></td></th:block>
                 <th:block th:unless="${hitung.containsKey(p.id())}"><td class="angka" th:each="n : ${#numbers.sequence(1, 6)}">–</td></th:block>
                 <td th:text="${p.keputusan() ?: 'Belum ada'}"></td>
             </tr>

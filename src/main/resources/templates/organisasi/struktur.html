@@ -27,6 +27,7 @@
         </section>
 
         <nav class="tab" aria-label="Bagian struktur">
+            <a th:href="@{/organisasi(tanggal=${tanggal})}" th:attr="aria-current=${bagian == 'bagan' ? 'page' : null}">Bagan</a>
             <a th:href="@{/organisasi(tanggal=${tanggal},bagian='unit')}" th:attr="aria-current=${bagian == 'unit' ? 'page' : null}">Unit dan jabatan<span
                     class="jumlah" th:text="${jumlahUnit}"></span></a>
             <a th:href="@{/organisasi(tanggal=${tanggal},bagian='badan')}" th:attr="aria-current=${bagian == 'badan' ? 'page' : null}">Badan<span
@@ -36,6 +37,18 @@
             <a th:href="@{/organisasi(tanggal=${tanggal},bagian='kosong')}" th:attr="aria-current=${bagian == 'kosong' ? 'page' : null}">Jabatan kosong<span
                     class="jumlah" th:text="${kosong.size()}"></span></a>
         </nav>
+
+        <th:block th:if="${bagian == 'bagan'}">
+            <p>Garis lapor antarjabatan per <strong th:text="${@tgl.hari(tanggal)}"></strong>.</p>
+            <p th:if="${bagan.isEmpty() and tanpaGarisLapor.isEmpty()}">Belum ada jabatan pada tanggal ini. Jabatan dibentuk melalui perubahan organisasi.</p>
+            <section th:unless="${bagan.isEmpty()}" class="bagan" aria-label="Bagan organisasi" tabindex="0">
+                <ul><li th:each="b : ${bagan}"><th:block th:insert="~{organisasi/bagan :: jabatan(${b})}"></th:block></li></ul>
+            </section>
+            <section th:unless="${tanpaGarisLapor.isEmpty()}" aria-label="Jabatan tanpa garis lapor">
+                <h2>Tanpa garis lapor</h2>
+                <div class="bagan lepas"><th:block th:each="b : ${tanpaGarisLapor}"><th:block th:insert="~{organisasi/bagan :: jabatan(${b})}"></th:block></th:block></div>
+            </section>
+        </th:block>
 
         <th:block th:if="${bagian == 'unit'}">
             <p>Keadaan per <strong th:text="${@tgl.hari(tanggal)}"></strong>.

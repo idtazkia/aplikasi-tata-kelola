@@ -4,11 +4,11 @@ Semua pegawai yang sudah masuk dapat membuka halaman-halaman di bab ini.
 
 ## Struktur pada suatu tanggal
 
-Menu **Struktur organisasi** menampilkan unit, jabatan, dan pemegang jabatan yang berlaku pada tanggal yang dipilih. Isi tanggal di **Per tanggal**, lalu pilih **Tampilkan**. Tanggal yang lampau menampilkan struktur sebagaimana tercatat pada tanggal itu, termasuk nama unit dan jabatan yang berlaku saat itu.
+Menu **Struktur organisasi** membuka tab **Bagan**: jabatan beserta pemegangnya, disusun menurut garis lapor. Jabatan tanpa atasan dan tanpa bawahan tercantum di **Tanpa garis lapor**. Tab **Unit dan jabatan** memuat isi yang sama menurut susunan unit. Keduanya menampilkan keadaan pada tanggal yang dipilih. Isi tanggal di **Per tanggal**, lalu pilih **Tampilkan**. Tanggal yang lampau menampilkan struktur sebagaimana tercatat pada tanggal itu, termasuk nama unit dan jabatan yang berlaku saat itu.
 
 ![Struktur organisasi](screenshots/struktur/struktur.png)
 
-Setiap unit menampilkan kode dan jenisnya, dan di bawahnya jabatan unit tersebut, atasan jabatan ("melapor kepada"), dan pemegangnya. Pemegang yang sedang berhalangan ditandai **berhalangan**; Plh yang menggantikannya tercantum di jabatan yang sama.
+Pada tab **Unit dan jabatan**, setiap unit menampilkan kode dan jenisnya, dan di bawahnya jabatan unit tersebut, atasan jabatan ("melapor kepada"), dan pemegangnya. Pemegang yang sedang berhalangan ditandai **berhalangan**; Plh yang menggantikannya tercantum di jabatan yang sama.
 
 Bagian **Peringatan** muncul jika pada tanggal itu ada Plh yang menjabat lebih lama dari batas yang ditetapkan, atau pemegang jabatan yang menjalani periode melebihi jumlah periode maksimum jabatannya. Tab **Jabatan kosong** mencantumkan jabatan tanpa pemegang.
 

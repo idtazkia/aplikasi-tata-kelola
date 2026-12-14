@@ -177,6 +177,7 @@ class StrategiController {
     @Tindakan(value = "arsip", bila = "ubah")
     @Tindakan(value = "kembalikan", bila = "penyetuju")
     String versi(@PathVariable UUID id, @RequestParam(required = false) String bagian, @RequestParam(required = false) UUID p,
+                 @RequestParam(required = false) String jenis, @RequestParam(required = false) Integer hal,
                  @RequestAttribute(Pengguna.ATRIBUT) Pengguna pengguna, Model model) {
         KueriStrategi.Versi v = ada(() -> kueri.versi(id));
         UUID akun = pengguna.akunId();
@@ -199,6 +200,11 @@ class StrategiController {
         model.addAttribute("bagian", bagian(bagian));
         model.addAttribute("temuan", temuan);
         model.addAttribute("menghalangi", temuan.stream().filter(KueriStrategi.Temuan::menghalangi).count());
+        model.addAttribute("jumlahTemuan", temuan.stream()
+            .collect(Collectors.groupingBy(KueriStrategi.Temuan::jenis, LinkedHashMap::new, Collectors.counting())));
+        if (jenis != null && !jenis.isBlank()) {
+            model.addAttribute("rincianTemuan", kueri.rincianTemuan(id, temuan, jenis, hal));
+        }
         model.addAttribute("temuanPernyataan", kueri.matriks(id, temuan, "pernyataan"));
         model.addAttribute("temuanIndikator", kueri.matriks(id, temuan, "indikator"));
         model.addAttribute("dugaan", kueri.dugaanVersi(id));

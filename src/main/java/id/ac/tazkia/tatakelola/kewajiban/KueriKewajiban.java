@@ -7,6 +7,7 @@ import id.ac.tazkia.tatakelola.bersama.Rujukan;
 import id.ac.tazkia.tatakelola.kegiatan.KueriKegiatan;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +38,7 @@ public class KueriKewajiban {
     }
 
     /** Per obligation and unit, the count of occurrences in each state (OBL-41). */
-    public record Baris(String kode, String judul, String unit, int terpenuhi, int terlambat, int terlewat, int ditutup,
+    public record Baris(String kode, String judul, UUID unitId, String unit, int terpenuhi, int terlambat, int terlewat, int ditutup,
                         int berjalan) {
     }
 
@@ -154,19 +155,33 @@ public class KueriKewajiban {
     /** Occurrences due in a range, by unit, owner, and state; any filter may be absent (OBL-40). */
     public List<JatuhTempo> kalender(LocalDate dari, LocalDate sampai, UUID unit, UUID pemilik, String status) {
         Map<String, Object> q = new LinkedHashMap<>();
-        return db.sql(susun(dari, sampai, unit, pemilik, status, q)).params(q).query(JatuhTempo.class).list();
+        return db.sql(susun(dari, sampai, null, unit, pemilik, status, q)).params(q).query(JatuhTempo.class).list();
     }
 
-    public Halaman<JatuhTempo> halamanKalender(LocalDate dari, LocalDate sampai, UUID unit, String status, Integer hal) {
+    public Halaman<JatuhTempo> halamanKalender(LocalDate dari, LocalDate sampai, String kode, UUID unit, String status, Integer hal) {
         Map<String, Object> q = new LinkedHashMap<>();
-        return Halaman.ambil(db, susun(dari, sampai, unit, null, status, q), q, JatuhTempo.class, hal);
+        return Halaman.ambil(db, susun(dari, sampai, kode, unit, null, status, q), q, JatuhTempo.class, hal);
     }
 
-    private String susun(LocalDate dari, LocalDate sampai, UUID unit, UUID pemilik, String status, Map<String, Object> q) {
+    /** An obligation by its code, with the title it has now. */
+    public record Pilihan(String kode, String judul) {
+    }
+
+    public List<Pilihan> pilihan() {
+        return db.sql("select distinct on (kode) kode, judul from kewajiban order by kode, lower(berlaku) desc").query(Pilihan.class)
+            .list().stream().sorted(Comparator.comparing(Pilihan::judul)).toList();
+    }
+
+    /** {@code status} is a state, or {@code belum_selesai} for the two that wait for an activity. */
+    private String susun(LocalDate dari, LocalDate sampai, String kode, UUID unit, UUID pemilik, String status, Map<String, Object> q) {
         StringBuilder sql = new StringBuilder(JATUH_TEMPO).append(" where j.tanggal between :dari and :sampai");
         q.put("t", hariIni());
         q.put("dari", dari);
         q.put("sampai", sampai);
+        if (kode != null) {
+            sql.append(" and j.kode = :kode");
+            q.put("kode", kode);
+        }
         if (unit != null) {
             sql.append(" and j.unit_id = :unit");
             q.put("unit", unit);
@@ -175,7 +190,9 @@ public class KueriKewajiban {
             sql.append(" and :orang in (select orang_id from pemilik_kewajiban(j.kewajiban_id, j.unit_id, :t))");
             q.put("orang", pemilik);
         }
-        if (status != null) {
+        if ("belum_selesai".equals(status)) {
+            sql.append(" and status_jatuh_tempo(j.id, :t) in ('menunggu', 'berjalan')");
+        } else if (status != null) {
             sql.append(" and status_jatuh_tempo(j.id, :t) = :status");
             q.put("status", status);
         }
@@ -195,7 +212,8 @@ public class KueriKewajiban {
     /** The report of a period (OBL-41): occurrences due in it, per obligation and unit. */
     public List<Baris> laporan(LocalDate dari, LocalDate sampai) {
         return db.sql("""
-                select j.kode, w.judul, (select nama from nama_unit_pada(j.unit_id, j.tanggal)) as unit,
+                select j.kode, w.judul, j.unit_id,
+                       (array_agg((select nama from nama_unit_pada(j.unit_id, j.tanggal)) order by j.tanggal desc))[1] as unit,
                        count(*) filter (where s = 'terpenuhi')::int as terpenuhi,
                        count(*) filter (where s = 'terlambat')::int as terlambat,
                        count(*) filter (where s = 'terlewat')::int as terlewat,
@@ -204,7 +222,7 @@ public class KueriKewajiban {
                 from jatuh_tempo j join kewajiban w on w.id = j.kewajiban_id
                 cross join lateral status_jatuh_tempo(j.id, ?) s
                 where j.tanggal between ? and ?
-                group by j.kode, w.judul, unit order by j.kode, unit""").params(hariIni(), dari, sampai)
+                group by j.kode, w.judul, j.unit_id order by j.kode, unit""").params(hariIni(), dari, sampai)
             .query(Baris.class).list();
     }
 

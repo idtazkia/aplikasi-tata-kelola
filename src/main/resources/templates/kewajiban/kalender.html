@@ -10,6 +10,11 @@
     <form class="saringan" method="get" th:action="@{/kewajiban/kalender}" role="search">
         <div class="isian"><label for="dari">Dari tanggal</label><input id="dari" type="date" name="dari" th:value="${dari}"></div>
         <div class="isian"><label for="sampai">Hingga tanggal</label><input id="sampai" type="date" name="sampai" th:value="${sampai}"></div>
+        <div class="isian"><label for="kewajiban">Kewajiban</label>
+            <select id="kewajiban" name="kewajiban">
+                <option value="">Semua</option>
+                <option th:each="k : ${daftarKewajiban}" th:value="${k.kode()}" th:text="${k.judul()}" th:selected="${k.kode() == kewajiban}"></option>
+            </select></div>
         <div class="isian"><label for="unit">Unit</label>
             <select id="unit" name="unit">
                 <option value="">Semua</option>
@@ -18,6 +23,7 @@
         <div class="isian"><label for="status">Status</label>
             <select id="status" name="status">
                 <option value="">Semua</option>
+                <option value="belum_selesai" th:selected="${status == 'belum_selesai'}">Belum selesai</option>
                 <option th:each="s : ${ {'menunggu', 'berjalan', 'terpenuhi', 'terlambat', 'terlewat', 'ditutup'} }" th:value="${s}"
                         th:text="${@label.statusJatuhTempo(s)}" th:selected="${s == status}"></option>
             </select></div>

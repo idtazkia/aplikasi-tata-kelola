@@ -20,14 +20,15 @@
         <table th:unless="${baris.isEmpty()}" aria-label="Laporan kewajiban">
             <thead><tr><th>Kewajiban</th><th>Unit</th><th class="angka">Tepat waktu</th><th class="angka">Terlambat</th><th class="angka">Terlewat</th><th class="angka">Ditutup</th><th class="angka">Belum selesai</th></tr></thead>
             <tbody>
-            <tr th:each="b : ${baris}">
+            <tr th:each="b : ${baris}" th:with="boleh=${pengguna.boleh('LIHAT_JATUH_TEMPO')},
+                alamat=@{/kewajiban/kalender(dari=${dari},sampai=${sampai},kewajiban=${b.kode()},unit=${b.unitId()})} + '&amp;status='">
                 <td><a th:href="@{/kewajiban/v/{kode}(kode=${b.kode()})}" th:text="${b.judul()}"></a></td>
                 <td th:text="${b.unit()}"></td>
-                <td class="angka" th:text="${b.terpenuhi()}"></td>
-                <td class="angka" th:text="${b.terlambat()}"></td>
-                <td class="angka" th:text="${b.terlewat()}"></td>
-                <td class="angka" th:text="${b.ditutup()}"></td>
-                <td class="angka" th:text="${b.berjalan()}"></td>
+                <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${b.terpenuhi()}, ${boleh ? alamat + 'terpenuhi' : null}, |tepat waktu, ${b.judul()}, ${b.unit()}|)}"></th:block></td>
+                <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${b.terlambat()}, ${boleh ? alamat + 'terlambat' : null}, |terlambat, ${b.judul()}, ${b.unit()}|)}"></th:block></td>
+                <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${b.terlewat()}, ${boleh ? alamat + 'terlewat' : null}, |terlewat, ${b.judul()}, ${b.unit()}|)}"></th:block></td>
+                <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${b.ditutup()}, ${boleh ? alamat + 'ditutup' : null}, |ditutup, ${b.judul()}, ${b.unit()}|)}"></th:block></td>
+                <td class="angka"><th:block th:insert="~{layout/bagian :: hitungan(${b.berjalan()}, ${boleh ? alamat + 'belum_selesai' : null}, |belum selesai, ${b.judul()}, ${b.unit()}|)}"></th:block></td>
             </tr>
             </tbody>
         </table>

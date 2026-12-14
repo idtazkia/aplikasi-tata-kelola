@@ -30,7 +30,7 @@ public class KueriRingkasan {
     }
 
     /** Units with a final report, and findings per category with how many are closed. */
-    public record Audit(String unit, int mayor, int minor, int observasi, int praktikBaik, int ditutup) {
+    public record Audit(UUID auditId, UUID unitId, String unit, int mayor, int minor, int observasi, int praktikBaik, int ditutup) {
 
         public int perluTindakan() {
             return mayor + minor + observasi;
@@ -51,7 +51,7 @@ public class KueriRingkasan {
     public record Akreditasi(String unit, String instrumen, String tahap, LocalDate tanggal, String keputusan) {
     }
 
-    public record Kewajiban(String unit, int terpenuhi, int terlambat, int terlewat, int berjalan) {
+    public record Kewajiban(UUID unitId, String unit, int terpenuhi, int terlambat, int terlewat, int berjalan) {
     }
 
     public record Ringkasan(int tahun, List<Indikator> indikator, List<Audit> audit, List<HasilSurvei> survei, List<Akreditasi> akreditasi,
@@ -119,7 +119,7 @@ public class KueriRingkasan {
 
     private List<Audit> audit(int tahun) {
         return db.sql("""
-                select (select nama from nama_unit_pada(x.unit_id, x.mulai)) as unit,
+                select x.audit_id, x.unit_id, (select nama from nama_unit_pada(x.unit_id, x.mulai)) as unit,
                        count(*) filter (where t.kategori = 'kts_mayor')::int as mayor,
                        count(*) filter (where t.kategori = 'kts_minor')::int as minor,
                        count(*) filter (where t.kategori = 'observasi')::int as observasi,
@@ -128,7 +128,7 @@ public class KueriRingkasan {
                 from auditi x join audit_mutu a on a.id = x.audit_id left join temuan_audit t on t.auditi_id = x.id
                 left join tindak_lanjut tl on tl.id = t.tindak_lanjut_id
                 where a.tahun_akademik = ? and x.laporan_final_pada is not null
-                group by x.id, x.unit_id, x.mulai order by unit, x.mulai""").param(tahunAkademik(tahun)).query(Audit.class).list();
+                group by x.id, x.audit_id, x.unit_id, x.mulai order by unit, x.mulai""").param(tahunAkademik(tahun)).query(Audit.class).list();
     }
 
     /** Rounds whose review period or stages touch the year, with the last stage reached in it. */
@@ -145,25 +145,25 @@ public class KueriRingkasan {
     }
 
     private List<Kewajiban> kewajiban(LocalDate awal, LocalDate akhir) {
-        Map<String, Kewajiban> perUnit = new LinkedHashMap<>();
+        Map<UUID, Kewajiban> perUnit = new LinkedHashMap<>();
         kewajiban.laporan(awal, akhir).stream().sorted(Comparator.comparing(KueriKewajiban.Baris::unit))
-            .forEach(b -> perUnit.merge(b.unit(), new Kewajiban(b.unit(), b.terpenuhi(), b.terlambat(), b.terlewat(), b.berjalan()),
+            .forEach(b -> perUnit.merge(b.unitId(), new Kewajiban(b.unitId(), b.unit(), b.terpenuhi(), b.terlambat(), b.terlewat(), b.berjalan()),
                 KueriRingkasan::jumlah));
         return List.copyOf(perUnit.values());
     }
 
     private static Kewajiban jumlah(Kewajiban a, Kewajiban b) {
-        return new Kewajiban(a.unit(), a.terpenuhi() + b.terpenuhi(), a.terlambat() + b.terlambat(), a.terlewat() + b.terlewat(),
+        return new Kewajiban(a.unitId(), a.unit(), a.terpenuhi() + b.terpenuhi(), a.terlambat() + b.terlambat(), a.terlewat() + b.terlewat(),
             a.berjalan() + b.berjalan());
     }
 
     /** The row of the whole institution. */
     static Audit total(List<Audit> audit) {
-        return audit.stream().reduce(new Audit("Institusi", 0, 0, 0, 0, 0), (a, b) -> new Audit(a.unit(), a.mayor() + b.mayor(),
+        return audit.stream().reduce(new Audit(null, null, "Institusi", 0, 0, 0, 0, 0), (a, b) -> new Audit(null, null, a.unit(), a.mayor() + b.mayor(),
             a.minor() + b.minor(), a.observasi() + b.observasi(), a.praktikBaik() + b.praktikBaik(), a.ditutup() + b.ditutup()));
     }
 
     static Kewajiban totalKewajiban(List<Kewajiban> kewajiban) {
-        return kewajiban.stream().reduce(new Kewajiban("Institusi", 0, 0, 0, 0), KueriRingkasan::jumlah);
+        return kewajiban.stream().reduce(new Kewajiban(null, "Institusi", 0, 0, 0, 0), KueriRingkasan::jumlah);
     }
 }

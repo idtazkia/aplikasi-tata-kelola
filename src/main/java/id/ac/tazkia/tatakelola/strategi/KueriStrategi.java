@@ -115,6 +115,10 @@ public class KueriStrategi {
     public record BarisMatriks(String kode, String teks, String halaman, Map<String, String> sel) {
     }
 
+    /** One finding with the statement or indicator it is about. */
+    public record RincianTemuan(String jenis, String kode, String teks, String halaman, String pesan) {
+    }
+
     /** How many findings of each kind a version has; the overview of all plans. */
     public record RingkasanTemuan(Versi versi, Map<String, Long> jumlah, long menghalangi) {
     }
@@ -725,15 +729,37 @@ public class KueriStrategi {
         List<BarisMatriks> baris = perSubjek.entrySet().stream().map(e -> {
             Map<String, String> sel = new HashMap<>();
             e.getValue().forEach((k, v) -> sel.put(k, String.join(", ", v)));
-            if (subjek.equals("pernyataan")) {
-                Pernyataan p = pernyataan.get(UUID.fromString(e.getKey()));
-                return new BarisMatriks(p.kode(), p.teks(), "/strategi/pernyataan/" + p.id(), sel);
-            }
-            List<Indikator> i = riwayatIndikator(e.getKey());
-            return new BarisMatriks(e.getKey(), i.isEmpty() ? null : i.getLast().nama(),
-                i.isEmpty() ? null : "/strategi/indikator/" + e.getKey(), sel);
+            Subjek s = subjek(subjek, e.getKey(), pernyataan);
+            return new BarisMatriks(s.kode(), s.teks(), s.halaman(), sel);
         }).toList();
         return new Matriks(List.copyOf(jenis), baris);
+    }
+
+    /** One page of the findings of one kind, or with {@link #MENGHALANGI} of those that block adoption. */
+    public Halaman<RincianTemuan> rincianTemuan(UUID versiId, List<Temuan> temuan, String jenis, Integer hal) {
+        Map<UUID, Pernyataan> pernyataan = pernyataan(versiId).stream().collect(Collectors.toMap(Pernyataan::id, p -> p));
+        Halaman<Temuan> h = Halaman.dari(temuan.stream()
+            .filter(t -> jenis.equals(MENGHALANGI) ? t.menghalangi() : t.jenis().equals(jenis)).toList(), hal);
+        return new Halaman<>(h.isi().stream().map(t -> {
+            String[] r = t.rujukan().split(":", 2);
+            Subjek s = subjek(r[0], kunci(r[0], r[1]), pernyataan);
+            return new RincianTemuan(t.jenis(), s.kode(), s.teks(), s.halaman(), t.pesan());
+        }).toList(), h.nomor(), h.jumlah());
+    }
+
+    public static final String MENGHALANGI = "menghalangi";
+
+    private record Subjek(String kode, String teks, String halaman) {
+    }
+
+    /** What a finding is about; an indicator that does not exist has only its code. */
+    private Subjek subjek(String jenis, String kunci, Map<UUID, Pernyataan> pernyataan) {
+        if (jenis.equals("pernyataan")) {
+            Pernyataan p = pernyataan.get(UUID.fromString(kunci));
+            return new Subjek(p.kode(), p.teks(), "/strategi/pernyataan/" + p.id());
+        }
+        List<Indikator> i = riwayatIndikator(kunci);
+        return new Subjek(kunci, i.isEmpty() ? null : i.getLast().nama(), i.isEmpty() ? null : "/strategi/indikator/" + kunci);
     }
 
     /** An indicator is named by its code; a finding about one definition names the row. */

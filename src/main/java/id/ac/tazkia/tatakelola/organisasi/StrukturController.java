@@ -8,8 +8,10 @@ import id.ac.tazkia.tatakelola.bersama.Tindakan;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -40,10 +42,18 @@ class StrukturController {
     record JabatanSimpul(KueriOrganisasi.Jabatan jabatan, String atasan, List<KueriOrganisasi.Pemegang> pemegang,
                          boolean berhalangan) {}
 
+    /** A position in the org chart, with the positions whose holders report to it (ORG-08a). */
+    record Bagan(KueriOrganisasi.Jabatan jabatan, List<KueriOrganisasi.Pemegang> pemegang, boolean berhalangan, List<Bagan> bawahan) {
+
+        public boolean bertumpuk() {
+            return bawahan.stream().allMatch(b -> b.bawahan().isEmpty());
+        }
+    }
+
     record PeringatanTampil(String jabatan, String orang, String pesan) {}
 
     /** Tabs of the structure; the first one opens. */
-    private static final List<String> BAGIAN = List.of("unit", "badan", "fungsi", "kosong");
+    private static final List<String> BAGIAN = List.of("bagan", "unit", "badan", "fungsi", "kosong");
 
     private final KueriOrganisasi kueri;
     private final LayananKoreksi koreksi;
@@ -77,6 +87,11 @@ class StrukturController {
         List<KueriOrganisasi.UnitStruktur> unit = kueri.struktur(tanggal);
         Map<UUID, List<KueriOrganisasi.Jabatan>> jabatanPerUnit = kueri.jabatan(tanggal).stream()
             .collect(Collectors.groupingBy(KueriOrganisasi.Jabatan::unitId));
+        if (tab.equals("bagan")) {
+            List<Bagan> puncak = bagan(tanggal);
+            model.addAttribute("bagan", puncak.stream().filter(b -> !b.bawahan().isEmpty()).toList());
+            model.addAttribute("tanpaGarisLapor", puncak.stream().filter(b -> b.bawahan().isEmpty()).toList());
+        }
         List<Simpul> akar = unit.stream().filter(u -> u.indukId() == null)
             .map(u -> simpul(u, unit, jabatanPerUnit, tanggal)).toList();
         model.addAttribute("tanggal", tanggal);
@@ -94,6 +109,25 @@ class StrukturController {
             .map(b -> java.util.Map.entry(b, kueri.anggota(b.id(), t))).toList());
         model.addAttribute("penugasan", kueri.penugasan(t));
         return "organisasi/struktur";
+    }
+
+    /** The positions that report to nobody on the date, or to a position no longer in effect then. */
+    private List<Bagan> bagan(LocalDate t) {
+        List<KueriOrganisasi.Jabatan> semua = kueri.jabatan(t);
+        Set<UUID> ada = semua.stream().map(KueriOrganisasi.Jabatan::jabatanId).collect(Collectors.toSet());
+        Map<UUID, List<KueriOrganisasi.Jabatan>> bawahan = new HashMap<>();
+        List<KueriOrganisasi.Jabatan> puncak = new ArrayList<>();
+        for (KueriOrganisasi.Jabatan j : semua) {
+            kueri.atasanPada(j.jabatanId(), t).filter(ada::contains)
+                .ifPresentOrElse(a -> bawahan.computeIfAbsent(a, k -> new ArrayList<>()).add(j), () -> puncak.add(j));
+        }
+        return puncak.stream().map(j -> bagan(j, bawahan, t)).toList();
+    }
+
+    private Bagan bagan(KueriOrganisasi.Jabatan j, Map<UUID, List<KueriOrganisasi.Jabatan>> bawahan, LocalDate t) {
+        List<KueriOrganisasi.Pemegang> pemegang = kueri.pemegangPada(j.jabatanId(), t);
+        return new Bagan(j, pemegang, pemegang.stream().anyMatch(p -> p.status().equals("plh")),
+            bawahan.getOrDefault(j.jabatanId(), List.of()).stream().map(b -> bagan(b, bawahan, t)).toList());
     }
 
     private Simpul simpul(KueriOrganisasi.UnitStruktur u, List<KueriOrganisasi.UnitStruktur> semua,

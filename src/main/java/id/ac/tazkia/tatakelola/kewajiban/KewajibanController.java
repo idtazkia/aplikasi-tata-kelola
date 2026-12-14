@@ -160,17 +160,19 @@ class KewajibanController {
     @GetMapping("/kewajiban/kalender")
     String kalender(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dari,
                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate sampai,
-                    @RequestParam(required = false) UUID unit, @RequestParam(required = false) String status,
-                    @RequestParam(required = false) Integer hal, Model model) {
+                    @RequestParam(required = false) String kewajiban, @RequestParam(required = false) UUID unit,
+                    @RequestParam(required = false) String status, @RequestParam(required = false) Integer hal, Model model) {
         LocalDate t = hariIni();
         LocalDate d = dari == null ? t.withDayOfMonth(1) : dari;
         LocalDate s = sampai == null ? d.plusMonths(3).minusDays(1) : sampai;
         model.addAttribute("dari", d);
         model.addAttribute("sampai", s);
+        model.addAttribute("kewajiban", kewajiban);
+        model.addAttribute("daftarKewajiban", kueri.pilihan());
         model.addAttribute("unit", unit);
         model.addAttribute("status", status);
         model.addAttribute("daftarUnit", organisasi.struktur(t));
-        model.addAttribute("daftar", kueri.halamanKalender(d, s, unit, isi(status), hal));
+        model.addAttribute("daftar", kueri.halamanKalender(d, s, isi(kewajiban), unit, isi(status), hal));
         return "kewajiban/kalender";
     }
 

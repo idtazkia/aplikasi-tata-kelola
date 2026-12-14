@@ -74,6 +74,7 @@ Added 14 Dec 2026, after the first real data was loaded. Structure, names and la
 - **UI-45** The look belongs to the installation: its theme restyles every page without a change in the templates (ADR-0008).
 - **UI-46** Opening a record that does not exist, e.g. through an old link, answers 404 with the page that says so.
 - **UI-47** Several values are chosen by ticking them in a list, never with a key held down. A long list can be searched, and the values chosen are named below it.
+- **UI-48** A count in a table opens the list of exactly the records it counts, with the filter shown there. Zero, and a count whose records the reader may not read, is plain text.
 
 ## Out of scope
 
