@@ -238,6 +238,27 @@ class ManualScreenshotTest extends PlaywrightTestBase {
     }
 
     @Test
+    void masalah() throws IOException {
+        for (String f : List.of("register-contoh", "arsip-contoh")) {
+            try (InputStream in = getClass().getResourceAsStream("/register/" + f + ".yaml")) {
+                imporRegister.impor(in);
+            }
+        }
+        akses.beriPeran(h.id("wati"), Peran.ADMIN_ORGANISASI, "Pengelola data organisasi");
+        masuk("wati@contoh.invalid");
+        page.navigate(url("/masalah"));
+        manualScreenshot("masalah/daftar");
+        page.navigate(url("/masalah?jenis=nomor_ganda"));
+        page.locator("main tbody a").first().click();
+        manualScreenshot("masalah/rinci");
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tugaskan").setExact(true)).click();
+        manualScreenshot("masalah/tugaskan");
+        page.goBack();
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Tutup masalah").setExact(true)).click();
+        manualScreenshot("masalah/tutup");
+    }
+
+    @Test
     void adminSistem() {
         akses.beriPeran(h.id("tono"), Peran.ADMIN_SISTEM, "Pengelola akses aplikasi");
         masuk("tono@contoh.invalid");

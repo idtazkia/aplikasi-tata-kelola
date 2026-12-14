@@ -11,14 +11,14 @@ class KonfigurasiTampilanTest {
 
     @Test
     void temaTanpaBerkasnyaDitolak(@TempDir Path kosong) {
-        assertThatThrownBy(() -> new KonfigurasiTampilan(new PengaturanTampilan("Institusi Contoh", kosong.toString()), null))
+        assertThatThrownBy(() -> new KonfigurasiTampilan(new PengaturanTampilan("Institusi Contoh", kosong.toString(), "https://panduan.invalid/"), null))
             .isInstanceOf(IllegalStateException.class).hasMessageContaining(kosong.toString());
     }
 
     @Test
     void temaTanpaIkonDitolak(@TempDir Path tema) throws java.io.IOException {
         java.nio.file.Files.writeString(tema.resolve("tema.css"), "");
-        assertThatThrownBy(() -> new KonfigurasiTampilan(new PengaturanTampilan("Institusi Contoh", tema.toString()), null))
+        assertThatThrownBy(() -> new KonfigurasiTampilan(new PengaturanTampilan("Institusi Contoh", tema.toString(), "https://panduan.invalid/"), null))
             .isInstanceOf(IllegalStateException.class).hasMessageContaining("ikon.svg");
     }
 }

@@ -198,7 +198,7 @@ class RegisterUiTest extends SejarahUiTestBase {
         layanan.alokasi(new LayananRegister.Permintaan("SK", "KET", "AK", null, LocalDate.of(2027, 1, 10), "Pemberlakuan SOP", null, null, false));
         masukSebagaiAdmin();
         page.navigate(url("/register/masuk"));
-        buka("Catat naskah masuk");
+        buka("Catat surat masuk");
         page.getByLabel("Pengirim").fill("Lembaga Contoh");
         page.getByLabel("Perihal").fill("Undangan");
         page.getByLabel("Tanggal diterima").fill("2027-01-11");
@@ -208,7 +208,7 @@ class RegisterUiTest extends SejarahUiTestBase {
         assertThat(page.getByLabel("Pengirim")).hasValue("Lembaga Contoh");
         page.getByLabel("Tanggal diterima").fill("2027-01-10");
         klik("Catat");
-        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Naskah masuk dicatat dengan nomor agenda M-2027-001.");
+        assertThat(page.getByRole(AriaRole.STATUS)).hasText("Surat masuk dicatat dengan nomor agenda M-2027-001.");
 
         page.navigate(url("/register/dokumen"));
         buka("Catat dokumen baru");

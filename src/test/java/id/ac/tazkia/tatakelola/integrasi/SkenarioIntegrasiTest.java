@@ -167,7 +167,9 @@ class SkenarioIntegrasiTest {
 
     /** What the person's home page lists (Module 12, TB-20 to TB-25). */
     List<String> tugasBeranda(String ref, Peran... peran) {
-        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().map(x -> x.judul() + " | " + x.sisa()).toList();
+        // The example history has problems of its own (Module 16, TM-04); their line is not about this module.
+        return beranda.untuk(uji.pengguna(h.id(ref), peran)).stream().filter(x -> !x.tautan().startsWith("/masalah"))
+            .map(x -> x.judul() + " | " + x.sisa()).toList();
     }
 
     // --- Helpers
