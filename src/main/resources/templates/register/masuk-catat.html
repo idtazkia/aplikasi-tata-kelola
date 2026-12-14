@@ -2,29 +2,29 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Catat naskah masuk</title>
+    <title>Catat surat masuk</title>
 </head>
 <body>
 <div layout:fragment="isi">
     <div class="lembar">
-        <p class="remah"><a th:href="@{/register/masuk}">Naskah masuk</a></p>
-        <h1>Catat naskah masuk</h1>
+        <p class="remah"><a th:href="@{/register/masuk}">Surat masuk</a></p>
+        <h1>Catat surat masuk</h1>
         <form method="post" th:action="@{/register/masuk}">
             <label for="pengirim">Pengirim</label>
             <input id="pengirim" type="text" name="pengirim" required>
             <label for="perihal">Perihal</label>
             <input id="perihal" type="text" name="perihal" required>
-            <label for="nomorAsli">Nomor naskah</label>
+            <label for="nomorAsli">Nomor surat</label>
             <input id="nomorAsli" type="text" name="nomorAsli">
             <div class="berdampingan">
-                <div><label for="tanggalNaskah">Tanggal naskah</label>
+                <div><label for="tanggalNaskah">Tanggal surat</label>
                     <input id="tanggalNaskah" type="date" name="tanggalNaskah"></div>
                 <div><label for="diterima">Tanggal diterima</label>
                     <input id="diterima" type="date" name="diterima" th:value="${hariIni}"></div>
             </div>
             <label for="rujukanDokumen">Lokasi dokumen</label>
             <input id="rujukanDokumen" type="text" name="rujukanDokumen">
-            <span class="petunjuk">Folder atau tautan tempat naskah disimpan. Boleh dikosongkan.</span>
+            <span class="petunjuk">Folder atau tautan tempat surat disimpan. Boleh dikosongkan.</span>
             <div th:replace="~{layout/bagian :: kirim('Catat', @{/register/masuk})}"></div>
         </form>
     </div>

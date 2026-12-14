@@ -2,12 +2,13 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Surat masuk</title>
+    <title>Surat untuk saya</title>
 </head>
 <body>
 <div layout:fragment="isi">
     <header class="judul">
-        <div><h1>Surat masuk</h1><p>Surat dan memo dari dalam institusi yang ditujukan atau ditembuskan ke akun ini.</p></div>
+        <div><h1>Surat untuk saya</h1><p>Surat dan memo dari dalam institusi yang ditujukan atau ditembuskan ke akun ini.
+            <th:block th:if="${pengguna.boleh('KELOLA_NASKAH_MASUK')}">Surat dari pihak luar dicatat di <a th:href="@{/register/masuk}">Surat masuk</a>.</th:block></p></div>
     </header>
     <form class="saringan" method="get" th:action="@{/surat/masuk}">
         <div class="isian lebar"><label for="cari">Perihal atau nomor</label>
@@ -20,8 +21,8 @@
                 <option th:each="t : ${pilihanTahun}" th:value="${t}" th:text="${t}" th:selected="${t == tahun}"></option></select></div>
         <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p th:if="${daftar.kosong()}" th:text="${pilihanTahun.isEmpty() ? 'Belum ada surat masuk.' : 'Tidak ada surat yang cocok.'}"></p>
-    <table th:unless="${daftar.kosong()}" aria-label="Daftar surat masuk">
+    <p th:if="${daftar.kosong()}" th:text="${pilihanTahun.isEmpty() ? 'Belum ada surat untuk akun ini.' : 'Tidak ada surat yang cocok.'}"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Daftar surat untuk saya">
         <thead><tr><th>Perihal</th><th>Dari</th><th>Nomor</th><th>Jenis</th><th>Tanggal</th></tr></thead>
         <tbody>
         <tr th:each="x : ${daftar.isi()}">

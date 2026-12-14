@@ -6,7 +6,7 @@
 </head>
 <body>
 <div layout:fragment="isi">
-    <p class="remah"><a th:if="${penulis}" th:href="@{/surat}">Surat dan memo</a><a th:unless="${penulis}" th:href="@{/surat/masuk}">Surat masuk</a></p>
+    <p class="remah"><a th:if="${penulis}" th:href="@{/surat}">Surat dan memo</a><a th:unless="${penulis}" th:href="@{/surat/masuk}">Surat untuk saya</a></p>
     <header class="judul">
         <div><h1 th:text="${s.perihal()}"></h1>
             <p><span th:text="|${s.jenis().nama()} ${s.nomorTeks() ?: ''}|"></span>

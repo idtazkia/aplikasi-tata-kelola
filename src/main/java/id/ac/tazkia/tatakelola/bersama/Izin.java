@@ -16,6 +16,7 @@ public enum Izin {
     LIHAT_ORANG(Kelompok.ORGANISASI, "Orang", "/organisasi/orang", GrupMenu.CARI),
     LIHAT_STRUKTUR(Kelompok.ORGANISASI, "Struktur organisasi", "/organisasi", GrupMenu.CARI),
     LIHAT_DATA_PRIBADI(Kelompok.ORGANISASI, "Data pribadi pegawai lain"),
+    KELOLA_MASALAH(Kelompok.ORGANISASI, "Perlu dibereskan", "/masalah", GrupMenu.SEKRETARIAT),
     LIHAT_FAKTA_TANPA_SK(Kelompok.ORGANISASI, "Fakta tanpa SK", "/organisasi/fakta-tanpa-sk", GrupMenu.SEKRETARIAT),
     LIHAT_TUGAS_PERSETUJUAN(Kelompok.ORGANISASI, "Tugas persetujuan", "/persetujuan", GrupMenu.KERJA),
     PUTUSKAN_PERUBAHAN(Kelompok.ORGANISASI, "Memutuskan langkah perubahan organisasi"),
@@ -29,7 +30,7 @@ public enum Izin {
     LIHAT_DOKUMEN_TERKENDALI(Kelompok.REGISTER, "Dokumen terkendali", "/register/dokumen", GrupMenu.CARI),
     KELOLA_DOKUMEN_TERKENDALI(Kelompok.REGISTER, "Mencatat dokumen terkendali"),
     KELOLA_NOMOR(Kelompok.REGISTER, "Alokasikan nomor", "/register/alokasi", GrupMenu.SEKRETARIAT),
-    KELOLA_NASKAH_MASUK(Kelompok.REGISTER, "Naskah masuk", "/register/masuk", GrupMenu.SEKRETARIAT),
+    KELOLA_NASKAH_MASUK(Kelompok.REGISTER, "Surat masuk", "/register/masuk", GrupMenu.SEKRETARIAT),
     KELOLA_KODE_REGISTER(Kelompok.REGISTER, "Kode register", "/register/kode", GrupMenu.PENGATURAN),
     IMPOR_REGISTER(Kelompok.REGISTER, "Impor register", "/register/impor", GrupMenu.MUAT),
 
@@ -43,7 +44,7 @@ public enum Izin {
     IMPOR_KEPUTUSAN(Kelompok.KEPUTUSAN, "Impor arsip keputusan", "/keputusan/impor", GrupMenu.MUAT),
     TAUTKAN_KEPUTUSAN(Kelompok.KEPUTUSAN, "Tautan arsip", "/keputusan/tautan", GrupMenu.MUAT),
 
-    LIHAT_SURAT(Kelompok.SURAT, "Surat masuk", "/surat/masuk", GrupMenu.ATAS),
+    LIHAT_SURAT(Kelompok.SURAT, "Surat untuk saya", "/surat/masuk", GrupMenu.ATAS),
     TULIS_SURAT(Kelompok.SURAT, "Surat dan memo", "/surat", GrupMenu.KERJA),
     KELOLA_SURAT_SEMUA(Kelompok.SURAT, "Membaca dan menyusun surat semua unit"),
 

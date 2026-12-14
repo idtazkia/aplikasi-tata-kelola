@@ -35,6 +35,7 @@ tatakelola:
   tampilan:
     institusi: Institusi Contoh
     tema: tema/contoh
+    panduan: https://idtazkia.github.io/aplikasi-tata-kelola/
   naskah:
     # The generic letterhead; an installation points this at its own (review R1).
     kop: src/main/resources/naskah/kop

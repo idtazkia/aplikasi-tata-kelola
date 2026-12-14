@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Perlu dibereskan</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <header class="judul">
+        <div><h1>Perlu dibereskan</h1>
+            <p>Nomor, SK, jabatan, dan data pegawai yang bermasalah. Masalah hilang dari daftar setelah datanya diperbaiki.</p></div>
+        <div class="tindakan"><a class="tombol sekunder" th:href="@{/masalah/catat}">Catat masalah lain</a></div>
+    </header>
+    <nav class="tab" aria-label="Masalah yang ditampilkan">
+        <a th:href="@{/masalah}" th:attr="aria-current=${!ditutup} ? 'page'">Belum selesai<span class="jumlah" th:text="${jumlahTerbuka}"></span></a>
+        <a th:href="@{/masalah(ditutup=true)}" th:attr="aria-current=${ditutup} ? 'page'">Ditutup<span class="jumlah" th:text="${jumlahDitutup}"></span></a>
+    </nav>
+    <form class="saringan" method="get" th:action="@{/masalah}">
+        <input type="hidden" name="ditutup" value="true" th:if="${ditutup}">
+        <div class="isian"><label for="jenis">Jenis</label>
+            <select id="jenis" name="jenis"><option value="">Semua</option>
+                <option th:each="j : ${perJenis}" th:value="${j.key.name()}" th:text="|${j.key.nama()} (${j.value})|" th:selected="${j.key == jenis}"></option></select></div>
+        <div class="isian" th:unless="${ditutup}"><label for="penanggung">Penanggung jawab</label>
+            <select id="penanggung" name="penanggung"><option value="">Semua</option>
+                <option value="belum" th:selected="${penanggung == 'belum'}">Belum ada</option>
+                <option th:each="o : ${pilihanPenanggung}" th:value="${o.value}" th:text="${o.key}" th:selected="${o.value.toString() == penanggung}"></option></select></div>
+        <button type="submit" class="tombol sekunder">Tampilkan</button>
+    </form>
+    <p th:if="${daftar.kosong()}" th:text="${ditutup ? 'Tidak ada masalah yang ditutup dengan pilihan ini.' : (jumlahTerbuka == 0 ? 'Tidak ada masalah yang ditemukan.' : 'Tidak ada masalah yang cocok.')}"></p>
+    <table th:if="${!daftar.kosong() and !ditutup}" aria-label="Daftar masalah">
+        <thead><tr><th>Masalah</th><th>Jenis</th><th>Penanggung jawab</th><th>Tenggat</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${daftar.isi()}">
+            <td><a th:href="@{/masalah/rinci(kunci=${b.masalah().kunci()})}" th:text="${b.masalah().judul()}"></a>
+                <span class="rujukan" th:text="${b.masalah().tanggal() == null ? b.masalah().uraian() : @tgl.hari(b.masalah().tanggal()) + '. ' + b.masalah().uraian()}"></span></td>
+            <td th:text="${b.masalah().jenis().nama()}"></td>
+            <td th:text="${b.ditugaskan() ? b.penanganan().penanggungJawab() : 'Belum ada'}"></td>
+            <td class="tanggal"><th:block th:if="${b.ditugaskan()}" th:text="${@tgl.hari(b.penanganan().tenggat())}"></th:block>
+                <span class="status terlambat" th:if="${b.ditugaskan() and b.penanganan().tenggat().isBefore(hariIni)}">Lewat tenggat</span></td>
+        </tr>
+        </tbody>
+    </table>
+    <table th:if="${!daftar.kosong() and ditutup}" aria-label="Daftar masalah">
+        <thead><tr><th>Masalah</th><th>Jenis</th><th>Alasan</th><th>Ditutup</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${daftar.isi()}">
+            <td><a th:href="@{/masalah/rinci(kunci=${b.masalah().kunci()})}" th:text="${b.masalah().judul()}"></a></td>
+            <td th:text="${b.masalah().jenis().nama()}"></td>
+            <td th:text="${b.penanganan().alasan()}"></td>
+            <td class="tanggal" th:text="${@tgl.waktu(b.penanganan().ditutupPada())}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav th:replace="~{layout/bagian :: halaman(${daftar})}"></nav>
+    <p class="keterangan" th:unless="${ditutup}"><th:block th:if="${pengguna.boleh('LIHAT_TEMUAN_RENCANA')}">Masalah pada rencana ada di <a th:href="@{/strategi/temuan}">Temuan rencana</a>.</th:block>
+        <th:block th:if="${pengguna.boleh('KELOLA_PEMEGANG_TAWQI')}">Perbedaan pemegang jabatan dengan Tawqi ada di <a th:href="@{/keputusan/tawqi}">Pemeriksaan Tawqi</a>.</th:block></p>
+</div>
+</body>
+</html>

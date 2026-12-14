@@ -131,7 +131,7 @@ class KodeRegisterController {
         try {
             String no = agenda.catatMasuk(new LayananAgenda.Masuk(nomorAsli, pengirim, tanggalNaskah, diterima, perihal,
                 rujukanDokumen));
-            redirect.addFlashAttribute("pesan", "Naskah masuk dicatat dengan nomor agenda " + no + ".");
+            redirect.addFlashAttribute("pesan", "Surat masuk dicatat dengan nomor agenda " + no + ".");
         } catch (PerubahanDitolak e) {
             redirect.addFlashAttribute("galat", penjelas.jelaskan(e, LocalDate.now(jam)));
         }

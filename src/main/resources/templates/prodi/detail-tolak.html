@@ -9,7 +9,7 @@
     <div class="lembar">
         <p class="remah"><a th:href="@{/prodi/{id}(id=${d.ringkas().id()})}" th:text="${d.ringkas().nama()}"></a></p>
         <h1>Catat penolakan</h1>
-        <p th:if="${daftarMasuk.isEmpty()}">Belum ada surat masuk tahun ini dan tahun lalu. Catat surat penolakannya di <a th:href="@{/register/masuk}">agenda surat masuk</a> terlebih dahulu.</p>
+        <p th:if="${daftarMasuk.isEmpty()}">Belum ada surat masuk tahun ini dan tahun lalu. Catat surat penolakannya di <a th:href="@{/register/masuk}">Surat masuk</a> terlebih dahulu.</p>
         <form th:unless="${daftarMasuk.isEmpty()}" method="post" th:action="@{/prodi/{id}/ditolak(id=${d.ringkas().id()})}">
             <label for="naskahMasuk">Surat penolakan</label>
             <select id="naskahMasuk" name="naskahMasuk" required>

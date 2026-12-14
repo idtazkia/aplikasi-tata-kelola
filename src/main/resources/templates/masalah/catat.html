@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Catat masalah</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/masalah}">Perlu dibereskan</a></p>
+        <h1>Catat masalah</h1>
+        <p>Untuk masalah yang tidak ditemukan aplikasi, misalnya NIP yang berbeda antara dua SK.</p>
+        <form method="post" th:action="@{/masalah/catat}">
+            <label for="judul">Masalah</label>
+            <input id="judul" type="text" name="judul" required maxlength="200">
+            <label for="uraian">Penjelasan</label>
+            <textarea id="uraian" name="uraian" rows="4" required></textarea>
+            <span class="petunjuk">Sebutkan dokumen atau data yang berbeda dan letaknya.</span>
+            <div th:replace="~{layout/bagian :: kirim('Catat', @{/masalah})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

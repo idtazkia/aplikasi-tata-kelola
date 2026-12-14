@@ -68,11 +68,11 @@ Klik **Ajukan untuk ditandatangani** pada halaman naskah. Nomor langsung diberik
 
 Bila penanda tangan menolak, nomornya dibatalkan. Naskah kembali menjadi draf, dan alasan penolakannya tampil di halaman naskah serta di Beranda orang yang mengajukannya. Pengajuan berikutnya mendapat nomor baru.
 
-## Membaca surat masuk
+## Membaca surat untuk saya
 
-Penerima mendapat pemberitahuan saat naskah ditandatangani. Semua naskah untuk seorang pegawai ada di menu **Surat masuk**.
+Penerima mendapat pemberitahuan saat naskah ditandatangani. Semua naskah untuk seorang pegawai ada di menu **Surat untuk saya**. Surat dari pihak luar dicatat administrator data organisasi di menu [Surat masuk](06-register.md).
 
-![Surat masuk](screenshots/surat/masuk.png)
+![Surat untuk saya](screenshots/surat/masuk.png)
 
 File naskah hanya dapat dibuka oleh penerima, penanda tangan, penyusun di unitnya dan unit di atasnya, serta administrator data organisasi. Pegawai lain hanya melihat nomor, jenis, dan perihalnya di register. Orang yang menerima naskah karena jabatannya tetap dapat membukanya setelah tidak lagi menjabat. Penggantinya tidak otomatis mendapat akses.
 

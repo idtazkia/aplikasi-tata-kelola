@@ -9,7 +9,7 @@
     <div class="lembar">
         <p class="remah"><a th:href="@{/keputusan(kelompok='luar')}">Keputusan pihak luar</a></p>
         <h1>Catat keputusan pihak luar</h1>
-        <p>Keputusan yayasan, kementerian, atau pihak lain yang diterima. Nomor agenda naskah masuk diberikan saat keputusan dicatat.</p>
+        <p>Keputusan yayasan, kementerian, atau pihak lain yang diterima. Nomor agenda surat masuk diberikan saat keputusan dicatat.</p>
         <form method="post" th:action="@{/keputusan/eksternal}" enctype="multipart/form-data">
             <label for="penerbitLuar">Penerbit</label>
             <input id="penerbitLuar" type="text" name="penerbitLuar" th:value="${form.penerbitLuar()}">

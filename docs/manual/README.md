@@ -11,8 +11,9 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, izin setiap peran, memblokir akses, jejak audit | Administrator sistem |
 | [Perubahan Struktur](04-perubahan.md) | Menyusun perubahan dari SK, mengajukan, mencatat putusan yayasan, rute persetujuan | Administrator data organisasi |
 | [Impor Sejarah dan Koreksi](19-impor-koreksi.md) | Memuat sejarah organisasi ke aplikasi kosong, mengoreksi nama unit dan data pegawai yang salah sejak awal | Administrator data organisasi |
+| [Perlu Dibereskan](20-perlu-dibereskan.md) | Nomor ganda, SK yang belum ada, jabatan kosong, data pegawai yang belum lengkap; menugaskan dan menutup masalah | Administrator data organisasi; pegawai yang ditugasi |
 | [Persetujuan Perubahan](05-persetujuan.md) | Tugas persetujuan, menyetujui, mengembalikan, menolak, pemberitahuan | Pejabat pada rute persetujuan |
-| [Register Naskah](06-register.md) | Mencari nomor, mengalokasikan, melampirkan berkas, membatalkan, naskah masuk, dokumen terkendali, kode register | Semua pegawai (mencari); administrator data organisasi |
+| [Register Naskah](06-register.md) | Mencari nomor, mengalokasikan, melampirkan berkas, membatalkan, surat masuk, dokumen terkendali, kode register | Semua pegawai (mencari); administrator data organisasi |
 | [Keputusan](07-keputusan.md) | Daftar SK, menyusun draf, menetapkan dan tanda tangan Tawqi, SK pihak luar, arsip 2024–2026, pemeriksaan Tawqi | Semua pegawai (membaca); administrator data organisasi |
 | [Kegiatan dan Bukti](08-kegiatan.md) | Mendaftarkan kegiatan, bukti dan kelengkapan, naskah internal bertanda tangan Tawqi, tindak lanjut, laporan, token API untuk agen AI | Semua pegawai (membaca); pejabat unit dan perekam kegiatan |
 | [Program Studi](09-program-studi.md) | Usulan dan dosirnya, pengajuan dan revisi, izin, akreditasi program studi dan institusi, penutupan, laporan | Semua pegawai (membaca); administrator data organisasi |
@@ -21,7 +22,7 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Siklus Mutu](12-mutu.md) | Buku standar, audit mutu internal, temuan dan RTL, monev, survei kepuasan, RTM, laporan siklus, arsip siklus terdahulu | Semua pegawai (membaca, kecuali rincian audit dan RTM); pembawa fungsi penjaminan mutu; auditor; kepala unit yang diaudit |
 | [Akreditasi](13-akreditasi.md) | Instrumen lembaga akreditasi, gelombang dan pengajuan, bukti per butir dan penilaiannya, perkiraan skor, tahap dan temuan asesmen, paket untuk situs akreditasi | Semua pegawai (membaca tahap dan keputusan); pembawa fungsi penjaminan mutu; kepala program studi |
 | [Data Rujukan dan Bahan Wawancara](17-data-rujukan.md) | Data unit dengan tanggal dan sumbernya, permintaan data, memo, bahan yang dibaca sebelum audit atau asesmen, pengganti dan penarikan | Semua pegawai (membaca); kepala unit dan perekam kegiatan; penjaminan mutu |
-| [Surat dan Memo](18-surat.md) | Menyusun surat, memo, nota dinas, dan surat edaran; penerima, nomor, tanda tangan, pencabutan; surat masuk | Semua pegawai (membaca surat masuk); kepala unit dan perekam kegiatan |
+| [Surat dan Memo](18-surat.md) | Menyusun surat, memo, nota dinas, dan surat edaran; penerima, nomor, tanda tangan, pencabutan; surat untuk saya | Semua pegawai (membaca surat untuknya); kepala unit dan perekam kegiatan |
 | [Aplikasi Lain dan Permintaan Naskah](14-integrasi.md) | Mendaftarkan aplikasi kampus lain, kunci, izin, dan rahasia callback; naskah yang diminta aplikasi lain; draf keputusan kiriman; peristiwa yang gagal dikirim | Administrator sistem; administrator data organisasi; penanda tangan |
 
 ## Peran

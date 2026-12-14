@@ -47,6 +47,14 @@ The menu column marks screens with a menu entry; the others are reached from a l
 | ORG-13 | Tambah jenis unit | `/jenis-unit/baru` | form | New unit type |  |
 | ORG-14 | Ubah jenis unit | `/jenis-unit/{id}/ubah` | form | Edit a unit type |  |
 
+## Discrepancies
+
+| Id | Screen | Address | Kind | Purpose | Menu |
+|---|---|---|---|---|---|
+| DQ-1 | Perlu dibereskan | `/masalah` | list | What is wrong or missing in the data, by kind and person responsible | yes |
+| DQ-2 | Masalah (rincian) | `/masalah/rinci` | detail | Assign, close with a reason, open again |  |
+| DQ-3 | Catat masalah | `/masalah/catat` | form | A problem the application cannot find |  |
+
 ## Register
 
 | Id | Screen | Address | Kind | Purpose | Menu |
@@ -55,7 +63,7 @@ The menu column marks screens with a menu entry; the others are reached from a l
 | REG-2 | Nomor (rincian) | `/register/nomor/{id}` | detail | One number: document, state, file, corrections |  |
 | REG-3 | Dokumen terkendali | `/register/dokumen` | list | SOP, forms, standards with their valid revision | yes |
 | REG-4 | Alokasikan nomor | `/register/alokasi` | form | Reserve a number for a document written elsewhere | yes |
-| REG-5 | Naskah masuk | `/register/masuk` | list | Agenda of incoming documents | yes |
+| REG-5 | Surat masuk | `/register/masuk` | list | Agenda of incoming documents | yes |
 | REG-6 | Kode register | `/register/kode` | reference | Document types, classifications, issuers | yes |
 | REG-7 | Impor register | `/register/impor` | import | Load hand-kept numbers | yes |
 

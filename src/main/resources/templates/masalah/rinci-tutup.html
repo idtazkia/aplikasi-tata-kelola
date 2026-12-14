@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Tutup masalah</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <div class="lembar">
+        <p class="remah"><a th:href="@{/masalah/rinci(kunci=${m.kunci()})}" th:text="${m.judul()}"></a></p>
+        <h1>Tutup masalah</h1>
+        <p>Datanya tidak berubah. Masalah pindah ke tab Ditutup dan dapat dibuka kembali.</p>
+        <form method="post" th:action="@{/masalah/tutup}">
+            <input type="hidden" name="kunci" th:value="${m.kunci()}">
+            <label for="alasan">Alasan atau penyelesaian</label>
+            <textarea id="alasan" name="alasan" rows="3" required></textarea>
+            <label for="dokumen">Dokumen pendukung</label>
+            <input id="dokumen" type="text" name="dokumen">
+            <span class="petunjuk">Nomor atau lokasi dokumennya, misalnya berita acara. Boleh dikosongkan.</span>
+            <div th:replace="~{layout/bagian :: kirim('Tutup masalah', @{/masalah/rinci(kunci=${m.kunci()})})}"></div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

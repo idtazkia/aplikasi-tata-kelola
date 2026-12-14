@@ -48,11 +48,13 @@ Halaman nomor menampilkan status, penanda tangan, asal nomor, ralat, dan koreksi
 
 Nomor tidak dapat dihapus, dan perihal, tanggal, serta penanda tangannya tidak dapat diubah.
 
-## Naskah masuk
+## Surat masuk
 
-Menu **Naskah masuk** mencatat naskah dari pihak luar dengan nomor agenda `M-{TAHUN}-{URUT}`. Nomor naskah dari pengirim tetap dicatat apa adanya. Tombol **Catat naskah masuk** membuka formulir pencatatan. Daftarnya dapat disaring menurut pengirim, nomor, perihal, dan tahun diterima.
+Menu **Surat masuk** di kelompok **Sekretariat** mencatat surat dan naskah lain dari pihak luar dengan nomor agenda `M-{TAHUN}-{URUT}`. Nomor dari pengirim tetap dicatat apa adanya. Tombol **Catat surat masuk** membuka formulir pencatatan. Daftarnya dapat disaring menurut pengirim, nomor, perihal, dan tahun diterima.
 
-![Naskah masuk](screenshots/register/masuk.png)
+Surat dan memo dari dalam institusi tidak dicatat di sini. Penerimanya membaca surat itu di menu [Surat untuk saya](18-surat.md).
+
+![Surat masuk](screenshots/register/masuk.png)
 
 ## Dokumen terkendali
 

@@ -397,7 +397,7 @@ public class PenjelasPenolakan {
         Map.entry("bukti_sumber_berkas", "Bukti berupa file wajib memuat filenya dan tidak merujuk catatan lain."),
         Map.entry("bukti_sumber_nomor", "Bukti nomor wajib merujuk satu nomor register."),
         Map.entry("bukti_sumber_keputusan", "Bukti keputusan wajib merujuk satu keputusan."),
-        Map.entry("bukti_sumber_agenda", "Bukti agenda wajib merujuk satu naskah masuk."),
+        Map.entry("bukti_sumber_agenda", "Bukti agenda wajib merujuk satu surat masuk."),
         Map.entry("bukti_sumber_naskah", "Bukti naskah wajib merujuk satu naskah kegiatan."),
         Map.entry("bukti_berkas_sha", "Hash SHA-256 file bukti tidak sah."),
         Map.entry("bukti_dicabut_naskah", "Bukti dari naskah dicabut melalui pencabutan naskahnya."),

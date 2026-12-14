@@ -45,6 +45,14 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 | ORG-13 | Tambah jenis unit | – |  |  |  |  |  |  |  | **W** |  |
 | ORG-14 | Ubah jenis unit | – |  |  |  |  |  |  |  | **W** |  |
 
+### Discrepancies
+
+| Id | Screen | E | N | C | H | K | Q | P | A | O | S |
+|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| DQ-1 | Perlu dibereskan | – |  |  |  |  |  |  |  | **W** |  |
+| DQ-2 | Masalah (rincian) | w |  |  |  |  |  |  |  | W |  |
+| DQ-3 | Catat masalah | – |  |  |  |  |  |  |  | W |  |
+
 ### Register
 
 | Id | Screen | E | N | C | H | K | Q | P | A | O | S |
@@ -53,7 +61,7 @@ Roles add up, and everyone is an employee. Column E is therefore the base, and a
 | REG-2 | Nomor (rincian) | r |  |  |  |  |  |  |  | **W** |  |
 | REG-3 | Dokumen terkendali | **R** |  |  |  |  |  |  |  | **W** |  |
 | REG-4 | Alokasikan nomor | – |  |  |  |  |  |  |  | **W** |  |
-| REG-5 | Naskah masuk | – |  |  |  |  |  |  |  | **W** |  |
+| REG-5 | Surat masuk | – |  |  |  |  |  |  |  | **W** |  |
 | REG-6 | Kode register | – |  |  |  |  |  |  |  | **W** |  |
 | REG-7 | Impor register | – |  |  |  |  |  |  |  | **W** |  |
 

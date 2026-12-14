@@ -98,7 +98,7 @@ SK yang sudah ditetapkan tidak dapat diubah. Perubahan isinya dibuat dengan SK b
 
 ## Keputusan pihak luar
 
-Menu **Catat keputusan pihak luar** mencatat SK yang diterbitkan pihak lain, misalnya Yayasan, dengan nomor sebagaimana tercetak, pindaian PDF, dan pembacanya. SK itu mendapat nomor agenda naskah masuk. Perubahan data organisasi pada rute catat saja yang dipilih langsung diberlakukan.
+Menu **Catat keputusan pihak luar** mencatat SK yang diterbitkan pihak lain, misalnya Yayasan, dengan nomor sebagaimana tercetak, pindaian PDF, dan pembacanya. SK itu mendapat nomor agenda surat masuk. Perubahan data organisasi pada rute catat saja yang dipilih langsung diberlakukan.
 
 ![Catat keputusan pihak luar](screenshots/keputusan/eksternal.png)
 

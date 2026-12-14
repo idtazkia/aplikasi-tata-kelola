@@ -87,11 +87,11 @@ public class KueriKeputusan {
     }
 
     /** DEC-23: a decree's end, or the planned end of a holding it made. */
-    public record Peringatan(UUID keputusanId, String nomor, String tentang, String uraian, LocalDate tanggal) {
+    public record Peringatan(UUID objekId, UUID keputusanId, String nomor, String tentang, String uraian, LocalDate tanggal) {
     }
 
     /** DEC-32: a current fact whose decree is no longer in force. */
-    public record DasarGugur(String jenis, String uraian, UUID keputusanId, String nomor, String sebab) {
+    public record DasarGugur(String jenis, UUID faktaId, String uraian, UUID keputusanId, String nomor, String sebab) {
     }
 
     /** DEC-33. */
@@ -410,13 +410,13 @@ public class KueriKeputusan {
         LocalDate t = hariIni();
         LocalDate batas = t.plusDays(umum.peringatanHari());
         List<Peringatan> semua = new ArrayList<>(db.sql("""
-                select k.id as keputusan_id, k.nomor_teks as nomor, k.tentang, 'Berakhir' as uraian,
+                select k.id as objek_id, k.id as keputusan_id, k.nomor_teks as nomor, k.tentang, 'Berakhir' as uraian,
                        k.berlaku_sampai as tanggal
                 from keputusan k
                 where k.id in (select keputusan_berlaku(?::date)) and k.berlaku_sampai between ? and ?""")
             .params(t, t, batas).query(Peringatan.class).list());
         semua.addAll(db.sql("""
-                select k.id as keputusan_id, k.nomor_teks as nomor, k.tentang,
+                select pj.id as objek_id, k.id as keputusan_id, k.nomor_teks as nomor, k.tentang,
                        'Masa jabatan ' || o.nama || ' sebagai ' || (select nama from nama_jabatan_pada(pj.jabatan_id, ?::date))
                            || ' berakhir' as uraian,
                        upper(pj.berlaku) - 1 as tanggal
@@ -440,7 +440,7 @@ public class KueriKeputusan {
         String syarat = """
                 k.status in ('ditetapkan', 'dicatat') and k.id not in (select keputusan_berlaku(?::date))""";
         List<DasarGugur> semua = new ArrayList<>(db.sql("""
-                select 'pemegang_jabatan' as jenis,
+                select 'pemegang_jabatan' as jenis, x.id as fakta_id,
                        o.nama || ' sebagai ' || (select nama from nama_jabatan_pada(x.jabatan_id, ?::date)) as uraian,
                        k.id as keputusan_id, k.nomor_teks as nomor, %s as sebab
                 from pemegang_jabatan x join perubahan p on p.id = x.perubahan_buka join keputusan k on k.id = p.keputusan_id
@@ -448,13 +448,13 @@ public class KueriKeputusan {
                 where x.berlaku @> ?::date and %s""".formatted(sebab, syarat))
             .params(t, t, t, t).query(DasarGugur.class).list());
         semua.addAll(db.sql("""
-                select 'jabatan' as jenis, (select nama from nama_jabatan_pada(x.jabatan_id, ?::date)) as uraian,
+                select 'jabatan' as jenis, x.id as fakta_id, (select nama from nama_jabatan_pada(x.jabatan_id, ?::date)) as uraian,
                        k.id as keputusan_id, k.nomor_teks as nomor, %s as sebab
                 from jabatan_unit x join perubahan p on p.id = x.perubahan_buka join keputusan k on k.id = p.keputusan_id
                 where x.berlaku @> ?::date and %s""".formatted(sebab, syarat))
             .params(t, t, t, t).query(DasarGugur.class).list());
         semua.addAll(db.sql("""
-                select 'unit' as jenis, (select nama from nama_unit_pada(x.unit_id, ?::date)) as uraian,
+                select 'unit' as jenis, x.id as fakta_id, (select nama from nama_unit_pada(x.unit_id, ?::date)) as uraian,
                        k.id as keputusan_id, k.nomor_teks as nomor, %s as sebab
                 from unit_induk x join perubahan p on p.id = x.perubahan_buka join keputusan k on k.id = p.keputusan_id
                 where x.berlaku @> ?::date and %s""".formatted(sebab, syarat))

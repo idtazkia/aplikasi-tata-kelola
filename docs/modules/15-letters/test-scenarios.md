@@ -49,4 +49,4 @@ Module 1's fabricated history and the invented register codes, with the clock at
 | ID | Scenario | Expected |
 |---|---|---|
 | TS-30 | A recorder writes a memo in the browser: adds, moves and removes blocks, chooses addressees, previews, submits | The order is kept, also after a refusal; the page shows the number and *Menunggu tanda tangan* |
-| TS-31 | An addressee opens *Surat masuk* from the notification, on a phone | The memo and its file; nothing beside the screen |
+| TS-31 | An addressee opens *Surat untuk saya* from the notification, on a phone | The memo and its file; nothing beside the screen |

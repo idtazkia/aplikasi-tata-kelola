@@ -2,14 +2,14 @@
 <html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/utama}">
 <head>
-    <title>Naskah masuk</title>
+    <title>Surat masuk</title>
 </head>
 <body>
 <div layout:fragment="isi">
     <header class="judul">
-        <div><h1>Naskah masuk</h1>
-            <p>Naskah dari pihak luar tetap menggunakan nomor penerbitnya. Nomor agenda hanya digunakan di aplikasi ini.</p></div>
-        <div class="tindakan"><a class="tombol" th:href="@{/register/masuk(aksi='catat')}">Catat naskah masuk</a></div>
+        <div><h1>Surat masuk</h1>
+            <p>Surat dan naskah lain dari pihak luar. Nomor dari pengirimnya tetap digunakan; nomor agenda hanya berlaku di aplikasi ini.</p></div>
+        <div class="tindakan"><a class="tombol" th:href="@{/register/masuk(aksi='catat')}">Catat surat masuk</a></div>
     </header>
     <form class="saringan" method="get" th:action="@{/register/masuk}">
         <div class="isian lebar"><label for="teks">Pengirim, nomor, atau perihal</label>
@@ -19,9 +19,9 @@
                 <option th:each="t : ${pilihanTahun}" th:value="${t}" th:text="${t}" th:selected="${t == tahun}"></option></select></div>
         <button type="submit" class="tombol sekunder">Tampilkan</button>
     </form>
-    <p th:if="${daftar.kosong()}" th:text="${pilihanTahun.isEmpty() ? 'Belum ada naskah masuk yang dicatat.' : 'Tidak ada naskah masuk yang cocok.'}"></p>
-    <table th:unless="${daftar.kosong()}" aria-label="Daftar naskah masuk">
-        <thead><tr><th>Agenda</th><th>Perihal</th><th>Pengirim</th><th>Nomor naskah</th><th>Diterima</th></tr></thead>
+    <p th:if="${daftar.kosong()}" th:text="${pilihanTahun.isEmpty() ? 'Belum ada surat masuk yang dicatat.' : 'Tidak ada surat masuk yang cocok.'}"></p>
+    <table th:unless="${daftar.kosong()}" aria-label="Daftar surat masuk">
+        <thead><tr><th>Agenda</th><th>Perihal</th><th>Pengirim</th><th>Nomor surat</th><th>Diterima</th></tr></thead>
         <tbody>
         <tr th:each="m : ${daftar.isi()}" th:id="${m.id()}">
             <td class="nomor tanggal" th:text="${m.agenda()}"></td>

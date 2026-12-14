@@ -49,6 +49,12 @@ final class AturanHalaman {
         halaman(POST, izin(KOREKSI_ORGANISASI), "/organisasi/unit/*/koreksi-nama", "/organisasi/orang/*/koreksi",
             "/organisasi/orang/*/hapus");
         halaman(GET, izin(LIHAT_FAKTA_TANPA_SK), "/organisasi/fakta-tanpa-sk");
+        // Whoever a problem was given to opens and closes it; the service answers 404 to anyone else (Module 16).
+        halaman(GET, izin(BERANDA), "/masalah/rinci");
+        halaman(POST, izin(BERANDA), "/masalah/tutup");
+        halaman(null, izin(KELOLA_MASALAH), "/masalah/catat", "/masalah/tugaskan", "/masalah/buka");
+        halaman(GET, izin(KELOLA_MASALAH), "/masalah");
+        halaman(GET, izin(BERANDA), "/masalah/*");
         halaman(GET, izin(LIHAT_ORANG), "/organisasi/orang", "/organisasi/orang/*");
         halaman(GET, izin(LIHAT_STRUKTUR), "/organisasi", "/organisasi/unit/*");
 

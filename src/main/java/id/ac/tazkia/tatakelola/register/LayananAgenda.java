@@ -58,8 +58,8 @@ public class LayananAgenda {
         if (m.diterima() == null || m.diterima().isAfter(LocalDate.now(jam))) {
             throw new PerubahanDitolak("tanggal_masa_depan", "Isi tanggal diterima, hari ini atau sebelumnya.");
         }
-        wajib(m.pengirim(), "pengirim_wajib", "Isi pengirim naskah.");
-        wajib(m.perihal(), "perihal_wajib", "Isi perihal naskah.");
+        wajib(m.pengirim(), "pengirim_wajib", "Isi pengirim surat.");
+        wajib(m.perihal(), "perihal_wajib", "Isi perihal surat.");
         return jalankan(() -> {
             int tahun = m.diterima().getYear();
             db.sql("select pg_advisory_xact_lock(hashtext('naskah_masuk'), ?)").param(tahun).query().singleRow();

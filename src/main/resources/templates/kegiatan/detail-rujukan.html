@@ -22,9 +22,9 @@
                 <option value="">Pilih asal dokumen</option>
                 <option th:if="${daftarNomor}" value="nomor">Register nomor</option>
                 <option th:if="${daftarKeputusan}" value="keputusan">Keputusan</option>
-                <option th:if="${daftarAgenda}" value="agenda">Naskah masuk</option>
+                <option th:if="${daftarAgenda}" value="agenda">Surat masuk</option>
             </select>
-            <th:block th:each="s : ${ { {'nomor', 'Nomor', daftarNomor}, {'keputusan', 'Keputusan', daftarKeputusan}, {'agenda', 'Naskah masuk', daftarAgenda} } }">
+            <th:block th:each="s : ${ { {'nomor', 'Nomor', daftarNomor}, {'keputusan', 'Keputusan', daftarKeputusan}, {'agenda', 'Surat masuk', daftarAgenda} } }">
                 <div th:if="${s[2]}" th:attr="data-bila=|sumber=${s[0]}|" hidden>
                     <label th:for="|rujukan-${s[0]}|" th:text="${s[1]}"></label>
                     <select th:id="|rujukan-${s[0]}|" name="rujukan" required>

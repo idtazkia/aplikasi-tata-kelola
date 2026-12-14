@@ -64,5 +64,10 @@ class KonfigurasiTampilan implements WebMvcConfigurer {
         String institusi() {
             return pengaturan.institusi();
         }
+
+        @ModelAttribute("panduan")
+        String panduan() {
+            return pengaturan.panduan();
+        }
     }
 }

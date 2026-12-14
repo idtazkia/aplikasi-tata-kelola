@@ -24,6 +24,7 @@ tatakelola:
   tampilan:
     institusi: Institusi Contoh
     tema: tema/contoh
+    panduan: https://idtazkia.github.io/aplikasi-tata-kelola/
   naskah:
     kop: src/main/resources/naskah/kop
     typst: typst

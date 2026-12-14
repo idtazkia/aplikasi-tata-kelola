@@ -24,6 +24,7 @@ This repository is public and serves any institution (ADR-0002); the look of one
   |---|---|
   | `tatakelola.tampilan.tema` | Directory of the theme. Startup fails when it has no `tema.css` or no `ikon.svg` |
   | `tatakelola.tampilan.institusi` | Name of the institution in the header and on the sign-in page |
+  | `tatakelola.tampilan.panduan` | Address of the user manual, linked from the header of every page |
 
   Both are required and have no default. `tema/contoh/` is a theme of one rule, for development and tests.
 - `tema.css` is loaded after `app.css` and puts its rules in a layer of its own. A later layer wins over an earlier one whatever the selectors are, so a theme needs neither `!important` nor longer selectors.

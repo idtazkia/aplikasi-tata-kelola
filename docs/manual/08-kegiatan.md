@@ -65,7 +65,7 @@ Halaman kegiatan dimulai dari bukti yang masih kurang, lalu keterangan kegiatann
 | Cara | Untuk | Status |
 |---|---|---|
 | **Lampirkan file** | Pindaian, foto, rekaman | Foto dan rekaman langsung final. Dokumen final bila kotak pernyataan sudah dibaca dan final dicentang dan isinya dicatat |
-| **Hubungkan dokumen** | Nomor register, keputusan, atau naskah masuk yang sudah ada di aplikasi ini | Mengikuti sumbernya: keputusan yang berlaku final, keputusan yang dicabut tidak berlaku lagi |
+| **Hubungkan dokumen** | Nomor register, keputusan, atau surat masuk yang sudah ada di aplikasi ini | Mengikuti sumbernya: keputusan yang berlaku final, keputusan yang dicabut tidak berlaku lagi |
 
 Dokumen yang dilampirkan sebagai draf ditandai final kemudian dengan **Tandai final** di tab **Bukti**. Isi yang dicatat adalah tanggal, nomor bila ada, penanda tangan, dan ringkasan, sesuai yang tertulis pada dokumen. Aplikasi tidak membaca teks file. Pencarian memakai isi yang dicatat ini. Dokumen yang masih memuat isian kosong atau belum ditandatangani dibiarkan draf.
 

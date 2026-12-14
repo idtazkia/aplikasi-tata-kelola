@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/utama}">
+<head>
+    <title>Masalah</title>
+</head>
+<body>
+<div layout:fragment="isi">
+    <p class="remah"><a th:if="${pengelola}" th:href="@{/masalah}">Perlu dibereskan</a><a th:unless="${pengelola}" th:href="@{/}">Beranda</a></p>
+    <header class="judul">
+        <div>
+            <h1 th:text="${m.judul()}"></h1>
+            <p th:text="${m.jenis().nama()}"></p>
+        </div>
+        <div class="tindakan">
+            <a th:if="${r.terbuka() and m.tautan() != null}" class="tombol" th:href="@{${m.tautan()}}">Buka datanya</a>
+            <a th:if="${bolehTugaskan}" class="tombol sekunder" th:href="@{/masalah/rinci(kunci=${m.kunci()},aksi='tugaskan')}" th:text="${r.baris().ditugaskan() ? 'Ganti penanggung jawab' : 'Tugaskan'}"></a>
+            <a th:if="${bolehTutup}" class="tombol sekunder" th:href="@{/masalah/rinci(kunci=${m.kunci()},aksi='tutup')}">Tutup masalah</a>
+            <a th:if="${bolehBuka}" class="tombol sekunder" th:href="@{/masalah/rinci(kunci=${m.kunci()},aksi='buka')}">Buka kembali</a>
+        </div>
+    </header>
+    <p th:unless="${r.ditemukan()}" role="note">Masalah ini tidak ditemukan lagi karena datanya sudah berubah.</p>
+    <dl>
+        <dt>Penjelasan</dt><dd class="baris-teks" th:text="${m.uraian()}"></dd>
+        <th:block th:if="${m.tanggal() != null}"><dt>Tanggal berakhir</dt><dd th:text="${@tgl.hari(m.tanggal())}"></dd></th:block>
+        <th:block th:if="${r.terbuka()}"><dt>Penyelesaian</dt><dd th:text="${m.jenis().cara()}"></dd></th:block>
+        <th:block th:if="${r.baris().ditugaskan()}"><dt>Penanggung jawab</dt><dd th:text="${p.penanggungJawab()}"></dd>
+            <dt>Tenggat</dt><dd th:text="${@tgl.hari(p.tenggat())}"></dd></th:block>
+        <th:block th:if="${r.baris().ditutup()}"><dt>Ditutup</dt><dd th:text="|${@tgl.waktu(p.ditutupPada())}, ${p.ditutupOleh()}|"></dd>
+            <dt>Alasan</dt><dd class="baris-teks" th:text="${p.alasan()}"></dd>
+            <th:block th:if="${p.dokumen()}"><dt>Dokumen pendukung</dt><dd th:text="${p.dokumen()}"></dd></th:block></th:block>
+    </dl>
+</div>
+</body>
+</html>

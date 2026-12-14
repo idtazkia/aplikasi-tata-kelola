@@ -31,6 +31,7 @@
     <form class="pengguna" th:if="${pengguna}" method="post" th:action="@{/keluar}">
         <a th:href="@{/pemberitahuan}">Pemberitahuan<span class="lencana" th:if="${jumlahPemberitahuan > 0}"
                 th:text="${jumlahPemberitahuan}"></span></a>
+        <a th:href="${panduan}">Panduan</a>
         <a th:href="@{/saya}" th:text="${pengguna.nama()}">Nama</a>
         <button type="submit" class="tautan">Keluar</button>
     </form>
