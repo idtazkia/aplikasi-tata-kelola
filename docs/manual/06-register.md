@@ -39,7 +39,7 @@ Halaman nomor menampilkan status, penanda tangan, asal nomor, ralat, dan koreksi
 
 | Tombol | Akibat |
 |---|---|
-| Lampirkan file | File PDF yang sudah ditandatangani tersimpan dan nomor berstatus **Ditetapkan**. File tidak dapat diganti. File yang melebihi batas ukuran ditolak dengan halaman **Berkas terlalu besar** yang menyebutkan batasnya |
+| Lampirkan file | File PDF yang sudah ditandatangani tersimpan dan nomor berstatus **Ditetapkan**. File tidak dapat diganti. File yang melebihi batas ukuran ditolak dengan halaman **File terlalu besar** yang menyebutkan batasnya |
 | Batalkan nomor | Hanya untuk nomor berstatus **Dicadangkan**. Nomor berstatus **Batal** dengan alasan. Nomor itu tidak diberikan lagi |
 | Koreksi klasifikasi | Hanya segmen klasifikasi yang berubah; koreksi tercatat beserta alasannya |
 | Beri nomor sisipan | Memberikan nomor berhuruf, misalnya `001A`, untuk naskah yang harus bertanggal di antara nomor ini dan nomor berikutnya. Alasan wajib diisi |

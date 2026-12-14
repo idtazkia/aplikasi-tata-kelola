@@ -73,7 +73,7 @@ Bila suatu unit tidak memiliki pemilik pada hari itu, misalnya program studi bar
 
 Kegiatan lengkap pada tanggal bukti wajibnya yang terakhir menjadi final. Bukti final yang digantikan draf membuat kegiatan tidak lengkap lagi.
 
-Menu **Jatuh tempo** menampilkan jatuh tempo pada rentang tanggal, dapat disaring menurut unit dan status.
+Menu **Jatuh tempo** menampilkan jatuh tempo pada rentang tanggal, dapat disaring menurut kewajiban, unit, dan status. Status **Belum selesai** mencakup jatuh tempo yang menunggu dan yang kegiatannya sedang berjalan.
 
 ![Jatuh tempo kewajiban](screenshots/kewajiban/kalender.png)
 
@@ -97,7 +97,7 @@ Menu **Kewajiban saya** membuka daftar tugas di [beranda](15-beranda.md) yang di
 
 ## Laporan kewajiban
 
-Menu **Laporan kewajiban** menghitung jatuh tempo pada rentang tanggal per kewajiban dan unit: tepat waktu, terlambat, terlewat, ditutup, dan yang masih berjalan. Laporan ini menjadi bukti bahwa siklus mutu berjalan setiap periode.
+Menu **Laporan kewajiban** menghitung jatuh tempo pada rentang tanggal per kewajiban dan unit: tepat waktu, terlambat, terlewat, ditutup, dan belum selesai. Setiap angka membuka daftar jatuh tempo yang dihitungnya. Laporan ini menjadi bukti bahwa siklus mutu berjalan setiap periode.
 
 ![Laporan kewajiban](screenshots/kewajiban/laporan.png)
 

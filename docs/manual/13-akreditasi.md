@@ -41,7 +41,7 @@ Halaman instrumen memiliki tab **Indikator** dan **Butir bukti**, masing-masing 
 
 ## Gelombang dan pengajuan
 
-Menu **Pengajuan akreditasi** menampilkan setiap pengajuan dengan jumlah butir per keadaan. Tab **Gelombang** menampilkan gelombang dengan instrumen dan periodenya.
+Menu **Pengajuan akreditasi** menampilkan setiap pengajuan dengan jumlah butir per keadaan. Setiap angka membuka daftar butir dengan keadaan itu. Tab **Gelombang** menampilkan gelombang dengan instrumen dan periodenya.
 
 ![Daftar pengajuan](screenshots/akreditasi/daftar.png)
 

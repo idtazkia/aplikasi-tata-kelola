@@ -7,9 +7,10 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Masuk dan Akses saya](01-masuk.md) | Masuk dengan akun Google institusi, pesan penolakan, halaman Akses saya, keluar | Semua pegawai |
 | [Beranda](15-beranda.md) | Daftar tugas menurut urutan mendesak, pencarian, kalender institusi per bulan dan per tahun | Semua pegawai |
 | [Ringkasan Kinerja](16-ringkasan-kinerja.md) | Angka satu tahun: indikator, audit, survei, akreditasi, kewajiban | Semua pegawai |
-| [Struktur Organisasi](02-struktur.md) | Struktur pada suatu tanggal, halaman unit dan orang, fakta tanpa SK | Semua pegawai |
+| [Struktur Organisasi](02-struktur.md) | Bagan organisasi dan struktur pada suatu tanggal, halaman unit dan orang, fakta tanpa SK | Semua pegawai |
 | [Administrasi Sistem](03-admin-sistem.md) | Memberi dan mencabut peran, izin setiap peran, memblokir akses, jejak audit | Administrator sistem |
 | [Perubahan Struktur](04-perubahan.md) | Menyusun perubahan dari SK, mengajukan, mencatat putusan yayasan, rute persetujuan | Administrator data organisasi |
+| [Impor Sejarah dan Koreksi](19-impor-koreksi.md) | Memuat sejarah organisasi ke aplikasi kosong, mengoreksi nama unit dan data pegawai yang salah sejak awal | Administrator data organisasi |
 | [Persetujuan Perubahan](05-persetujuan.md) | Tugas persetujuan, menyetujui, mengembalikan, menolak, pemberitahuan | Pejabat pada rute persetujuan |
 | [Register Naskah](06-register.md) | Mencari nomor, mengalokasikan, melampirkan berkas, membatalkan, naskah masuk, dokumen terkendali, kode register | Semua pegawai (mencari); administrator data organisasi |
 | [Keputusan](07-keputusan.md) | Daftar SK, menyusun draf, menetapkan dan tanda tangan Tawqi, SK pihak luar, arsip 2024–2026, pemeriksaan Tawqi | Semua pegawai (membaca); administrator data organisasi |
@@ -22,8 +23,6 @@ Aplikasi Tata Kelola mencatat struktur organisasi institusi beserta dasarnya: un
 | [Data Rujukan dan Bahan Wawancara](17-data-rujukan.md) | Data unit dengan tanggal dan sumbernya, permintaan data, memo, bahan yang dibaca sebelum audit atau asesmen, pengganti dan penarikan | Semua pegawai (membaca); kepala unit dan perekam kegiatan; penjaminan mutu |
 | [Surat dan Memo](18-surat.md) | Menyusun surat, memo, nota dinas, dan surat edaran; penerima, nomor, tanda tangan, pencabutan; surat masuk | Semua pegawai (membaca surat masuk); kepala unit dan perekam kegiatan |
 | [Aplikasi Lain dan Permintaan Naskah](14-integrasi.md) | Mendaftarkan aplikasi kampus lain, kunci, izin, dan rahasia callback; naskah yang diminta aplikasi lain; draf keputusan kiriman; peristiwa yang gagal dikirim | Administrator sistem; administrator data organisasi; penanda tangan |
-
-Bab impor sejarah dan koreksi salah input untuk administrator data organisasi belum ditulis.
 
 ## Peran
 
@@ -44,4 +43,4 @@ Seorang pegawai dapat memegang kedua peran administrator sekaligus. Menu di sisi
 
 ## Tentang panduan ini
 
-Tangkapan layar diambil otomatis dari instalasi contoh dengan sejarah organisasi rekaan (`src/test/resources/organisasi/sejarah-contoh.yaml`). Nama orang, gelar, dan surel di dalamnya fiktif. Situs panduan diterbitkan ulang setiap kali panduan atau tampilan aplikasi berubah.
+Tangkapan layar diambil otomatis dari instalasi contoh dengan sejarah organisasi rekaan (`src/test/resources/organisasi/sejarah-contoh.yaml`). Nama orang, gelar, dan email di dalamnya fiktif. Warna dan logonya bawaan aplikasi; tampilan di institusi mengikuti tema yang dipasang di sana. Situs panduan diterbitkan ulang setiap kali panduan atau tampilan aplikasi berubah.

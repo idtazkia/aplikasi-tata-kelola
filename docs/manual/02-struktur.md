@@ -6,7 +6,9 @@ Semua pegawai yang sudah masuk dapat membuka halaman-halaman di bab ini.
 
 Menu **Struktur organisasi** membuka tab **Bagan**: jabatan beserta pemegangnya, disusun menurut garis lapor. Jabatan tanpa atasan dan tanpa bawahan tercantum di **Tanpa garis lapor**. Tab **Unit dan jabatan** memuat isi yang sama menurut susunan unit. Keduanya menampilkan keadaan pada tanggal yang dipilih. Isi tanggal di **Per tanggal**, lalu pilih **Tampilkan**. Tanggal yang lampau menampilkan struktur sebagaimana tercatat pada tanggal itu, termasuk nama unit dan jabatan yang berlaku saat itu.
 
-![Struktur organisasi](screenshots/struktur/struktur.png)
+![Bagan organisasi](screenshots/struktur/struktur.png)
+
+![Unit dan jabatan](screenshots/struktur/unit-jabatan.png)
 
 Pada tab **Unit dan jabatan**, setiap unit menampilkan kode dan jenisnya, dan di bawahnya jabatan unit tersebut, atasan jabatan ("melapor kepada"), dan pemegangnya. Pemegang yang sedang berhalangan ditandai **berhalangan**; Plh yang menggantikannya tercantum di jabatan yang sama.
 

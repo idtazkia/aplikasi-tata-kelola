@@ -97,6 +97,8 @@ Aplikasi memeriksa setiap draf dan setiap versi yang berlaku. Temuan yang mengha
 
 Bagian **Temuan** di halaman versi menampilkan satu baris untuk setiap pernyataan atau indikator yang bermasalah dan satu kolom untuk setiap jenis temuan. Sel berisi tahun atau periode yang bermasalah; sel kosong berarti tidak ada temuan. Cara menyelesaikan setiap jenis temuan tercantum di bawah tabel.
 
+Pilihan **Jenis temuan** menampilkan satu jenis saja, atau semua temuan yang menghalangi penetapan. Daftarnya memuat satu baris untuk setiap temuan beserta penyelesaiannya.
+
 ![Temuan satu rencana](screenshots/strategi/versi-temuan.png)
 
 ### Dugaan
@@ -105,7 +107,7 @@ Kontradiksi dan duplikasi tidak dapat dipastikan aplikasi. **Periksa kemiripan**
 
 Dugaan yang belum dinilai menghalangi penetapan. Pengelola rencana atau pembawa fungsi penjaminan mutu memilih **Nilai**, lalu **Terima dugaan** (dugaan benar, rencana diperbaiki) atau **Tolak dugaan** (bukan masalah) beserta catatannya. Dugaan yang ditolak perlu dinilai kembali bila teks yang dibandingkan berubah. Dugaan yang diterima tetap diterima dan ditandai teksnya sudah berubah.
 
-Menu **Temuan rencana** menampilkan jumlah temuan setiap rencana menurut jenisnya. Kode rencana membuka temuannya. Tab **Dugaan** menampilkan dugaan dari semua rencana.
+Menu **Temuan rencana** menampilkan jumlah temuan setiap rencana menurut jenisnya. Kode rencana membuka semua temuannya, dan setiap angka membuka daftar temuan yang dihitungnya. Tab **Dugaan** menampilkan dugaan dari semua rencana.
 
 ![Temuan rencana](screenshots/strategi/temuan.png)
 

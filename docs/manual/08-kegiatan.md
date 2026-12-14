@@ -42,7 +42,7 @@ Administrator data organisasi juga melihat jumlah kegiatan yang terlambat dileng
 
 ## Mendaftarkan kegiatan
 
-Menu **Daftarkan kegiatan** mencatat unit, jenis, judul, tanggal, tempat, moda, penanggung jawab, peserta dari pegawai, dan dasar dari luar bila ada (hibah, regulasi, undangan pihak luar, permintaan mitra, asesmen eksternal). Peserta dari luar institusi cukup ada di file daftar hadir.
+Menu **Daftarkan kegiatan** mencatat unit, jenis, judul, tanggal, tempat, moda, penanggung jawab, peserta dari pegawai, dan dasar dari luar bila ada (hibah, regulasi, undangan pihak luar, permintaan mitra, asesmen eksternal). Peserta dipilih dengan mencentang namanya. Kotak **Cari** di atas daftar menyaring nama, dan nama yang sudah dipilih tercantum di bawah daftar. Peserta dari luar institusi cukup ada di file daftar hadir.
 
 Daftar bukti wajib disalin dari jenis kegiatan pada saat pendaftaran. Perubahan daftar jenis kegiatan sesudahnya tidak mengubah kegiatan yang sudah terdaftar.
 

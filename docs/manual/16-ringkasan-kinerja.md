@@ -12,6 +12,8 @@ Menu **Ringkasan kinerja** menampilkan angka satu tahun untuk seluruh institusi 
 | Akreditasi | Tahap terakhir dan keputusan setiap pengajuan |
 | Kewajiban | Jumlah jatuh tempo yang dipenuhi tepat waktu, terlambat, terlewat, dan masih berjalan |
 
+Angka pada tab **Kewajiban** membuka daftar jatuh tempo yang dihitungnya. Angka pada tab **Audit mutu internal** membuka daftar temuannya hanya bagi pembaca temuan unit itu; pegawai lain melihat angkanya saja.
+
 ## Tahun yang digunakan
 
 Indikator, audit, dan survei dihitung pada tahun periodenya berakhir. Ringkasan 2027 memuat tahun 2027, tahun akademik 2026/2027, dan kedua semesternya. Kewajiban dihitung menurut tanggal jatuh temponya. Akreditasi tampil pada setiap tahun yang dilalui periode tinjauan atau tahapnya.
