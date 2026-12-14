@@ -108,12 +108,20 @@ public abstract class PlaywrightTestBase {
 
     @AfterEach
     void tutupHalaman() {
-        // Closed after the TestWatcher has taken its screenshot.
-        konteksLain.forEach(BrowserContext::close);
-        context.close();
+        tutupKonteks();
         // A page that broke its own scripts fails the test even when the assertions passed:
         // under the CSP (ADR-0006) a blocked inline handler fails silently otherwise.
         org.assertj.core.api.Assertions.assertThat(galatHalaman).as("galat di halaman").isEmpty();
+    }
+
+    /**
+     * Closes the browsers of this test; closing again does nothing. A subclass that empties the
+     * database after a test calls this first: JUnit runs its clean-up before {@link #tutupHalaman},
+     * and a page still loading, e.g. the PDF inside it, would ask for a record already removed.
+     */
+    protected void tutupKonteks() {
+        konteksLain.forEach(BrowserContext::close);
+        context.close();
     }
 
     protected String url(String path) {

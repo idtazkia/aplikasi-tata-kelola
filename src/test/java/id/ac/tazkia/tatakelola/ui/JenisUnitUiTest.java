@@ -35,6 +35,7 @@ class JenisUnitUiTest extends PlaywrightTestBase {
 
     @AfterEach
     void bersihkan() {
+        tutupKonteks();
         DataUji.kosongkan(db);
     }
 

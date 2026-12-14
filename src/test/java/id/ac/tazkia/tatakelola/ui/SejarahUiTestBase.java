@@ -46,6 +46,7 @@ abstract class SejarahUiTestBase extends PlaywrightTestBase {
 
     @AfterEach
     void kosongkan() {
+        tutupKonteks();
         DataUji.kosongkan(db);
     }
 

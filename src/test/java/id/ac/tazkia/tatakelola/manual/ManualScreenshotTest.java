@@ -168,6 +168,7 @@ class ManualScreenshotTest extends PlaywrightTestBase {
 
     @AfterEach
     void kosongkan() {
+        tutupKonteks();
         DataUji.kosongkan(db);
     }
 
